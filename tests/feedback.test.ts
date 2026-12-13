@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, test } from "vitest";
 import { FEEDBACK_LIMITS } from "../src/feedback/feedback.ts";
 import { handleFeedback, handleUsage, type D1Like } from "../src/feedback/server.ts";
+import { isCrawler } from "../src/feedback/usage.ts";
 
 function fakeD1() {
   const sqlite = new DatabaseSync(":memory:");
@@ -28,10 +29,38 @@ function fakeD1() {
 const ORIGIN = "https://learnbash.dev";
 const NOW = new Date("2026-10-18T12:00:00Z");
 
-function post(body: unknown, { origin = ORIGIN, ip = "203.0.113.7", path = "/api/feedback" } = {}) {
+// What browsers and crawlers send as User-Agent.
+const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
+const BROWSERS = [
+  CHROME,
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1",
+  "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36",
+  "Mozilla/5.0 (X11; Linux x86_64; rv:144.0) Gecko/20100101 Firefox/144.0",
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
+  "Mozilla/5.0 (Linux; Android 13; CUBOT NOTE 21) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36",
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 Edg/141.0.0.0",
+  "Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36",
+];
+const GOOGLEBOT =
+  "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+const CRAWLERS = [
+  GOOGLEBOT,
+  "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36",
+  "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36 (compatible; GoogleOther)",
+  "Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)",
+  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.0.0 Safari/537.36",
+  "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36 Chrome-Lighthouse",
+  "Mozilla/5.0 (compatible; AhrefsSiteAudit/6.1; +http://ahrefs.com/robot/site-audit)",
+  "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+  "Mozilla/5.0 (compatible; Baiduspider-render/2.0; +http://www.baidu.com/search/spider.html)",
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 7_0 like Mac OS X) AppleWebKit/537.51.1 (KHTML, like Gecko) Version/7.0 Mobile/11A465 Safari/9537.53 BingPreview/1.0b",
+  "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+];
+
+function post(body: unknown, { origin = ORIGIN, ip = "203.0.113.7", path = "/api/feedback", userAgent = CHROME as string | null } = {}) {
   return new Request(`${ORIGIN}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Origin: origin, "CF-Connecting-IP": ip },
+    headers: { "Content-Type": "application/json", Origin: origin, "CF-Connecting-IP": ip, ...(userAgent === null ? {} : { "User-Agent": userAgent }) },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
 }
@@ -118,4 +147,36 @@ test("usage: only counts, per day, challenge, event and device", async () => {
   expect(await send({ ...opened, challenge: "Look Around" })).toBe(400);
   expect((await handleUsage(post(opened, { path: "/api/usage", origin: "https://evil.example" }), { FEEDBACK_DB: db }, NOW)).status).toBe(403);
   expect(counts()).toHaveLength(4);
+});
+
+test("usage: tells crawlers from browsers by their User-Agent", () => {
+  for (const userAgent of BROWSERS) expect(isCrawler(userAgent), userAgent).toBe(false);
+  for (const userAgent of CRAWLERS) expect(isCrawler(userAgent), userAgent).toBe(true);
+  expect(isCrawler(null)).toBe(true); // every browser sends one
+  expect(isCrawler("")).toBe(true);
+});
+
+test("usage: counts crawlers apart from learners, and keeps nothing else about them", async () => {
+  const { db, counts } = fakeD1();
+  const send = (body: unknown, userAgent: string | null) =>
+    handleUsage(post(body, { path: "/api/usage", userAgent }), { FEEDBACK_DB: db }, NOW).then((r) => r.status);
+  // A crawler renders the page as a phone: it opens it, and the large download fails.
+  const opened = { challenge: "look-around", event: "opened", device: "phone" };
+  expect(await send(opened, GOOGLEBOT)).toBe(204);
+  expect(await send({ ...opened, event: "load-failed" }, GOOGLEBOT)).toBe(204);
+  expect(await send(opened, null)).toBe(204);
+  expect(await send(opened, BROWSERS[1])).toBe(204);
+  expect(await send({ ...opened, event: "downloaded" }, BROWSERS[1])).toBe(204);
+  expect(await send({ ...opened, event: "start-failed" }, BROWSERS[1])).toBe(204);
+  expect(counts()).toEqual([
+    { day: "2026-10-18", challenge: "look-around", event: "downloaded", device: "phone", count: 1 },
+    { day: "2026-10-18", challenge: "look-around", event: "load-failed", device: "bot", count: 1 },
+    { day: "2026-10-18", challenge: "look-around", event: "opened", device: "bot", count: 2 },
+    { day: "2026-10-18", challenge: "look-around", event: "opened", device: "phone", count: 1 },
+    { day: "2026-10-18", challenge: "look-around", event: "start-failed", device: "phone", count: 1 },
+  ]);
+  expect(JSON.stringify(counts())).not.toContain("Googlebot");
+
+  // The page can't claim to be a crawler itself.
+  expect(await send({ ...opened, device: "bot" }, BROWSERS[1])).toBe(400);
 });

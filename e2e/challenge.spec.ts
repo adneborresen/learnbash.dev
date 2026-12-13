@@ -274,9 +274,10 @@ test("usage: the page reports anonymous counts of what happens", async ({ page }
   await expect(feedback(page)).toHaveClass(/pass/);
   await page.getByRole("button", { name: "Reset" }).click();
   await page.getByRole("button", { name: "Click again to start over" }).click();
-  await expect.poll(() => events.length).toBe(8);
+  await expect.poll(() => events.length).toBe(9);
   expect(events).toEqual([
     "look-around opened computer",
+    "look-around downloaded computer",
     "look-around started computer",
     "look-around hint-1 computer",
     "look-around checked computer",
