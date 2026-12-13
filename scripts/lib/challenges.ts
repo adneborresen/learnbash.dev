@@ -210,6 +210,24 @@ export function loadChallenges(dir = CHALLENGES_DIR): LoadResult {
   return { challenges, errors };
 }
 
+/**
+ * One slice of the challenges, for test runs that are split over parallel
+ * jobs: "2/4" is the 2nd of 4 slices, i.e. the 2nd, 6th, 10th ... challenge.
+ * Counting off by position puts every challenge in exactly one slice and
+ * keeps the slices the same size as the course grows. Without a slice
+ * (undefined or empty) it's every challenge.
+ */
+export function challengeShard<T>(challenges: T[], shard: string | undefined): T[] {
+  if (!shard) return challenges;
+  const m = /^([1-9]\d*)\/([1-9]\d*)$/.exec(shard);
+  const [index, count] = m ? [Number(m[1]), Number(m[2])] : [0, 0];
+  // A value we can't read is an error: guessing could quietly test nothing.
+  if (index < 1 || index > count) {
+    throw new Error(`CHALLENGE_SHARD must look like 2/4 (the 2nd of 4 slices), not ${JSON.stringify(shard)}`);
+  }
+  return challenges.filter((_, i) => i % count === index - 1);
+}
+
 function renderMarkdown(markdown: string): string {
   return marked.parse(markdown.replace(HTML_COMMENT, ""), { async: false });
 }
