@@ -18,6 +18,8 @@ export interface LoadOptions {
   /** URL of the folder holding vm.json and the snapshot. */
   base?: string;
   onProgress?: (loadedBytes: number, totalBytes: number) => void;
+  /** The snapshot has arrived; the emulator isn't created yet. */
+  onDownloaded?: () => void;
 }
 
 async function fetchWithProgress(url: string, total: number, onProgress?: LoadOptions["onProgress"]) {
@@ -45,6 +47,7 @@ export async function loadBrowserSession(options: LoadOptions = {}): Promise<VmS
   const assets: VmAssets = await assetsRes.json();
 
   const zst = await fetchWithProgress(new URL(assets.state, base).href, assets.stateSize, options.onProgress);
+  options.onDownloaded?.();
 
   const vm = new V86({
     wasm_path: wasmUrl,

@@ -69,7 +69,7 @@ tables when the first data arrives. What learners are told about this is on the 
 | Table | Filled by | What's in it |
 |---|---|---|
 | `feedback` | `POST /api/feedback`: a 👍/👎 after solving (with an optional comment), and "Something wrong or confusing?" | One row per message: time, challenge, kind (`rating`, `comment` or `problem`), rating, text, hints opened, last Check result, phone/computer, and a daily-changing hash of IP and date used only for the limit of 30 messages per sender per day |
-| `usage` | `POST /api/usage`: `opened`, `started`, `load-failed`, `checked`, `solved` (first time in a browser), `hint-1`…`hint-3`, `reset` | Only counts per day, challenge, event and phone/computer. No row is about a person |
+| `usage` | `POST /api/usage`: `opened`, `downloaded`, `started`, `load-failed`, `start-failed`, `checked`, `solved` (first time in a browser), `hint-1`…`hint-3`, `reset` | Only counts per day, challenge, event and device (`phone`, `computer`, or `bot` for crawlers). No row is about a person |
 
 Both endpoints only accept requests from the site's own pages (the `Origin` header).
 
@@ -79,15 +79,33 @@ run `npx wrangler login` once per computer (the commands say so when it's missin
 ```sh
 npm run stats              # per challenge, in course order, for the last 7 days: opened (and on
                            # phones), Linux started / failed to load, Check pressed, solved,
-                           # solved % of opened, hint 1 and hint 3 opened, resets
+                           # solved % of opened, hint 1 and hint 3 opened, resets.
+                           # Then, for phones and for computers: where getting Linux running
+                           # stops. Last: how many pages crawlers opened
 npm run stats -- 30        # the same for the last 30 days
 npm run feedback           # 👍/👎 and problem reports per challenge, then the latest 30 messages
 npm run feedback -- 100    # ... the latest 100 messages
 ```
 
 How to read the stats: a sudden drop in "solved %" marks a challenge where people get stuck;
-many "hint 3" means it's too hard or unclear; "load failed" shows whether Linux fails to
-start, mostly on phones. Counts aren't people: reloading a page counts as another "opened".
+many "hint 3" means it's too hard or unclear. Counts aren't people: reloading a page counts as
+another "opened".
+
+Getting Linux running is counted in three steps per visit: `opened`, `downloaded` (the large
+download has arrived), `started`. The second table shows, for phones and for computers, where
+visits stop:
+
+- "left during download" and "stopped while starting" ended between two steps without an
+  error. The tab was closed, or, while starting on a phone, the browser ran out of memory and
+  threw the page away.
+- "download failed" (`load-failed`) and "start failed" (`start-failed`) are errors the page
+  saw. The first table's "load failed" adds the two per challenge.
+
+Crawlers (search engines and other automated browsers) open every page and run its scripts,
+often as a phone. The server recognises them by their User-Agent, which isn't stored, and
+counts them under the device `bot`, left out of both tables. Older counts include crawlers,
+often as phones, and have no `downloaded` step; `npm run stats` prints the day each of the
+two was first counted.
 
 Both commands run SQL through `scripts/lib/d1.ts`. To try them against a local database
 (for example the one `wrangler pages dev dist --d1=FEEDBACK_DB` creates), set
