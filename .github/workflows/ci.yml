@@ -5,11 +5,17 @@ on:
     branches: [main]
   pull_request:
 
+# The VM image is built once (vm), then tested by jobs that run at the same
+# time: the challenge tests in slices (challenges), every other test (tests)
+# and the built website in browsers (site). In a single job this took 27
+# minutes and grew with every new challenge; side by side, a run takes about
+# as long as its slowest job. Nothing is published or deployed until all of
+# them have passed.
 jobs:
   vm:
-    name: Build VM image and test it
+    name: Check the code and build the VM image
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -30,8 +36,99 @@ jobs:
       - name: Boot once and save the VM snapshot
         run: npm run build:state
 
-      - name: Environment, engine and challenge tests (in the real VM)
-        run: npm test
+      # The test jobs all download this instead of building their own, so
+      # every test runs against the snapshot that the website ships.
+      - name: Upload VM artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: vm-${{ github.sha }}
+          path: |
+            build/image/
+            build/state/
+          if-no-files-found: ignore
+
+  # Proving a challenge takes about 40 seconds in the emulated machine, and
+  # one machine proves them one after another: over 20 minutes for 30
+  # challenges. So they are dealt out to slices that run at the same time:
+  # slice 2 of 6 tests the 2nd, 8th, 14th ... challenge (CHALLENGE_SHARD in
+  # tests/challenges.test.ts). Dealing them out by position leaves no challenge
+  # out and keeps the slices even as the course grows.
+  # When the slices get slow, add a number to the list; the total follows.
+  challenges:
+    name: Challenge tests (${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: vm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      # Let every slice finish, so one run shows all the failing challenges.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    env:
+      CHALLENGE_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: vm-${{ github.sha }}
+          path: build/
+
+      - name: Challenge tests (in the real VM)
+        run: npm test -- tests/challenges.test.ts
+
+  tests:
+    name: Environment, engine and other tests
+    needs: vm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: vm-${{ github.sha }}
+          path: build/
+
+      # Everything except the challenge tests, so a new test file runs here
+      # without being listed.
+      - name: Environment, engine and other tests (in the real VM)
+        run: npm test -- --exclude tests/challenges.test.ts
+
+  site:
+    name: Build the website and test it in browsers
+    needs: vm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: vm-${{ github.sha }}
+          path: build/
 
       - name: Build the website
         run: npm run build
@@ -50,16 +147,6 @@ jobs:
           path: playwright-report/
           if-no-files-found: ignore
 
-      - name: Upload VM artifacts
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: vm-${{ github.sha }}
-          path: |
-            build/image/
-            build/state/
-          if-no-files-found: ignore
-
       # Exactly what was tested is what gets deployed.
       - name: Upload the built website
         uses: actions/upload-artifact@v7
@@ -74,7 +161,7 @@ jobs:
   # list (the licenses page links to it), before that image can be deployed.
   sources:
     name: Publish the image's source code
-    needs: vm
+    needs: [vm, challenges, tests, site]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -119,7 +206,7 @@ jobs:
 
   deploy:
     name: Deploy to Cloudflare Pages
-    needs: [vm, sources]
+    needs: [vm, challenges, tests, site, sources]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
