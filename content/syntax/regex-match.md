@@ -2,7 +2,7 @@
 title: "Regular expressions: `[[ $text =~ pattern ]]`"
 description: Check a text against a regular expression in Bash, and take out the parts that matched.
 category: Tests and decisions
-keywords: [regex, "=~", BASH_REMATCH, validate input, pattern match, extract number, check if number, capture group]
+keywords: [regex, "=~", BASH_REMATCH, validate input, pattern match, extract number, check if number, capture group, validate ip address, validate email address]
 related: [syntax/compare-strings, guides/regular-expressions, syntax/case, commands/grep, guides/wildcards-and-regular-expressions, syntax/parameter-expansion]
 exercises: [any-digit, how-many-times, temperature, password-check]
 ---
@@ -96,6 +96,46 @@ no match
 ```
 
 That's useful for a part that should be taken literally: `[[ $line =~ ^"$start" ]]`.
+
+## An IP address, an email address
+
+A pattern alone can't say that each part of an address goes only up to 255. So take the parts out and compare them:
+
+```run
+is_ipv4() {
+  local part
+  [[ $1 =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})$ ]] || return 1
+  for part in "${BASH_REMATCH[@]:1}"; do
+    ((10#$part <= 255)) || return 1
+  done
+}
+for address in 192.168.1.20 192.168.1.300 10.0.0; do
+  if is_ipv4 "$address"; then echo "$address: yes"; else echo "$address: no"; fi
+done
+```
+
+```output
+192.168.1.20: yes
+192.168.1.300: no
+10.0.0: no
+```
+
+`10#` is for a part such as `08`, which would be [octal](/errors/value-too-great-for-base/) otherwise. (`ip` or `ping` also tell you, when they
+get the address.)
+
+For an email address, look only for the obvious: something, an `@`, something with a dot. The full rules are much longer, and only a mail that
+arrives proves that the address exists.
+
+```run
+email='^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
+[[ "ada@example.com" =~ $email ]] && echo "looks right"
+[[ "ada@example" =~ $email ]] || echo "something is missing"
+```
+
+```output
+looks right
+something is missing
+```
 
 ## When you don't need it
 

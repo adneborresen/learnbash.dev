@@ -3,7 +3,7 @@ title: How do I wait for a key press in a script?
 description: "Press any key to go on: read one key without Enter in Bash, tell keys apart, also the arrow keys, and stop waiting after some seconds."
 category: Inside a script
 keywords: [press any key to continue, pause script, wait for keypress, read single character, read -n1, without enter, arrow keys bash, detect key, bash pause, countdown]
-related: [commands/read, howto/ask-yes-or-no, syntax/case, commands/stty, syntax/select]
+related: [commands/read, howto/ask-yes-or-no, syntax/case, commands/stty, syntax/select, howto/menu-with-windows]
 exercises: [ask-the-user, choose-a-path]
 ---
 

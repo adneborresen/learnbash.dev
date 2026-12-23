@@ -3,7 +3,7 @@ title: Get help on the command line
 description: Find out what a command does and which options it has with --help, man and help, and how to read what they print.
 category: Start here
 keywords: [manual, man pages, documentation, how to use a command, list of options, synopsis]
-related: [commands/man, commands/help, commands/type, guides/keyboard-shortcuts]
+related: [commands/man, commands/help, commands/type, guides/keyboard-shortcuts, guides/commands-from-an-ai]
 exercises: [ask-for-help, read-the-manual]
 setup: |
   printf 'desk lamp\nbookend\npen tray\n' > stock.txt
@@ -178,6 +178,11 @@ The quickest way to understand an option is often a small file of three lines an
 comes out. Commands that only print (`sort`, `cut`, `grep`, `sed` without `-i`) don't change the
 file. For those that do, work on a copy. Some have a rehearsal: `rsync -n` and `make -n` show what
 they would do.
+
+## Ask an AI
+
+It explains a command or an error message quickly, and is sometimes wrong without saying so. [How to check its
+answers](/guides/commands-from-an-ai/) before you run them, and how to ask so that they fit.
 
 ## Ask somebody
 

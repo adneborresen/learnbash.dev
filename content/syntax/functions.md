@@ -3,7 +3,7 @@ title: "Functions: `name() { …; }`"
 description: Give several commands a name, pass them arguments, and use what they print or whether they worked.
 category: Loops and functions
 keywords: [define function, bash function, function arguments, return value, call function, reuse code, subroutine, "can only return from a function or sourced script", recursion, recursive function]
-related: [syntax/local-variables, syntax/positional-parameters, syntax/exit-status, commands/source, commands/alias]
+related: [syntax/local-variables, syntax/positional-parameters, syntax/exit-status, commands/source, commands/alias, guides/classic-exercises]
 exercises: [name-a-task, function-inputs, function-answers, retry, tic-tac-toe]
 setup: |
   printf 'desk;140\nlamp;25\n' > prices.csv

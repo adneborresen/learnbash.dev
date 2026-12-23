@@ -3,7 +3,7 @@ title: "How to learn Bash and Linux: a plan"
 description: "What to learn in which order for three goals: use the terminal at work, write scripts, or run servers. With hours, ways to practise, and what comes after."
 category: Start here
 keywords: [learn bash, learn linux, bash roadmap, how long does it take to learn linux, bash course, linux for beginners, learn shell scripting, how to practise bash, linux sysadmin path, linux for devops, linux for developers, bash for data science]
-related: [guides/project-ideas, guides/what-is-linux, guides/first-ten-commands, guides/open-a-terminal, guides/linux-certifications, guides/for-teachers]
+related: [guides/project-ideas, guides/what-is-linux, guides/first-ten-commands, guides/open-a-terminal, guides/linux-certifications, guides/for-teachers, guides/commands-from-an-ai]
 exercises: [look-around, save-your-commands, where-things-live]
 ---
 

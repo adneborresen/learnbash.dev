@@ -3,7 +3,7 @@ title: How do I ask yes or no in a script?
 description: Ask for a confirmation with read before a script does something, with a safe default and a way to skip the question.
 category: Inside a script
 keywords: [confirm, confirmation prompt, y/n, "are you sure", yes no prompt, ask user, read -p]
-related: [commands/read, syntax/if, syntax/case, howto/ask-for-a-password]
+related: [commands/read, syntax/if, syntax/case, howto/ask-for-a-password, howto/menu-with-windows]
 exercises: [ask-the-user]
 ---
 

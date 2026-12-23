@@ -40,7 +40,7 @@ function fit(text: string, word: string): number {
 }
 
 /** Common words that say nothing about the topic. */
-const NOISE = new Set(["a", "mean", "means", "meaning", "an", "the", "to", "of", "in", "on", "how", "do", "does", "i", "is", "what", "what's", "whats", "bash", "linux", "command", "and", "with", "my", "me"]);
+const NOISE = new Set(["a", "mean", "means", "meaning", "an", "the", "to", "of", "in", "on", "how", "do", "does", "i", "is", "what", "whats", "bash", "linux", "command", "and", "with", "my", "me"]);
 
 /** The page of the command in a pasted command line, such as "sudo ls -la /srv". */
 function commandOf(entries: SearchEntry[], query: string): SearchEntry | undefined {
@@ -87,10 +87,12 @@ function errorOf(entries: SearchEntry[], query: string): SearchEntry | undefined
   return pasted || best.phrase.length >= lines[0].length * 0.8 ? best.page : undefined;
 }
 
+/** People type "lets encrypt" as often as "let's encrypt". */
+const small = (text: string) => text.toLowerCase().replace(/(?<=[a-z])['’](?=[a-z])/g, "");
+
 /** "folder?" is the word folder and "$PATH" is path, but $? and || stay what they are. */
 const wordsOf = (text: string): string[] =>
-  text
-    .toLowerCase()
+  small(text)
     .split(/\s+/)
     .map((w) => (/[a-z]/.test(w) ? w.replace(/^[$?.,:;!"'`“”‘’()]+|[?.,:;!"'`“”‘’()]+$/g, "") : w.replace(/^(\$[({])[)}]$/, "$1")))
     .filter(Boolean);
@@ -111,14 +113,14 @@ function vocabulary(entries: SearchEntry[]) {
   if (!known) {
     const words = new Map<string, number>();
     const add = (text: string, weight: number) => {
-      for (const w of text.toLowerCase().match(/[a-z]{4,}/g) ?? []) words.set(w, (words.get(w) ?? 0) + weight);
+      for (const w of small(text).match(/[a-z]{4,}/g) ?? []) words.set(w, (words.get(w) ?? 0) + weight);
     };
     for (const e of entries) {
       add(e.title, 5);
       add(e.words, 2);
       add(e.text, 1);
     }
-    known = { text: entries.map((e) => `${e.title}\n${e.words}\n${e.text}\n${e.options ?? ""}`).join("\n").toLowerCase(), words };
+    known = { text: small(entries.map((e) => `${e.title}\n${e.words}\n${e.text}\n${e.options ?? ""}`).join("\n")), words };
     vocabularies.set(entries, known);
   }
   return known;
@@ -178,9 +180,9 @@ function rankBy(entries: SearchEntry[], all: string[], words: string[], mayMiss:
   const plain = all.filter((w) => w !== "bash" && w !== "linux").join(" ");
   const found: Array<{ entry: SearchEntry; score: number }> = [];
   for (const entry of entries) {
-    const title = entry.title.toLowerCase();
-    const extra = entry.words.toLowerCase();
-    const text = entry.text.toLowerCase();
+    const title = small(entry.title);
+    const extra = small(entry.words);
+    const text = small(entry.text);
     let score = 0;
     let missing = 0;
     const rate = (word: string) => Math.max(fit(title, word) * 40, fit(extra, word) * 22, fit(text, word) * 10, fit(entry.options ?? "", word) * 8);

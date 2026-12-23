@@ -3,7 +3,7 @@ title: "Arithmetic: `$(( ))`"
 description: Calculates with whole numbers. $(( )) gives the result, (( )) without the dollar tests or changes a variable.
 category: Variables and expansion
 keywords: [calculate, add numbers, increment a variable, count up, modulo, remainder, division, maths, "i++", ternary, ternary operator, math]
-related: [commands/bc, syntax/compare-numbers, syntax/for-loop, commands/printf, errors/value-too-great-for-base]
+related: [commands/bc, syntax/compare-numbers, syntax/for-loop, commands/printf, errors/value-too-great-for-base, guides/classic-exercises]
 exercises: [count-with-the-shell, compare-numbers, beyond-whole-numbers, fizzbuzz, leap-year]
 ---
 

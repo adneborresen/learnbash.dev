@@ -3,7 +3,7 @@ title: "Bash projects: ideas for your own scripts"
 description: "Script ideas from half an hour to a weekend: what each one does, what it needs and where the trap is. With one small tool built from the first line to the last."
 category: Start here
 keywords: [bash projects, bash script ideas, shell scripting projects, linux projects for beginners, bash projects for beginners, what can i do with bash, useful bash scripts, bash script examples, automation ideas]
-related: [guides/learning-plan, guides/script-template, guides/pitfalls, guides/test-your-scripts, guides/bash-or-python]
+related: [guides/learning-plan, guides/script-template, guides/pitfalls, guides/test-your-scripts, guides/bash-or-python, guides/classic-exercises]
 exercises: [guess-the-number, todo-list, tidy-downloads, rename-photos]
 ---
 

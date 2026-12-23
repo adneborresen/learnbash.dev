@@ -45,6 +45,7 @@ export const SEE: Record<string, string> = {
   pdfimages: "/howto/work-with-pdfs/", pdfunite: "/howto/work-with-pdfs/", img2pdf: "/howto/work-with-pdfs/", gs: "/howto/work-with-pdfs/", ocrmypdf: "/howto/work-with-pdfs/", cowsay: "/guides/fun-in-the-terminal/",
   figlet: "/guides/fun-in-the-terminal/", toilet: "/guides/fun-in-the-terminal/", fortune: "/guides/fun-in-the-terminal/", lolcat: "/guides/fun-in-the-terminal/", sl: "/guides/fun-in-the-terminal/",
   cmatrix: "/guides/fun-in-the-terminal/", cbonsai: "/guides/fun-in-the-terminal/",
+  whiptail: "/howto/menu-with-windows/", dialog: "/howto/menu-with-windows/", zenity: "/howto/menu-with-windows/",
 };
 
 /** Commands without a page. */

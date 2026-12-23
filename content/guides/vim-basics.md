@@ -2,7 +2,7 @@
 title: "Vim basics: enough to get work done"
 description: "Edit a settings file in vi or Vim: modes, moving, changing with a verb and a motion, search and replace, saving, and five lines for your ~/.vimrc."
 category: Work on servers
-keywords: [vim tutorial, learn vim, vi editor basics, vim cheat sheet, vimrc, vim modes, vim search and replace, vim commands for beginners, nano or vim, vimtutor]
+keywords: [vim tutorial, learn vim, vi editor basics, vim cheat sheet, vimrc, vim modes, vim search and replace, vim commands for beginners, nano or vim, vimtutor, neovim]
 related: [commands/vi, howto/leave-vim, commands/nano, guides/first-hour-on-a-server, howto/write-a-file-with-sudo]
 exercises: [get-me-out, write-something, move-and-delete, find-and-replace, fix-the-config]
 ---

@@ -2,7 +2,7 @@
 title: How do I rename many files at once?
 description: Change the ending, replace spaces or put a text in front of many file names with a short Bash loop, and see the new names first.
 category: Files and folders
-keywords: [batch rename, bulk rename, rename multiple files, change file extension, mass rename, replace spaces in file names, mv several files]
+keywords: [batch rename, bulk rename, rename multiple files, change file extension, mass rename, replace spaces in file names, mv several files, remove spaces from filenames, lowercase filenames]
 related: [guides/safe-loops-over-files, commands/rename, commands/mv, syntax/parameter-expansion, guides/filenames-with-spaces]
 exercises: [rename-them-all, spaces-to-dashes, lower-case-names]
 setup: |

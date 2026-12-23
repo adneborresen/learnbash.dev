@@ -2,7 +2,7 @@
 title: "Host key verification failed"
 description: The server showed ssh another key than last time, or one it has never seen. Find out why before you accept it.
 category: Running commands
-keywords: ["REMOTE HOST IDENTIFICATION HAS CHANGED", "offending key in known_hosts", "known_hosts", "man-in-the-middle", "authenticity of host can't be established", "ssh-keygen -R"]
+keywords: ["REMOTE HOST IDENTIFICATION HAS CHANGED", "offending key in known_hosts", "known_hosts", "man-in-the-middle", "authenticity of host can't be established", "ssh-keygen -R", fingerprint changed]
 related: [commands/ssh, commands/ssh-keygen, errors/permission-denied-publickey, guides/ssh-keys]
 exercises: [log-in-with-a-key]
 setup: |

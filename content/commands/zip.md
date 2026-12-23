@@ -2,7 +2,7 @@
 title: zip
 description: Packs files into a .zip archive, which unzip unpacks and Windows and macOS open directly.
 category: Archives and copies
-keywords: [create zip file, unzip, extract zip, compress folder, zip a folder, windows archive]
+keywords: [create zip file, unzip, extract zip, compress folder, zip a folder, windows archive, unzip one file]
 usage: zip [OPTION]... ARCHIVE.zip FILE...
 options:
   - flags: ["-r", "--recurse-paths"]

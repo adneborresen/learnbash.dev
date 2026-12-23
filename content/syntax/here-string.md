@@ -2,7 +2,7 @@
 title: "Here-string: `<<<`"
 description: Give a command a short text or a variable as its input, without echo and without a pipe.
 category: Input and output
-keywords: ["<<<", string as input, variable as stdin, pass variable to command, three less than signs, echo into command]
+keywords: ["<<<", string as input, variable as stdin, pass variable to command, three less than signs, echo into command, herestring]
 related: [syntax/here-document, syntax/redirect-input, commands/read, syntax/pipe, syntax/process-substitution]
 exercises: [one-line-of-input, split-the-record]
 ---

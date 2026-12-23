@@ -2,7 +2,7 @@
 title: How do I get told when a long command has finished?
 description: "When a command ends, let the terminal ring, or send a message to your desktop or your phone. Also for a command that's already running."
 category: Inside a script
-keywords: [notify when command finishes, notify-send, terminal bell, desktop notification from bash, osascript display notification, ntfy, telegram bot message curl, notify after running command, long running command, alert alias, wait for a process to end]
+keywords: [notify when command finishes, notify-send, terminal bell, desktop notification from bash, osascript display notification, ntfy, telegram bot message curl, notify after running command, long running command, alert alias, wait for a process to end, beep]
 related: [howto/send-a-message-when-it-fails, howto/measure-the-time, howto/keep-running-after-logout, howto/show-progress, commands/jobs, commands/wait, howto/send-json-with-curl, syntax/exit-status]
 exercises: [pause-and-resume, wait-for-it]
 setup: |

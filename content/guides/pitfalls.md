@@ -3,7 +3,7 @@ title: 20 Bash pitfalls
 description: "The mistakes people really make in Bash, each with what happens and how to write it correctly: quotes, tests, loops, files, numbers."
 category: Write better scripts
 keywords: [common bash mistakes, bash gotchas, why doesn't my script work, bugs, best practices, unary operator expected, variable lost in loop]
-related: [guides/quoting, guides/strict-mode, guides/debug-a-script, guides/safe-loops-over-files, guides/test-your-scripts]
+related: [guides/quoting, guides/strict-mode, guides/debug-a-script, guides/safe-loops-over-files, guides/test-your-scripts, guides/commands-from-an-ai]
 exercises: [keep-it-together, it-carried-on, a-name-that-isnt-set, compare-numbers]
 setup: |
   mkdir -p docs

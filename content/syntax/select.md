@@ -3,7 +3,7 @@ title: "Menus: `select … in …; do … done`"
 description: Shows a numbered menu in the terminal and runs commands for what the person has chosen.
 category: Loops and functions
 keywords: [menu, choose from a list, numbered list, user choice, interactive script, PS3, pick an option]
-related: [syntax/case, commands/read, syntax/while-loop, syntax/break-continue, syntax/arrays]
+related: [syntax/case, commands/read, syntax/while-loop, syntax/break-continue, syntax/arrays, howto/menu-with-windows]
 exercises: []
 setup: |
   cat > deploy.sh <<'EOF'
@@ -95,6 +95,8 @@ For an array, write `select name in "${names[@]}"`.
 - For a plain yes or no, [`read -p`](/commands/read/) is shorter.
 - A script that runs by itself, for example from cron, has nobody to answer. Let it take the choice as an
   argument too.
+
+A menu in a window, with arrow keys: [`whiptail`](/howto/menu-with-windows/).
 
 ## Usual mistakes
 

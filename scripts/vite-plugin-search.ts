@@ -60,7 +60,7 @@ export function searchEntries(): SearchEntry[] {
         url: practiceUrl(p.meta.id),
         kind: "Practice",
         text: `${p.meta.level} · ${p.meta.topics.join(", ")}`,
-        words: p.meta.topics.join(" "),
+        words: `${p.meta.topics.join(" ")} ${p.meta.id.replaceAll("-", " ")}`,
       }),
     ),
     page("The course", HOME_URL, "All parts, from the first command to complete tools", "start beginner lessons tutorial · learn bash · learn linux · learn shell scripting · training"),

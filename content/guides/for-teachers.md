@@ -3,7 +3,7 @@ title: "Teach Bash and Linux with this site"
 description: "For teachers, trainers and people who help a colleague: what a class needs, a plan for one lesson, a day or a term, and how to see what people can do."
 category: Start here
 keywords: [teach bash, teach linux, linux lesson plan, bash workshop, linux classroom, bash exercises for students, bash training, linux course for schools, computer lab without installation, homework]
-related: [guides/learning-plan, guides/first-ten-commands, guides/open-a-terminal, guides/bash-or-python, guides/glossary]
+related: [guides/learning-plan, guides/first-ten-commands, guides/open-a-terminal, guides/bash-or-python, guides/glossary, guides/classic-exercises]
 exercises: [look-around, back-on-track, top-visitor]
 setup: |
   cat > orders.txt <<'EOF'
@@ -115,8 +115,12 @@ There's no overview for teachers, because we don't know who your students are. T
 - **The certificate** after each level is meant to encourage people. It isn't a proof: the solutions are easy to find,
   the source code of this site is public.
 
-Should people use an AI? If you allow it, ask for the explanation instead of the script: they have to say why
-each line is there. [Explain a command](/explain/) helps them to check.
+Should people use an AI? If you allow it, ask for the explanation instead of the script: they have to say why each
+line is there. [Explain a command](/explain/) and [Commands from an AI](/guides/commands-from-an-ai/) help them to
+check.
+
+Exercises that every course has, such as factorial and prime numbers, have [solutions here](/guides/classic-exercises/).
+For homework, take the ones with a test.
 
 ## What people stumble over
 

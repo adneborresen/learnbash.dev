@@ -2,7 +2,7 @@
 title: jobs
 description: Lists what this shell runs in the background or has paused. fg and bg make it go on.
 category: Shell built-ins
-keywords: [fg, bg, Ctrl+Z, background, suspended program, stopped job, resume, disown, foreground]
+keywords: [fg, bg, Ctrl+Z, background, suspended program, stopped job, resume, disown, foreground, job control]
 usage: jobs [OPTION]... [%NUM]
 options:
   - flags: ["-l"]

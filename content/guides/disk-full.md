@@ -2,7 +2,7 @@
 title: "The disk is full: what to do"
 description: "No space left on device: find what takes the space, free some safely, and make sure it doesn't happen again. A checklist in the right order."
 category: Work on servers
-keywords: [no space left on device, disk full, free up space, large files, du df, deleted file still using space, inodes full, clean up server, docker prune]
+keywords: [no space left on device, disk full, free up space, large files, du df, deleted file still using space, inodes full, clean up server, docker prune, remove old kernels]
 related: [commands/df, commands/du, errors/no-space-left-on-device, commands/find, commands/lsof]
 exercises: [disk-full, how-full-is-it, what-takes-the-space, big-and-old, deleted-but-full, disk-is-full]
 setup: |

@@ -3,7 +3,7 @@ title: How do I show the progress of a script?
 description: Show how far a script is with a counter that changes in place, a progress bar, or a sign of life while one long command runs.
 category: Inside a script
 keywords: [progress bar, percentage, spinner, counter, overwrite line, carriage return, how far is it, loading animation, pv]
-related: [commands/pv, commands/printf, howto/measure-the-time, howto/print-in-colour, commands/watch, howto/tell-me-when-it-is-done]
+related: [commands/pv, commands/printf, howto/measure-the-time, howto/print-in-colour, commands/watch, howto/tell-me-when-it-is-done, howto/menu-with-windows]
 exercises: []
 setup: |
   mkdir -p photos

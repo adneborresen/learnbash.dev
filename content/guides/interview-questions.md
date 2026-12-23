@@ -3,7 +3,7 @@ title: 30 Bash and Linux interview questions
 description: Thirty questions that really come up in interviews for work with Linux, with short and correct answers you can try out.
 category: Work on servers
 keywords: [linux interview questions, bash interview questions, devops interview, sysadmin interview, shell scripting questions and answers, job interview]
-related: [guides/pitfalls, guides/permissions, guides/processes-and-signals, guides/server-is-slow, guides/cheat-sheet]
+related: [guides/pitfalls, guides/permissions, guides/processes-and-signals, guides/server-is-slow, guides/cheat-sheet, guides/classic-exercises]
 exercises: [incident-handover, shared-project, runaway-service, go-live]
 setup: |
   printf 'pear\nfig\npear\napple\npear\nfig\n' > fruit.txt

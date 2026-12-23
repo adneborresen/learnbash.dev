@@ -3,7 +3,7 @@ title: Scripts that nobody can turn against you
 description: "The security holes of Bash scripts, each with a harmless demonstration and the fix: injected commands, odd file names, PATH, /tmp, secrets, sudo."
 category: Write better scripts
 keywords: [bash security, shell injection, command injection, secure shell script, sanitize input, validate input, sudoers script, symlink attack, untrusted input, eval dangerous, path traversal]
-related: [guides/permissions, commands/eval, guides/quoting, howto/keep-passwords-out-of-scripts, commands/mktemp, commands/sudo]
+related: [guides/permissions, commands/eval, guides/quoting, howto/keep-passwords-out-of-scripts, commands/mktemp, commands/sudo, guides/commands-from-an-ai]
 exercises: [names-that-bite, a-private-scratch-file, the-default-permissions, borrowed-powers]
 setup: |
   printf '%s\n' 'Ines,Bergen' 'Mei,Oslo' 'Karim,Turku' > customers.csv
