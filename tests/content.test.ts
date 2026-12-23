@@ -8,6 +8,8 @@ import { afterAll, expect, test } from "vitest";
 import { challengeShard, CHALLENGES_DIR, findTodoReviews, loadAllExercises, loadChallenges } from "../scripts/lib/challenges.ts";
 import { docExamples, loadDocs } from "../scripts/lib/docs.ts";
 import { commandData } from "../scripts/vite-plugin-docs.ts";
+import { searchEntries } from "../scripts/vite-plugin-search.ts";
+import { searchPages } from "../src/site/search-rank.ts";
 import { explainCommand, type ExplainedPart } from "../src/site/explain.ts";
 
 // Built at runtime so this file doesn't show up in the real scan.
@@ -116,4 +118,16 @@ test("the command explainer knows what the site teaches", () => {
   for (const line of lines) read(explainCommand(line, data));
   // Not zero: some examples are wrong on purpose.
   expect(unknown.length / explained, unknown.join("\n")).toBeLessThan(0.01);
+});
+
+test("the search answers what people ask", () => {
+  const entries = searchEntries();
+  const first: Record<string, string> = {
+    "how to exit vim": "/commands/vi/", "delete a folder": "/commands/rm/", "rename a file": "/commands/mv/", "copy folder": "/commands/cp/",
+    "permission denied": "/errors/permission-denied/", "check if file exists": "/syntax/file-tests/", "bash for loop": "/syntax/for-loop/",
+    "read file line by line": "/syntax/read-lines/", "find large files": "/commands/find/", "disk full": "/guides/disk-full/", "command not found": "/errors/command-not-found/",
+    "2>&1": "/syntax/redirect-errors/", "$?": "/syntax/exit-status/", "&&": "/syntax/and-or/", "|": "/syntax/pipe/", "extract tar.gz": "/commands/tar/", "count lines": "/commands/wc/",
+    "cron every 5 minutes": "/guides/cron/", "run script": "/syntax/shebang/", "find exec": "/commands/find/", "learn linux": "/", "cheat sheet": "/guides/cheat-sheet/", "copy file to server": "/commands/scp/",
+  };
+  for (const [query, url] of Object.entries(first)) expect(searchPages(entries, query)[0]?.url, query).toBe(url);
 });

@@ -24,7 +24,8 @@ export function searchEntries(): SearchEntry[] {
         url: d.url,
         kind: KIND[d.kind],
         text: plain(d.meta.description),
-        words: [d.slug, ...d.meta.keywords].join(" "),
+        // Separated, so that a phrase can't be found across two keywords.
+        words: [d.slug, ...d.meta.keywords, ...(d.meta.options ?? []).flatMap((o) => o.flags)].join(" · "),
       }),
     ),
     ...challenges.map((c): SearchEntry => {
@@ -46,13 +47,13 @@ export function searchEntries(): SearchEntry[] {
         words: p.meta.topics.join(" "),
       }),
     ),
-    page("The course", HOME_URL, "All parts, from the first command to complete tools", "start beginner lessons tutorial"),
+    page("The course", HOME_URL, "All parts, from the first command to complete tools", "start beginner lessons tutorial · learn bash · learn linux · learn shell scripting · training"),
     page("Where should I start?", START_URL, "Up to 16 questions that find the right part of the course for you", "level test placement assessment beginner advanced skills"),
     page("Practice", PRACTICE_URL, "Drills, scripts to write and broken machines to fix", "exercises"),
-    page("Playground", PLAYGROUND_URL, "An empty Linux machine with an editor, to try anything", "terminal sandbox editor online shell share script"),
+    page("Playground", PLAYGROUND_URL, "An empty Linux machine with an editor, to try anything", "terminal sandbox editor share script · online bash · online shell · online terminal · online linux · bash compiler · try bash"),
     page("Reference", REFERENCE_URL, "Commands, Bash syntax and error messages with examples you can run", "cheat sheet commands list"),
     page("Guides", GUIDES_URL, "How the shell works, explained step by step", "articles tutorials"),
-    page("Explain a command", EXPLAIN_URL, "Paste a command line and see what each part does", "explainshell"),
+    page("Explain a command", EXPLAIN_URL, "Paste a command line and see what each part does", "explainshell · what does this command do · is this command safe"),
     page("Quiz", QUIZ_URL, "What does Bash print? Short questions that come back until they stick", "test questions"),
     page("Your progress", PROGRESS_URL, "What you've solved; move it to another browser; certificates", "export import backup certificate"),
   ];

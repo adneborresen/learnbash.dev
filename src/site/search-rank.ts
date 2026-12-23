@@ -23,8 +23,11 @@ const isWordChar = (ch: string | undefined) => ch !== undefined && /[a-z0-9]/.te
 function fit(text: string, word: string): number {
   let best = 0;
   for (let i = text.indexOf(word); i >= 0; i = text.indexOf(word, i + 1)) {
-    const starts = !isWordChar(word[0]) || !isWordChar(text[i - 1]);
-    const ends = !isWordChar(word[word.length - 1]) || !isWordChar(text[i + word.length]);
+    // A sign isn't part of a longer one either: | is not in ||.
+    const first = word[0];
+    const last = word[word.length - 1];
+    const starts = isWordChar(first) ? !isWordChar(text[i - 1]) : text[i - 1] !== first;
+    const ends = isWordChar(last) ? !isWordChar(text[i + word.length]) : text[i + word.length] !== last;
     best = Math.max(best, starts && ends ? (i === 0 ? 1 : 0.9) : starts ? 0.6 : word.length > 2 ? 0.25 : 0);
   }
   return best;
@@ -39,6 +42,7 @@ export function searchPages(entries: SearchEntry[], query: string, limit = 12): 
   const words = meaningful.length > 0 ? meaningful : all;
   if (words.length === 0) return [];
   const phrase = all.join(" ");
+  const core = words.join(" ");
   const found: Array<{ entry: SearchEntry; score: number }> = [];
   for (const entry of entries) {
     const title = entry.title.toLowerCase();
@@ -54,8 +58,9 @@ export function searchPages(entries: SearchEntry[], query: string, limit = 12): 
     // Every word must be found; in a longer question one may be missing.
     if (missing > (words.length > 2 ? 1 : 0)) continue;
     score /= words.length;
-    if (title === phrase || title === words.join(" ")) score += 60;
-    else if (all.length > 1 && (title.includes(phrase) || extra.includes(phrase))) score += 30;
+    if (title === phrase || title === core) score += 60;
+    // "delete a folder" also finds the keyword "delete folder".
+    else if (all.length > 1 && [phrase, core].some((p) => p.includes(" ") && (title.includes(p) || extra.includes(p)))) score += 30;
     found.push({ entry, score: score + KIND_BONUS[entry.kind] - missing * 10 });
   }
   found.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, "en"));
