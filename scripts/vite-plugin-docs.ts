@@ -1,0 +1,145 @@
+// Vite plugin: the documents in content/ (command and syntax pages, error
+// messages, guides). Each becomes a static page at /<kind>/<slug>/ made from
+// doc.html; the index pages list them. Works the same in the dev server.
+import fs from "node:fs";
+import path from "node:path";
+import type { Connect, Plugin } from "vite";
+import { docFromPath, GUIDES_URL, REFERENCE_URL, challengeUrl, practiceUrl, type DocKind } from "../src/site/routes.ts";
+import { escapeHtml, highlightBash } from "../src/site/highlight.ts";
+import { loadAllExercises } from "./lib/challenges.ts";
+import { CATEGORIES, CONTENT_DIR, docBodyHtml, docHeadings, loadDocs, type LoadedDoc } from "./lib/docs.ts";
+import { withLayout } from "./lib/layout.ts";
+import { fillIn } from "./vite-plugin-challenges.ts";
+import { withHeadTags } from "./vite-plugin-seo.ts";
+
+const PAGE = "doc.html";
+const KIND_NAME: Record<DocKind, string> = { commands: "Command", syntax: "Bash syntax", errors: "Error message", guides: "Guide" };
+
+const code = (s: string) => `<code>${escapeHtml(s)}</code>`;
+/** `backticks` in a title or description become code. */
+const inline = (s: string) => escapeHtml(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const plain = (s: string) => s.replace(/`/g, "");
+
+function optionsTable(doc: LoadedDoc): string {
+  if (doc.meta.options.length === 0) return "";
+  const rows = doc.meta.options
+    .map((o) => `<tr><td>${o.flags.map((f) => code(o.arg && f === o.flags[o.flags.length - 1] ? `${f}${f.startsWith("--") ? "=" : " "}${o.arg}` : f)).join(", ")}</td><td>${inline(o.text)}</td></tr>`)
+    .join("\n");
+  return `<h2 id="options">Options worth knowing</h2>\n<div class="table-wrap"><table class="options"><thead><tr><th>Option</th><th>What it does</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>\n`;
+}
+
+interface Site {
+  docs: LoadedDoc[];
+  exercises: Map<string, { title: string; url: string }>;
+}
+
+function loadSite(): { site: Site; errors: string[] } {
+  const { challenges, practice } = loadAllExercises();
+  const exercises = new Map([
+    ...challenges.map((c): [string, { title: string; url: string }] => [c.meta.id, { title: c.meta.title, url: challengeUrl(c.meta.id) }]),
+    ...practice.map((p): [string, { title: string; url: string }] => [p.meta.id, { title: p.meta.title, url: practiceUrl(p.meta.id) }]),
+  ]);
+  const { docs, errors } = loadDocs(CONTENT_DIR, new Set(exercises.keys()));
+  return { site: { docs, exercises }, errors };
+}
+
+/** Fills doc.html with one document. */
+export function docPage(template: string, doc: LoadedDoc, site: Site): string {
+  const { meta } = doc;
+  const body = (meta.usage ? `<pre tabindex="0" class="usage"><code>${highlightBash(meta.usage)}</code></pre>\n` : "") + docBodyHtml(doc);
+  // The options come after the page's introduction and examples.
+  const content = body + optionsTable(doc);
+  const related = meta.related.map((r) => site.docs.find((d) => `${d.kind}/${d.slug}` === r)!).filter(Boolean);
+  const exercises = meta.exercises.map((id) => site.exercises.get(id)!).filter(Boolean);
+  const links = (title: string, items: string[]) => (items.length ? `<section class="more"><h2>${title}</h2><ul>${items.join("")}</ul></section>` : "");
+  const more =
+    links("Practise it", exercises.map((e) => `<li><a href="${e.url}">${escapeHtml(e.title)}</a></li>`)) +
+    links("Related", related.map((d) => `<li><a href="${d.url}">${inline(d.meta.title)}</a> <span class="muted">${inline(d.meta.description)}</span></li>`));
+  const headings = docHeadings(content);
+  const toc =
+    headings.length > 2
+      ? `<nav class="toc" aria-label="On this page"><p>On this page</p><ul>${headings.map((h) => `<li><a href="#${h.id}">${h.text}</a></li>`).join("")}</ul></nav>`
+      : "";
+  const [hubName, hubUrl] = doc.kind === "guides" ? ["Guides", GUIDES_URL] : ["Reference", REFERENCE_URL];
+  const title = doc.kind === "commands" ? `${meta.title} command: examples and options` : plain(meta.title);
+  return withHeadTags(
+    fillIn(PAGE, withLayout(template, doc.url), [
+      [/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)} · learnbash.dev</title>`],
+      [/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeHtml(plain(meta.description))}">`],
+      ["<!--crumbs-->", `<a href="${hubUrl}">${hubName}</a> <span aria-hidden="true">›</span> ${KIND_NAME[doc.kind]}`],
+      ["<!--title-->", inline(meta.title)],
+      ["<!--lead-->", inline(meta.description)],
+      ["<!--body-->", content],
+      ["<!--more-->", more],
+      ["<!--toc-->", toc],
+      ["<!--setup-->", escapeHtml(meta.setup ?? "")],
+    ]),
+    doc.url,
+    [{ name: hubName, url: hubUrl }, { name: plain(meta.title), url: doc.url }],
+  );
+}
+
+/** The lists on /reference/ and /guides/. */
+function docList(site: Site, kind: DocKind): string {
+  return CATEGORIES[kind]
+    .map((category) => {
+      const docs = site.docs.filter((d) => d.kind === kind && d.meta.category === category);
+      if (docs.length === 0) return "";
+      const items = docs.map((d) => `<li><a href="${d.url}"><span class="name">${inline(d.meta.title)}</span> <span class="what">${inline(d.meta.description)}</span></a></li>`);
+      return `<h3>${category}</h3>\n<ul class="doc-list ${kind}">\n${items.join("\n")}\n</ul>\n`;
+    })
+    .join("");
+}
+
+const rewriteUrls: Connect.NextHandleFunction = (req, _res, next) => {
+  if (docFromPath((req.url ?? "").split("?")[0])) req.url = `/${PAGE}`;
+  next();
+};
+
+export function docsPlugin(): Plugin {
+  let outDir = "dist";
+  return {
+    name: "learnbash-docs",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    configureServer(server) {
+      server.middlewares.use(rewriteUrls);
+      if (fs.existsSync(CONTENT_DIR)) server.watcher.add(CONTENT_DIR);
+      server.watcher.on("all", (_event, file) => {
+        if (file.startsWith(CONTENT_DIR)) server.ws.send({ type: "full-reload" });
+      });
+    },
+    buildStart() {
+      const { errors } = loadSite();
+      if (errors.length > 0) this.error(`Invalid documents:\n  - ${errors.join("\n  - ")}`);
+    },
+    transformIndexHtml: {
+      order: "pre",
+      handler(html, ctx) {
+        // Only the dev server serves a document here; the build writes them below.
+        const wanted = ctx.originalUrl ? docFromPath(ctx.originalUrl.split("?")[0]) : undefined;
+        if (ctx.path === `/${PAGE}` && wanted) {
+          const { site } = loadSite();
+          const doc = site.docs.find((d) => d.kind === wanted.kind && d.slug === wanted.slug);
+          return doc ? docPage(html, doc, site) : html;
+        }
+        if (!html.includes("<!--list:")) return html;
+        const { site } = loadSite();
+        return html.replace(/<!--list:(\w+)-->/g, (_, kind: string) => docList(site, kind as DocKind));
+      },
+    },
+    writeBundle() {
+      const template = path.join(outDir, PAGE);
+      if (!fs.existsSync(template)) return;
+      const html = fs.readFileSync(template, "utf8");
+      const { site } = loadSite();
+      for (const doc of site.docs) {
+        const file = path.join(outDir, doc.url, "index.html");
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, docPage(html, doc, site));
+      }
+      fs.rmSync(template);
+    },
+  };
+}

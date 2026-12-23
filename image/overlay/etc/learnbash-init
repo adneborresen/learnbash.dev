@@ -7,3 +7,5 @@ mount -t devpts devpts /dev/pts
 mount -t tmpfs -o mode=1777 tmpfs /tmp
 mount -t tmpfs -o mode=755 tmpfs /run
 hostname -F /etc/hostname
+# The machine's own network interface: servers on localhost can be reached.
+/bin/busybox ip link set lo up

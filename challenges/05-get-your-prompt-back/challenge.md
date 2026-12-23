@@ -5,6 +5,7 @@ module: find-your-way
 concept: "Cancelling a waiting command"
 introduces: ["Ctrl+C"]
 reuses: ["cat"]
+show_solution: false
 check: answer
 answer_label: "Recovery code"
 expected_answer: "6318"

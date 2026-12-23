@@ -128,9 +128,9 @@ export function stripAnsi(text: string): string {
 
 let sentinel = 0;
 /**
- * Types a command line into the learner's shell, waits until it has finished
- * and returns what the terminal printed (without colour codes) plus the
- * command's exit code.
+ * Types a command (one line, or several for a here-document or a loop) into
+ * the learner's shell, waits until it has finished and returns what the
+ * terminal printed (without colour codes) plus the command's exit code.
  * (A command that reads from the keyboard would swallow the marker line.)
  */
 export async function typeCommand(
@@ -143,10 +143,26 @@ export async function typeCommand(
   // never matches the pattern we wait for.
   const pattern = new RegExp("__LB_DONE_" + id + "__:(\\d+)\\r\\n");
   const done = node.terminal.waitFor(pattern, timeoutMs);
+  const marker = "__lb_rc=$?; __lb_m=__LB_DONE_" + id + '; echo "${__lb_m}__:${__lb_rc}"\n';
   node.session.sendInput(line + "\n");
-  node.session.sendInput(
-    "__lb_rc=$?; __lb_m=__LB_DONE_" + id + '; echo "${__lb_m}__:${__lb_rc}"\n',
-  );
-  const output = stripAnsi(await done);
-  return { output, exitCode: Number(pattern.exec(output)![1]) };
+  node.session.sendInput(marker);
+  // sudo and ssh throw away what was typed before they started, marker
+  // included. When the prompt is back and nothing has happened for a while,
+  // type it again (a second marker is harmless: its id is never waited for).
+  let seen = node.terminal.text.length;
+  let quiet = 0;
+  const retry = setInterval(() => {
+    const length = node.terminal.text.length;
+    quiet = length === seen ? quiet + 1 : 0;
+    seen = length;
+    if (quiet < 4 || !stripAnsi(node.terminal.text.slice(-120)).endsWith("$ ")) return;
+    quiet = 0;
+    node.session.sendInput(marker);
+  }, 250);
+  try {
+    const output = stripAnsi(await done);
+    return { output, exitCode: Number(pattern.exec(output)![1]) };
+  } finally {
+    clearInterval(retry);
+  }
 }

@@ -1,0 +1,3 @@
+# There is no password to ask for on this machine. Who may use sudo is decided
+# per challenge: allow_sudo in /usr/local/lib/learnbash/setup-lib.sh.
+Defaults !authenticate, lecture=never

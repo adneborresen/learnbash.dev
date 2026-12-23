@@ -1,12 +1,16 @@
 # shellcheck shell=bash
+# shellcheck disable=SC2088 # messages show paths as "~/..." on purpose
 # Helpers for challenge checkers (check.sh). Source with:
 #   . /usr/local/lib/learnbash/check-lib.sh
 # A checker passes by exiting 0. The first line it prints is shown to the
 # learner, so make it a friendly, specific message.
 export LEARNER_HOME=/home/learner
+export EXPECTED=/run/learnbash/expected
 
 pass() { echo "${1:-Correct!}"; exit 0; }
 fail() { echo "$1"; exit 1; }
+
+# ---------------------------------------------------------------- terminal
 
 # Current directory of the learner's interactive shell on ttyS0.
 learner_cwd() {
@@ -14,6 +18,17 @@ learner_cwd() {
   pid=$(pgrep -t ttyS0 -x bash -o) || return 1
   readlink "/proc/$pid/cwd"
 }
+
+# Prints the command that is running in the learner's terminal; fails when
+# the shell itself is waiting at its prompt.
+running_command() {
+  local shell group
+  shell=$(pgrep -t ttyS0 -x bash -o) || return 1
+  group=$(ps -o tpgid= -p "$shell") || return 1
+  ps -o comm= -p "${group//[[:space:]]/}" | grep -vx bash
+}
+
+# ------------------------------------------------------------- answer box
 
 # The learner's answer (from the answer box) without surrounding whitespace.
 answer_trimmed() {
@@ -30,4 +45,113 @@ check_answer() {
   [ -n "$given" ] || fail "Type your answer into the answer box first."
   [ "$given" = "$1" ] && pass "${3:-Correct!}"
   fail "${2:-Not quite. Have another look.}"
+}
+
+# number_answer: prints the answer as a plain whole number (+007 -> 7).
+# Fails the check when it isn't one. Use:  given=$(number_answer) || fail "$given"
+number_answer() {
+  local given
+  given=$(answer_trimmed)
+  [ -n "$given" ] || fail "Type the number into the answer box first."
+  [[ $given =~ ^\+?[0-9]+$ ]] || fail "Enter just the number, without other text."
+  given=${given#+}
+  given=${given#"${given%%[!0]*}"}
+  printf '%s' "${given:-0}"
+}
+
+# ------------------------------------------------------------------ files
+
+# same_text FILE EXPECTED_FILE: same bytes; a missing final newline is fine,
+# extra blank lines are not.
+same_text() {
+  [ -f "$1" ] || return 1
+  cmp -s "$1" "$2" || { cat "$1"; printf '\n'; } | cmp -s - "$2"
+}
+
+# unchanged FILE...: each file (relative to the home folder) is still a
+# regular file with the contents saved by `keep` in setup.sh.
+unchanged() {
+  local file
+  for file in "$@"; do
+    [ -f "$LEARNER_HOME/$file" ] && [ ! -L "$LEARNER_HOME/$file" ] &&
+      cmp -s "$LEARNER_HOME/$file" "$EXPECTED/$file" || return 1
+  done
+}
+
+# --------------------------------------------------- the learner's scripts
+
+# as_learner COMMAND [ARG...]: runs a command as the learner, in the
+# learner's home folder, without a terminal.
+as_learner() {
+  su -s /bin/bash learner -c 'cd && exec "$@"' -- bash "$@"
+}
+
+# in_new_terminal CODE: runs Bash code in a new interactive login shell of the
+# learner, as if they opened another terminal: ~/.bashrc is read, aliases work.
+# (Bash reads the code line by line, so an alias works from the next line on.)
+in_new_terminal() {
+  setsid -w timeout -k 1 4 su -s /bin/bash learner -c 'cd && exec bash -li' <<<"PS1= PS2=
+$1
+exit" 2>/dev/null
+}
+
+# need_script FILE [executable]: FILE (relative to the home folder) exists,
+# Bash can read it, and (if asked) it has execute permission and a #! line.
+need_script() {
+  local path=$LEARNER_HOME/$1 problem
+  [ -e "$path" ] || fail "There is no ~/$1 yet."
+  [ -f "$path" ] || fail "~/$1 should be a file."
+  [ -s "$path" ] || fail "~/$1 is still empty."
+  if grep -q $'\r' "$path"; then
+    fail "~/$1 has Windows line endings, which confuse Bash. Remove them with: sed -i 's/\\r\$//' ~/$1"
+  fi
+  problem=$(bash -n "$path" 2>&1) || {
+    problem=${problem%%$'\n'*}
+    fail "Bash can't read ~/$1: ${problem#"$path: "}"
+  }
+  [ "${2-}" = executable ] || return 0
+  [ "$(head -c 2 "$path")" = '#!' ] || fail "The first line of ~/$1 should say which program runs it: #!/bin/bash"
+  as_learner test -x "$path" || fail "~/$1 isn't executable yet: ./$1 would say \"Permission denied\"."
+}
+
+# run_script [--again] FILE [ARG...]: runs the learner's script FILE (relative to
+# the home folder) the way `./FILE ARG...` would, but in a throwaway copy of
+# the home folder, so a check never changes the learner's files. The script
+# sees that copy as /home/learner. Afterwards:
+#   $out, $err    what it printed to standard output and standard error
+#   $status       its exit code
+#   $sandbox      the copy of the home folder, to look at files it made
+# --again reuses the previous copy instead of starting from a fresh one.
+# Variables that change how it runs:
+#   stdin=TEXT    text the script can read (default: nothing)
+#   prepare=CODE  Bash code run in the copy before the script (as the learner)
+#   folder=DIR    folder to start in, relative to home (default: home)
+#   seconds=N     time limit (default 4; the whole check has 10)
+run_script() {
+  local again=""
+  [ "$1" = --again ] && { again=1; shift; }
+  local file=$1
+  shift
+  if [ -z "$again" ] || [ -z "${sandbox-}" ]; then
+    [ -z "${sandbox-}" ] || rm -rf "$sandbox"
+    sandbox=$(mktemp -d /run/learnbash/home.XXXXXX)
+    cp -a "$LEARNER_HOME/." "$sandbox"
+    chown learner:learner "$sandbox"
+    chmod 755 "$sandbox"
+  fi
+  # shellcheck disable=SC2016 # expanded by the inner shells
+  printf '%s' "${stdin-}" | timeout -k 1 "${seconds:-4}" /bin/busybox unshare -m /bin/sh -c '
+    mount --bind "$1" /home/learner && shift && exec su -s /bin/bash learner -c '\''
+      code=$1 dir=$2 file=$3; shift 3
+      cd "/home/learner/$dir" || exit 125
+      [ -z "$code" ] || eval "$code"
+      if [ -x "/home/learner/$file" ]; then exec "/home/learner/$file" "$@"; else exec bash "/home/learner/$file" "$@"; fi
+    '\'' -- bash "$@"' sh "$sandbox" "${prepare-}" "${folder-}" "$file" "$@" \
+    > /run/learnbash/run.out 2> /run/learnbash/run.err
+  status=$?
+  # shellcheck disable=SC2034 # used by the checkers
+  out=$(cat /run/learnbash/run.out) err=$(cat /run/learnbash/run.err)
+  if [ "$status" = 124 ] || [ "$status" = 137 ]; then
+    fail "~/$file was still running after ${seconds:-4} seconds. Does a loop never end, or does it wait for input?"
+  fi
 }

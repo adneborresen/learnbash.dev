@@ -5,6 +5,7 @@ module: find-your-way
 concept: Reading long files
 introduces: [less]
 reuses: [cat, ls]
+show_solution: false
 check: answer
 answer_label: Current Wi-Fi password
 expected_answer: maple-otter-42
@@ -59,8 +60,7 @@ Searching is case-sensitive by default: `/wi-fi` would not find `Wi-Fi`. Start l
 with `less -i handbook.txt` to ignore case when you search in lowercase.
 
 Many other programs use the same keys. For example, `man ls` shows the manual page
-for `ls` in the same kind of viewer. (`man` isn't installed on this practice machine,
-to keep it small.)
+for `ls` in the same kind of viewer: search it with <kbd>/</kbd>, leave it with <kbd>q</kbd>.
 
 The lesson of the old network: the first match isn't always the right one. Read
 the text around what you find.

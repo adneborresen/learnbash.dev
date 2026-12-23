@@ -1,19 +1,23 @@
-// Every challenge is proven against the real VM before it can be published:
+// Every exercise (the course in challenges/ and the ones in practice/) is
+// proven against the real VM before it can be published:
 //   1. the untouched starting state does NOT pass the checker,
 //   2. the reference solution, typed into the learner's shell, passes,
 //   3. alternative solutions in accepted/ pass and attempts in wrong/ fail,
 //   4. setup is deterministic (same files every time).
 // Run one challenge:  npx vitest run tests/challenges.test.ts -t 01-look-around
+// Run a whole part:   npx vitest run tests/challenges.test.ts -t "^6\\d\\d-"
+// Practice exercises: npx vitest run tests/challenges.test.ts -t practice/count-words
 //
 // One emulated machine needs over 20 minutes for all of them, so CI runs this
 // file in several jobs at once (.github/workflows/ci.yml), each with its own
 // slice: CHALLENGE_SHARD=2/4 tests the 2nd of 4 slices. Without the variable,
 // as in `npm test`, every challenge is tested.
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { challengeShard, loadChallenges, type LoadedChallenge } from "../scripts/lib/challenges.ts";
+import { challengeShard, loadAllExercises, type LoadedChallenge, type LoadedPractice } from "../scripts/lib/challenges.ts";
 import { createSession, startChallenge, typeCommand, type NodeSession } from "../scripts/lib/node-vm.ts";
 
-const { challenges, errors } = loadChallenges();
+const { challenges, practice, errors } = loadAllExercises();
+const exercises: Array<LoadedChallenge | LoadedPractice> = [...challenges, ...practice];
 
 let node: NodeSession;
 beforeAll(async () => {
@@ -27,7 +31,7 @@ test("all challenges are valid", () => {
   expect(errors).toEqual([]);
 });
 
-async function start(c: LoadedChallenge) {
+async function start(c: LoadedChallenge | LoadedPractice) {
   await startChallenge(node, { setup: c.setup });
 }
 
@@ -41,7 +45,7 @@ async function typeAll(commands: string[]): Promise<string> {
 const FINGERPRINT = `cd /home/learner && find . -printf '%y %m %u %p\\n' | LC_ALL=C sort | sha256sum
 find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum`;
 
-for (const c of challengeShard(challenges, process.env.CHALLENGE_SHARD)) {
+for (const c of challengeShard(exercises, process.env.CHALLENGE_SHARD)) {
   describe(c.folder, () => {
     test("the starting state does not pass", async () => {
       await start(c);

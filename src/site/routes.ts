@@ -1,10 +1,17 @@
-// URLs of the site's pages. Shared by the pages, the Vite plugin (which
-// writes one HTML file per challenge) and the tests.
+// URLs of the site's pages. Shared by the pages, the Vite plugins (which
+// write one HTML file per exercise and document) and the tests.
 
 /** The one public address (the site is also reachable at learnbash.pages.dev). */
 export const SITE_ORIGIN = "https://learnbash.dev";
 
 export const HOME_URL = "/";
+export const PRACTICE_URL = "/practice/";
+export const PLAYGROUND_URL = "/playground/";
+export const REFERENCE_URL = "/reference/";
+export const GUIDES_URL = "/guides/";
+export const EXPLAIN_URL = "/explain/";
+export const QUIZ_URL = "/quiz/";
+export const PROGRESS_URL = "/progress/";
 export const LICENSES_URL = "/licenses/";
 export const PRIVACY_URL = "/privacy/";
 
@@ -12,7 +19,35 @@ export function challengeUrl(id: string): string {
   return `/challenges/${id}/`;
 }
 
+export function practiceUrl(id: string): string {
+  return `/practice/${id}/`;
+}
+
+const SLUG = "[a-z0-9]+(?:-[a-z0-9]+)*";
+const CHALLENGE = new RegExp(`^/challenges/(${SLUG})/?$`);
+const PRACTICE = new RegExp(`^/practice/(${SLUG})/?$`);
+
 /** The challenge id in a challenge page's path, e.g. "/challenges/look-around/". */
 export function challengeIdFromPath(pathname: string): string | undefined {
-  return /^\/challenges\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/.exec(pathname)?.[1];
+  return CHALLENGE.exec(pathname)?.[1];
+}
+
+/** The exercise id in a practice page's path, e.g. "/practice/count-words/". */
+export function practiceIdFromPath(pathname: string): string | undefined {
+  return PRACTICE.exec(pathname)?.[1];
+}
+
+/** The kinds of documents: folders in content/ and the first part of their URL. */
+export const DOC_KINDS = ["commands", "syntax", "errors", "guides"] as const;
+export type DocKind = (typeof DOC_KINDS)[number];
+
+export function docUrl(kind: DocKind, slug: string): string {
+  return `/${kind}/${slug}/`;
+}
+
+const DOC = new RegExp(`^/(${DOC_KINDS.join("|")})/(${SLUG})/?$`);
+
+export function docFromPath(pathname: string): { kind: DocKind; slug: string } | undefined {
+  const m = DOC.exec(pathname);
+  return m ? { kind: m[1] as DocKind, slug: m[2] } : undefined;
 }

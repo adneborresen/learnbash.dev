@@ -7,26 +7,56 @@
 //   results can show "learnbash.dev" as the site name.
 // - The build writes sitemap.xml with every page and robots.txt pointing to it.
 import type { Plugin } from "vite";
-import { challengeUrl, HOME_URL, LICENSES_URL, PRIVACY_URL, SITE_ORIGIN } from "../src/site/routes.ts";
-import { loadChallenges } from "./lib/challenges.ts";
+import {
+  challengeUrl,
+  EXPLAIN_URL,
+  GUIDES_URL,
+  HOME_URL,
+  LICENSES_URL,
+  PLAYGROUND_URL,
+  PRACTICE_URL,
+  practiceUrl,
+  PRIVACY_URL,
+  QUIZ_URL,
+  REFERENCE_URL,
+  SITE_ORIGIN,
+} from "../src/site/routes.ts";
+import { loadAllExercises } from "./lib/challenges.ts";
+import { loadDocs } from "./lib/docs.ts";
 
 export const SITE_NAME = "learnbash.dev";
 
 /** Made by scripts/make-icons.ts. */
 export const OG_IMAGE = { path: "/og-image.png", width: 1200, height: 630 };
 
-/** Built page (path in the project) → its public URL. challenge.html and 404.html aren't listed. */
-const PAGES: Record<string, string> = {
-  "/index.html": HOME_URL,
-  "/licenses/index.html": LICENSES_URL,
-  "/privacy/index.html": PRIVACY_URL,
-};
+/** Public pages with their own HTML file. Not listed: the templates, 404.html and /progress/ (personal). */
+const PAGE_URLS = [
+  HOME_URL,
+  PRACTICE_URL,
+  REFERENCE_URL,
+  GUIDES_URL,
+  QUIZ_URL,
+  EXPLAIN_URL,
+  PLAYGROUND_URL,
+  LICENSES_URL,
+  PRIVACY_URL,
+];
+
+/** A page above another one, for the path search results show. */
+export interface Crumb {
+  name: string;
+  url: string;
+}
+
+/** `<` is escaped so no text can end the script early. */
+const jsonLd = (data: Record<string, unknown>): string =>
+  `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...data }).replace(/</g, "\\u003c")}</script>`;
 
 /**
  * Adds the canonical link and preview tags to a page, using its own <title>
  * and meta description (already HTML-escaped, so they are reused as they are).
  */
-export function withHeadTags(html: string, url: string): string {
+export function withHeadTags(html: string, url: string, crumbs: Crumb[] = []): string {
   const title = /<title>([^<]*)<\/title>/.exec(html)?.[1];
   const description = /<meta name="description" content="([^"]*)">/.exec(html)?.[1];
   if (!title || !description) throw new Error(`${url}: a page needs a <title> and a meta description`);
@@ -44,8 +74,21 @@ export function withHeadTags(html: string, url: string): string {
     `<meta name="twitter:card" content="summary_large_image">`,
   ];
   if (url === HOME_URL) {
-    const site = { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: `${SITE_ORIGIN}${HOME_URL}` };
-    tags.push(`<script type="application/ld+json">${JSON.stringify(site)}</script>`);
+    tags.push(jsonLd({ "@type": "WebSite", name: SITE_NAME, url: `${SITE_ORIGIN}${HOME_URL}` }));
+    tags.push(
+      jsonLd({
+        "@type": "Course",
+        name: "Learn Bash and Linux",
+        description,
+        provider: { "@type": "Organization", name: SITE_NAME, sameAs: `${SITE_ORIGIN}${HOME_URL}` },
+        isAccessibleForFree: true,
+        inLanguage: "en",
+      }),
+    );
+  }
+  if (crumbs.length > 0) {
+    const itemListElement = crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${SITE_ORIGIN}${c.url}` }));
+    tags.push(jsonLd({ "@type": "BreadcrumbList", itemListElement }));
   }
   return html.replace("</head>", () => tags.map((t) => `  ${t}\n`).join("") + "</head>");
 }
@@ -59,11 +102,17 @@ export function seoPlugin(): Plugin {
   return {
     name: "learnbash-seo",
     transformIndexHtml(html, ctx) {
-      const url = PAGES[ctx.path];
-      return url ? withHeadTags(html, url) : html;
+      const url = ctx.path.replace(/index\.html$/, "");
+      return PAGE_URLS.includes(url) ? withHeadTags(html, url) : html;
     },
     generateBundle() {
-      const urls = [HOME_URL, ...loadChallenges().challenges.map((c) => challengeUrl(c.meta.id)), LICENSES_URL, PRIVACY_URL];
+      const { challenges, practice } = loadAllExercises();
+      const urls = [
+        ...PAGE_URLS,
+        ...challenges.map((c) => challengeUrl(c.meta.id)),
+        ...practice.map((p) => practiceUrl(p.meta.id)),
+        ...loadDocs().docs.map((d) => d.url),
+      ];
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap(urls) });
       this.emitFile({
         type: "asset",

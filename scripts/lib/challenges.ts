@@ -1,21 +1,28 @@
-// Loads, validates and compiles the challenges in challenges/. Used by the
-// Vite build (virtual:challenges), the challenge tests and content checks.
+// Loads, validates and compiles the exercises: the course in challenges/ and
+// the practice exercises in practice/. Used by the Vite build, the challenge
+// tests and content checks.
 import fs from "node:fs";
 import path from "node:path";
-import { marked } from "marked";
 import { parse as parseYaml } from "yaml";
+import type { z } from "zod";
 import {
   challengeMetaSchema,
+  LEVELS,
+  PRACTICE_KINDS,
+  PRACTICE_SECTIONS,
+  practiceMetaSchema,
   SECTIONS,
   type ChallengeMeta,
-  type CompiledChallenge,
+  type CompiledExercise,
+  type PracticeMeta,
 } from "../../src/content/schema.ts";
 import { PARTS } from "../../src/content/parts.ts";
+import { codeBlock, HTML_COMMENT, renderMarkdown } from "./markdown.ts";
 import { ROOT } from "./paths.ts";
 
 export const CHALLENGES_DIR = path.join(ROOT, "challenges");
-const FOLDER = /^(\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$/;
-const HTML_COMMENT = /<!--[\s\S]*?-->/g;
+export const PRACTICE_DIR = path.join(ROOT, "practice");
+const FOLDER = /^(\d{2,4})-([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 
 /** A learner attempt that the checker must accept or reject. */
 export interface AttemptCase {
@@ -26,19 +33,28 @@ export interface AttemptCase {
   answer?: string;
 }
 
-export interface LoadedChallenge {
+interface LoadedExercise {
   dir: string;
+  /** The folder's name, e.g. "06-read-the-memo" (course) or "practice/count-words". */
   folder: string;
+  setup: string;
+  check: string;
+  /** Reference solution: commands typed into the learner's shell. */
+  solution: string[];
+  accepted: AttemptCase[];
+  wrong: AttemptCase[];
+}
+
+export interface LoadedChallenge extends LoadedExercise {
   meta: ChallengeMeta;
   order: number;
   /** Markdown of each section (TODO-REVIEW comments included). */
   sections: Record<(typeof SECTIONS)[number], string>;
-  setup: string;
-  check: string;
-  /** Reference solution: command lines typed into the learner's shell. */
-  solution: string[];
-  accepted: AttemptCase[];
-  wrong: AttemptCase[];
+}
+
+export interface LoadedPractice extends LoadedExercise {
+  meta: PracticeMeta;
+  sections: Record<(typeof PRACTICE_SECTIONS)[number], string>;
 }
 
 export interface TodoReview {
@@ -52,12 +68,31 @@ export interface LoadResult {
   errors: string[];
 }
 
-/** Command lines of a typed script: no blank lines or full-line comments. */
+const HEREDOC = /(?<!<)<<-?(?!<)\s*(["']?)([A-Za-z_]\w*)\1/;
+
+/**
+ * The commands of a typed script: no blank lines or full-line comments. A
+ * here-document, and a line that ends in a backslash, stay together with the
+ * lines that belong to them, exactly as written.
+ */
 export function commandLines(script: string): string[] {
-  return script
-    .split("\n")
-    .map((l) => l.trimEnd())
-    .filter((l) => l.trim() !== "" && !l.trimStart().startsWith("#"));
+  const commands: string[] = [];
+  const lines = script.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trimEnd();
+    if (line.trim() === "" || line.trimStart().startsWith("#")) continue;
+    const command = [line];
+    while (command[command.length - 1].endsWith("\\") && i + 1 < lines.length) command.push(lines[++i].trimEnd());
+    const end = HEREDOC.exec(command.join("\n"))?.[2];
+    if (end) {
+      do {
+        if (i + 1 >= lines.length) throw new Error(`the here-document that starts at "${line}" has no closing ${end}`);
+        command.push(lines[++i]);
+      } while (lines[i] !== end);
+    }
+    commands.push(command.join("\n"));
+  }
+  return commands;
 }
 
 function splitFrontMatter(text: string): { yaml: string; body: string } | undefined {
@@ -65,27 +100,39 @@ function splitFrontMatter(text: string): { yaml: string; body: string } | undefi
   return m ? { yaml: m[1], body: m[2] } : undefined;
 }
 
-function splitSections(body: string, errors: string[], where: string): LoadedChallenge["sections"] | undefined {
+function splitSections(body: string, expected: readonly string[], errors: string[], where: string): Record<string, string> | undefined {
   const found: Array<[string, string]> = [];
   const parts = body.split(/^## +(.+?)\s*$/m);
   if (parts[0].trim() !== "") errors.push(`${where}: text before the first "## " heading`);
   for (let i = 1; i < parts.length; i += 2) found.push([parts[i], parts[i + 1].trim()]);
   const names = found.map(([n]) => n);
-  if (names.join("|") !== SECTIONS.join("|")) {
-    errors.push(`${where}: sections must be exactly ${SECTIONS.map((s) => `"## ${s}"`).join(", ")} in this order; found ${names.map((n) => `"## ${n}"`).join(", ") || "none"}`);
+  if (names.join("|") !== expected.join("|")) {
+    errors.push(`${where}: sections must be exactly ${expected.map((s) => `"## ${s}"`).join(", ")} in this order; found ${names.map((n) => `"## ${n}"`).join(", ") || "none"}`);
     return undefined;
   }
   for (const [name, text] of found) {
     if (text.replace(HTML_COMMENT, "").trim() === "") errors.push(`${where}: section "## ${name}" is empty`);
   }
-  return Object.fromEntries(found) as LoadedChallenge["sections"];
+  return Object.fromEntries(found);
 }
 
 function readOptional(file: string): string | undefined {
   return fs.existsSync(file) ? fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n") : undefined;
 }
 
-function loadAttempts(dir: string, where: string, kind: "accepted" | "wrong", check: ChallengeMeta["check"] | undefined, errors: string[]): AttemptCase[] {
+/** Commands of a typed file; what's wrong with it goes to `errors`. */
+function typedCommands(script: string, where: string, errors: string[]): string[] {
+  // Tab completes file names in an interactive shell, also inside a here-document.
+  if (script.includes("\t")) errors.push(`${where}: contains a tab, which would complete a name when typed; use spaces`);
+  try {
+    return commandLines(script);
+  } catch (e) {
+    errors.push(`${where}: ${(e as Error).message}`);
+    return [];
+  }
+}
+
+function loadAttempts(dir: string, where: string, kind: "accepted" | "wrong", check: "state" | "answer" | undefined, errors: string[]): AttemptCase[] {
   const attempts: AttemptCase[] = [];
   const caseDir = path.join(dir, kind);
   const names = fs.existsSync(caseDir)
@@ -98,16 +145,30 @@ function loadAttempts(dir: string, where: string, kind: "accepted" | "wrong", ch
       errors.push(`${where}/${kind}/${name}: only .sh and .answer files are allowed`);
       continue;
     }
+    const commands = typedCommands(sh ?? "", `${where}/${kind}/${name}.sh`, errors);
     if (check === "answer" && answer === undefined) errors.push(`${where}/${kind}/${name}: answer challenges need a ${name}.answer file`);
     if (check === "state" && answer !== undefined) errors.push(`${where}/${kind}/${name}.answer: only answer challenges take answers`);
-    if (check === "state" && commandLines(sh ?? "").length === 0) errors.push(`${where}/${kind}/${name}.sh: no commands`);
-    attempts.push({ name, commands: commandLines(sh ?? ""), answer });
+    if (check === "state" && commands.length === 0) errors.push(`${where}/${kind}/${name}.sh: no commands`);
+    attempts.push({ name, commands, answer });
   }
   return attempts;
 }
 
-function loadOne(dir: string, folder: string, order: number, errors: string[]): LoadedChallenge | undefined {
-  const where = `challenges/${folder}`;
+interface AnyMeta {
+  id: string;
+  check: "state" | "answer";
+}
+
+/** Loads and validates one exercise folder; undefined (and errors) if it isn't complete. */
+function loadExercise<M extends AnyMeta, S extends string>(
+  dir: string,
+  folder: string,
+  where: string,
+  slug: string,
+  schema: z.ZodType<M>,
+  sectionNames: readonly S[],
+  errors: string[],
+): (LoadedExercise & { meta: M; sections: Record<S, string> }) | undefined {
   const before = errors.length;
   const md = readOptional(path.join(dir, "challenge.md"));
   if (md === undefined) {
@@ -119,24 +180,23 @@ function loadOne(dir: string, folder: string, order: number, errors: string[]): 
     errors.push(`${where}/challenge.md: must start with front matter between "---" lines`);
     return undefined;
   }
-  let meta: ChallengeMeta | undefined;
+  let meta: M | undefined;
   try {
-    const parsed = challengeMetaSchema.safeParse(parseYaml(fm.yaml));
+    const parsed = schema.safeParse(parseYaml(fm.yaml));
     if (parsed.success) meta = parsed.data;
     else for (const issue of parsed.error.issues) errors.push(`${where}/challenge.md: ${issue.path.join(".") || "front matter"}: ${issue.message}`);
   } catch (e) {
     errors.push(`${where}/challenge.md: invalid YAML: ${(e as Error).message}`);
   }
-  const slug = FOLDER.exec(folder)![2];
   if (meta && meta.id !== slug) errors.push(`${where}: id "${meta.id}" must match the folder name "${slug}"`);
-  const sections = splitSections(fm.body, errors, `${where}/challenge.md`);
+  const sections = splitSections(fm.body, sectionNames, errors, `${where}/challenge.md`);
 
   const files: Record<string, string | undefined> = {};
   for (const f of ["setup.sh", "check.sh", "solution.sh"]) {
     files[f] = readOptional(path.join(dir, f));
     if (files[f] === undefined) errors.push(`${where}: missing ${f}`);
   }
-  const solution = commandLines(files["solution.sh"] ?? "");
+  const solution = typedCommands(files["solution.sh"] ?? "", `${where}/solution.sh`, errors);
   if (files["solution.sh"] !== undefined && solution.length === 0) errors.push(`${where}/solution.sh: no commands`);
 
   const accepted = loadAttempts(dir, where, "accepted", meta?.check, errors);
@@ -148,8 +208,7 @@ function loadOne(dir: string, folder: string, order: number, errors: string[]): 
     dir,
     folder,
     meta,
-    order,
-    sections,
+    sections: sections as Record<S, string>,
     setup: files["setup.sh"]!,
     check: files["check.sh"]!,
     solution,
@@ -158,26 +217,62 @@ function loadOne(dir: string, folder: string, order: number, errors: string[]): 
   };
 }
 
+const subfolders = (dir: string): string[] =>
+  fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort() : [];
+
+export interface PracticeResult {
+  exercises: LoadedPractice[];
+  errors: string[];
+}
+
+/** The practice exercises, by kind, then from easy to hard, then by title. */
+export function loadPractice(dir = PRACTICE_DIR): PracticeResult {
+  const errors: string[] = [];
+  const exercises: LoadedPractice[] = [];
+  for (const folder of subfolders(dir)) {
+    const where = `practice/${folder}`;
+    const e = loadExercise(path.join(dir, folder), where, where, folder, practiceMetaSchema, PRACTICE_SECTIONS, errors);
+    if (e) exercises.push(e);
+  }
+  const kind = (e: LoadedPractice) => PRACTICE_KINDS.findIndex((k) => k.id === e.meta.kind);
+  exercises.sort(
+    (a, b) =>
+      kind(a) - kind(b) || LEVELS.indexOf(a.meta.level) - LEVELS.indexOf(b.meta.level) || a.meta.title.localeCompare(b.meta.title, "en"),
+  );
+  return { exercises, errors };
+}
+
+/** Everything a learner can solve: the course, then the practice exercises. */
+export function loadAllExercises(): { challenges: LoadedChallenge[]; practice: LoadedPractice[]; errors: string[] } {
+  const course = loadChallenges();
+  const practice = loadPractice();
+  const errors = [...course.errors, ...practice.errors];
+  // One id per exercise: saved progress and usage counts only use the id.
+  const ids = new Set(course.challenges.map((c) => c.meta.id));
+  for (const e of practice.exercises) {
+    if (ids.has(e.meta.id)) errors.push(`${e.folder}: id "${e.meta.id}" is also the id of a course challenge`);
+  }
+  return { challenges: course.challenges, practice: practice.exercises, errors };
+}
+
 /** Loads every challenge folder and validates each one and the course as a whole. */
 export function loadChallenges(dir = CHALLENGES_DIR): LoadResult {
   const errors: string[] = [];
   const challenges: LoadedChallenge[] = [];
-  const folders = fs.existsSync(dir)
-    ? fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()
-    : [];
   const orders = new Map<number, string>();
-  for (const folder of folders) {
+  for (const folder of subfolders(dir)) {
     const m = FOLDER.exec(folder);
     if (!m) {
-      errors.push(`challenges/${folder}: folder name must look like "01-some-name"`);
+      errors.push(`challenges/${folder}: folder name must look like "01-some-name" or "301-some-name"`);
       continue;
     }
     const order = Number(m[1]);
     if (orders.has(order)) errors.push(`challenges/${folder}: number ${m[1]} is also used by ${orders.get(order)}`);
     orders.set(order, folder);
-    const c = loadOne(path.join(dir, folder), folder, order, errors);
-    if (c) challenges.push(c);
+    const c = loadExercise(path.join(dir, folder), folder, `challenges/${folder}`, m[2], challengeMetaSchema, SECTIONS, errors);
+    if (c) challenges.push({ ...c, order });
   }
+  challenges.sort((a, b) => a.order - b.order);
 
   // A part's challenges are numbered together, and parts follow each other
   // in the order of parts.ts.
@@ -228,29 +323,64 @@ export function challengeShard<T>(challenges: T[], shard: string | undefined): T
   return challenges.filter((_, i) => i % count === index - 1);
 }
 
-function renderMarkdown(markdown: string): string {
-  return marked.parse(markdown.replace(HTML_COMMENT, ""), { async: false });
+/**
+ * The reference solution as shown to learners: commands in one block, and the
+ * text of a file written with `cat > FILE <<'EOF'` as that file.
+ */
+export function solutionHtml(commands: string[]): string {
+  let html = "";
+  let block: string[] = [];
+  const flush = () => {
+    if (block.length > 0) html += codeBlock(block.join("\n"), "sh");
+    block = [];
+  };
+  for (const command of commands) {
+    const file = /^cat > (\S+) <<'(\w+)'\n([\s\S]*)\n\2$/.exec(command);
+    if (!file) {
+      block.push(command);
+      continue;
+    }
+    flush();
+    html += codeBlock(file[3], "sh", file[1]);
+  }
+  flush();
+  return html;
+}
+
+function compile(e: LoadedChallenge | LoadedPractice, text: Pick<CompiledExercise, "eyebrow" | "storyHtml" | "goalHtml" | "hintsHtml" | "explanationHtml">): CompiledExercise {
+  return {
+    id: e.meta.id,
+    title: e.meta.title,
+    ...text,
+    check: e.meta.check,
+    answerLabel: e.meta.answer_label,
+    edit: e.meta.edit,
+    solutionHtml: e.meta.show_solution ? solutionHtml(e.solution) : undefined,
+    setup: e.setup,
+    checkScript: e.check,
+  };
 }
 
 /** The form shipped to the website. */
-export function compileChallenge(c: LoadedChallenge): CompiledChallenge {
-  return {
-    id: c.meta.id,
-    order: c.order,
-    title: c.meta.title,
-    module: c.meta.module,
-    concept: c.meta.concept,
-    introduces: c.meta.introduces,
-    reuses: c.meta.reuses,
-    check: c.meta.check,
-    answerLabel: c.meta.answer_label,
+export function compileChallenge(c: LoadedChallenge): CompiledExercise {
+  return compile(c, {
+    eyebrow: c.meta.concept,
     storyHtml: renderMarkdown(c.sections.Story),
     goalHtml: renderMarkdown(c.sections.Goal),
     hintsHtml: [c.sections["Hint 1"], c.sections["Hint 2"], c.sections["Hint 3"]].map(renderMarkdown),
     explanationHtml: renderMarkdown(c.sections.Explanation),
-    setup: c.setup,
-    checkScript: c.check,
-  };
+  });
+}
+
+export function compilePractice(e: LoadedPractice): CompiledExercise {
+  const kind = { drill: "Quick drill", script: "Write a script", fix: "Fix the machine" }[e.meta.kind];
+  return compile(e, {
+    eyebrow: `${kind} · ${e.meta.level}`,
+    storyHtml: "",
+    goalHtml: renderMarkdown(e.sections.Task),
+    hintsHtml: [e.sections["Hint 1"], e.sections["Hint 2"]].map(renderMarkdown),
+    explanationHtml: renderMarkdown(e.sections.Explanation),
+  });
 }
 
 /** Folders that aren't ours to review: dependencies, build output, test results. */
