@@ -35,6 +35,23 @@ They're made for people who work in a terminal every day. Begin with `rg` and `f
 - **Write scripts with the classic ones.** On another machine, `rg` is missing, or `fd` has another name.
 - **On a server that isn't yours**, ask before you install something for your own comfort.
 
+## Install them
+
+```sh
+sudo apt install ripgrep fd-find bat fzf zoxide ncdu
+```
+
+On other systems, according to the documentation of the programs (we haven't tried these):
+
+| System | Command | Names |
+|---|---|---|
+| Fedora | `sudo dnf install ripgrep fd-find bat fzf zoxide ncdu` | `fd`, `bat` |
+| Alpine | `apk add ripgrep fd bat fzf zoxide ncdu`, as root | `fd`, `bat` |
+| Mac with [Homebrew](https://brew.sh) | `brew install ripgrep fd bat fzf zoxide ncdu` | `fd`, `bat` |
+
+For [Ctrl+R with `fzf`](#choose-from-a-list-fzf), the line is another one there: `eval "$(fzf --bash)"`. A Mac starts zsh and not Bash, unless you've changed that: write
+`source <(fzf --zsh)` and `eval "$(zoxide init zsh)"` into `~/.zshrc`.
+
 ## Search in files: rg
 
 `rg` needs only the word. It searches the folder that you're in and everything below it:
@@ -98,8 +115,8 @@ The pattern is a [regular expression](/guides/regular-expressions/), not a wildc
 
 ### Short names on Ubuntu and Debian
 
-Other programs had the names `fd` and `bat` already, so the packages install `fdfind` and `batcat`. Two lines in `~/.bashrc` give you
-the short ones:
+Other programs had the names `fd` and `bat` already, so the packages install `fdfind` and `batcat`. Two lines in the file
+[`~/.bashrc`](/guides/startup-files/) give you the short ones. Open it with `nano ~/.bashrc`, and add them at the end:
 
 ```sh
 alias fd=fdfind
@@ -191,23 +208,6 @@ $ pwd
 
 It knows only folders that you've visited since you added the line. For all others it says `zoxide: no match found`. Then give the path
 as for `cd`: `z ~/shop/docs`. If several folders match, it takes the one that you've used most often and most recently.
-
-## Install them
-
-```sh
-sudo apt install ripgrep fd-find bat fzf zoxide ncdu
-```
-
-On other systems, according to the documentation of the programs (we haven't tried these):
-
-| System | Command | Names |
-|---|---|---|
-| Fedora | `sudo dnf install ripgrep fd-find bat fzf zoxide ncdu` | `fd`, `bat` |
-| Alpine | `apk add ripgrep fd bat fzf zoxide ncdu`, as root | `fd`, `bat` |
-| Mac with [Homebrew](https://brew.sh) | `brew install ripgrep fd bat fzf zoxide ncdu` | `fd`, `bat` |
-
-The line for Ctrl+R is another one there: `eval "$(fzf --bash)"`. A Mac starts zsh and not Bash, unless you've changed that: write
-`source <(fzf --zsh)` and `eval "$(zoxide init zsh)"` into `~/.zshrc`.
 
 ## Usual mistakes
 

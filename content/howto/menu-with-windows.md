@@ -8,10 +8,10 @@ exercises: []
 ---
 
 `whiptail` draws the boxes that you know from the installation of Debian and Ubuntu (`sudo apt install whiptail`, if it's missing; on Fedora
-the package is `newt`):
+the package is `newt`). Save this as `menu.sh`, and start it with `bash menu.sh`. Typed at the prompt, `exit 1` would close your terminal:
 
 ```sh
-choice=$(whiptail --title "Shop server" --menu "What do you want to do?" 15 50 4 \
+choice=$(whiptail --title "Shop server" --menu "What do you want to do?" 11 50 3 \
   backup "Save the orders now" \
   logs "Show the last errors" \
   restart "Restart the web server" \
@@ -27,6 +27,7 @@ echo "Chosen: $choice"
      │         logs    Show the last errors           │
      │         restart Restart the web server         │
      │                                                │
+     │                                                │
      │           <Ok>               <Cancel>          │
      │                                                │
      └────────────────────────────────────────────────┘
@@ -40,7 +41,7 @@ the list to show, then pairs: the word that the script gets, and the text for pe
 ## How the script gets the answer
 
 `whiptail` draws its window on the normal output, and prints the answer on the error output. `$( )` catches only the normal one, so
-`3>&1 1>&2 2>&3` [swaps the two](/syntax/redirect-errors/). Without it, the drawing goes into the variable. The screen stays as it was, and the script seems
+`3>&1 1>&2 2>&3` [swaps the two](/syntax/redirect-errors/#swap-the-two). Without it, the drawing goes into the variable. The screen stays as it was, and the script seems
 to hang.
 
 The [exit status](/syntax/exit-status/) says which button it was:
@@ -48,8 +49,8 @@ The [exit status](/syntax/exit-status/) says which button it was:
 | Status | Means |
 |---|---|
 | 0 | Ok or Yes |
-| 1 | Cancel or No |
-| 255 | Esc, or an error |
+| 1 | Cancel or No, and some errors, such as an unknown option |
+| 255 | Esc, and other errors |
 
 `|| exit 1` at the end ends the script in both other cases. With `|| choice=""` it could go on.
 
@@ -66,7 +67,7 @@ esac
 ## The other boxes
 
 ```sh
-# Two buttons. The dangerous one shouldn't be the first.
+# Two buttons. --defaultno puts the mark on the second one, so that Enter deletes nothing.
 if whiptail --yesno "Delete the 3 old copies?" 8 45 --yes-button Delete --no-button Keep --defaultno; then
   rm backup-2024-*.tar.gz
 fi
@@ -81,6 +82,7 @@ password=$(whiptail --passwordbox "Password:" 8 45 3>&1 1>&2 2>&3) || exit 1
 picked=$(whiptail --separate-output --checklist "Which shops?" 12 45 3 \
   oslo "Oslo" on  bergen "Bergen" off  paris "Paris" off  3>&1 1>&2 2>&3) || exit 1
 while IFS= read -r shop; do
+  [[ $shop ]] || continue    # nothing was ticked
   echo "packing $shop"
 done <<< "$picked"
 
@@ -138,7 +140,9 @@ If you can't be sure that `whiptail` is installed, [`select`](/syntax/select/) i
 
 ## Usual mistakes
 
+- **The script ends at once, without a word.** The error message went into the variable, like an answer. To see it, write `|| echo "$choice"` for once
+  in the place of `|| exit 1`. It's often one of the next two.
 - **`TERM environment variable needs set`** or **`Failed to open terminal`.** Nobody is there: the script runs in cron, or over `ssh` without `-t`.
+- **`-5 degrees: unknown option`.** A text that begins with a dash is taken for an option. Write `--` before it: `--msgbox -- "-5 degrees" 8 45`.
 - **Nothing appears, and the script seems to hang.** `3>&1 1>&2 2>&3` is missing, or stands outside the `$( )`.
 - **The terminal is a mess afterwards**, because something was printed over the window. [Type `reset`](/howto/terminal-shows-garbage/).
-- **`-5 degrees: unknown option`.** A text that begins with a dash is taken for an option. Write `--` before it: `--msgbox -- "-5 degrees" 8 45`.

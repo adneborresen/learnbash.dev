@@ -58,7 +58,7 @@
     <h2>What cron can't say</h2>
     <ul>
       <li><strong>The last day of the month.</strong> Run the job on <code>28-31</code> and let it check whether tomorrow is
-        the 1st: <code>[ "$(date -d tomorrow +\%d)" = 01 ] &amp;&amp; /home/ada/bin/month-end</code>. The backslash is needed
+        the 1st: <code>0 3 28-31 * * [ "$(date -d tomorrow +\%d)" = 01 ] &amp;&amp; /home/ada/bin/month-end</code>. The backslash is needed
         in a crontab.</li>
       <li><strong>Every 45 minutes, or every other Friday.</strong> The fields don't remember the last run. Start the job more
         often, and let the script decide.</li>

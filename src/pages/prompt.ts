@@ -51,6 +51,7 @@ function show() {
     ...drawn(parts, shop), "cat old.txt\n", "cat: old.txt: No such file or directory\n",
     ...drawn(parts, failed), el("span", "cursor", " "),
   );
+  $("preview").scrollTop = $("preview").scrollHeight;
   const zsh = shell.value === "zsh";
   $("file").textContent = zsh ? "~/.zshrc" : "~/.bashrc";
   $("prompt-code").textContent = promptCode(parts, shell.value as Shell);

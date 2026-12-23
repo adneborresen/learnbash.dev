@@ -17,8 +17,9 @@
   <h2 id="start-title">Start with one of these</h2>
   <div class="presets" id="presets" role="group" aria-labelledby="start-title"></div>
 
+  <div>
   <h2 id="preview-title">How it looks</h2>
-  <pre class="prompt-preview" id="preview" aria-labelledby="preview-title"></pre>
+  <pre class="prompt-preview" id="preview" role="group" tabindex="0" aria-labelledby="preview-title"></pre>
   <p class="muted small">Here, <code>shop</code> is a Git project, and the last command failed.</p>
 
   <h2 id="parts-title">Its parts</h2>
@@ -28,6 +29,7 @@
     <button type="button" id="add">Add</button>
   </div>
   <p id="parts-status" class="visually-hidden" role="status"></p>
+  </div>
 
   <section aria-labelledby="code-title">
     <h2 id="code-title">The lines for <code id="file">~/.bashrc</code></h2>
@@ -48,7 +50,7 @@
   <section class="prose">
     <h2>Where the lines go</h2>
     <ol>
-      <li>Not sure which shell you have? Run <code>echo "$0"</code>. It says <code>bash</code> or <code>zsh</code>.</li>
+      <li>Not sure which shell you have? Run <code>echo "$0"</code>. It says <code>bash</code> or <code>zsh</code>, often with a <code>-</code> in front.</li>
       <li>Open <code>~/.bashrc</code> (for zsh <code>~/.zshrc</code>) in an <a href="/commands/nano/">editor</a>, and put the lines at the
         very end. What comes later in the file wins.</li>
       <li>Open a new terminal. If something isn't right, delete the lines again: the old prompt is still further up in

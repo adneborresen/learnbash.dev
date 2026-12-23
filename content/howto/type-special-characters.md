@@ -104,4 +104,5 @@ setxkbmap de                                     # a desktop with X11, only unti
 
 Over SSH, the layout of the server doesn't matter: your own computer turns the keys into characters. It does matter if you sit in front
 of the server, or use the window that a hosting company offers for emergencies. There it's often a US layout, and a password with special
-characters is suddenly "wrong". Type it where the name goes first: there you can see what arrives.
+characters is suddenly "wrong". To check it, first type the password after `login:`, without pressing Enter: there you can see
+which characters arrive. Then delete it, and log in as usual.

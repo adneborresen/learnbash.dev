@@ -103,13 +103,13 @@ A pattern alone can't say that each part of an address goes only up to 255. So t
 
 ```run
 is_ipv4() {
-  local part
-  [[ $1 =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})$ ]] || return 1
+  local part number='(0|[1-9][0-9]{0,2})'
+  [[ $1 =~ ^$number\.$number\.$number\.$number$ ]] || return 1
   for part in "${BASH_REMATCH[@]:1}"; do
-    ((10#$part <= 255)) || return 1
+    ((part <= 255)) || return 1
   done
 }
-for address in 192.168.1.20 192.168.1.300 10.0.0; do
+for address in 192.168.1.20 192.168.1.300 10.0.0 010.0.0.1; do
   if is_ipv4 "$address"; then echo "$address: yes"; else echo "$address: no"; fi
 done
 ```
@@ -118,10 +118,11 @@ done
 192.168.1.20: yes
 192.168.1.300: no
 10.0.0: no
+010.0.0.1: no
 ```
 
-`10#` is for a part such as `08`, which would be [octal](/errors/value-too-great-for-base/) otherwise. (`ip` or `ping` also tell you, when they
-get the address.)
+`(0|[1-9][0-9]{0,2})` refuses a zero in front: `ping` reads `010.0.0.1` as `8.0.0.1`. And don't let `ping` do the check, because it takes `10.0.0` for
+`10.0.0.0`.
 
 For an email address, look only for the obvious: something, an `@`, something with a dot. The full rules are much longer, and only a mail that
 arrives proves that the address exists.

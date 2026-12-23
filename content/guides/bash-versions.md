@@ -61,23 +61,25 @@ everywhere, also on a Mac. How to do without the others is in the guide about
 
 ## Where a newer version does something else
 
-Old scripts nearly always go on working. These are the exceptions you may meet:
+Old scripts nearly always go on working. There are a few exceptions. The one you'll most likely meet is `&` in the new text of a
+replacement. Since 5.2, it stands for what was found. In quotes it's a plain `&` again:
 
-- **`&` in the new text of a replacement**, since 5.2. It stands for what was found. In quotes it's a plain `&` again:
+```run
+text="salt and pepper"
+echo "${text/and/&}"
+echo "${text/and/"&"}"
+```
 
-  ```run
-  text="salt and pepper"
-  echo "${text/and/&}"
-  echo "${text/and/"&"}"
-  ```
+```output
+salt and pepper
+salt & pepper
+```
 
-  ```output
-  salt and pepper
-  salt & pepper
-  ```
+Before 5.2, both lines print `salt & pepper`. The Bash of a Mac keeps the inner quotes: `salt "&" pepper`. If your script
+runs there too, write `shopt -u patsub_replacement 2> /dev/null` at the top and leave the inner quotes out.
 
-  Before 5.2, both lines print `salt & pepper`. The Bash of a Mac keeps the inner quotes: `salt "&" pepper`. If your script
-  runs there too, write `shopt -u patsub_replacement 2> /dev/null` at the top and leave the inner quotes out.
+The others:
+
 - **`.*`**, since 5.2. It used to stand for `.` and `..` too, so `du -s .*` counted the folder above as well.
 - **An empty list with `set -u`**, since 4.4. Before, `"${files[@]}"` stopped the script with `unbound variable`.
 - **`cd ""`**, since 5.3. An empty name, usually from an empty variable, is now an error. Before, `cd` stayed where it was and

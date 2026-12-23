@@ -41,9 +41,11 @@ function show() {
   for (const warning of cronWarnings(job)) parts.push(el("p", "warning", warning));
   const runs = nextRuns(job, now(), 5);
   if (runs.length > 0) {
+    const note = el("p", "muted");
+    note.append("This is right if the server's clock shows the same time as yours. Many servers run on UTC. Type ", el("code", "", "date"), " there to see it.");
     const list = el("ol", "next-runs");
     for (const run of runs) list.append(el("li", "", asText(run)));
-    parts.push(el("h2", "", "The next times"), list, el("p", "muted", "If the server's clock shows the same as yours. Many servers run on UTC: date shows it."));
+    parts.push(el("h2", "", "The next times"), list, note);
   }
   // The same for a systemd timer.
   const more = el("a", "", "What else a timer needs") as HTMLAnchorElement;

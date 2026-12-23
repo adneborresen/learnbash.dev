@@ -64,10 +64,11 @@ before it was too late.
 | `find … -delete`, `find … -exec rm {} +` | `find … -print` |
 | `rm *.tmp` | `ls *.tmp` |
 | `sed -i 's/a/b/' FILE` | `sed 's/a/b/' FILE`, or `… \| diff FILE -` |
-| `rsync`, `apt`, `git clean` | the same with `-n` for `rsync` and `git clean`, `-s` for `apt` |
+| `rsync`, `apt`, `git clean` | the same with `-nv` for `rsync`, `-n` for `git clean`, `-s` for `apt` |
 | `mv "$file" "$new"` in a loop | `echo mv "$file" "$new"` |
 
-`echo` in front doesn't help if there's a `>` or a `|` in the line: the shell still opens the file and starts the second command.
+`echo` in front protects only the first command. What comes after `&&`, `;` or `|` really runs, and so does everything in `$( )`. A `>` still
+empties the file.
 
 ## A whole script
 
@@ -108,7 +109,13 @@ draft.txt
 ```
 
 `cd` failed, the script went on, and `rm` deleted everything in the folder where you were. `important.txt` is gone, and the old files are
-still there. Two quotes and a check would have prevented it: `cd "$1" || exit 1`.
+still there. Two quotes and a check would have prevented it:
+
+```sh
+cd "${1:?which folder?}" || exit 1
+```
+
+`:?` [stops the script](/syntax/default-values/) if nothing was given. Without it, `cd ""` stays where it is in most versions of Bash, and `rm` empties the wrong folder again.
 
 Programs find such lines too. Press **Look for mistakes** in the [playground](/playground/), or use
 [ShellCheck](/guides/test-your-scripts/) on your computer. What they can't answer, ask yourself:
@@ -119,17 +126,18 @@ Programs find such lines too. Press **Look for mistakes** in the [playground](/p
 
 ## What an AI typically gets wrong
 
-It puts together what usually stands in such places. Mostly that's right. When it isn't, the answer looks just as good:
+It puts together what usually stands in such places. Mostly that's right. When it isn't, the answer looks just as good. For example, it names
+options that don't exist, but sound as if they should. Ask the program itself:
 
-- **Options that don't exist.** They sound as if they should. Ask the program itself:
+```run
+ls --help | grep -e '--newest' || echo "there's no such option"
+```
 
-  ```run
-  ls --help | grep -e '--newest' || echo "there's no such option"
-  ```
+```output
+there's no such option
+```
 
-  ```output
-  there's no such option
-  ```
+Also look for these:
 
 - **Another system.** `sed -i ''` is for a Mac, `apt` isn't on Fedora, and a server from 2016 has an [older Bash](/guides/bash-versions/).
 - **Names of packages that nobody has published,** or that somebody has published since, because AIs keep suggesting them. Look at the
@@ -162,7 +170,8 @@ Some assistants work in your terminal: they read files, run commands, and look a
 answer:
 
 - Let it ask before each command that changes something, and really read what it asks.
-- Work in a [Git project](/guides/git-basics/) and commit first. Then `git diff` shows everything that it has changed, and you can go back.
+- Work in a [Git project](/guides/git-basics/) and commit first. Then `git status` lists the files that
+  it has changed or made, `git diff` shows the changed lines, and you can go back.
 - A container, a virtual machine or a user account of its own limits what a mistake can reach. Never give it a root shell, and no keys for the live
   server.
 

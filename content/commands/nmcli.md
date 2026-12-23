@@ -78,8 +78,8 @@ Device 'wlan1' successfully activated with '7a1f6f90-b1f3-4266-bdf3-79691c1e0a66
 `--ask` keeps the password out of your [history](/commands/history/). The network is saved, and the machine joins it
 by itself from now on. In a script, `password "$wifi_password"` takes the place of `--ask`.
 
-To tell a guest the password, or to find it again: `nmcli device wifi show-password` prints it for the network that you're in, together with
-a code that a phone can read.
+To tell a guest the password, or to find it again: `sudo nmcli device wifi show-password` prints it for the network that you're in, together
+with a code that a phone can read. Without `sudo`, the password may be missing, and nothing says why.
 
 - **`Secrets were required, but not provided`**: the password is wrong or missing. Run the line with `--ask` again.
 - **`No network with SSID '…' found`**: it's out of reach or hidden. For a hidden one, add `hidden yes`.

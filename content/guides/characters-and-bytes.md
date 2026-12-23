@@ -120,7 +120,7 @@ echo "$price"
 5 €
 ```
 
-`\u` takes four digits, `\U` up to eight. `\x` is a single byte, not a character of Unicode.
+`\u` takes four digits, `\U` up to eight. `\x` is a single byte, not a character of Unicode. The old Bash 3.2 of a Mac knows only `\x`.
 
 ## Signs that you can't see
 
@@ -165,7 +165,7 @@ copied.sh:2:ls -l
 And repair them:
 
 ```run
-sed -i "s/[“”]/\"/g; s/[‘’]/'/g; s/\xC2\xA0/ /g" copied.sh
+sed -i "s/“\|”/\"/g; s/‘\|’/'/g; s/\xC2\xA0/ /g" copied.sh
 bash -n copied.sh && head -n 1 copied.sh
 ```
 
@@ -173,6 +173,7 @@ bash -n copied.sh && head -n 1 copied.sh
 echo "The shop is open"
 ```
 
+`\|` means "or". (`[“”]` would be shorter, but without a UTF-8 language setting, `sed` takes it for single bytes and damages other characters.)
 `\xC2\xA0` is the non-breaking space. Two more that hide well: `\xE2\x80\x8B`, a space without any width, and the long dash `–`, where
 an option needs a `-`.
 

@@ -2,6 +2,9 @@
 .presets, .calculator .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .prompt-preview, .prompt-code { margin: 0 0 8px; padding: 14px 16px; border-radius: var(--radius); background: var(--term-bg); color: #e6e6e6; font-family: var(--mono); line-height: 1.5; }
 .prompt-preview { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.05rem; }
+/* Stays in sight while the parts below are changed. On a phone, only its last lines. */
+.prompt-preview { position: sticky; top: 8px; z-index: 1; box-shadow: 0 0 0 8px var(--bg); }
+@media (max-width: 640px), (max-height: 640px) { .prompt-preview { max-height: 8.5rem; overflow-y: auto; } }
 .prompt-code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.92rem; margin-top: 12px; }
 .prompt-code code { background: none; padding: 0; color: inherit; }
 /* The terminal's own colours differ a little from one to the next; these can be read. */
@@ -23,6 +26,9 @@
 .looks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .looks label { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; font-weight: 400; }
 .moves { display: flex; gap: 4px; margin-left: auto; }
+/* What gets the focus isn't hidden behind the preview. */
+.parts :is(button, select, input) { scroll-margin-top: 230px; }
+@media (max-width: 640px), (max-height: 640px) { .parts :is(button, select, input) { scroll-margin-top: 170px; } }
 .moves button { min-width: 42px; min-height: 42px; padding: 0; }
 .inputs p, .inputs select { min-width: 0; max-width: 100%; }
 .add { align-items: end; }

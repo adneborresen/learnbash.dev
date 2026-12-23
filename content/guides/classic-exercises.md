@@ -19,10 +19,12 @@ if [[ ! $n =~ ^[0-9]+$ ]]; then
   echo "That isn't a number." >&2
   exit 1
 fi
+n=$((10#$n))    # 010 is ten. Without this, Bash reads it as octal
 ```
 
 Without this test, `abc` counts as 0 and the script gives a wrong answer instead of a message. [Is it a
-number?](/howto/is-it-a-number/) explains the line.
+number?](/howto/is-it-a-number/) explains the line. It also refuses negative numbers, for which `factorial` and `digits` would be wrong. Then give the function your number: `factorial "$n"` in
+the place of `factorial 5`. With the number from the call, it's `factorial "$1"`.
 
 ## Even or odd
 
@@ -191,6 +193,8 @@ fibonacci 12
 0 1 1 2 3 5 8 13 21 34 55 89
 ```
 
+From the 94th number on, the results are too large for Bash, and wrong without a message, as with the factorial.
+
 ## Prime numbers
 
 A prime number can only be divided by 1 and itself. It's enough to try up to the square root: if 91 had a divisor larger than that, it would
@@ -223,8 +227,8 @@ Euclid's way: divide, go on with the rest, until nothing is left.
 ```run
 gcd() {
   local a=$1 b=$2 rest
-  while ((b > 0)); do rest=$((a % b)) a=$b b=$rest; done
-  echo "$a"
+  while ((b != 0)); do rest=$((a % b)) a=$b b=$rest; done
+  echo "${a#-}"
 }
 gcd 84 36
 echo $((84 * 36 / $(gcd 84 36)))
@@ -235,7 +239,7 @@ echo $((84 * 36 / $(gcd 84 36)))
 252
 ```
 
-The second line is the least common multiple.
+The second line is the least common multiple. `${a#-}` leaves out a minus in front, in case one of the numbers was negative.
 
 ## Digits: sum, reverse, Armstrong
 
@@ -303,8 +307,8 @@ done
 *******
 ```
 
-`printf '%*s' 3 ''` prints three spaces. Leave the line out, and count to `row`: that's the simple triangle with its right angle on the
-left.
+`printf '%*s' 3 ''` prints three spaces. Leave the line out, and write `star <= row` in the inner loop: that's the simple
+triangle with its right angle on the left.
 
 ## Sort without `sort`
 
@@ -330,7 +334,7 @@ In a real script: [`sort -n`](/howto/sort-a-list/).
 
 ## Now without a solution
 
-These have a page with a story, hidden tests and hints. You write the script, and the machine tells you whether it's right:
+These have a page with a story, hidden tests and hints. You write the script, or type in the answer, and the machine tells you whether it's right:
 
 | Exercise | What it trains |
 |---|---|

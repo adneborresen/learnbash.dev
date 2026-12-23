@@ -1,6 +1,6 @@
 ---
 title: What the symbols mean
-description: "Every symbol in Bash with its name and its meanings: $, |, &, &&, ;, !, #, ~, *, quotes, and all kinds of brackets. Look it up here, because search engines can't."
+description: "The symbols of Bash with their names and meanings: $, |, &, &&, ;, !, #, ~, *, quotes, and all kinds of brackets. Look it up here, because search engines can't."
 category: Start here
 keywords: [special characters, bash symbols, bash operators, list of special characters, what does this symbol mean, metacharacters, punctuation, brackets, dollar sign, double brackets, ampersand]
 related: [howto/type-special-characters, guides/quoting, guides/how-bash-reads-a-line, guides/cheat-sheet, syntax/special-variables, syntax/escape]
@@ -18,13 +18,15 @@ hides one, see [how to type it](/howto/type-special-characters/).
 |---|---|
 | `$name`, `${name}` | the value of a [variable](/syntax/variables/) |
 | `${name:-x}`, `${name%.txt}` | the value, [changed on the way](/syntax/parameter-expansion/) |
+| `${#name}` | [how long](/syntax/string-operations/) the value is |
+| `"${names[@]}"` | all values of an [array](/syntax/arrays/) |
 | `$(date)` | the output of a command: [command substitution](/syntax/command-substitution/) |
 | `$((2 + 3))` | the result of a [calculation](/syntax/arithmetic/) |
 | `$1`, `$2`, `$#`, `"$@"` | what was typed [behind the script's name](/syntax/positional-parameters/), and how much |
 | `$?` | whether the last command worked: its [exit status](/syntax/exit-status/) |
 | `$$`, `$!`, `$0`, `$_` | [special variables](/syntax/special-variables/) that Bash fills in |
 | `$'a\tb'` | text in which `\t` and `\n` [become a tab and a new line](/syntax/ansi-c-quoting/) |
-| `$` at the start of a line | the [prompt](/guides/first-ten-commands/). Don't type it |
+| `$` at the start of a line | the [prompt](/guides/open-a-terminal/#check-that-its-bash). Don't type it |
 
 ## | pipe
 
@@ -81,6 +83,7 @@ hides one, see [how to type it](/howto/type-special-characters/).
 | `[ -f a.txt ]` | a [test](/syntax/test/): it's a command, so it needs the spaces |
 | `[[ $name == A* ]]` | the [better test](/syntax/test/) of Bash |
 | `[abc]*`, `[0-9]` | [one of these characters](/syntax/glob/) in a file name |
+| `[!0-9]`, `[^0-9]` | any character [except these](/syntax/glob/) |
 | `${names[0]}` | one value of an [array](/syntax/arrays/) |
 | `[OPTION]` in a manual | [may be left out](/guides/get-help/) |
 
@@ -111,7 +114,7 @@ hides one, see [how to type it](/howto/type-special-characters/).
 | `..` | the folder above it |
 | `~` | your home folder |
 | `cd -` | [back to the folder](/commands/cd/) where you were before |
-| `./backup.sh` | the script [in this folder](/howto/run-a-script-from-anywhere/) |
+| `./backup.sh` | the script [in this folder](/guides/your-first-script/#run-it-by-its-name) |
 | `. settings.sh` | reads a file as if you had typed it: [`source`](/commands/source/) |
 
 ## All the others
@@ -119,6 +122,7 @@ hides one, see [how to type it](/howto/type-special-characters/).
 | You see | It means |
 |---|---|
 | `# text` | a [comment](/syntax/comments/): Bash skips it |
+| `# apt update` in instructions | often the prompt of `root`. Type only what comes after it, [with `sudo`](/commands/sudo/) |
 | `#!/bin/bash` | the first line of a script: [which program runs it](/syntax/shebang/) |
 | `date; ls` | [one after the other](/syntax/semicolon/) |
 | `;;` | the end of a case in [`case`](/syntax/case/) |

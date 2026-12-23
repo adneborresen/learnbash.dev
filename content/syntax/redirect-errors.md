@@ -116,6 +116,24 @@ A pipe only carries the normal output. To search the errors as well, join them f
 
 To save everything and see it at the same time, use [`tee`](/commands/tee/): `./nightly.sh 2>&1 | tee nightly.log`.
 
+## Swap the two
+
+`$( )` and the pipe take the normal output. Sometimes you want the errors there, and the normal output still on the screen:
+
+```run
+errors=$(./nightly.sh 3>&1 1>&2 2>&3)
+echo "In the variable: $errors"
+```
+
+```output
+copied 12 files
+finished
+In the variable: error: sofa.jpg is damaged
+```
+
+Read it from the left. `3>&1`: the new number 3 remembers where the output goes. `1>&2`: the output goes where the errors go. `2>&3`: the errors go
+where 3 remembers. It's the way to swap two cups: you need a third one.
+
 ## Your own error messages
 
 `>&2` sends a command's output to the error output. Use it for all messages of a script that aren't its result:

@@ -159,6 +159,7 @@ export function loadDocs(dir = CONTENT_DIR, exerciseIds?: Set<string>): DocsResu
       if (!CATEGORIES[kind].includes(meta.category)) errors.push(`${where}: category must be one of ${CATEGORIES[kind].join(", ")}`);
       if (kind === "commands" && !meta.usage) errors.push(`${where}: command pages need usage`);
       if (/^# /m.test(m[2].replace(FENCE, ""))) errors.push(`${where}: use "##" headings; the title is the page's "#"`);
+      if (/^[ \t]+```(run|output)/m.test(m[2])) errors.push(`${where}: a run or output block inside a list gets no Run button and isn't tested: take it out of the list`);
       for (const example of docExamples(m[2])) {
         if (example.command.includes("\t")) errors.push(`${where}: a run block contains a tab, which would complete a name when typed`);
       }

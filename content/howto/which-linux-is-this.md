@@ -81,8 +81,10 @@ root@7e64fecc94b3
 -----------------
 OS: Ubuntu 26.04.1 LTS (Resolute Raccoon) x86_64
 Kernel: Linux 6.18.44
+…
 Packages: 210 (dpkg)
 Shell: bash 5.3.9
+CPU: Intel(R) Xeon(R) (4) @ 2.70 GHz
 Memory: 9.41 GiB / 15.71 GiB (60%)
 …
 ```
