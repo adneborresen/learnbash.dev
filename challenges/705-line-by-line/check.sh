@@ -18,13 +18,14 @@ look_at_display
 want=$'[Van 2]\n[]\n[  Load from the \\\\left\\new side]\n[    then lock it]\n[Thank you]'
 if [ "$display" != "$want" ]; then
   complaint=${err%%$'\n'*}
-  [ -n "$display" ] || fail "After ./show.sh \"late notice.txt\", nothing is on the display.${complaint:+  Bash says: ${complaint#*show.sh: }}"
+  [ -n "$display" ] || fail "After ./show.sh \"late notice.txt\", nothing is on the display.${complaint:+  The first error message: ${complaint#*show.sh: }}"
   [ "${lines[0]}" != "[Van]" ] || fail "The display shows one word on each line: [Van], then [2]. It should show one line of the file on each."
   [[ ${lines[0]} == *"]" ]] || fail "The whole notice went to ~/show-line.sh in one go. It should run once for every line."
   [[ $display != *$'\n[then lock it]'* ]] || fail "The spaces at the beginning of a line are lost: \"    then lock it\" became ${lines[3]}"
-  [[ $display == *'\\left\new'* ]] || fail "The backslashes got lost: \"  Load from the \\\\left\\new side\" became ${lines[2]}"
+  [[ $display != *'  Load from'* || $display == *'\\left\new'* ]] || fail "The backslashes got lost: \"  Load from the \\\\left\\new side\" became ${lines[2]}"
   [ "$display"$'\n[Thank you]' != "$want" ] || fail "The last line of the notice, \"Thank you\", isn't on the display. This file has no new line after its last line."
-  [ "${#lines[@]}" = 5 ] || fail "The notice has 5 lines, but there are ${#lines[@]} on the display. The first is ${lines[0]}"
+  [[ ${lines[1]} != "[  Load from"* ]] || fail "The second line of the notice is empty. On the display, the empty line is missing."
+  [ "${#lines[@]}" = 5 ] || fail "The notice has 5 lines, but the display has ${#lines[@]}. The first is ${lines[0]}"
   fail "The display has 5 lines, but not the same text as the file. The last one is ${lines[4]}"
 fi
 

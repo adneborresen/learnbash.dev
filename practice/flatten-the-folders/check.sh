@@ -4,6 +4,8 @@ wanted=$EXPECTED/album
 diff -r "$LEARNER_HOME/camera" "$EXPECTED/camera" > /dev/null ||
   fail "~/camera isn't as it was before. Press Reset to get everything back, and copy the photos instead of moving them."
 cd "$LEARNER_HOME/album" 2> /dev/null || fail "The folder ~/album is gone. Press Reset to get it back."
+link=$(find . -type l | head -n 1)
+[ -z "$link" ] || fail "~/album/${link#./} is only a link to a photo. Copy the photos, so that the album works without ~/camera."
 diff -r . "$wanted" > /dev/null && pass "All 11 photos are in one folder, and every name tells where it was taken."
 
 shopt -s nullglob dotglob

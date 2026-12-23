@@ -63,7 +63,8 @@ du -h uploads/large.img
 0	uploads/large.img
 ```
 
-That's good for testing whether a program accepts large files. It's no good for filling a disk.
+That's good for testing whether a program accepts large files. To fill a disk, use `fallocate -l 5G FILE`: it takes the
+space at once, without writing 5 GiB. Not every file system can do that; `head` always works.
 
 **Careful with a name that exists:** `truncate -s 1K orders.csv` cuts off everything after the first 1,024 bytes.
 
@@ -88,4 +89,4 @@ wc -l uploads/orders.csv
   delete it afterwards.
 - **`dd if=/dev/zero of=test.bin bs=10M count=1`** does the same as the first line. A slip in `of=` can overwrite a
   whole disk, so `head` is the safer habit.
-- **On a Mac**, `head -c` takes only bytes: `head -c 10485760`. `mkfile` creates large files there.
+- **On a Mac**, `head -c` may not know `10M`. The number of bytes always works: `head -c 10485760`.

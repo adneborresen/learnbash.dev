@@ -24,7 +24,10 @@ look_in_branches
 tried="After ./post.sh lyon porto leeds"
 case $there in
   "leeds, lyon, porto") ;;
-  lyon) fail "$tried, only lyon has the notice. The commands have to run for the other two names as well." ;;
+  lyon)
+    [ -f "$sandbox/notice.txt" ] || fail "$tried, only lyon has the notice, and ~/notice.txt is gone. Every branch needs a copy of it."
+    [[ $out != *"Posted: "*"Posted: "* ]] || fail "$tried, only lyon has the notice, although the script printed \"Posted: \" more than once. Which name is in the line with cp?"
+    fail "$tried, only lyon has the notice. The commands have to run for the other two names as well." ;;
   leeds) fail "$tried, only leeds has the notice, the last of the three. Are both commands between do and done?" ;;
   "") fail "$tried, none of the three branches has the notice in its folder.$(complaint)" ;;
   *) fail "$tried, the notice should be in the folders of these three. It is in: $there" ;;

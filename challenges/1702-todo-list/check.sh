@@ -70,12 +70,12 @@ works 4 "./todo.sh done 1" "Done: Buy milk" "One task is left"
 works 5 "./todo.sh list" "Nothing to do" "The last task is done, and ~/todo.txt is empty"
 
 mapfile -t tasks <<<"$full"
-want="" rest=""
+numbered="" rest=""
 for i in "${!tasks[@]}"; do
-  want+="$((i + 1)). ${tasks[i]}"$'\n'
+  numbered+="$((i + 1)). ${tasks[i]}"$'\n'
   [ "$i" = 3 ] || rest+=${tasks[i]}$'\n'
 done
-works 6 "./todo.sh list" "${want%$'\n'}" "Six tasks"
+works 6 "./todo.sh list" "${numbered%$'\n'}" "Six tasks"
 [ "$list" = "$full" ] || fail "./todo.sh list should only show the tasks, but afterwards ~/todo.txt has changed."
 works 7 "./todo.sh done 4" "Done: ${tasks[3]}" "Six tasks"
 [[ $list == *"${tasks[3]}"* ]] || fail "Tasks 1 and 4 have the same text. After ./todo.sh done 4, both are gone. Only number 4 is done."

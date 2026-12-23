@@ -100,4 +100,5 @@ copy2/pages/about us.html
 - **The copy is one folder too deep**, `copy/site`: the slash after `site` is missing.
 - **The files are still in the copy.** `--exclude` doesn't delete what an earlier copy brought there. With `--delete`,
   `rsync` leaves such files alone too; `--delete-excluded` removes them. Look with `-n` first.
-- **A pattern with the source's name**, `--exclude='site/logs'`, matches nothing. Paths begin inside the source.
+- **A pattern with the source's name**, `--exclude='site/logs'`, matches nothing here. With `site/` as the source, paths
+  begin inside it: `--exclude='/logs/'`.

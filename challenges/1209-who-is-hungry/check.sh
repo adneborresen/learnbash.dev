@@ -9,7 +9,7 @@ fi
 case ${given##*/} in
   price-import) pass "price-import has kept the processor busy all morning. The search had nothing to do with it." ;;
   search-index) fail "search-index uses the most memory, but hardly any processor time. Look at the other column, or sort by it." ;;
-  chat-server) fail "chat-server has a good part of the memory, but it hardly uses the processor." ;;
+  chat-server) fail "chat-server only waits for customers. It hardly uses the processor." ;;
   mail-queue) fail "mail-queue does use the processor a little. Another program needs several times as much." ;;
   ps | top | head | grep | sort | bash | -bash) fail "${given##*/} belongs to you: it is one of the commands you are looking with. Which program of the shop is the busiest?" ;;
   nice) fail "nice isn't a program of the shop. It only started one." ;;

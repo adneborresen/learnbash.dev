@@ -37,8 +37,8 @@ Every option is needed:
 | Option | Without it |
 |---|---|
 | `-q` | `grep` prints the line it found |
-| `-x` | A line that only contains the text counts, here the one with `#` in front |
-| `-F` | `.` and `*` in the text match other characters |
+| `-x` | A longer line with the text in it counts too, here the one with `#` in front |
+| `-F` | `.` and `*` in the text also match other characters |
 | `--` | A line that begins with a dash is taken for an option |
 
 If the file doesn't exist yet, `grep` prints a message, and `>>` creates it. `-s` hides the message.

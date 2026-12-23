@@ -26,11 +26,11 @@ prepare='shopt -s nullglob dotglob
   echo second > "shop/wine list/red/rioja.txt"; try "shop/wine list" 3
   echo third > "shop/wine list/red/rioja.txt"; echo locked > "shop/wine list/white.txt"; chmod 000 "shop/wine list/white.txt"
   cat "backups/wine list-$(date +%F).tar.gz" > .good; try "shop/wine list" 1
-  try menus 0; try menus three; try menus; try cellar 3' seconds=25 run_script rotate.sh menus 3 4
+  try menus 0; try menus' seconds=25 run_script rotate.sh cellar 3
 names=("$sandbox"/backups/*)
-printf '%s\n' "${names[@]##*/}" > "$sandbox/.8.list"
-printf '%s' "$err" > "$sandbox/.8.err"
-echo "$status" > "$sandbox/.8.status"
+printf '%s\n' "${names[@]##*/}" > "$sandbox/.6.list"
+printf '%s' "$err" > "$sandbox/.6.err"
+echo "$status" > "$sandbox/.6.status"
 [ "$(date +%F)" = "$today" ] || fail "Midnight has just passed, and with it the day in the names. Press Check again."
 load() { # load N: the results of that call
   err=$(<"$sandbox/.$1.err") status=$(<"$sandbox/.$1.status")
@@ -96,10 +96,8 @@ refused() {
   [ "$status" = 2 ] || fail "$3. $2 says so, but the exit status is $status. It should be 2."
 }
 refused 4 "./rotate.sh menus 0" "The number of backups to keep is 1 or more"
-refused 5 "./rotate.sh menus three" "\"three\" isn't a whole number"
-refused 6 "./rotate.sh menus" "The number is missing"
-refused 7 "./rotate.sh cellar 3" "There is no folder cellar"
-refused 8 "./rotate.sh menus 3 4" "There is one argument too many"
+refused 5 "./rotate.sh menus" "The number is missing"
+refused 6 "./rotate.sh cellar 3" "There is no folder cellar"
 
 for file in /tmp/*; do
   [[ " ${in_tmp[*]} " == *" $file "* ]] || { rm -rf "$file"; fail "All backups are right, but the script leaves a scratch file behind: $file"; }

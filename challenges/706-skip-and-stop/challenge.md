@@ -7,6 +7,8 @@ introduces: [continue, break]
 reuses: [for over files, if, grep, "(( ))", "$(( ))", "$1", mv, /dev/null, "^ $"]
 check: state
 edit: [load-bike.sh]
+other_ways:
+  one-condition: "One condition for both questions, without `continue` or `break`. The loop still looks at every card, even when the bike is full. `grep -q` finds without printing."
 ---
 
 ## Story
@@ -26,7 +28,8 @@ to `~/bike`:
 
 If there are fewer small parcels than NUMBER, all small ones are moved, without an error message.
 
-`~/bike` is empty at the beginning. To put the cards back after a try: `mv ~/bike/* ~/parcels/`
+There is always at least one card in `~/parcels`, and `~/bike` is empty at the beginning. To put the
+cards back after a try: `mv ~/bike/* ~/parcels/`
 
 ## Hint 1
 

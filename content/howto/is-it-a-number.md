@@ -43,7 +43,8 @@ done
 | `^-?[0-9]+$` | `42`, `-3` |
 | `^-?[0-9]+([.][0-9]+)?$` | `42`, `-3`, `4.5` |
 
-None of them accepts `+3`, `.5` or `1,000`. The longest one is easier to read in a variable. It must stand without quotes after `=~`:
+None of them accepts `+3`, `.5` or `1,000`. The longest one is easier to read in a variable. It must stand without
+quotes after `=~`:
 
 ```run
 number='^-?[0-9]+([.][0-9]+)?$'
@@ -101,4 +102,4 @@ The first pattern is an empty text, the second anything that contains a characte
 - **No `^` and `$`.** `[[ "12 pieces" =~ [0-9]+ ]]` is true, because there are digits *somewhere*.
 - **Quotes around the pattern.** `=~ "^[0-9]+$"` looks for exactly these characters.
 - **Very long numbers.** Bash calculates with numbers up to 9223372036854775807. Beyond that it's wrong without saying
-  so, and a long enough number passes the test for 100 above. `^[0-9]{1,9}$` limits the length as well.
+  so: 18446744073709551616 would pass the test for 100 above. `^[0-9]{1,9}$` limits the length as well.

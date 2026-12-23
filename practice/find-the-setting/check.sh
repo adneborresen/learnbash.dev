@@ -4,7 +4,7 @@ given=$(answer_trimmed)
 [ -n "$given" ] || fail "Type the path of the file into the answer box first."
 right="That's the one: the other matches are comments, other names, or a file nobody reads."
 # All ways to write the path become etc/...
-path=${given#"$LEARNER_HOME/"} path=${path#"~/"} path=${path#./}
+path=${given#"$LEARNER_HOME/"} path=${path#"~/"} path=${path#./} path=${path#/}
 case $path in
   etc/shop/conf.d/20-login.conf) pass "$right" ;;
   20-login.conf) fail "There are two files called 20-login.conf. Enter the path, starting with etc/." ;;

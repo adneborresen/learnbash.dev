@@ -2,8 +2,8 @@
 . /usr/local/lib/learnbash/check-lib.sh
 need_script coupons.sh executable
 
-# Besides the script itself, the function is tried out on its own.
-prepare='( . ./coupons.sh > /dev/null 2>&1; type -t coupon_end; coupon_end ) > .function 2>&1' seconds=12 run_script coupons.sh
+# Besides the script itself, the function is tried out on its own. (An "exit" in the script doesn't count there.)
+prepare='( exit() { :; }; . ./coupons.sh > /dev/null 2>&1; unset -f exit; type -t coupon_end; coupon_end ) > .function 2>&1' seconds=12 run_script coupons.sh
 function=$(<"$sandbox/.function")
 
 end=$'Valid until 30 June. One coupon per order.\n- - - - - - - 8< - - - - - - -\n'
@@ -32,6 +32,6 @@ fi
 
 [[ $function == function* ]] || fail "The output is right. But there is no function called coupon_end in ~/coupons.sh yet."
 [ "$function"$'\n' = $'function\n'"$end" ] || fail "The output is right. But the function coupon_end should print all three lines below a coupon, and nothing else. Its first line is: $(sed -n 2p <<<"$function")"
-places=$(grep -v '^ *#' "$LEARNER_HOME/coupons.sh" | grep -c 'Valid until')
+places=$(grep -v '^[[:space:]]*#' "$LEARNER_HOME/coupons.sh" | grep -c 'Valid until')
 [ "$places" = 1 ] || fail "The output is right, and there is a function coupon_end. But \"Valid until\" is still in $places places of the script. Use the function there instead."
 pass "One place for the date, four coupons that use it."

@@ -61,7 +61,7 @@ Step by step:
 
 With `--all-repeated=separate` instead of `-D`, `uniq` puts an empty line between the groups.
 
-Size and first line are only hints. `invoice 1041.txt` and `invoice 1042.txt` have the same size,
+Size and looks prove nothing. `invoice 1041.txt` and `invoice 1042.txt` have the same size,
 and `notes.txt` and `notes copy.txt` look the same on the screen: one of them has no newline at its
 end. The size is good for saving time, though. Files of different sizes can't be equal, so with very
 many large files you would only make checksums where a size occurs twice.

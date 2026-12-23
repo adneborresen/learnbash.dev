@@ -102,12 +102,12 @@ Only two of the four cases send anything, and at six in the morning Obinna has t
 status=$(curl -s -m 5 -o /dev/null -w '%{http_code}' "$url") || status="no answer"
 ```
 
-- `curl` alone is happy with a 503. A page came back, even if it only says "Service Unavailable". So the script looks
-  at the number.
+- `curl` alone is happy with a 503. A page came back, even if it only says "Service Unavailable". So the script
+  looks at the number.
 - If nothing answers, `curl` fails and `%{http_code}` is `000`. The part after `||` puts words in its place.
-- Without `-m 5`, `curl` can wait for minutes, or for ever. `cron` starts the next run all the same, and the next. In the morning, there
-  are hundreds of them, all waiting. `--connect-timeout` isn't enough: a server that has too much to do often still takes
-  the call, and then says nothing.
+- Without `-m 5`, `curl` can wait for minutes, or for ever. `cron` starts the next run all the same, and the next.
+  In the morning, there are hundreds of them, all waiting. `--connect-timeout` isn't enough: a server that has too
+  much to do often still takes the call, and then says nothing.
 
 **Where to keep the memory.** `/tmp` looks tempting, but on many machines it is emptied at every restart. Then the
 script forgets that the site was down, and the message `UP` never comes. A folder in your home is safe. It begins with

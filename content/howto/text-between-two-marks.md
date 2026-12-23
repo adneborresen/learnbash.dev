@@ -97,9 +97,9 @@ lamp=25
 desk=140
 ```
 
-`/…/,/…/` chooses the lines from the first mark to the second. `//` is the pattern that was used last, and `!p` prints
-only what doesn't match it, so the marks themselves are left out. To keep them, write `/^# begin/,/^# end/p`. If the
-marks occur several times, you get the lines of every pair.
+`/…/,/…/` chooses the lines from the first mark to the second. `//` is the pattern that was used last, and `!p`
+prints only what doesn't match it, so the marks themselves are left out. To keep them, write
+`/^# begin/,/^# end/p`. If the marks occur several times, you get the lines of every pair.
 
 ## Usual mistakes
 

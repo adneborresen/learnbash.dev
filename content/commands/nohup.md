@@ -95,7 +95,7 @@ What it prints still goes to the old terminal, and is lost once that's closed.
 
 ## When something else fits better
 
-- **`tmux` or `screen`** keep a whole terminal alive on the server. You can come back and go on typing. Better
+- **[`tmux`](/commands/tmux/) or `screen`** keep a whole terminal alive on the server. You can come back and go on typing. Better
   for anything that asks questions.
 - **`cron`** for work at fixed times.
 - **A systemd service** for programs that should always run and start again after a restart.

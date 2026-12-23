@@ -7,7 +7,7 @@ unchanged orders.json || fail "~/orders.json has changed. Press Reset to get it 
 [ -s "$file" ] || fail "~/unpaid.tsv is empty. Was there an error message in the terminal?"
 same_text "$file" "$wanted" && pass "Five unpaid orders, ready for the bookkeeper."
 
-line=$(grep -m 1 '^"' "$file") && fail "The lines still have JSON's quotes around them: $line"
+line=$(grep -m 1 '^"' "$file") && fail "There are quotes around the values: $line"
 while IFS= read -r line || [ -n "$line" ]; do
   [ -n "$line" ] || fail "There is an empty line in ~/unpaid.tsv."
   [[ $line = *"$tab"* ]] || fail "There is no tab between name and total on this line: $line"

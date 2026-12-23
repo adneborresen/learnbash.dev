@@ -9,6 +9,7 @@ while read -r now later name; do
   [ "$now" = 644 ] || [ -d "servers/$name" ] || chmod "$now" "servers/$name"
   printf '%s %s\n' "$later" "$name" >> "$EXPECTED/permissions"
 done <<'EOF'
+755 755 .
 644 600 web01/web01.key
 644 644 web01/web01.pub
 600 600 db01/db01.key

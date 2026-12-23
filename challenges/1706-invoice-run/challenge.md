@@ -110,12 +110,12 @@ The program knows nothing about the text around the gaps, so Mbali can change th
 | `${line//"{CUSTOMER}"/$customer}` | the same, from Bash 5.2 on |
 | `${line//"{CUSTOMER}"/"$customer"}` | `Smith & Sons` |
 
-With the quotes, Bash takes the name as text and nothing else. `sed` has no such quotes, and a name with a `/` in it even
-breaks its command. So don't put values from outside into a `sed` command, or write a `\` in front of every `/`, `&`
-and `\` first.
+With the quotes, Bash takes the name as text and nothing else. `sed` has no such quotes, and a name with a `/` in
+it even breaks its command. So don't put values from outside into a `sed` command, or write a `\` in front of every
+`/`, `&` and `\` first.
 
-The quotes around `"{CUSTOMER}"` have another reason. Without them, the first `}` would end the expression, and Bash would
-look for `{CUSTOMER`.
+The quotes around `"{CUSTOMER}"` have another reason. Without them, the first `}` would end the expression, and Bash
+would look for `{CUSTOMER`.
 
 **Each customer once.** `!seen[$1]++` looks strange and is worth remembering. `seen[$1]` counts how often this name has
 come up. Before the first time it is 0, so `!` makes it true, and the `++` raises it for the next time. `sort -u` would

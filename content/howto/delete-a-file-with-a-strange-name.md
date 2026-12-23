@@ -39,8 +39,7 @@ that's needed.
 
 ## What is the name exactly?
 
-`ls -b` shows spaces with a backslash, and invisible characters as codes, such as `\n` for a line break or `\t` for a
-tab:
+`ls -b` shows spaces with a backslash, and characters such as a line break or a tab as codes, here `\n` and `\t`:
 
 ```run
 ls -b1
@@ -69,9 +68,13 @@ report.txt
 ~
 ```
 
+Some characters look like an ordinary space or like nothing even then, for example a space copied from a web page.
+`ls | cat -A` gives them away with signs like `M-BM-`. In a pattern, `?` stands for any one character:
+`rm -i ./price?list.csv`.
+
 ## A file called * or ~
 
-Without quotes, `rm *` deletes everything here, and `rm -r ~` your home folder. Look at the command with `echo` first:
+Without quotes, `rm *` deletes all files here, and `rm -r ~` your home folder. Look at the command with `echo` first:
 
 ```run
 echo rm './*' './~'
@@ -100,6 +103,8 @@ This helps with names that contain broken characters, for example from an old Wi
 
 ## Usual mistakes
 
+- **`rm *` in a folder with a file called `-rf`** takes that name for options, and deletes the folders too. `rm ./*`
+  doesn't.
 - **A pattern matches more than you think.** `rm -i ./price*` asks before each file, and `y` deletes it.
 - **`rm "-draft.txt"`** doesn't help. The quotes are gone before `rm` sees the name. The dash needs `./` or `--`:
   `rm -- -draft.txt`.

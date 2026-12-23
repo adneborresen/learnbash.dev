@@ -19,10 +19,12 @@ lines=0
 [ -z "$list" ] || lines=$(grep -c '' <<<"$list")
 [ -n "$list" ] || {
   [ -z "$out" ] || fail "~/workload.txt is empty after ./workload.sh. The lines came out on the screen instead, the first one is: ${out%%$'\n'*}"
-  fail "~/workload.txt is empty after ./workload.sh.${err:+  Bash says: ${err%%$'\n'*}}"
+  fail "~/workload.txt is empty after ./workload.sh.${err:+  The first error message: ${err%%$'\n'*}}"
 }
-[ "$list" != "50 Somebody from last week" ] ||
+if [ "$list" = "50 Somebody from last week" ]; then
+  [ ! -f "$sandbox/tickets/workload.txt" ] || fail "The list is in ~/tickets/workload.txt now, because the script goes to that folder first. It should be in ~/workload.txt."
   fail "./workload.sh didn't change ~/workload.txt: it still has an old line from before.${out:+ The lines came out on the screen, the first one is: ${out%%$'\n'*}}"
+fi
 [[ $list != *"last week"* ]] || fail "~/workload.txt still has a line that was in it before the script ran. Every run should make the list afresh."
 [ "$lines" != 1 ] || fail "With four colleagues, ~/workload.txt has a single line: $list"
 [ "$lines" = 4 ] || fail "With four colleagues, ~/workload.txt should have 4 lines after two runs of ./workload.sh. It has $lines."

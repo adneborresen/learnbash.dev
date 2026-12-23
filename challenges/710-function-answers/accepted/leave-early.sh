@@ -18,4 +18,5 @@ needs_customs() {
 price=$(price_to "$1")
 echo "A pallet to $1 costs $price EUR."
 if needs_customs "$1"; then echo "Add the customs papers."; fi
+exit 0
 EOF

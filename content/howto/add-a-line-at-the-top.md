@@ -41,7 +41,7 @@ item;price
 desk lamp;24.90
 ```
 
-`&&` runs `mv` only if `cat` succeeded.
+`&&` runs `mv` only if `cat` succeeded. This way also works on a Mac, where `sed` doesn't understand `1i` like this.
 
 ## The line is in a variable
 

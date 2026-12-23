@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/check-lib.sh
-file=$LEARNER_HOME/cups.txt wanted=$EXPECTED/cups.txt
+file=$LEARNER_HOME/cups.txt
 unchanged coffee.txt || fail "~/coffee.txt has changed. Press Reset to get it back, and save the totals as ~/cups.txt."
 [ -e "$file" ] || fail "There is no ~/cups.txt yet."
 [ -f "$file" ] || fail "~/cups.txt should be a file."

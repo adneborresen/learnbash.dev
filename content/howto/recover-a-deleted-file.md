@@ -1,6 +1,6 @@
 ---
 title: How can I get back a deleted file?
-description: "After rm there is no undo. Where a copy may still be, and the one case in which Linux itself still has the file."
+description: "What to do after a wrong rm: the one case in which Linux itself still has the file, and the places where a copy may be."
 category: Files and folders
 keywords: [undelete, undo rm, restore deleted file, recover file linux, accidentally deleted, rm by mistake, recycle bin, trash, /proc fd]
 related: [guides/backups, commands/lsof, commands/rm, howto/newest-file]
@@ -18,7 +18,8 @@ sudo cp /proc/PID/fd/NUMBER orders.csv
 ```
 
 `lsof +L1` lists the deleted files that are still open. Put in the number from the column `PID`, and the one in front of
-the letter in the column `FD`. Without `sudo`, you see only your own programs.
+the letter in the column `FD`. Without `sudo`, you see only your own programs. The new file belongs to root; give it back
+to yourself with `sudo chown "$USER" orders.csv`.
 
 ## A program still has the file open
 
@@ -38,7 +39,8 @@ COMMAND PID    USER FD   TYPE DEVICE SIZE/OFF NLINK NODE NAME
 tail    … learner 3r   REG    …       39     0 … /home/learner/orders.csv (deleted)
 ```
 
-Here `FD` is `3r`, so the number is 3. `lsof -t` prints only the process ID, which saves typing it:
+Here `FD` is `3r`, so the number is 3. `lsof -t` prints only the process ID. With a single line in the list, that saves
+typing it:
 
 ```run
 pid=$(lsof -t +L1)
@@ -57,14 +59,17 @@ The file is back. The program doesn't know that and goes on with the deleted one
 - **Without `lsof`**, `sudo find /proc/[0-9]*/fd -lname '*(deleted)' 2> /dev/null` prints the paths to copy from.
 - **You deleted a script that is still running:** Bash keeps it open as `/proc/PID/fd/255`. For any other program,
   `/proc/PID/exe` is its file.
+- **A file that was overwritten**, with `>` or `cp`, can't be brought back like this. The program sees the new contents too.
 
 ## Where a copy may be
 
-- **The backup**, of course. Restore into another folder, compare, and then copy what you need.
+- **An editor that still shows the file.** Save it there again.
+- **The backup**, or a snapshot of the disk or the server. Restore into another folder, compare, and then copy what you
+  need.
 - **Git**: `git restore orders.csv` brings back the last version that was committed or staged.
 - **The trash**, if you deleted it in a file manager and not with `rm`: `~/.local/share/Trash/files`.
 - **An editor's copy**: `ls -A` shows names such as `orders.csv~`, `.orders.csv.swp` or `orders.csv.bak`.
-- **Another machine**, an e-mail, a test server, a colleague.
+- **Another machine**, an e-mail, a colleague. Cloud folders often have a trash of their own, on their website.
 
 ## Without any copy
 

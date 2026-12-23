@@ -64,6 +64,7 @@ debug=off
 root.cache=/tmp/cache
 extra=last'
 [ -n "$out" ] || fail "The script prints nothing.${err:+  On the error output: ${err%%$'\n'*}}"
+setting() { awk -v start="$1=" 'index($0, start) == 1 { print; exit }'; } # setting NAME: its line
 mapfile -t lines <<<"$out"
 mapfile -t wanted <<<"$want"
 if [ "$out" != "$want" ]; then
@@ -71,8 +72,8 @@ if [ "$out" != "$want" ]; then
   for line in "${wanted[@]}"; do
     [ -n "$line" ] || continue
     grep -qxF -- "$line" <<<"$out" && continue
-    name=${line%%=*} was=$(grep -F -- "${line%%=*}=" <<<"$first" | grep -m 1 "^${line%%=*}=") new=$(grep -m 1 "^${line%%=*}=" <<<"$second")
-    got=$(grep -m 1 "^$name=" <<<"$out")
+    name=${line%%=*}
+    was=$(setting "$name" <<<"$first") new=$(setting "$name" <<<"$second") got=$(setting "$name" <<<"$out")
     if [ -n "$got" ] && [ "$got" = "$was" ] && [ -n "$new" ]; then
       fail "The second file has \"$new\", but the result still has the value of the first file: $got"
     fi

@@ -81,7 +81,8 @@ The pattern also matches lines that contain only spaces.
 
 ## Exactly this line, whatever is in it
 
-In a pattern, a dot, a star or a slash means something else. `grep -vxF` compares whole lines (`-x`) with the text as
+In a pattern, a dot, a star or a slash means something else. (With a path, you can choose another separator:
+`sed '\|/srv/old|d'`.) `grep -vxF` compares whole lines (`-x`) with the text as
 it is (`-F`) and prints all others (`-v`). This is the safe way when the line comes from a variable:
 
 ```run

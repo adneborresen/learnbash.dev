@@ -47,8 +47,8 @@ ones up with spaces. `-s ,` says that a comma separates the fields. Without it, 
 spaces: `Tea pot` becomes two columns, and the commas stay.
 
 Changing the commas into spaces first (`tr ',' ' '`) has the same problem. Afterwards nobody can
-tell which spaces were commas. Changing them into tabs looks right only as long as no value is
-longer than a tab is wide, because a tab jumps to the next multiple of eight.
+tell which spaces were commas. Changing them into tabs lines up only as long as every value is
+shorter than eight characters, because a tab jumps to the next multiple of eight.
 
 `awk` can do it with fixed widths, if you know how long the values are:
 

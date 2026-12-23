@@ -77,25 +77,30 @@ mv -n -- img_tray.jpg photo-003.jpg
 
 ## In all folders below
 
-With `globstar`, `**/` stands for this folder and all folders inside it:
+With `globstar`, `**/` stands for this folder and all folders inside it. `$f` then contains the folder too:
 
 ```run
 shopt -s globstar
-for f in **/*.jpeg; do echo mv -n -- "$f" "${f%.jpeg}.jpg"; done
+for f in ./**/*chair*; do
+  echo mv -n -- "$f" "${f%/*}/2026-${f##*/}"
+done
 shopt -u globstar
 ```
 
 ```output
-mv -n -- 2025/old chair.jpeg 2025/old chair.jpg
+mv -n -- ./2025/old chair.jpeg ./2025/2026-old chair.jpeg
 ```
 
-Here `$f` contains the folder too. For a new ending that makes no difference. For the other changes, take the two
-apart, or the folder's name changes as well: `"${f%/*}"` is the folder, `"${f##*/}"` the name.
+`${f%/*}` is the folder and `${f##*/}` the name, so only the name changes. Don't leave out the `./` at the beginning:
+a file right here would have no folder to cut off. For a new ending, `"${f%.jpeg}.jpg"` works as before.
 
 ## Usual mistakes
 
-- **`mv *.jpeg *.jpg`** can't work: the shell replaces both patterns before `mv` starts. With exactly one `.jpeg`
-  and one `.jpg`, the second file is overwritten.
+- **`mv *.jpeg *.jpg`** can't work: the shell replaces the patterns before `mv` starts, and `mv` takes the last name for
+  a folder: `target '*.jpg': No such file or directory`. With exactly one `.jpeg` and one `.jpg`, the second file is
+  overwritten.
 - **A file kept its old name.** `-n` skips it without a message when the new name exists. `mv -nv` prints what was
   renamed.
 - **`mv: cannot stat '*.jpeg'`**: no file matched. Check the folder and the capitals: `.JPEG` is another ending.
+- **`rename` from a web page doesn't work.** There are two programs with this name, and they take different patterns.
+  See [rename](/commands/rename/).

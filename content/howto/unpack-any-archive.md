@@ -28,8 +28,9 @@ unzip samples.zip
 gunzip prices.csv.gz      # one file, not an archive
 ```
 
-`tar` finds out by itself how the archive was compressed. The files land in the folder you're in, and replace those with
-the same names. So look inside first, and unpack into a folder of its own.
+`tar` finds out by itself how the archive was compressed. The files land in the folder you're in. `tar`
+replaces those with the same names without asking; `unzip` and `gunzip` ask. So look inside first, and unpack into a
+folder of its own.
 
 ## Look first
 
@@ -109,6 +110,8 @@ If the folder exists already, `mkdir` fails, and nothing is overwritten.
 
 - **`gunzip` for a `.tar.gz`** leaves a `.tar`. Unpack that with `tar -xf`, or use `tar -xf` from the beginning.
 - **`This does not look like a tar archive`** for a download: it's often an error page. Look with `head -c 200 FILE`.
+- **`Archive is compressed. Use -z option`**: in a pipe, `tar` has to be told: `curl -L ADDRESS | tar -xz`, or `-xJ` for
+  `.tar.xz`.
 - **`xz: Cannot exec`**: the program for this compression is missing. Install the package `xz-utils`, on some systems
   called `xz`.
 - **Only one file is needed.** Name it as the list shows it: `tar -xf photos.tar.xz photos/shelf.jpg`.

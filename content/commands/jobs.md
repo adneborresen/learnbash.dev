@@ -112,7 +112,7 @@ bg                    # let it go on in the background
 disown                # now it survives closing the terminal
 ```
 
-If you know beforehand, start it with [`nohup`](/commands/nohup/), or in `tmux`.
+If you know beforehand, start it with [`nohup`](/commands/nohup/), or in [`tmux`](/commands/tmux/).
 
 ## Usual mistakes
 

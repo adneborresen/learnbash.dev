@@ -7,4 +7,5 @@ for coupon in "10% off your next teapot" "Free tea with any mug" "Free delivery 
   echo "$coupon"
   coupon_end
 done
+exit 0
 EOF

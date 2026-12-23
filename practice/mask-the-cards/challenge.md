@@ -52,8 +52,9 @@ is simply empty, so the same rule handles numbers in one piece.
 In the pattern a `*` would mean "any number of", but in the replacement it is an ordinary character.
 Only `\` and `&` are special there, and the `/` that ends it.
 
-`\b` matches the edge between a letter or digit and anything else. Without it, the pattern also fits
-the first 16 digits of an 18-digit parcel number, and nobody could trace that parcel any more.
+`\b` matches the edge of a word: the place between a letter, a digit or `_` and anything else.
+Without it, the pattern also fits the first 16 digits of an 18-digit parcel number, and nobody could
+trace that parcel any more.
 Without the `g` at the end, only the first number on each line is masked, which is easy to overlook.
 
 Three separate rules, one for each way of writing, work as well and are easier to read:

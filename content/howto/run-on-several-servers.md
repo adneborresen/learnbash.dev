@@ -7,11 +7,12 @@ related: [commands/ssh, guides/ssh-keys, guides/parallel, howto/loop-over-a-list
 exercises: [once-for-each]
 setup: |
   start_ssh_server
-  host_names web01 web02 db01
+  host_names web01 db01
+  echo '127.0.0.2 web03' >> /etc/hosts
   mkdir -p .ssh
   ssh-keygen -q -t ed25519 -N '' -C learner -f .ssh/id_ed25519
   cp .ssh/id_ed25519.pub .ssh/authorized_keys
-  sed 's/^/web01,web02,db01 /' /etc/dropbear/dropbear_ed25519_host_key.pub > .ssh/known_hosts
+  sed 's/^/web01,db01 /' /etc/dropbear/dropbear_ed25519_host_key.pub > .ssh/known_hosts
   chmod 700 .ssh
   chmod 600 .ssh/*
 ---
@@ -58,14 +59,14 @@ bash disk-space.sh
 == web01
 …%
 == web03
-ssh: Could not resolve hostname web03: …
+ssh: connect to host web03 port 22: Connection refused
 == db01
 …%
 failed: web03
 ```
 
-(`web01` and `db01` are second names of this practice machine. There's no `web03`.) `ssh` ends with the status
-of the command on the server, or with 255 if it couldn't connect.
+(`web01` and `db01` are second names of this practice machine, and nothing answers at `web03`.) `ssh` ends with
+the status of the command on the server, or with 255 if it couldn't connect.
 
 ## Run a script that is on your machine
 
@@ -77,18 +78,15 @@ cat > greet.sh <<'END'
 echo "$1 greets $(whoami) on $(uname -s)"
 END
 name="web shop"
-for server in web01 db01; do
-  ssh "$server" "bash -s -- ${name@Q}" < greet.sh
-done
+ssh web01 "bash -s -- ${name@Q}" < greet.sh
 ```
 
 ```output
 web shop greets learner on Linux
-web shop greets learner on Linux
 ```
 
 The shell on the server reads the line once more. `${name@Q}` puts quotes around the value, so that `web shop`
-arrives as one word.
+arrives as one word. For all servers, put the line in the loop.
 
 ## All at the same time
 
@@ -96,7 +94,7 @@ For many servers, start each `ssh` in the background. `sed` puts the name in fro
 answers arrive in any order:
 
 ```run
-for server in web01 web02 db01; do
+for server in web01 db01; do
   ssh -n "$server" uname -s 2>&1 | sed "s/^/$server: /" &
 done | sort
 ```
@@ -104,7 +102,6 @@ done | sort
 ```output
 db01: Linux
 web01: Linux
-web02: Linux
 ```
 
 The [guide to parallel jobs](/guides/parallel/) shows how to limit their number and how to notice failures.

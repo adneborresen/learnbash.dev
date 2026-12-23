@@ -24,7 +24,7 @@ look_at_texts() {
 }
 complaint() {
   local message=${err%%$'\n'*}
-  printf '%s' "${message:+  Bash says: ${message#*add-returns.sh: }}"
+  printf '%s' "${message:+  The first error message: ${message#*add-returns.sh: }}"
 }
 
 # A day with new products.
@@ -35,8 +35,12 @@ prepare='rm -rf new-products; mkdir new-products
 look_at_texts
 [ -z "$others" ] || fail "The line was also added to \"$others\". Only files whose names end in .txt should get it."
 [ "$added" = 4 ] || {
+  [ -n "$first" ] || fail "Some of the texts are gone. There were 4 files whose names end in .txt, and now there are $added."
   [[ $was != "$line" ]] || fail "In \"$first\" the new line is all that's left. It should be added below the text that was there."
   [[ $was != *"$line"*"$line"* ]] || fail "\"$first\" has the new line more than once. It should be added once to each file."
+  [ "$was" = "about: $first" ] || fail "The last line of \"$first\" should be: $line  It is: ${was##*$'\n'}"
+  other=$(find "$sandbox" -maxdepth 1 -type f -newer "$sandbox/new-products/kettle.jpg" -exec grep -lxF "$line" {} + | head -n 1)
+  [ -z "$other" ] || fail "$added of 4 texts got the new line. A file called ~/${other##*/} has it now."
   fail "$added of 4 texts got the new line at the end. It's missing in \"$first\".$(complaint)"
 }
 

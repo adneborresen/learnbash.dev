@@ -10,11 +10,13 @@ exercises: []
 The program depends on the system. Put it at the end of a pipe:
 
 ```sh
-cat notes.txt | pbcopy                          # macOS
-cat notes.txt | wl-copy                         # Linux with Wayland
-cat notes.txt | xclip -selection clipboard      # Linux with X11
-cat notes.txt | clip.exe                        # Linux in Windows (WSL)
+df -h | pbcopy                          # macOS
+df -h | wl-copy                         # Linux with Wayland
+df -h | xclip -selection clipboard      # Linux with X11
+df -h | clip.exe                        # Linux in Windows (WSL)
 ```
+
+For a file, write `pbcopy < notes.txt`.
 
 `pbcopy` and `clip.exe` are there already. The packages for the others are called `wl-clipboard` and `xclip`.
 `echo "$XDG_SESSION_TYPE"` tells you whether a Linux desktop uses `wayland` or `x11`. This practice machine has no desktop
@@ -45,7 +47,7 @@ clip() {
 }
 ```
 
-Then it's always `cat notes.txt | clip`.
+Then it's always `df -h | clip`.
 
 ## From a server over SSH
 

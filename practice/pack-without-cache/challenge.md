@@ -42,7 +42,10 @@ tar -czf webshop.tar.gz --exclude=cache --exclude='*.tmp' webshop
 `-c` creates an archive, `-z` compresses it with gzip and `-f` names the file. `--exclude=cache`
 leaves out everything called exactly `cache`, at any depth. When that is a folder, `tar` doesn't
 even look inside. The pattern has to fit a whole name, so `cache-rules.conf` stays, and so does
-`notes.tmp.txt`.
+`notes.tmp.txt`. With a slash at the end, `--exclude=cache/`, it fits nothing at all.
+
+The options have to come before `webshop`, because `--exclude` only affects what is named after it.
+At the end of the line it `has no effect`, as `tar` says itself.
 
 The quotes around `'*.tmp'` keep the pattern for `tar`. Without them it usually works too, because
 the shell finds no file that begins with `--exclude=` and leaves the text alone, but that is luck.

@@ -80,11 +80,10 @@ printf '[%s]\n' "${parts[@]}"
 ## Usual mistakes
 
 - **`IFS=,` on a line of its own** changes how the whole rest of the script cuts texts. Keep it in front of `read`.
-- **`parts=($text)`** cuts at spaces as long as `IFS` is unchanged, and replaces a `*` in the text with the names of
-  files.
+- **`parts=($text)`** cuts at spaces as long as `IFS` is unchanged, and replaces a `*` with the names of files.
 - **`echo "$text" | read -r -a parts`** leaves the list empty, because `read` runs in a copy of the shell there.
-- **An empty part at the end is lost**: `a,b,` gives two parts. Empty ones in the middle stay, but not with tabs or spaces
-  as the separator: several in a row count as one.
+- **An empty part at the end is lost**: `a,b,` gives two parts. Empty ones in the middle stay, but not with tabs or
+  spaces as the separator: several in a row count as one.
 - **Only the first line is split.** For a file, put `read` into a [loop](/syntax/read-lines/).
 - **CSV with quotes**, such as `"lamp, small",25`, needs a program that
   [understands it](/guides/read-csv-and-json/).

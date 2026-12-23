@@ -6,3 +6,4 @@ flock -n ~/stock.lock ~/import-stock || {
   exit 1
 }
 EOF
+./press-twice.sh

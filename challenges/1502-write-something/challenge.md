@@ -14,7 +14,7 @@ show_solution: false
 The cold room in the warehouse has a small computer of its own, and on it a log, `~/cold-room.txt`. Whoever
 notices something writes it down there, always at the top, so that the latest entry is the first one you see.
 
-This morning the door didn't close. You are at that computer now. `nano` isn't installed on it, and `vi` is.
+This morning the door didn't close. You are at that computer now. `nano` isn't installed on it, but `vi` is.
 
 ## Goal
 
@@ -58,8 +58,11 @@ Editing with `vi` always has the same three steps:
 | 2 | <kbd>Esc</kbd> | normal mode: what you type is a command |
 | 3 | `:wq` and <kbd>Enter</kbd> | saves ("write") and leaves ("quit") |
 
-In insert mode, the arrow keys, <kbd>Enter</kbd> and <kbd>Backspace</kbd> work as in other editors. `:w` alone
-saves and stays in `vi`.
+`:w` alone saves and stays in `vi`.
+
+In insert mode, the arrow keys, <kbd>Enter</kbd> and <kbd>Backspace</kbd> work as in other editors, here and in
+most versions of Vim. If the arrow keys ever write letters such as `A` and `B` into your text, press
+<kbd>Esc</kbd> before you move around. That works everywhere.
 
 Until you save, your changes exist only in the memory of `vi`, like in `nano`. The file on the disk is still the
 old one.

@@ -60,8 +60,6 @@ The usual mistakes:
 - `\w+@\w+\.\w+`: `\w` is a letter, a digit or `_`. It cuts `new.orders+uk@mail.example.org` down to
   `uk@mail.example`, and the result looks like a real address.
 - `sort -u` before `tr`: `Info@…` and `info@…` are still different then, and both stay.
-
-Another way is to put all notes into one stream first: `find … -exec cat {} + | tr … | grep -oE …`.
-It has a trap of its own. When the last line of a file has no newline at its end, `cat` puts the
-first line of the next file directly behind it, and two words become one: an address that ends in
-`examplePlease`. `grep -r` reads every file by itself, so this can't happen there.
+- `find … -exec cat {} + | tr … | grep -oE …` puts all notes into one stream first. When a file has
+  no newline at its end, `cat` puts the next file directly behind its last word, and here you get an
+  address that ends in `exampleplease`. `grep -r` reads every file by itself.

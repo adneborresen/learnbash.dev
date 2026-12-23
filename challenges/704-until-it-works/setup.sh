@@ -9,15 +9,14 @@ cat > call-terminal.sh <<'EOF'
 echo "Calling the terminal ..."
 sleep 1
 
-# A pretend terminal: it counts the calls since it fell asleep.
-count=/tmp/calls-to-the-terminal
-[ ~/wakes-up-at.txt -nt $count ] && echo 0 > $count
-calls=$(( $(cat $count) + 1 ))
+# A pretend terminal: it counts the calls of the script that is running.
+count=/tmp/calls-from-$PPID
+calls=$(( $(cat $count 2> /dev/null) + 1 ))
 if (( calls < $(cat ~/wakes-up-at.txt) )); then
   echo $calls > $count
   exit 1
 fi
-echo 0 > $count
+rm -f $count
 EOF
 cat > wake-terminal.sh <<'EOF'
 #!/bin/bash

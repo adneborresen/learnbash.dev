@@ -6,8 +6,11 @@ total=0
 shopt -s nullglob dotglob
 for file in *; do
   [ -f "$file" ] || fail "There is something in ~/photos that isn't a photo: $file"
-  total=$((total + 1))
+  number=""
   read -r _ number < "$file"
+  # Another file, such as a list of the names, does no harm.
+  [[ $number = [01][0-9] ]] || continue
+  total=$((total + 1))
   name_of[$number]=$file
 done
 [ "$total" -ge 12 ] || fail "$total of the 12 photos are left. The others were replaced by a photo that got their name. Press Reset to get them back."

@@ -83,5 +83,5 @@ A program that ignores `TERM` goes on after the time is up, and `timeout` waits 
 `timeout -k 5 3 COMMAND` sends the signal `KILL` 5 seconds later.
 
 Give a limit to everything a script has to wait for when nobody is watching: servers, printers, other
-people's programs. Many of them have an option of their own for it, such as `ping -c 3` or, as you will see in
-part 16, `curl --max-time 10`.
+people's programs. Many of them have an option of their own for it, such as `curl --max-time 10`
+in part 16.

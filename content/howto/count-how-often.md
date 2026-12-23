@@ -69,15 +69,15 @@ cut -d ';' -f 2 orders.csv | sort | uniq -c | sort -rn
       1 shelf
 ```
 
-`uniq -c` counts equal lines that are next to each other, so the first `sort` has to be there. Instead of `cut`, `grep
--o` can take out what you want to count, such as all numbers: `grep -oE '[0-9]+' FILE`.
+`uniq -c` counts equal lines that are next to each other, so the first `sort` has to be there. Instead of `cut`,
+`grep -o` can take out what you want to count, such as all numbers: `grep -oE '[0-9]+' FILE`.
 
 ## Every word
 
-`tr` puts each word on its own line and turns capitals into small letters:
+`[[:alpha:]]+` stands for one or more letters, and `tr` turns capitals into small letters:
 
 ```run
-tr -cs '[:alpha:]' '\n' < orders.csv | tr '[:upper:]' '[:lower:]' |
+grep -oE '[[:alpha:]]+' orders.csv | tr '[:upper:]' '[:lower:]' |
   sort | uniq -c | sort -rn | head -n 3
 ```
 

@@ -9,4 +9,5 @@ for ((number = 1; number <= $#; number++)); do
   echo "Step $number"
   show_shelf "${!number}"
 done
+exit 0
 EOF

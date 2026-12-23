@@ -14,8 +14,8 @@ other_ways:
 ## Story
 
 The folder with the product pictures is packed every evening, and nobody ever deletes an old backup. On Monday
-the disk was full. Rashad made room by deleting whatever looked old to him. Since then, the newest backup of the
-pictures is many weeks old, and an archive that Rosa had made for the printers is missing.
+the disk was full. Rashad made room by deleting whatever looked old to him. Now the newest backup is many weeks
+old. An archive that Rosa had made for the printers was gone too, and she had to make it again.
 
 ## Goal
 

@@ -4,7 +4,7 @@ need_script tidy.sh executable
 
 complaint() {
   local line=${err%%$'\n'*}
-  printf '%s' "${line:+  Bash says: ${line#*tidy.sh: }}"
+  printf '%s' "${line:+  The first error message: ${line#*tidy.sh: }}"
 }
 holds() { [ -f "$sandbox/$1" ] && [ "$(<"$sandbox/$1")" = "$2" ]; }
 
@@ -24,7 +24,10 @@ done
 for move in "offer, 12 pages.pdf|documents/offer, 12 pages.pdf|offer" "blue mug.png|pictures/blue mug.png|mug" \
   "blue mug.jpg|pictures/blue mug-2.jpg|newphoto" "scan.pdf|documents/scan-3.pdf|newscan"; do
   IFS='|' read -r name path text <<<"$move"
-  holds "$path" "$text" && continue
+  if holds "$path" "$text"; then
+    [ ! -e "$sandbox/inbox/$name" ] || fail "\"$name\" is in ~/${path%/*} now, but also still in ~/inbox. It should be moved, not copied."
+    continue
+  fi
   [ ! -f "$sandbox/inbox/$name" ] || fail "\"$name\" is still in ~/inbox. It should have moved to ~/$path.$(complaint)"
   for found in "$sandbox"/{documents,pictures}/*; do
     [ -f "$found" ] && [ "$(<"$found")" = "$text" ] && [ ! -e "$sandbox/$path" ] &&

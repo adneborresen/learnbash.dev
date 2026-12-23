@@ -37,8 +37,8 @@ Step 3
 tea set: shelf 27
 ```
 
-There are two mistakes, and the second only shows once the first is repaired. Both are about what the
-function gets from the rest of the script, and what it changes there.
+There are two mistakes. Both are about what the function gets from the rest of the script, and what it
+changes there. Repair one and run the script again before you look for the other.
 
 - It must work for any number of products, also with spaces in their names.
 - `show_shelf` prints the line for the one product that it's given.

@@ -66,7 +66,7 @@ Back in the shell, `sudo cp /tmp/shop.conf /etc/shop.conf` puts it in place. Nex
 
 ## So that it doesn't happen again
 
-`git commit`, `crontab -e` and others open the editor in the variable `EDITOR`, and Vim if there's none. If you prefer
+`git commit`, `crontab -e` and others open the editor in the variable `EDITOR`, and often Vim if there's none. If you prefer
 `nano`, put this into `~/.bashrc`:
 
 ```sh

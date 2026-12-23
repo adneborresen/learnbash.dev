@@ -7,6 +7,8 @@ introduces: [return]
 reuses: [functions, local, if, "$?", "$( )", echo, grep]
 check: state
 edit: [freight.sh]
+other_ways:
+  status-of-the-last-command: "Each function is one line. What `cut` prints is the price, and the status of `grep` is the yes or no. `grep -q` finds without printing."
 ---
 
 ## Story

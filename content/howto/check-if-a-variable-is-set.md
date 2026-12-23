@@ -69,8 +69,8 @@ phone isn't set
 
 ## Usual mistakes
 
-- **`[ -n $API_KEY ]` without quotes is always true.** With an empty variable, only `[ -n ]` is left. That
-  asks whether the text `-n` is empty, and it isn't. Write `[ -n "$API_KEY" ]` or use `[[ ]]`.
+- **`[ -n $API_KEY ]` without quotes is true for an empty variable too.** Then only `[ -n ]` is left. That asks
+  whether the text `-n` is empty, and it isn't. Write `[ -n "$API_KEY" ]` or use `[[ ]]`.
 - **`[[ -v $API_KEY ]]`** asks for a variable that is called like the *value*. No `$` after `-v`.
 - **It's set in the terminal, but missing in the script.** Programs you start only see
   [exported](/syntax/environment-variables/) variables: `export API_KEY=k42`.

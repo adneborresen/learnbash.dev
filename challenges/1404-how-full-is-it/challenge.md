@@ -14,7 +14,7 @@ expected_answer: "93"
 
 Rosa has photographed the new scarves. The website keeps product pictures in
 `/srv/media/products/scarves`, and yesterday an upload to that folder stopped half-way: `No space left
-on device`. Her colleague doesn't believe it: there is room on `/`, he says, and `/srv/media` is only
+on device`. Her colleague doesn't believe it: there is room on `/`, he says, and `/srv/media` isn't even
 half full. Both are true, and neither helps.
 
 ## Goal

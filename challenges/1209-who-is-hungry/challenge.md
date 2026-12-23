@@ -38,11 +38,11 @@ There are two ways:
 - `ps aux --sort=-%cpu` prints the usual list once, sorted by that column. The minus puts the largest
   first. You only need its beginning.
 
-On a narrow screen `top` cuts off the names on the right. Then use `ps`.
+On a narrow screen, `top` cuts long names and puts a `+` at the end. `ps` shows them in full.
 
 ## Hint 3
 
-Run `ps aux --sort=-%cpu | head -n 6`. Skip the lines of `ps`, `head` and `bash`: those are your own. What
+Run `ps aux --sort=-%cpu | head`. Skip the lines of `ps`, `head` and `bash`: those are your own. What
 is left at the top is a program from `/opt/shop`. Enter its name without the folder.
 
 ## Explanation
@@ -61,8 +61,8 @@ break.
 | <kbd>q</kbd> | leave |
 
 Capital letters matter here. Above the list, `load average` says how many processes wanted the processor
-at the same time, on average over the last 1, 5 and 15 minutes. If that is far above the number of
-processors for a while, there is a queue.
+(or waited for the disk) at the same time, on average over the last 1, 5 and 15 minutes. If that is far
+above the number of processors for a while, there is a queue.
 
 `ps` can sort as well: `--sort=-%cpu` or `--sort=-%mem`. Its output can be saved, filtered, and used in a
 script. But the two don't measure the same:

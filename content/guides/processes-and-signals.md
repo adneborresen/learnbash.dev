@@ -179,7 +179,7 @@ nohup sleep 60 > out.log 2>&1 &
 [1] …
 ```
 
-For anything that takes longer than a few minutes on a server, start `tmux` first. If the connection
+For anything that takes longer than a few minutes on a server, start [`tmux`](/commands/tmux/) first. If the connection
 breaks, the work goes on.
 
 ## In your own scripts

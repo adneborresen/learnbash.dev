@@ -123,14 +123,27 @@ date -r orders.csv '+%F %H:%M'
 
 ## Time zones
 
-Servers usually run on UTC. `TZ` changes the zone for one command:
+Servers usually run on UTC. `TZ` changes the zone for one command. When it's 9:00 in UTC, what time is it
+in New York?
 
-```sh
-TZ=Europe/London date
-TZ=America/New_York date -d '2025-07-02 09:00 UTC'
+```run
+TZ=America/New_York date -d '2026-07-02 09:00 UTC' '+%F %T %Z'
+```
+```output
+2026-07-02 05:00:00 EDT
 ```
 
-This practice machine knows no zones by name and shows UTC for all of them.
+The other way round, the zone belongs to the date you give. When it's 9:00 in Tokyo, what time is it here?
+
+```run
+date -d 'TZ="Asia/Tokyo" 2026-07-02 09:00' '+%F %T %Z'
+```
+```output
+2026-07-02 00:00:00 UTC
+```
+
+The names are the files in `/usr/share/zoneinfo`. (This practice machine only has a selection.) A name with a
+typing error gives no error message, but the time in UTC.
 
 ## Usual mistakes
 

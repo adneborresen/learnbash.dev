@@ -4,11 +4,12 @@ unchanged shelves.txt || fail "~/shelves.txt has changed. Press Reset to get it 
 need_script picking-list.sh executable
 
 # After the list itself, the function is tried out on its own: all variables
-# before and after a call. (The ones that change by themselves are left out.)
+# before and after a call. (The ones that change by themselves are left out, and
+# an "exit" in the script doesn't count.)
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='(
     all() { (set -o posix; set) | grep -vE "^(_|BASH[A-Z_]*|FUNCNAME|PIPESTATUS|LINENO|S?RANDOM|SECONDS|EPOCH[A-Z]*)="; }
-    . ./picking-list.sh tray > /dev/null 2>&1
+    exit() { :; }; . ./picking-list.sh tray > /dev/null 2>&1; unset -f exit
     number=40 product=caller i=caller
     all > .before; show_shelf bowl > .function 2>&1; all > .after
   )' seconds=15 run_script picking-list.sh mug teapot "tea set" kettle
@@ -19,7 +20,7 @@ if [ "$out" != "$want" ]; then
   tried='./picking-list.sh mug teapot "tea set" kettle'
   mapfile -t lines <<<"$out"
   mapfile -t right <<<"$want"
-  [ -n "$out" ] || fail "$tried prints nothing.${err:+  Bash says: ${err%%$'\n'*}}"
+  [ -n "$out" ] || fail "$tried prints nothing.${err:+  The first error message: ${err%%$'\n'*}}"
   [[ ${lines[1]-} != ": shelf"* ]] || fail "$tried still prints \": shelf\" without a product. The function doesn't know which one is meant."
   [ "${lines[1]-}" != "${right[1]}" ] || [ "${lines[2]-}" != "Step 15" ] || fail "The shelf of the mug is right now, but the next step is \"Step 15\". The number of the shelf, 14, got into the count of the steps."
   for i in "${!right[@]}"; do
@@ -30,8 +31,12 @@ fi
 
 # The function on its own: it uses its argument and keeps everything else to itself.
 function=$(<"$sandbox/.function")
+function=${function#bash: line *: }
 [ "$function" = "bowl: shelf 22" ] || fail "The list is right. But show_shelf bowl, used on its own, should print: bowl: shelf 22  It printed: ${function:-nothing}"
-changed=$(diff "$sandbox/.before" "$sandbox/.after" | grep -m 1 '^>')
-changed=${changed#> }
-[ -z "$changed" ] || fail "The list is right. But after show_shelf, a variable outside the function has a new value: $changed  Give the function a variable of its own."
+difference=$(diff "$sandbox/.before" "$sandbox/.after")
+changed=$(grep -m 1 '^>' <<<"$difference")
+[ -z "$changed" ] || fail "The list is right. But after show_shelf, a variable outside the function has a new value: ${changed#> }  Give the function a variable of its own."
+gone=$(grep -m 1 '^<' <<<"$difference")
+gone=${gone#< }
+[ -z "$gone" ] || fail "The list is right. But if the script has a variable called ${gone%%=*}, it's gone after show_shelf. Give the function a variable of its own."
 pass "The function gets what it needs, and leaves nothing behind."

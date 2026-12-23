@@ -38,10 +38,10 @@ Its action that deletes works through the contents of a folder before the folder
 find ~/projects -type d -empty -delete
 ```
 
-`-type d` takes only folders, `-empty` only those without anything in them, hidden files included,
-and `-delete` removes them. `-delete` also makes `find` look at the contents of a folder before the
-folder itself (that is the option `-depth`). When it comes to `images`, it has already removed the
-two empty folders inside, so now `images` is empty as well.
+`-type d` takes only folders, `-empty` only those with nothing in them, not even a hidden file, and
+`-delete` removes them. `-delete` also makes `find` look at the contents of a folder before the
+folder itself (that is the option `-depth`). When it comes to `products`, it has already removed
+`2024` and `2025`, so now `products` is empty as well, and after it `images`.
 
 For a first look, use `-print` instead of `-delete`. It shows only the innermost folders: the ones
 around them aren't empty yet.

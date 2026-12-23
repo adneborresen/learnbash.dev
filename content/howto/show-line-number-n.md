@@ -19,7 +19,8 @@ setup: |
   # Are there orders?
 
   if [ -f orders.csv ]; then
-    echo "There are $(wc -l < orders.csv lines."
+    echo "$(wc -l < orders.csv) lines"
+    ecoh "Ready to send."
   fi
   EOF
 ---
@@ -52,7 +53,7 @@ sed -n '2,4p' orders.csv
 
 ## The number is in a variable
 
-Use double quotes, so that Bash puts in the value. `$( )` keeps the line:
+Use double quotes, so that Bash puts in the number. `$( )` stores the line in another variable:
 
 ```run
 n=3
@@ -68,19 +69,28 @@ If the file has fewer lines, `sed` prints nothing, and `$line` is empty.
 
 ## An error message names a line
 
-`nl -ba` puts the number in front of each line, also of the empty ones. So you see the place with what is around it:
-
 ```run
-nl -ba check.sh | sed -n '4,6p'
+bash check.sh
 ```
 
 ```output
-     4	if [ -f orders.csv ]; then
-     5	  echo "There are $(wc -l < orders.csv lines."
-     6	fi
+6 lines
+check.sh: line 6: ecoh: command not found
 ```
 
-To go there in an editor, put the number after a plus: `nano +5 check.sh`. `vim` and `less` understand that too.
+`nl -ba` puts the number in front of each line, also of the empty ones. So you see the place with what is around it:
+
+```run
+nl -ba check.sh | sed -n '5,7p'
+```
+
+```output
+     5	  echo "$(wc -l < orders.csv) lines"
+     6	  ecoh "Ready to send."
+     7	fi
+```
+
+To go there in an editor, put the number after a plus: `nano +6 check.sh`. `vim` and `less` understand that too.
 
 ## Usual mistakes
 

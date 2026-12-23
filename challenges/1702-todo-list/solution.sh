@@ -47,5 +47,6 @@ EOF
 chmod +x ~/todo.sh
 ./todo.sh add "Buy stamps"
 ./todo.sh list
+# shellcheck disable=SC1010 # an argument, not the end of a loop
 ./todo.sh done 2
 ./todo.sh list

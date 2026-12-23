@@ -102,4 +102,5 @@ file, use `tail -n 1`.
 - **More than there are.** `"${items[@]: -5}"` from a list of three gives nothing at all, not the three.
 - **`${items: -1}`** without `[@]` is the last *character* of the first element.
 - **`$items[0]`** without braces is the first element followed by the text `[0]`.
-- **Zsh**, the shell in a Mac's terminal, counts from 1. A line that works in a Bash script gives another element there.
+- **Zsh**, the shell in a Mac's terminal, counts from 1. A line that works in a Bash script gives another element there,
+  or none.

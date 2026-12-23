@@ -34,7 +34,7 @@ How to write one: [authoring.md](authoring.md#documents). The models are `conten
 | Network | curl wget ssh scp sftp ssh-keygen ping nc ss ip dig |
 | Data and calculation | jq bc seq expr factor numfmt |
 
-`zip`, `systemctl`, `journalctl`, `apt`, `lsblk` and `dig` aren't on this machine: their examples are `sh`
+`zip`, `file`, `systemctl`, `journalctl`, `apt`, `lsblk` and `dig` aren't on this machine: their examples are `sh`
 blocks with the output in a plain block, and the page says so in one sentence. `pushd` also covers `popd` and `dirs`,
 `jobs` covers `fg` and `bg`, `declare` covers `local` and `readonly`, `gzip` covers `gunzip` and `zcat`.
 A page's options are listed the way this machine's version has them.

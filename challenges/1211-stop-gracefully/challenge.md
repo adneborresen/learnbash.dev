@@ -77,7 +77,8 @@ looks at the variable at a place where stopping does no harm.
 
 While a command is running, Bash waits for it before it carries out the trap. That's why the script reacts
 after the current `sleep`, not in the middle of it. A script that starts something long, `sleep 600` for
-example, would keep everybody waiting for ten minutes.
+example, would keep everybody waiting for ten minutes. <kbd>Ctrl</kbd>+<kbd>C</kbd> is different: the
+terminal sends it to the running command as well, so the `sleep` ends early, and then the trap runs.
 
 Usual mistakes:
 

@@ -215,7 +215,7 @@ there's more than one.
   keep `/etc` in Git with `etckeeper`.
 - **Test before you load:** `nginx -t`, `sshd -t`, `visudo`.
 - **Look at the prompt** before you press Enter. Is it the right machine?
-- **`tmux`** for everything that takes longer than a few minutes.
+- **[`tmux`](/commands/tmux/)** for everything that takes longer than a few minutes.
 - **One change at a time**, and a look at the log after each.
 - **Take away what isn't used**: programs, users, open ports. What isn't there needs no updates.
 

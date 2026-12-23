@@ -29,7 +29,8 @@ problem=$(awk -F , '
       gap = i == columns || cell == "" || cell ~ / $/
       sub(/ +$/, "", cell)
       if (cell == value[FNR, i] && gap) continue
-      if (value[FNR, i] == "") print "The " value[FNR, 1] " has no colour, so its place under Colour should be empty. Line " FNR ": " $0
+      if (value[FNR, i] != "" && index(cell, value[FNR, i]) == 1) print "After \"" value[FNR, i] "\" there should be only spaces, up to the place where the next column starts. Line " FNR ": " $0
+      else if (value[FNR, i] == "") print "The " value[FNR, 1] " has no colour, so its place under Colour should be empty. Line " FNR ": " $0
       else print "\"" value[FNR, i] "\" doesn'\''t stand exactly under " value[1, i] ". Line " FNR ": " $0
       exit
     }

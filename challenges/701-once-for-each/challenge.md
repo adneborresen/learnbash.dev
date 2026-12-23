@@ -37,7 +37,7 @@ Branches that weren't given get nothing. A name can contain a space: `./post.sh 
 
 ## Hint 1
 
-The two commands in the script are right, but they run only once. They have to run again for each
+The script has the two commands it needs, but they run only once. They have to run again for each
 name, with another name every time. You already know what stands for all the names together.
 
 ## Hint 2

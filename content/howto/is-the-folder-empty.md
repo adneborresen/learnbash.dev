@@ -6,7 +6,7 @@ keywords: [directory empty, check empty directory, test folder has files, if fol
 related: [syntax/file-tests, commands/ls, commands/rmdir, howto/count-files, syntax/glob]
 exercises: [is-it-there, empty-folders, every-file]
 setup: |
-  mkdir -p inbox outbox 'done' archive/2024 archive/2025
+  mkdir -p inbox outbox 'done' archive/2024/march archive/2025
   touch outbox/.keep 'done/order 1.csv' 'done/order 2.csv' archive/2025/list.txt
 ---
 
@@ -74,15 +74,30 @@ find . -type d -empty | sort
 ```
 
 ```output
-./archive/2024
+./archive/2024/march
 ./inbox
 ```
 
-When the list is right, `-delete` at the end removes them.
+With `-delete` at the end, more goes than the list shows: a folder that becomes empty on the way is deleted as well, here
+also `2024`:
+
+```run
+find archive -type d -empty -delete
+find archive
+```
+
+```output
+archive
+archive/2025
+archive/2025/list.txt
+```
+
+To delete only what was in the list, use `-exec rmdir {} +` instead of `-delete`.
 
 ## Usual mistakes
 
 - **`[ -s inbox ]`** is for files. For a folder it's true on most systems, even when it's empty.
-- **`[ -e inbox/* ]`** works with no file or one. With two, it stops with `binary operator expected`.
+- **`[ -e inbox/* ]`** works with no file or one. With two, it says
+  `binary operator expected`, with more `too many arguments`.
 - **A folder that you may not read** seems empty, after an error message from `ls`. If that can happen, test it too:
   `[ -r inbox ]`.

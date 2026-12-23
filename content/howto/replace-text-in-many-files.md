@@ -82,10 +82,11 @@ grep -rlZ --include='*.html' --exclude-dir=.git 'old' . |
 
 ## Usual mistakes
 
-- **A dot matches any character.** Write `\.`, as above. `*`, `[`, `^`, `$` and `\` need a backslash too.
+- **A dot matches any character.** Write `\.`, as above. `*`, `[`, `^`, `$` and `\` need a backslash too, and in the new
+  text `&` and `\`.
 - **The text contains slashes.** Take another separator for `sed`: `s|/srv/photos|/mnt/photos|g`.
 - **Longer words change too**: `s/shop/store/g` turns `workshop` into `workstore`. `s/\bshop\b/store/g` takes only
   whole words, and `grep -w` finds them.
 - **Running it twice.** When the new text contains the old one, as in `s/shop/my shop/g`, the second run gives
-  `my my shop`.
-- **On a Mac**, it's `sed -i '' 's/…/…/g'`, with an empty text after `-i`.
+  `my my shop`. It also finds the text in the `.bak` copies and makes `.bak.bak` files. Delete the copies first.
+- **On a Mac**, it's `grep -rl --null` instead of `-rlZ`, and `sed -i ''` with an empty text after `-i`.

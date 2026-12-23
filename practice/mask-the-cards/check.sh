@@ -13,6 +13,7 @@ lines=$(grep -c . "$file")
 
 # Line by line: the first one that isn't as it should be, without the time.
 wrong=$(awk 'NR == FNR { want[FNR] = $0; next } $0 != want[FNR] { print FNR; exit }' "$wanted" "$file")
+[ -n "$wrong" ] || fail "The text is right, but there are empty lines after it. The original has none."
 line=$(sed -n "${wrong}p" "$file") want=$(sed -n "${wrong}p" "$wanted") original=$(sed -n "${wrong}p" "$EXPECTED/support.txt")
 [ "$want" != "$original" ] || fail "There is no card number on line $wrong, but it has changed: ${line#* * }"
 [ "$line" != "$original" ] || fail "There is still a whole card number on line $wrong: ${line#* * }"

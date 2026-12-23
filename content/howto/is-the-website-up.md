@@ -104,6 +104,8 @@ Four checks, two lines. In a crontab, it looks like this:
 */5 * * * * /home/ada/bin/check-site.sh https://shop.example.com/
 ```
 
+For several sites, use a state file for each, or their results get mixed up.
+
 cron sends what the script prints by mail, if the server can send mail. For a chat, see
 [How do I get a message when my script fails?](/howto/send-a-message-when-it-fails/)
 

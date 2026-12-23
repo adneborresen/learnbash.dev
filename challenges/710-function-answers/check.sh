@@ -4,12 +4,13 @@ unchanged freight.txt || fail "~/freight.txt has changed. Press Reset to get it 
 need_script freight.sh executable
 
 # One run for all countries; each output ends with a line "@". In the end the
-# functions are tried out on their own: output and exit status.
+# functions are tried out on their own: output and exit status. (An "exit" at the
+# end of the script doesn't count there.)
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='for c in Japan France Portugal; do ./freight.sh "$c" 2>&1; echo @; done
   (
-    . ./freight.sh France > /dev/null 2>&1
-    s=$(price_to Norway 2>&1); echo "$s"
+    exit() { :; }; . ./freight.sh France > /dev/null 2>&1; unset -f exit
+    s=$(price_to Norway 2>&1); echo "${s#bash: line *: }"
     s=$(needs_customs Norway 2>&1); echo "$?${s:+ and prints $s}"
     s=$(needs_customs Spain 2>&1); echo "$?${s:+ and prints $s}"
   ) > .functions 2>&1' seconds=20 run_script freight.sh "New Zealand"

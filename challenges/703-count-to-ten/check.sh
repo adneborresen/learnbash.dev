@@ -6,7 +6,7 @@ need_script box-labels.sh executable
 # only grow to 64 KB, so that a loop without an end stops at once.
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='ulimit -f 64
-  for o in "4711 3" "4720 12" "4733 1"; do ./box-labels.sh $o; echo @; done' seconds=12 run_script box-labels.sh 4750 0 2> /dev/null
+  for o in "4711 3" "4720 23" "4733 1"; do ./box-labels.sh $o; echo @; done' seconds=12 run_script box-labels.sh 4750 0 2> /dev/null
 [ "${#out}" -lt 20000 ] || fail "The script prints one label after another without an end. Look at the middle part of the loop: when does it stop?"
 
 complaint=${err%%$'\n'*}
@@ -24,7 +24,7 @@ next() { # next ORDER BOXES: compares the next output with the right one
   fail "./box-labels.sh $1 $2 prints $lines lines, but they aren't right. The first one is: ${said%%$'\n'*}"
 }
 next 4711 3
-next 4720 12
+next 4720 23
 next 4733 1
 rest=${rest%$'\n'}
 [ -z "$rest" ] || fail "For 0 boxes, the script should print nothing. It printed: ${rest%%$'\n'*}"

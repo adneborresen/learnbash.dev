@@ -14,7 +14,7 @@ setup: |
 
 ```run
 tar -czf "site-$(date +%F).tar.gz" site
-ls *.tar.gz
+ls site-*
 ```
 
 ```output

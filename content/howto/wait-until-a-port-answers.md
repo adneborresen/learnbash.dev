@@ -107,5 +107,5 @@ depends_on:
 - **`sleep 10` and hope.** That's too long on most days, and too short on the day that matters.
 - **No time limit.** If the server doesn't start, the script waits for ever, and nobody notices.
 - **`localhost` in a container** is the container itself. Use the name of the other service, as in `db`.
-- **`/dev/tcp/…: No such file or directory`**: the line ran in `sh`, which doesn't know this. It has to be
+- **`cannot open /dev/tcp/…: No such file`**: the line ran in `sh`, which doesn't know this. It has to be
   `bash -c`.

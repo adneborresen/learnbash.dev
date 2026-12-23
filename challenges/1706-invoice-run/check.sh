@@ -14,19 +14,20 @@ No. {NUMBER}  * \new\ & old *
 
 {ITEMS}
 {TOTAL} EUR for {NUMBER}'
-first='   Smith & Sons, for Smith & Sons
+declare -A invoice # what the three invoices should be
+invoice[first]='   Smith & Sons, for Smith & Sons
 No. 998  * \new\ & old *
 
    3 x Tea towel                    25.05
   10 x Candles * "XL"               12.00
 37.05 EUR for 998'
-second='   Bar 7/8, for Bar 7/8
+invoice[second]='   Bar 7/8, for Bar 7/8
 No. 999  * \new\ & old *
 
  120 x Wine glass                  510.00
    2 x Tray \ round                 63.00
 573.00 EUR for 999'
-third='   Atelier Aalto, for Atelier Aalto
+invoice[third]='   Atelier Aalto, for Atelier Aalto
 No. 1000  * \new\ & old *
 
    1 x Bowl                          0.45
@@ -66,7 +67,6 @@ shopt -s nullglob dotglob
 files=("$sandbox"/.good/*)
 names=("${files[@]##*/}")
 [ "${#files[@]}" != 0 ] || fail "With ./invoices.sh 998 and orders from 3 customers, there should be 3 files in ~/invoices. There are none.$complaint"
-# The names of the variables above are also the words for the message.
 want=(first:"998 Smith & Sons.txt" second:"999 Bar 7-8.txt" third:"1000 Atelier Aalto.txt")
 for entry in "${want[@]}"; do
   name=${entry#*:}
@@ -78,7 +78,7 @@ done
 [ "${#files[@]}" = 3 ] || fail "The invoices for the 3 customers are there, but in ~/invoices there are ${#files[@]} files: ${names[*]}"
 for entry in "${want[@]}"; do
   name=${entry#*:} text=${entry%%:*}
-  compare "The invoice \"$name\", made with another template: in it" "${!text}" "$(<"$sandbox/.good/$name")"
+  compare "The invoice \"$name\", made with another template: in it" "${invoice[$text]}" "$(<"$sandbox/.good/$name")"
 done
 [ "$out" = "Invoices: 3, total: 610.50 EUR" ] || fail "The invoices are right. On the screen, there should be only: Invoices: 3, total: 610.50 EUR  There is: ${out:-nothing}"
 [ -z "$err" ] || fail "The invoices are right, but there is an error message.$complaint"

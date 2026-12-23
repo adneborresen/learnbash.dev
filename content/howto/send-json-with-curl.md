@@ -39,9 +39,10 @@ curl -fsS -H 'Content-Type: application/json' -d "$json" \
 ```
 
 `jq -n` builds the JSON. `--arg` puts in a text, with everything that JSON needs around quotes and line breaks.
-`--argjson` puts in a number, or `true` and `false`. For a whole array, there's
-`jq -n '{products: $ARGS.positional}' --args "${items[@]}"`. `-d` sends the result, and makes the request a
-POST. The header tells the server that it's JSON.
+`--argjson` puts in a number, or `true` and `false`. `-d` sends the result, and makes the request a POST. The
+header tells the server that it's JSON.
+
+A Bash array becomes a list with `jq -n '{products: $ARGS.positional}' --args "${items[@]}"`.
 
 (`api.example` is a small web server on this practice machine.)
 

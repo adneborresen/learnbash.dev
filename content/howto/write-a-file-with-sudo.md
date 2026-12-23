@@ -1,6 +1,6 @@
 ---
 title: How do I write to a file that needs sudo?
-description: "Why sudo echo > file says Permission denied, and what works: sudo tee, for one line, for many lines, or for a finished file."
+description: "Why sudo echo > file says Permission denied, and what works instead: sudo tee for one line or many, sudo install for a finished file."
 category: Files and folders
 keywords: [sudo echo permission denied, sudo redirect, sudo tee, append to /etc/hosts, write to protected file, edit file as root, "sudo >>"]
 related: [commands/tee, commands/sudo, errors/permission-denied, syntax/redirect-output, howto/add-a-line-once]
@@ -73,7 +73,7 @@ timeout = 30
 
 ## A finished file
 
-Write it as yourself, in your own folder. `install` copies it and sets the permissions at the same time:
+Write it as yourself, in your own folder. `install` copies it and sets the permissions at the same time. The copy belongs to root:
 
 ```run
 sudo install -m 644 shop.conf /etc/shop.conf

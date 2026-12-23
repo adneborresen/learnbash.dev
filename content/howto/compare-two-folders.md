@@ -80,12 +80,13 @@ rsync -rcni --delete site/ backup/
 ```
 
 `+++++++++` marks files that only the first folder has, `deleting` files that only the second one has, and `c`
-different contents. For another machine, write `ada@web01:/srv/www/site/` as the second folder. Both names end in a
-slash.
+different contents. For another machine, write `ada@web01:/srv/www/site/` as the second folder; `rsync` must be
+installed there too. Both names end in a slash.
 
 ## In a script
 
-The exit status is 0 when the folders are the same and 1 when they differ:
+The exit status is 0 when the folders are the same, 1 when they differ, and 2 when something went wrong, such as a
+missing folder:
 
 ```run
 if diff -rq backup site > /dev/null; then

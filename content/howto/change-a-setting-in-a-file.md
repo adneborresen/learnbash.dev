@@ -103,7 +103,7 @@ The value may contain slashes, because `|` is the separator here. It mustn't con
 ## Usual mistakes
 
 - **Without the `^`**, `s/port = .*/…/` also changes the end of `support = …`.
-- **Nothing happened.** Is there a space around the `=`? Look at the line with `cat -A shop.conf`.
+- **Nothing happened.** The line may be `port=8080`, without spaces. `s/^port *=.*/port = 9090/` finds both.
 - **A file in `/etc`** needs `sudo sed -i.bak …`. That works, because `sed` opens the file itself.
 - **The file is a link**, as often in `/etc/nginx/sites-enabled`. `sed -i` puts a real file in its place. Use the path
   of the real file, or add `--follow-symlinks`.

@@ -7,6 +7,8 @@ introduces: ["for (( ))"]
 reuses: [for, "{ , }", "(( ))", "$1", echo]
 check: state
 edit: [box-labels.sh]
+other_ways:
+  start-at-zero: "Many people count from 0 and use `<`. The number of rounds is the same, but the number on the label then needs a `+ 1`."
 ---
 
 ## Story

@@ -141,7 +141,7 @@ the server's point of view. Ctrl+C ends it.
 
 ## Keep work running
 
-When the connection breaks, programs you started usually end. For long tasks, start `tmux` on the server
+When the connection breaks, programs you started usually end. For long tasks, start [`tmux`](/commands/tmux/) on the server
 first; `tmux attach` brings you back to it.
 
 ## Usual mistakes

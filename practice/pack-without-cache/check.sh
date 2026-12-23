@@ -5,7 +5,7 @@ diff -r "$LEARNER_HOME/webshop" "$EXPECTED/original" > /dev/null || fail "Someth
 [ -e "$file" ] || fail "There is no ~/webshop.tar.gz yet."
 [ -s "$file" ] || fail "~/webshop.tar.gz is empty. Was there an error message in the terminal?"
 if ! gzip -t "$file" 2> /dev/null; then
-  tar -tf "$file" > /dev/null 2>&1 && fail "~/webshop.tar.gz is an archive, but it isn't compressed."
+  tar -tf "$file" > /dev/null 2>&1 && fail "~/webshop.tar.gz is an archive, but it isn't compressed with gzip, as .gz promises."
   fail "~/webshop.tar.gz isn't a complete compressed archive. Was there an error message in the terminal?"
 fi
 

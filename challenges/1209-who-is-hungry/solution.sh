@@ -1,2 +1,2 @@
-ps aux --sort=-%cpu | head -n 6
+ps aux --sort=-%cpu | head
 top -b -n 1 | head -n 12

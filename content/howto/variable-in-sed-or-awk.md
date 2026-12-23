@@ -52,8 +52,8 @@ Files: /srv/shop/files
 
 ## The value contains `&` or a backslash
 
-In the new text, `&` means "what was found", and a backslash is special too. Put a backslash in front of these and of the
-separator:
+In the new text, `&` means "what was found", and a backslash is special too. A backslash in front of these and of the
+separator takes the meaning away:
 
 ```run
 shop='Lamps & more'
@@ -67,6 +67,8 @@ Lamps \& more
 Welcome to Lamps & more.
 Files: /srv/old/files
 ```
+
+The first `sed` puts a backslash in front of every `&`, `|` and `\` of the value.
 
 ## The value can be anything
 
@@ -111,8 +113,8 @@ awk -v word="$word" '$1 == word { print $2 }' prices.txt
   lines.
 - **`sed 's/lamp/'$name'/'`** breaks at the first space in `$name`, with ``unterminated `s' command``. Use double quotes
   around everything.
-- **`sed "$d" FILE`** should delete the last line, but Bash puts the variable `d` there. A `$` that belongs to `sed` needs
-  single quotes or a backslash.
+- **`sed "$d" FILE`** should delete the last line, but Bash puts the variable `d` there. A `$` that belongs to `sed`
+  needs single quotes or a backslash.
 - **Backslashes with `awk -v`.** `C:\new` arrives with a line break, because `\n` is understood. Write
   `dir="$dir" awk '{ print ENVIRON["dir"] }'` instead.
 - **Text from strangers** in a `sed` command. It becomes part of a program that can write files. Replace it with Bash,

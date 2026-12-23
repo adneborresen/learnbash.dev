@@ -62,5 +62,6 @@ The same with `find`, which can select files only and doesn't go into folders wi
 find . -maxdepth 1 -type f -name '* *' | while IFS= read -r f; do mv "$f" "${f// /-}"; done
 ```
 
-Many systems also have a command called `rename`, but there are two different programs of that name
-with different rules. The loop works everywhere.
+There is also a command called `rename`, but two different programs have that name. With the one on
+this machine it would be `find … -exec rename -a ' ' - {} +`; the one that Debian and Ubuntu offer
+wants `'s/ /-/g'` instead. The loop works wherever there is Bash.

@@ -83,7 +83,8 @@ cmp 'desk lamp.jpg' 'desk lamp (1).jpg' && echo same
 ## Very many files
 
 The lines above read every file from start to end. The program `fdupes` first compares the sizes and reads only
-files of equal size: `fdupes -r photos`. Most systems have it as a package; it isn't on this machine.
+files of equal size: `fdupes -r photos`. Most systems have it as a package; it isn't on this machine. It's also the way
+on a Mac, where `uniq` has no `-w`.
 
 ## Usual mistakes
 

@@ -44,6 +44,9 @@ For the whole machine, start at the top and stay on one disk (`-x`):
 sudo du -xh --max-depth=1 / 2> /dev/null | sort -rh | head
 ```
 
+The program `ncdu` shows the same as a list in which you go from folder to folder with the arrow keys. Most systems
+have it as a package; it isn't on this machine.
+
 ## Files
 
 ```run
