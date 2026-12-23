@@ -297,8 +297,10 @@ OnCalendar=*-*-* 04:00
 - **Edited, but the old time still counts.** `list-timers` shows it. Run `sudo systemctl daemon-reload` after each change to one
   of the files.
 - **`inactive (dead)` in the status of the service.** That's right between two runs. `failed` would be wrong.
-- **`Refusing to start, unit shop-backup.service to trigger not loaded`**: the two names differ, or the service has a mistake in
-  it. `systemd-analyze verify /etc/systemd/system/shop-backup.timer` finds it.
+- **`Refusing to start, unit shop-backup.service to trigger not loaded`**: there's no service with the same name as the timer.
+  Compare the two with `ls /etc/systemd/system`.
+- **`has a bad unit file setting`**: there's a mistake in one of the files.
+  `systemd-analyze verify /etc/systemd/system/shop-backup.timer` names the line, also if it's in the service.
 - **`Neither a valid executable name nor an absolute path`**: `ExecStart=` needs the full path, not `./shop-backup`.
 - **`>>`, `|`, `&&` or `$(date)` in `ExecStart`.** systemd isn't a shell. Such things belong in the script. A `%` has a meaning
   too, as in a crontab: write `%%`.

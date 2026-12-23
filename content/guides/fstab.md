@@ -58,15 +58,15 @@ same label. For [LVM](/guides/lvm/), write the name of the volume, `/dev/data/sh
 | `ro` | Read only |
 | `noexec` | Programs on it can't be started, although `bash script.sh` still works |
 | `nosuid`, `nodev` | Ignore set-user-ID programs and device files. Good for disks that others can write to |
-| `noatime` | Don't note when a file was read. Saves a little writing. The normal setting, `relatime`, does so once a day at most |
+| `noatime` | Don't note when a file was read. Saves a little writing. The normal setting, `relatime`, is already sparing with it |
 | `noauto` | Don't mount it at the start, only with `mount /mnt/stick` |
 | `user` | Everybody may mount it, not only root. Includes `noexec`, `nosuid` and `nodev` |
 | `x-systemd.automount` | Mount it when somebody first opens the folder |
 | `x-systemd.device-timeout=10s` | Wait 10 seconds for the disk, not 90 |
 | `_netdev` | It's reached over the network, so wait for that |
 
-**Use `nofail` for everything but the disk with the system.** With it, the start goes on, and `systemctl --failed` shows
-what's missing.
+**Use `nofail` for everything but the disk with the system.** With it, the start goes on without waiting. Nothing tells you that the
+disk is missing, though. Not even `systemctl --failed` lists it. Look at `df -h`, or ask `sudo findmnt --verify`.
 
 ## Lines to copy
 
@@ -115,6 +115,8 @@ password=…
 For `nfs` and `cifs`, systemd knows without `_netdev` that they need the network. A disk that's reached over the network with
 iSCSI does need it. If the other machine is often off, use `x-systemd.automount` together with `nofail`: nobody waits for it at
 the start, only the first one who opens the folder. With `x-systemd.idle-timeout=10min` it's unmounted again when nobody uses it.
+To try that without a restart: `sudo systemctl daemon-reload`, then `sudo systemctl start srv-nas.automount`. The name is the
+folder's, with `-` instead of `/`.
 
 **Swap**, as [a file](/howto/add-swap/) or a partition:
 
@@ -196,7 +198,8 @@ Give root password for maintenance
 ```
 
 With a wrong option there's no waiting: `[FAILED] Failed to mount srv-data.mount - /srv/data.` appears at once, and the rest is the
-same. SSH isn't running yet, so go to the machine's screen, or to the console in your provider's web page. Log in as root, then:
+same. SSH usually isn't there yet, so go to the machine's screen, or to the console in your provider's web page. Log in as root,
+then:
 
 ```sh
 findmnt --verify                 # which line is it?
@@ -208,6 +211,9 @@ exit
 If the file can't be saved, the main disk is mounted read only: `mount -o remount,rw /`. What to do when root has no password
 is in [how Linux starts](/guides/how-linux-starts/#emergency-mode).
 
+On Ubuntu 24.04, the start sometimes goes on behind this message, up to the normal login. The disk is missing all the same. Log in as
+usual, and correct the file with `sudo`.
+
 A network drive that can't be reached never leads to emergency mode. Without `nofail`, though, logging in can take much longer, because the
 system waits for the attempt to end.
 
@@ -215,8 +221,8 @@ system waits for the attempt to end.
 
 - **`echo '…' | sudo tee /etc/fstab`** replaces the whole file. `tee -a` adds a line. With `sudo nano` this can't happen.
 - **Spaces after the commas** in the options. The rest then counts as the next field. `findmnt --verify` reports a `parse error`.
-- **The old line of a disk that's gone.** Remove the line when you take out the disk. With `nofail`, the start only gets slower;
-  without it, it ends in emergency mode.
+- **The old line of a disk that's gone.** Remove it when you take out the disk. Without `nofail`, the next start ends in emergency
+  mode.
 - **The same UUID twice.** A disk that was copied with `dd` has the same UUID as the original. Give the copy a new one while
   it isn't mounted: for ext4, `sudo e2fsck -f /dev/sdc1`, then `sudo tune2fs -U random /dev/sdc1`. For xfs,
   `sudo xfs_admin -U generate /dev/sdc1`.

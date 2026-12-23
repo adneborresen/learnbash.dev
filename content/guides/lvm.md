@@ -68,7 +68,8 @@ sudo lvcreate -n shop -L 20G data         # a volume named shop, 20 GB from data
 ```
 
 If `pvcreate` finds something, it asks first: `WARNING: ext4 signature detected on /dev/sda at offset 1080. Wipe it? [y/n]`. If
-you didn't expect that, the answer is `n`. It's either the wrong disk, or one with files.
+you didn't expect that, the answer is `n`. It's either the wrong disk, or one with files. When `lvcreate` asks the same about the new
+volume, it has found the remains of an older one in this place, and `y` is right.
 
 A partition such as `/dev/sdb1` works as well as a whole disk. Leave some room in the group. What isn't given to a volume can go
 later to the one that needs it.
@@ -212,8 +213,8 @@ sudo mount /dev/data/shop /srv/shop
 ```
 
 The volume with the system can't be unmounted. For that one, the answer is `Merging of snapshot … will occur on next activation`:
-restart the machine. The folder `/boot` is usually a partition of its own and isn't part of the snapshot. If the update brought a new kernel,
-choose the old one in the boot menu.
+restart the machine. The folder `/boot` is usually a partition of its own, and not part of the snapshot. If the update brought a new
+kernel, choose the old one in the boot menu.
 
 **You only need one old file:** mount the snapshot in another folder, and copy the file from there. xfs also needs the option
 `nouuid`, because the snapshot has the same UUID as the original: `-o ro,nouuid`.
@@ -241,9 +242,10 @@ Resizing the filesystem on /dev/mapper/data-shop to 6553600 (4k) blocks.
   Size of logical volume data/shop changed from 50.00 GiB (12800 extents) to 25.00 GiB (6400 extents).
 ```
 
-**Never leave out `-r` here.** It checks the file system and shrinks it before the volume. Without it, you may see
-`THIS MAY DESTROY YOUR DATA (filesystem etc.)`, and that's meant literally: afterwards, `mount` refuses. If this has just happened, write
-nothing, and set the old size again with `lvextend`, without `-r`.
+**Never leave out `-r` here.** It checks the file system and shrinks it before the volume. Newer versions of LVM refuse to cut off a file
+system without it. Older ones only ask, with `THIS MAY DESTROY YOUR DATA (filesystem etc.)`, and that's meant literally: afterwards,
+`mount` says [`wrong fs type, bad option, bad superblock`](/errors/wrong-fs-type/). If this has just happened, write nothing, and set
+the old size again with `lvextend`, without `-r`.
 
 With xfs, create a new, smaller volume, and copy the files there. If there's room, that's the safer way for ext4 too.
 

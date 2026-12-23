@@ -127,7 +127,7 @@ Look at `lsblk` again. If the partition is as large as the disk, all is well: go
 begins right behind it, and a partition can only grow into free space that follows it. The other message for the same
 situation is `could only be grown by 2046 [fudge=2048]`.
 
-**It's a swap partition.** Debian's installer used to put one there:
+**It's a swap partition.** Debian's installer often puts one there:
 
 ```
 NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
@@ -161,12 +161,13 @@ Command (m for help): w
 
 `p` has to show the partition with your files, unchanged. If it doesn't, leave with `q`, and nothing has happened. After `w`,
 go on with `growpart`. Then remove the line with `swap` from [`/etc/fstab`](/guides/fstab/), and [create a swap
-file](/howto/add-swap/) in its place.
+file](/howto/add-swap/) in its place. If Debian now waits at each start with `Gave up waiting for suspend/resume device`, it's still
+looking for the old partition. Write `RESUME=none` into `/etc/initramfs-tools/conf.d/resume`, and run `sudo update-initramfs -u`.
 
 **It's a partition with files.** Then don't delete anything. Moving it to the end of the disk means starting the machine
 from a rescue system with GParted, and hours of copying. It's mostly better to leave the first partition as it is, and to
-use the free space in another way: make a new partition of it (`n` in [`fdisk`](/commands/fdisk/)) and mount that where the
-space is needed, for example at `/srv` or `/var/lib/docker`.
+use the free space in another way: make a new partition of it (`n` in [`fdisk`](/commands/fdisk/)), and [mount
+it](/guides/add-a-disk/#3-create-a-file-system) in a folder of its own.
 
 ## Usual mistakes
 
@@ -177,6 +178,8 @@ space is needed, for example at `/srv` or `/var/lib/docker`.
   read the table again. If it says that it couldn't, restart the machine.
 - **`growpart` fails because the disk is completely full**, with `failed to make temp dir` or `failed: sfdisk --list`. It needs a
   few kilobytes in `/tmp`. Give it a place in memory: `sudo env TMPDIR=/dev/shm growpart /dev/sda 1`.
+- **It ends at 2 TB.** The disk has the old kind of [partition table](/commands/fdisk/#usual-mistakes) (`dos` in `fdisk -l`), which
+  can't do more.
 - **Expecting it to work backwards.** A provider can't make a disk smaller again. For that, you'd create a new one and copy.
 - **Doing it by hand when it has happened already.** Images for the cloud often contain `cloud-init`, which enlarges the
   partition and the file system of `/` at every start. There, a restart is all it takes. Look with `df -h` first.

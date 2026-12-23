@@ -69,8 +69,7 @@ Packages that will be upgraded: wget
 …
 ```
 
-Without `--dry-run`, it does it now. `--debug` instead of `-v` says for each package why it's taken or left out, on
-hundreds of lines.
+Without `--dry-run`, it does it now. With `--debug` instead of `-v`, you see every step, on hundreds of lines.
 
 Two [timers](/guides/systemd-timers/) do this by themselves. `apt-daily.timer` fetches the lists, and
 `apt-daily-upgrade.timer` installs, normally between 6 and 7 in the morning:
@@ -154,7 +153,7 @@ sudo systemctl enable --now dnf5-automatic.timer
 ```
 
 Red Hat, Rocky and AlmaLinux up to version 10 have `dnf` 4. There the package is called `dnf-automatic`, and the timer
-`dnf-automatic.timer`. Both read the same file. By default they only download, so write this into it:
+`dnf-automatic.timer`. Both read the same file. By default they only download the updates. These three settings install them:
 
 ```ini
 [commands]
@@ -169,12 +168,13 @@ With `upgrade_type = default`, you get all updates. `reboot` is `never` unless y
 ## What it doesn't update
 
 - **Programs from other sources**, such as Docker's own repository or a PPA. They have to be added to the allowed origins. In
-  `apt-cache policy`, `o=` and `a=` in the lines with `release` are the two names, for example `"Docker:noble"`.
+  `apt-cache policy`, `o=` and `a=` in the lines with `release` are the two names, for example `"Docker:noble"`. Think first: an
+  update of Docker restarts all containers.
 - **Containers.** The system in the image stays as old as the image: fetch a new one, and start the container again.
 - **What you've installed by hand**, in `/usr/local` or `/opt`, or with `pip` and `npm`.
 - **Programs that are running** keep the old version until they're restarted. On Ubuntu servers, `sudo needrestart` shows which.
-- **The next release.** When yours reaches its end, there are no more security updates, and nothing tells you in the log. On
-  Ubuntu, `sudo do-release-upgrade` goes on to the next one. Do that by hand, with a backup.
+- **The next release.** When yours reaches its end, security updates stop, and the log only says that there's nothing to upgrade.
+  `sudo do-release-upgrade` takes Ubuntu to the next one. Do that by hand, after a backup.
 
 ## Usual mistakes
 
