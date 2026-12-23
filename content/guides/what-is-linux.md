@@ -14,19 +14,20 @@ setup: |
   done
 ---
 
-Linux is an operating system: the software between the machine and the programs you use. Windows and macOS are others. It
-starts the computer, shares out memory and processor time, reads and writes the disks, talks to the network, and keeps
+Linux is an operating system, as Windows and macOS are: the software between the machine and the programs you use. An operating
+system starts the computer, shares out memory and processor time, reads and writes the disks, talks to the network, and keeps
 users apart from each other.
 
-It costs nothing, and anybody may read how it works, change it and pass it on.
+Linux costs nothing, and anybody may read how it works, change it and pass it on.
 
 ## The kernel and the rest
 
 Strictly speaking, Linux is only the innermost part, the *kernel*. A student in Helsinki, Linus Torvalds, published the first
 version in 1991. Today thousands of people work on it, many of them paid by companies that need it.
 
-A kernel alone can't do much for you. You also need a shell to type in, commands to copy and search files, a way to install
-programs, and perhaps windows and a browser. Many of these tools come from other projects, above all from one called GNU.
+A kernel alone can't do much for you. You also need a program that takes your commands (a
+[shell](/guides/terminal-shell-bash/)), tools to copy and search files, a way to install more, and perhaps windows and a
+browser. Many of these tools come from other projects, above all from one called GNU.
 
 Somebody has to put all this together, test it, and deliver updates. The result is a *distribution*, or *distro*: Ubuntu, Debian
 and Fedora are three of them. When people say "I use Linux", they mean a distribution.
@@ -59,8 +60,8 @@ often ends up on a Linux server.
 ## Free, and who pays for it
 
 "Free" means two things here. You don't pay, and you may do with it what you like: use it at work, look inside, change
-it, give it to others. The licence of the kernel asks one thing of those who pass on a changed version: they have to let the
-others see the changes.
+it, give it to others. The licence of the kernel asks something of those who pass it on: whoever gets it may have the source,
+with their changes, under the same licence.
 
 Companies earn money around it. They sell support, rent out servers, or build devices, and pay people to improve
 what they depend on. Some distributions are made by a company, others by volunteers.
@@ -69,9 +70,9 @@ what they depend on. Some distributions are made by a company, others by volunte
 
 | Distribution | In one sentence |
 |---|---|
-| Ubuntu | Made by the company Canonical on the basis of Debian; common on servers and desktops, and most instructions on the web are written for it |
+| Ubuntu | Made by the company Canonical on the basis of Debian; common on servers and desktops, and many instructions on the web are written for it |
 | Debian | Made by volunteers, known for changing little and running for years; many others are built on it |
-| Fedora | Has new versions of everything early; Red Hat, which many large companies use, is developed from it |
+| Fedora | Has new versions of everything early; Red Hat Enterprise Linux, which many large companies use, is developed from it |
 | Alpine | Very small, so it's popular in containers; this site's machine runs it |
 
 There are hundreds more. They differ less than their fans say: the kernel is the same, and so are the folders and most
@@ -104,7 +105,7 @@ From the smallest step to the largest:
 | Way | What it takes | Risk |
 |---|---|---|
 | This site | A browser. Press Run, or open the [playground](/playground/) | None: after a reload, everything is as before |
-| [WSL](/guides/open-a-terminal/#windows) | Windows 10 or 11 and one command. A real Ubuntu without its own desktop | Small. It can reach your Windows files, so be careful with `rm` there |
+| [WSL](/guides/open-a-terminal/#windows), Linux inside Windows | Windows 10 or 11 and one command. You get a real Ubuntu, without its own desktop | Small. It can reach your Windows files, so be careful with `rm` there |
 | A virtual machine | A program such as VirtualBox, or UTM on a Mac, and some disk space | None for the rest of your computer |
 | A live USB stick | An empty stick. The computer starts from it, and you choose "Try" | None, as long as you don't choose "Install". What was on the stick is erased |
 | A small server | A few euros a month | It's on the internet, so [protect it](/guides/first-hour-on-a-server/) in the first hour |
@@ -146,8 +147,8 @@ practice machine is for.
   the terminal, and that's also true on a Mac.
 - **"Linux is safe by itself."** Programs come from a trusted source and work with few rights, which helps. But every server on the
   internet is attacked by automatic programs all day long. Updates and good passwords or keys matter here as well.
-- **"Linux is Unix."** It was modelled on Unix and works the same way, but was written anew. macOS is the one that descends from
-  it, which is why many [commands are the same there](/guides/linux-and-macos/).
+- **"Linux is Unix."** It was modelled on Unix, an older system, and works the same way, but was written anew. macOS does descend
+  from Unix, so many [commands are the same there](/guides/linux-and-macos/).
 - **"I have to choose the right distribution."** You can change later. Begin with one, and spend the time on learning.
 
 Next: [open a terminal](/guides/open-a-terminal/) on your own computer, or type [the first ten

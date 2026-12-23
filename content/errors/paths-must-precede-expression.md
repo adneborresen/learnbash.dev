@@ -15,8 +15,8 @@ setup: |
 
 ## What it means
 
-`find` wants the folders first and then what to look for. After `-name`, it expects one pattern. Here it got two names, and
-took the second one for a folder in the wrong place:
+`find` wants the folders first and then what to look for. After `-name`, it expects one pattern. Here it got two
+names, and took the second one for a folder in the wrong place:
 
 ```run
 find . -name *.txt
@@ -27,8 +27,9 @@ find: paths must precede expression: `tuesday.txt'
 find: possible unquoted pattern after predicate `-name'?
 ```
 
-The second line has the right idea: quotes are missing. Before Bash starts a command, it replaces `*.txt` with the matching
-names in the current folder. `echo` in front shows what `find` really got:
+The second line has the right idea: quotes are missing. Before Bash starts a command, it replaces `*.txt` with the
+matching names in the current folder. A Mac says `find: tuesday.txt: unknown primary or operator` here. `echo` in front
+shows what `find` really got:
 
 ```run
 echo find . -name *.txt
@@ -111,8 +112,8 @@ Several patterns need `-o`, which means "or": `find . -name '*.txt' -o -name '*.
 
 ## "missing argument to `-exec'"
 
-`-exec` runs a command for what it found, and needs to know where that command ends. A plain `;` never arrives, because it ends
-the line for Bash:
+`-exec` runs a command for what it found, and needs to know where that command ends. A plain `;` never arrives,
+because it ends the line for Bash:
 
 ```run
 find . -name '*.txt' -exec wc -w {} ;
@@ -153,10 +154,13 @@ find: unknown predicate `-nmae'
 - **An option for another command.** In `find . -name '*.txt' -l`, the `-l` was meant for `ls`. For details, use
   `find . -name '*.txt' -ls`.
 - **Another version.** `-printf` is an extra of GNU `find` that the one of a Mac doesn't have. It calls this
-  `unknown primary or operator`.
+  `unknown primary or operator`, too.
 
-A dash copied from a website can be a longer one: `–name`. That's not an option but a name, so `find` looks for a folder
-called `–name` and says `No such file or directory`. Type it again.
+`Unknown argument to -type` is about the letter after it: `f` stands for files, `d` for folders, `l` for links.
+
+A dash copied from a website can be a longer one: `–name`. For `find`, that's not a test but a folder. So it says
+`'–name': No such file or directory`, or, if another test comes first, `paths must precede expression`. Type the dash
+again.
 
 ## Usual mistakes
 

@@ -75,8 +75,8 @@ grep ttyS0 /etc/inittab
 ttyS0::respawn:/usr/local/lib/learnbash/learner-shell
 ```
 
-`respawn` means: start this, and when it ends, start it again. So if you type `exit` here, you get a new prompt. Alpine on a
-real server uses a third one, OpenRC.
+`respawn` means: start this, and when it ends, start it again. So if you type `exit` here, you get a new prompt. On a real server
+with Alpine, a second program helps this one: OpenRC starts the services.
 
 ## Services and targets
 
@@ -117,7 +117,7 @@ These are for systems with systemd, so they don't run here:
 | `systemctl --failed` | Services that didn't start |
 | `sudo journalctl -b -p err` | Errors since this start |
 | `sudo journalctl -b -1 -e` | The last lines before it, for example before a crash |
-| `last reboot` | When it was restarted before |
+| `last reboot`, or `sudo journalctl --list-boots` | When it was restarted before |
 | `systemd-analyze` | How long the start took |
 | `systemd-analyze blame` | How long each service took, the slowest first |
 
@@ -147,8 +147,8 @@ page. SSH can't help before step 5.
 | `No bootable device`, or only the logo | Firmware: is the disk recognised? Is an old USB stick still plugged in? |
 | `grub>` or `grub rescue>` | Boot loader: its files are gone, often after a partition was deleted. Repair it from a live USB stick |
 | `Kernel panic … Unable to mount root fs` | Kernel, often after an update. Choose an older one in GRUB's menu, under "Advanced options" |
-| `(initramfs)` and a prompt | The main disk is missing or damaged. The lines above it name the disk to check with `fsck` |
-| `A start job is running for … (45s / 1min 30s)` | systemd waits for a disk or the network. Mostly it goes on when the time is up |
+| `(initramfs)` or `dracut:/#`, and nothing else happens | The main disk is missing or damaged. The lines above it name the disk to check with `fsck` |
+| `A start job is running for …`, or `Job … running (45s / 1min 30s)` | systemd waits for a disk or the network. Mostly it goes on when the time is up |
 | `You are in emergency mode` | A disk from `/etc/fstab` couldn't be mounted, see below |
 | The login works, but the website doesn't | `systemctl --failed`, then the log of that service |
 
@@ -169,15 +169,19 @@ The most common reason is a line in `/etc/fstab` with a mistake in it, or for a 
 `nofail` in that line, systemd waits 90 seconds for the disk, and then refuses to go on. There's no SSH in this state, so you
 need the screen or the provider's console.
 
-1. Log in with the password of root. Ubuntu lets you in with Enter if root has none.
+1. Log in with the password of root. (Newer versions ask `Enter root password for system maintenance`.) If root has none, Ubuntu
+   says `Press Enter for maintenance` instead, and that's all it takes.
 2. Find out which disk it is, and correct the line. Put a `#` in front of it, or add `nofail`:
 
 ```sh
-journalctl -b | grep -E 'Timed out|Dependency failed'
+journalctl -b | grep -E 'Timed out|Failed to mount|Dependency failed'
 mount -o remount,rw /        # in case the main disk can only be read
 nano /etc/fstab
-systemctl reboot
+exit
 ```
+
+After `exit`, systemd reads the file again and goes on with the start, up to the login. `systemctl reboot` can lead straight back
+to emergency mode, or hang, although the file is right by now. If you want a restart at this point, type `systemctl reboot -f`.
 
 If root has no password, Debian and Fedora say `Cannot open access to console, the root account is locked`. Then start from a
 live USB stick, or the rescue system of your provider, mount the disk there, and correct the file on it.
@@ -200,7 +204,7 @@ docker run --rm ubuntu ps -p 1
 
 This explains a few things that surprise people:
 
-- **`System has not been booted with systemd as init system (PID 1). Can't operate.`** There's no systemd in a container, even if the
+- **[`System has not been booted with systemd`](/errors/not-booted-with-systemd/).** There's no systemd in a container, even if the
   command `systemctl` is installed. Start the program itself, and let Docker start it again when it fails: `--restart unless-stopped`.
 - **The container ends at once.** It lives as long as process 1. A program that goes to the background, as old services do,
   looks finished.
@@ -216,5 +220,5 @@ This explains a few things that surprise people:
   it](/howto/wait-until-a-port-answers/), instead of `sleep 60`.
 - **Never restarting.** After a change to `/etc/fstab`, the network or the kernel, restart when it suits you, with the console open.
   Otherwise the mistake shows itself months later, at night.
-- **Switching off at the plug.** `sudo reboot` and `sudo poweroff` let the services finish, for up to 90 seconds each, and write to the
-  disk what's still in memory.
+- **Switching off at the plug.** `sudo reboot` and `sudo poweroff` give the services time to finish, mostly up to 90 seconds, and write
+  to the disk what's still in memory.

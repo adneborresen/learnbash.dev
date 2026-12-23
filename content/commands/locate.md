@@ -23,7 +23,7 @@ options:
   - flags: ["-0", "--null"]
     text: Print the names with a null byte after each, for xargs -0.
 related: [commands/find, commands/which, commands/grep, syntax/glob, howto/files-changed-recently]
-exercises: [lost-spreadsheet]
+exercises: []
 setup: |
   mkdir -p 'shop/old prices' ada/reports
   echo 'sku;price' > shop/prices.csv
@@ -31,8 +31,8 @@ setup: |
   echo 'sku;price' > ada/reports/Prices.ods
 ---
 
-`locate` isn't on this practice machine, and often has to be installed elsewhere too. The output here comes from an Ubuntu, unless
-there's a Run button.
+`locate` isn't on this practice machine, and often [has to be installed](#install-it) elsewhere too. The output
+here comes from an Ubuntu, unless there's a Run button.
 
 ## Find a file
 
@@ -46,8 +46,8 @@ locate prices
 /srv/shop/old prices/prices-2024.csv
 ```
 
-It shows everything on the machine with `prices` somewhere in its path, in a fraction of a second. You don't say where to look. `-i`
-also finds `Prices.ods`.
+It shows everything on the machine with `prices` somewhere in its path, in a fraction of a second. You don't say
+where to look. `-i` also finds `Prices.ods`.
 
 Often there are too many results. These make them fewer:
 
@@ -59,35 +59,37 @@ locate -b '\prices.csv'    # exactly this name
 locate -l 10 prices        # only the first ten
 ```
 
-As soon as there's a `*` or `?` in the pattern, it must fit the whole path, from the first to the last character. Without one, any part
-of the path is enough. The backslash in `'\prices.csv'` counts as such a character, but changes nothing else. Put these patterns
-in quotes, or the shell replaces them first.
+As soon as there's a `*` or `?` in the pattern, it must fit the whole path, from the first to the last
+character. Without one, any part of the path is enough. The backslash in `'\prices.csv'` counts as such a
+character, but changes nothing else. Put these patterns in quotes, or the shell replaces them first.
 
 ## Install it
 
 ```sh
 sudo apt install plocate      # Debian, Ubuntu
 sudo dnf install plocate      # Fedora
-sudo updatedb
+sudo updatedb                 # make the first list
 ```
 
-There are several versions of `locate`. `plocate` is the newest and by far the fastest; older systems have `mlocate`, which takes the
-same options. (In `mlocate`, several patterns mean "one of them", unless you add `-A`.)
+There are several versions of `locate`. `plocate` is the newest and by far the fastest; older systems have
+`mlocate`, which takes the same options. (In `mlocate`, several patterns mean "one of them", unless you add
+`-A`.)
 
 ## Why isn't my new file found?
 
-`locate` doesn't look at the disk. It reads a list, which the system renews once a day, usually at night. A file from this morning
-isn't in it yet, and one that you've just deleted still is. `updatedb` renews the list now:
+`locate` doesn't look at the disk. It reads a list, which the system renews only once a day. A file that you've
+just made isn't in it yet, and one that you've just deleted still is. `updatedb` renews the list now:
 
 ```sh
 sudo updatedb
 locate prices-may
 ```
 
-On most machines, this takes a few seconds. If you only want to leave out deleted files, use `locate -e`.
+On most machines, this takes a few seconds. If you only want to leave out deleted files, use `locate -e`. On a
+laptop that runs on its battery, the daily renewal is left out.
 
-If the file still isn't found, its folder may be left out on purpose. `/etc/updatedb.conf` says which are: on Ubuntu, among others, `/tmp`,
-`/media` with your USB sticks, and all network drives.
+If the file still isn't found, its folder may be left out on purpose. `/etc/updatedb.conf` says which are: on
+Ubuntu, among others, `/tmp`, `/media` with your USB sticks, and network drives.
 
 You also don't see files in folders that you may not enter. With `sudo locate`, you do.
 
@@ -100,11 +102,11 @@ You also don't see files in folders that you may not enter. With `sudo locate`, 
 | Searches by | name | name, size, age, owner and more |
 | Is there | often to be installed first | on every system |
 
-So use `locate` for "where on this machine is that file?", and `find` for a certain folder, for anything but the name, and in every
-script. The nearest that `find` has to `locate -i prices`, here for the current folder:
+So use `locate` for "where on this machine is that file?", and `find` for a certain folder, for anything but the
+name, and in every script. The nearest that `find` has to `locate -i prices`, here for the current folder:
 
 ```run
-find . -ipath '*prices*'  | sort
+find . -ipath '*prices*' | sort
 ```
 
 ```output
@@ -118,10 +120,11 @@ For the whole machine, it's `sudo find / -xdev -ipath '*prices*'`. `-xdev` leave
 
 ## Usual mistakes
 
-- **`plocate.db: No such file or directory`**: there's no list yet. Run `sudo updatedb`.
-- **`locate prices.csv | xargs rm`.** The list may be old, and names with spaces are broken in pieces. To delete files, use `find` and
-  look at the result first.
-- **Looking for a program.** `locate python3` shows hundreds of files. [`type -a python3`](/commands/type/) shows what runs.
+- **`plocate.db: No such file or directory`** or `mlocate.db`: there's no list yet. Run `sudo updatedb`.
+- **`locate prices.csv | xargs rm`.** The list may be old, and names with spaces are broken in pieces. To delete
+  files, use `find` and look at the result first.
+- **Looking for a program.** `locate python3` shows hundreds of files. [`type -a python3`](/commands/type/)
+  shows what runs.
 - **Looking for a text inside files.** `locate` knows only names. Use `grep -r TEXT FOLDER`.
-- **On a Mac**, `locate` is an older version, and its list has to be switched on first. `mdfind -name prices` is easier, and is always up
-  to date.
+- **On a Mac**, `locate` is an older version, and its list has to be switched on first. `mdfind -name prices` is
+  easier, and is always up to date.

@@ -28,7 +28,8 @@ jq: error (at orders.json:0): Cannot iterate over null (null)
 ```
 
 `null` is JSON's word for "nothing". `jq` doesn't complain about a field that isn't there. It goes on with `null`, and
-only `[]` fails. So the mistake is in front of the brackets: in this file, there is no `orders` at this place.
+only `[]` fails. So the mistake is in front of the brackets: in this file, there is no `orders` at this place. (The number
+behind the file name counts the lines that `jq` had read. It helps only in a file with one object on each line.)
 
 ## Go down step by step
 
@@ -46,8 +47,8 @@ jq '.data.orders | length' orders.json
 2
 ```
 
-The list is inside `data`. For something small, `jq . FILE` shows the whole structure. For something big, this prints every
-path that leads to a value:
+The list is inside `data`. For something small, `jq . FILE` shows the whole structure. For something big, this prints
+every path that leads to a value:
 
 ```run
 jq -c 'paths(scalars)' orders.json
@@ -79,13 +80,18 @@ jq . answer.json
 }
 ```
 
-There's no `data` in it, so `.data.orders[]` ends with the same message. In a script, save the answer first and look at it when
-something is wrong. With `-f`, `curl` reports status codes such as 401 and 404 as errors, instead of handing on the page:
+There's no `data` in it, so `.data.orders[]` ends with the same message. Normally `curl` doesn't mind status codes such
+as 401 and 404. With `--fail-with-body`, it fails, and still hands on the answer. So a script can show it and stop:
 
 ```sh
-curl -fsS "$url" -o orders.json || exit 1
-jq -r '.data.orders[].id' orders.json
+if ! answer=$(curl -sS --fail-with-body "$url"); then
+  echo "$answer" >&2
+  exit 1
+fi
+jq -r '.data.orders[].id' <<< "$answer"
 ```
+
+Before version 7.76, `curl` had only `-f`, which throws the answer away.
 
 ## Only some entries don't have it
 
@@ -123,7 +129,8 @@ lamp
 desk
 ```
 
-Use it only where a missing list is normal. A `?` behind a wrong path makes `jq` print nothing at all, and you search longer.
+Use it only where a missing list is normal. A `?` behind a wrong path makes `jq` print nothing at all, and you search
+longer.
 
 ## "Cannot index … with …"
 
@@ -144,7 +151,7 @@ jq: error (at orders.json:0): Cannot index array with string ("id")
 | `Cannot index object with number` | It's an object with names, not a list. `keys` shows them |
 | `Cannot iterate over string` | A single value, not a list. Leave out the `[]` |
 
-`jq` 1.8 puts the name in brackets, as above; older versions don't. `type` says what something is:
+Only the newest versions of `jq` put the name in brackets, as above. `type` says what something is:
 
 ```run
 jq -r '.data.orders | type' orders.json
@@ -177,16 +184,16 @@ curl -s http://localhost:8080/orders | head -n 2
 <BODY><H1>404 Not Found</H1>
 ```
 
-The address is wrong, you aren't logged in, or something in between answers with a page of its own. `curl -i` shows the status
-and the kind of content as well.
+The address is wrong, you aren't logged in, or something in between answers with a page of its own. `curl -i` shows
+the status and the kind of content as well.
 
-Other causes are single quotes around names (`{'id': 1}`) and a file with comments. `Unfinished JSON term` means that the end is
-missing, often because a download was cut off.
+Other causes are comments in the file and single quotes around names (`{'id': 1}`). For these, `jq` 1.8 says
+`Invalid string literal`. `Unfinished JSON term` means that the end is missing, often because a download was cut off.
 
 ## In scripts
 
-After these errors, the exit status is 5. A missing field isn't an error, though: `jq` prints the word `null`, and your script
-goes on with that. `-e` makes it fail:
+After these errors, `jq` ends with a status that isn't 0, usually 5. A missing field isn't an error, though: `jq` prints
+the word `null`, and your script goes on with that. `-e` makes it fail:
 
 ```run
 cat > first.sh <<'END'
@@ -208,8 +215,9 @@ answer.json: no customer in it
 
 ## Usual mistakes
 
-- **`curl … | jq …` without `set -o pipefail`.** When `curl` fails and prints nothing, `jq` gets nothing, prints nothing and
-  ends with 0. It looks as if there were no orders.
+- **`curl … | jq …` without `set -o pipefail`.** When `curl` fails and prints nothing, `jq` gets nothing, prints
+  nothing and ends with 0. It looks as if there were no orders.
 - **No quotes around the filter.** `jq .data.orders[]` works in Bash by luck and fails in zsh with
   [`no matches found`](/errors/no-matches-found/). Always write `jq '.data.orders[]'`.
-- **`curl -v … 2>&1 | jq`.** The messages of `curl` get mixed into the JSON. Leave out `2>&1`.
+- **`curl -i … | jq`, or `curl -v … 2>&1 | jq`.** Both put other lines in front of the JSON, and `jq` calls that an
+  `Invalid numeric literal`. Leave out `-i` and `2>&1`.

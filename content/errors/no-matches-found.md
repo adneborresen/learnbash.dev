@@ -21,8 +21,8 @@ zsh: no matches found: https://shop.test/list?page=2
 ```
 
 The message comes from the shell, and `curl` was never started. zsh is the usual shell on a Mac. For it, `?`, `*` and
-`[ ]` are wildcards, which stand for the names of files. It looked for a file that fits, found none, and stopped. (This practice
-machine runs Bash, which does something else, so the messages of zsh are only shown.)
+`[ ]` are wildcards, which stand for the names of files. It looked for a file that fits, found none, and stopped.
+(This practice machine runs Bash, which does something else, so the messages of zsh are only shown.)
 
 ## Put it in quotes
 
@@ -39,11 +39,12 @@ These are the usual places:
 |---|---|
 | `wget https://shop.test/list?page=2` | `wget 'https://shop.test/list?page=2'` |
 | `pip install fastapi[standard]` | `pip install 'fastapi[standard]'` |
+| `pip install -e .[dev]` | `pip install -e '.[dev]'` |
 | `find . -name *.csv` | `find . -name '*.csv'` |
 | `grep -r total --include=*.csv .` | `grep -r total --include='*.csv' .` |
 | `scp ada@web01:/srv/export/*.csv .` | `scp 'ada@web01:/srv/export/*.csv' .` |
 | `jq .orders[] orders.json` | `jq '.orders[]' orders.json` |
-| `sudo apt remove php*` | `sudo apt remove 'php*'` |
+| `apt list php*` | `apt list 'php*'` |
 | `git reset HEAD^` | `git reset 'HEAD^'`, or `HEAD~1` |
 
 In all of them, the pattern isn't meant for your shell. `find` and `grep` want to compare names themselves, and the files
@@ -59,8 +60,8 @@ Then there are none here with such a name:
 zsh: no matches found: *.log
 ```
 
-Look where you are and what's there, with `pwd` and `ls`. A wildcard counts capital letters (`*.jpg` doesn't find `LAMP.JPG`),
-and doesn't look into folders below this one.
+Look where you are and what's there, with `pwd` and `ls`. A wildcard counts capital letters (`*.jpg` doesn't find
+`LAMP.JPG`), and doesn't look into folders below this one.
 
 `rm -f *.log` fails as well, although `-f` should ignore missing files: `rm` isn't even started. In zsh, `(N)` behind a
 pattern means "nothing, if there's nothing":
@@ -72,7 +73,7 @@ for file in *.csv(N); do echo "$file"; done
 
 ## What Bash does instead
 
-Bash hands the pattern over as you typed it. So the same line works, and you can use the address without quotes:
+When no file fits, Bash hands the pattern over as you typed it. So the same line works there without quotes:
 
 ```run
 curl http://localhost:8080/list?page=2
@@ -119,7 +120,8 @@ shopt -u nullglob
 -bash: no match: *.csv
 ```
 
-[Wildcards](/syntax/glob/) has more about both. In tcsh, the message is `ls: No match.`, in fish `No matches for wildcard`.
+[Wildcards](/syntax/glob/) has more about both. In tcsh, the message is `ls: No match.`, in fish
+`No matches for wildcard`.
 
 ## Switch it off in zsh
 
@@ -140,12 +142,13 @@ Then `*` no longer works for these commands. That's hardly a loss here, but don'
 need the names of files on your side.
 
 `setopt nonomatch` in the same file makes zsh behave like Bash everywhere. It ends the messages. It also hides typing
-mistakes: `find . -name *.csv` works again, until [there are two such files](/errors/paths-must-precede-expression/) in the folder.
+mistakes: `find . -name *.csv` works again, until [there are two such files](/errors/paths-must-precede-expression/)
+in the folder.
 
 ## Usual mistakes
 
 - **Only the part with the `?` left out.** `curl https://shop.test/list` asks for another page.
-- **Double quotes around an address with `$`.** In `"…?price=$5"`, the shell puts in a value for `$5`. Single quotes leave
-  it alone.
-- **A command from the web that works for everybody else.** It was written for Bash. After typing `bash`, it works for you
-  too, but the quotes are less effort.
+- **Double quotes around an address with `$`.** In `"…?price=$5"`, the shell puts in a value for `$5`. Single quotes
+  leave it alone.
+- **A command from the web that works for everybody else.** It was written for Bash. After typing `bash`, it works for
+  you too, but the quotes are less effort.

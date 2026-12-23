@@ -77,7 +77,8 @@ first: `127.0.1.1 web01.example.com web01`.
 ## Where it comes from
 
 - **The name was changed.** `sudo hostnamectl set-hostname web01` writes the new name to `/etc/hostname`, but doesn't touch
-  `/etc/hosts`. Next time, change `/etc/hosts` first and the name afterwards.
+  `/etc/hosts`. Next time, change `/etc/hosts` first and the name afterwards. (On an Ubuntu server you may never notice: a part
+  of systemd, `systemd-resolved`, knows the machine's name and answers without the file.)
 - **Somebody has replaced `/etc/hosts`**, and the line got lost.
 - **The change is gone after a restart.** On many cloud servers, a program called `cloud-init` writes the file anew. Then the
   first lines of the file say so, and also where to change it: in `/etc/cloud/templates/`, or with
@@ -85,8 +86,9 @@ first: `127.0.1.1 web01.example.com web01`.
 - **It's a container.** Docker writes the name into `/etc/hosts` itself, but not with `--network host` or `--network none`. Give
   it the line at the start: `docker run --hostname web01 --add-host web01:127.0.1.1 …`. Inside, `sed -i` can't replace this file
   (`Device or resource busy`), but `tee -a` can add to it.
-- **It's WSL.** Windows chooses the name, and WSL writes `/etc/hosts` at each start, unless `/etc/wsl.conf` says
-  `generateHosts = false`. Then the file is yours to look after.
+- **It's WSL.** WSL takes the name from Windows and writes `/etc/hosts` at each start. If `/etc/wsl.conf` says
+  `generateHosts = false`, it doesn't, and the line is yours to add. For another name, write `hostname = web01` under
+  `[network]` in the same file, and type `wsl --shutdown` in Windows.
 
 ## Harmless, but slow
 
@@ -104,7 +106,7 @@ hostname -f
 web01
 ```
 
-Without the line, this command fails too.
+Without the line, this command fails too, with the same words after the last colon.
 
 ## Usual mistakes
 

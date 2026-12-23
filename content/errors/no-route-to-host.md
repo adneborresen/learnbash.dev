@@ -2,7 +2,7 @@
 title: "No route to host"
 description: The machine can't be reached. It's off, has another address, is in another network, or a firewall turns you away openly.
 category: Running commands
-keywords: ["ssh: connect to host port 22: No route to host", "Network is unreachable", "Destination Host Unreachable", "Host is unreachable", "Network unreachable", "connect: No route to host", EHOSTUNREACH, ENETUNREACH, "OSError: [Errno 113]", firewalld, "firewall-cmd open port", "no default route"]
+keywords: ["ssh: connect to host port 22: No route to host", "Network is unreachable", "Destination Host Unreachable", "Host is unreachable", "Network unreachable", "Host is down", EHOSTUNREACH, ENETUNREACH, "OSError: [Errno 113]", firewalld, "firewall-cmd open port", "no default route"]
 related: [errors/connection-timed-out, errors/connection-refused, guides/networking-basics, commands/ip, commands/ping]
 exercises: [did-it-answer, names-and-addresses]
 setup: |
@@ -24,8 +24,8 @@ ssh web02
 ssh: connect to host web02 port 22: Host is unreachable
 ```
 
-This machine says `Host is unreachable`. Ubuntu, Fedora and most others say `No route to host` for the same thing, and
-so does a Mac. `ping` calls it `Destination Host Unreachable`.
+This machine says `Host is unreachable`. Ubuntu, Fedora and most others say `No route to host` for the same thing. A Mac
+does too, or says `Host is down`. `ping` calls it `Destination Host Unreachable`.
 
 Your computer knew where to send the request, but didn't get through. It isn't silence, as with
 [`Connection timed out`](/errors/connection-timed-out/): somebody reported that it doesn't work. Who that was tells you
@@ -85,6 +85,7 @@ ip neigh
 ```
 
 Addresses such as `192.168.1.50` exist in millions of networks. If you're in a café, or in the guest Wi-Fi, yours isn't there.
+And many guest networks keep devices apart: two laptops side by side can't reach each other.
 
 ## The firewall on the server says no
 
@@ -97,8 +98,14 @@ sudo firewall-cmd --permanent --add-service=https     # or --add-port=8080/tcp
 sudo firewall-cmd --reload
 ```
 
-Other systems can have such a rule too, for example Ubuntu in Oracle's cloud. A line with `REJECT` and
-`icmp-host-prohibited` in `sudo iptables -L INPUT -n` is one.
+Other systems can have such a rule too, for example Ubuntu in Oracle's cloud. It's a line with `REJECT` and
+`icmp-host-prohibited` in this list. The lines are read from the top, so `-I` puts the exception in front:
+
+```sh
+sudo iptables -L INPUT -n
+sudo iptables -I INPUT -p tcp --dport 443 -j ACCEPT
+sudo netfilter-persistent save        # keep it after a restart
+```
 
 ## Network is unreachable
 
@@ -110,8 +117,8 @@ ssh web03
 ssh: connect to host web03 port 22: Network unreachable
 ```
 
-On most systems it's `Network is unreachable`. This time nothing was sent at all: your own computer has no idea which way to
-send it. Look at the ways it knows:
+On most systems it's `Network is unreachable`. Nearly always, nothing was sent at all this time: your own computer has no idea
+which way to send it. Look at the ways it knows:
 
 ```run
 ip route

@@ -20,12 +20,12 @@ You're on a Mac, and typed what works on Linux:
 sed: 1: "file.txt": invalid command code f
 ```
 
-`-i` changes the file itself and can keep a copy of the old one. On a Mac, the ending for this copy is a word of its own, and
-it can't be left out. So `sed` takes `s/test/live/` for the ending, and the next word, the file name, for the command. A command
-called `f` doesn't exist. Nothing was changed.
+`-i` changes the file itself and can keep a copy of the old one. On a Mac, the ending for this copy is a word of its
+own, and it can't be left out. So `sed` takes `s/test/live/` for the ending, and the next word, the file name, for the
+command. A command called `f` doesn't exist. Nothing was changed.
 
-(This practice machine is a Linux with GNU `sed`, so it can't show the messages of a Mac. We tried them with a `sed` built
-from Apple's source code.)
+(This practice machine is a Linux with GNU `sed`, so it can't show the messages of a Mac. We tried them with a `sed`
+built from Apple's source code.)
 
 ## The fix
 
@@ -49,6 +49,10 @@ What you see depends only on the first letters of the file name, because `sed` t
 | `index.html`, `config.yml`, `app.js` | `command i expects \ followed by text`, or `c`, or `a` |
 | `test.txt`, `build.gradle` | `undefined label 'est.txt'` |
 | `shop.conf` | `unterminated substitute pattern` |
+| `/etc/hosts` | `extra characters at the end of h command` |
+| `/Users/ada/shop.conf` | `command a expects \ followed by text` |
+
+In the last two, `sed` reads `/etc/` and `/Users/` as a search pattern, and the letter behind it as the command.
 
 So there's no mistake in `s/test/live/`. If the word in double quotes is the name of your file, it's about `-i`.
 
@@ -81,7 +85,7 @@ file.txt  file.txt.bak
 
 You get a copy, which you may delete when all is well: `rm file.txt.bak`.
 
-Without `-i` there's no difference at all. Write the result to a new file and replace the old one only if that worked:
+You can also do without `-i`. Write the result to a new file, and replace the old one only if that worked:
 
 ```run
 sed 's/test/live/' notes.txt > notes.new && mv notes.new notes.txt
@@ -92,6 +96,8 @@ cat notes.txt
 mode=live
 name=shop
 ```
+
+If the file is a script, make it executable again afterwards: the new file doesn't have the permissions of the old one.
 
 ## Use the same sed as on Linux
 
@@ -129,8 +135,9 @@ sed: 1: "/port/{p;d}": extra characters at the end of d command
 | `sed ':a;N;$!ba;s/\n/,/g'` | `sed -e ':a' -e 'N;$!ba' -e 's/\n/,/g'` |
 | `sed '2i new line'` | `sed '2i\` and the text on a line of its own |
 
-The second one joins all lines. On a Mac, the name of a label such as `:a` goes on to the end of the line, so everything
-behind it counts as part of the name, and the message is `unused label` or `undefined label`. Each `-e` begins a new line:
+The second one joins all lines. On a Mac, the name of a label such as `:a` goes on to the end of the line, so
+everything behind it counts as part of the name, and the message is `unused label` or `undefined label`. Each `-e`
+begins a new line:
 
 ```run
 sed -e ':a' -e 'N;$!ba' -e 's/\n/,/g' names.txt
@@ -140,12 +147,13 @@ sed -e ':a' -e 'N;$!ba' -e 's/\n/,/g' names.txt
 lamp,desk,chair
 ```
 
-For this job, `paste -sd, names.txt` is shorter and does the same on both. More such differences are in [What is different on a Mac](/guides/linux-and-macos/).
+For this job, `paste -sd, names.txt` is shorter and does the same on both. More such differences are in [What is
+different on a Mac](/guides/linux-and-macos/).
 
 ## Usual mistakes
 
-- **`sed -i -e 's/test/live/' file.txt`** on a Mac. There's no message, and the file is changed. But now `-e` is the ending,
-  and there is a second file called `file.txt-e`.
+- **`sed -i -e 's/test/live/' file.txt`** on a Mac. There's no message, and the file is changed. But now `-e` is the
+  ending, and there is a second file called `file.txt-e`.
 - **The option behind the command.** `sed 's/test/live/' -i file.txt` works on Linux. A Mac wants options first, and says
   `-i: No such file or directory`.
 - **`sed -i ''` in a script that also runs on a server or in CI.** There it fails with `can't read`. Use `-i.bak`.

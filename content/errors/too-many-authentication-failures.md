@@ -2,7 +2,7 @@
 title: "Too many authentication failures"
 description: ssh offered the server one key after another until it hung up. Name the right key and set IdentitiesOnly yes for this server.
 category: Running commands
-keywords: ["Received disconnect from port 22:2: Too many authentication failures", "Disconnected from authenticating user", "ssh too many keys", "ssh wrong key offered", IdentitiesOnly, MaxAuthTries, "maximum authentication attempts exceeded", "ssh -i still uses other keys", "ssh-copy-id too many authentication failures"]
+keywords: ["Received disconnect from port 22:2: Too many authentication failures", "Disconnecting authenticating user", "ssh too many keys", "ssh wrong key offered", IdentitiesOnly, MaxAuthTries, "maximum authentication attempts exceeded", "ssh -i still uses other keys", "ssh-copy-id too many authentication failures"]
 related: [commands/ssh-agent, howto/shortcuts-for-ssh, errors/permission-denied-publickey, commands/ssh, guides/ssh-keys]
 exercises: [a-name-for-the-server, key-refused]
 setup: |
@@ -34,8 +34,8 @@ You haven't typed anything wrong, perhaps nothing at all. By itself, `ssh` offer
 the other. The server counts each one it doesn't know as a failure, and after six it hangs up. The right key would have been
 the seventh, or the question for your password would have come next.
 
-It happens to people with many keys, because `ssh` offers all those in [`ssh-agent`](/commands/ssh-agent/). Many desktops put
-every key from `~/.ssh` in there by themselves, and so do some password managers.
+It happens to people with many keys, because `ssh` offers all those in [`ssh-agent`](/commands/ssh-agent/). Some desktops, such
+as GNOME on Ubuntu, put every key from `~/.ssh` in there by themselves. Password managers that keep SSH keys offer all of theirs.
 
 ## Send only the right key
 
@@ -167,5 +167,6 @@ maximum authentication attempts exceeded for ada from 198.51.100.7 port 55850 ss
 - **The private key is only in the agent**, for example in a password manager. Save the public half as a file and name that:
   `IdentityFile ~/.ssh/web01.pub`.
 - **`IdentityFile` lines under `Host *`.** They add up: `ssh` offers those in addition to the one of the server.
-- **Trying again and again.** Programs such as `fail2ban` block an address after some failures. Then it's
-  [`Connection timed out`](/errors/connection-timed-out/) or `Connection refused` for a while.
+- **Trying again and again.** Programs such as `fail2ban` block an address after some failures, and newer SSH servers do it by
+  themselves. Then it's `Connection refused`, [`Connection timed out`](/errors/connection-timed-out/) or [`Connection
+  closed`](/errors/connection-closed-by-remote-host/) for a while.

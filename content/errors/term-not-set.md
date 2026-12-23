@@ -2,7 +2,7 @@
 title: "TERM environment variable not set"
 description: A program wants to use the screen, but doesn't know what kind of terminal it has. In cron there's none; over SSH the server may not know yours.
 category: Running commands
-keywords: ["tput: No value for $TERM and no -T specified", "Error opening terminal: xterm-kitty", "Error opening terminal: unknown", "xterm-ghostty unknown terminal type", "missing or unsuitable terminal", "terminal is not fully functional", "E558: Terminal entry not found in terminfo", "open terminal failed", "clear in cron", terminfo]
+keywords: ["tput: No value for $TERM and no -T specified", "Error opening terminal: xterm-kitty", "Error opening terminal: unknown", "xterm-ghostty unknown terminal type", "missing or unsuitable terminal", "terminal is not fully functional", "E558: Terminal entry not found in terminfo", "open terminal failed", "TERM environment variable is unset", "clear in cron", terminfo]
 related: [commands/tput, howto/print-in-colour, commands/ssh, guides/cron, guides/scripts-in-containers-and-ci]
 exercises: [works-here-not-there]
 setup: |
@@ -19,7 +19,7 @@ setup: |
 ## What it means
 
 Programs that clear the screen, move the cursor or use colours have to know what kind of terminal they write to. Its name is in
-the variable `TERM`. Without it, they give up. `env -u` takes the variable away for one command:
+the variable `TERM`. Without it, most give up. `env -u` takes the variable away for one command:
 
 ```run
 echo "$TERM"
@@ -45,7 +45,8 @@ There are two different cases, and the message says which one you have:
 | `Error opening terminal: xterm-kitty.` | |
 | `missing or unsuitable terminal: xterm-kitty` | |
 
-`WARNING: terminal is not fully functional`, from `less`, `man` or `git log`, can be either. `top` ends without a word in both.
+`WARNING: terminal is not fully functional`, from `less`, `man` or `git log`, can be either. Newer versions of `top` end without a
+word in both.
 
 ## In a script: cron, a service or CI
 
@@ -136,6 +137,8 @@ tput colors
 ```sh
 infocmp -x | ssh web01 -- tic -x -
 ```
+
+In kitty, `kitten ssh web01` does that by itself.
 
 If you can't or don't want to change the server, let `ssh` give another name, in `~/.ssh/config` (OpenSSH 8.7 or later):
 
