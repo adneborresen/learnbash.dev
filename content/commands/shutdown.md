@@ -79,7 +79,11 @@ Restart for updates, back in 5 minutes.
 The system will reboot at Wed 2026-12-23 10:41:55 UTC!
 ```
 
-You can close your terminal now: the plan stays. In the last five minutes, only root can still log in. Look at
+With more than 15 minutes, the others see nothing at first. The message then comes, for example, 45, 30 and 15
+minutes before.
+
+You can close your terminal now: the plan stays. In the last five minutes, only root can still log in. Everybody else
+reads `System is going down. Unprivileged users are not permitted to log in anymore.` Look at
 what's planned, or cancel it:
 
 ```sh
@@ -87,8 +91,9 @@ shutdown --show
 sudo shutdown -c
 ```
 
-`shutdown -c` prints nothing itself, but everybody gets the message `System shutdown has been cancelled`. Ubuntu
-22.04 has no `--show` yet. There, the file `/run/systemd/shutdown/scheduled` exists while something is planned.
+If nothing is planned, `--show` says `No scheduled shutdown.` `shutdown -c` prints nothing itself, but everybody gets the
+message `System shutdown has been cancelled`. Ubuntu 22.04 has no `--show` yet. There, the file
+`/run/systemd/shutdown/scheduled` exists while something is planned.
 
 ## Is a restart needed?
 
@@ -157,5 +162,6 @@ last reboot
   in a container. Restart that from the outside, for example with `docker restart NAME`. For WSL on Windows, it's
   `wsl --shutdown` in PowerShell.
 - **`shutdown: command not found`** on Alpine Linux: there, you only have `reboot`, `poweroff` and `halt`.
-- **It seems to hang** at `A stop job is running for …`. A service doesn't end, and systemd waits, usually for up
-  to 90 seconds. Let it.
+- **It seems to hang** at `A stop job is running for …`, or `Job shop.service/stop running (24s / 1min 30s)`. A service
+  doesn't end, and systemd waits, usually for up to 90 seconds. Let it.
+- **`Interactive authentication required`**: `sudo` is missing.

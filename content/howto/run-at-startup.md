@@ -38,6 +38,8 @@ starting the shop as learner, in /home/learner
 ```
 
 On a server, `systemctl status cron` shows whether it runs (Debian and Ubuntu; elsewhere the service is called `crond`).
+To test the line there, restart the machine. `sudo systemctl restart cron` isn't enough: cron remembers that the machine has
+been running for longer, and skips `@reboot`.
 
 ## A program that should keep running
 
@@ -59,7 +61,8 @@ RestartSec=5
 WantedBy=multi-user.target
 ```
 
-Then `sudo systemctl enable --now shop` starts it now and after every restart. The guide [Run a script as a
+Then `sudo systemctl enable --now shop` starts it now and after every restart. The program has to stay in the foreground. If
+the script starts it with `&` and ends, systemd stops what's left, and the status is `inactive (dead)`. The guide [Run a script as a
 service](/guides/run-a-script-as-a-service/) goes through it step by step.
 
 ## When you log in, not when the machine starts

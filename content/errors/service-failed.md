@@ -23,7 +23,7 @@ more, and the second line tells you where to find it. (This practice machine has
 `systemctl status` shows the state and the newest lines of the log, here without the lines in between:
 
 ```
-$ systemctl status nginx
+$ sudo systemctl status nginx
      Active: failed (Result: exit-code) since Sun 2025-03-02 09:14:07 UTC; 5s ago
 
 Mar 02 09:14:07 web01 systemd[1]: Starting nginx.service - A high performance web server…
@@ -37,7 +37,7 @@ Mar 02 09:14:07 web01 systemd[1]: Failed to start nginx.service - A high perform
 Look at the name after the machine's, here `web01`. The lines of `systemd` only say that it failed. Those of the program, `nginx`,
 say why, and the first of them counts. What follows is mostly a consequence.
 
-If the reason isn't in this short list any more, read the whole log. `-e` jumps to its end, and from there you go up:
+Without `sudo`, the lines of the log can be missing. If the reason isn't in this short list any more, read the whole log. `-e` jumps to its end, and from there you go up:
 
 ```sh
 sudo journalctl -u nginx -e
@@ -66,7 +66,7 @@ The number at the end is the line where the program noticed it. The mistake can 
 and 48 is the next one with text.
 
 Make the check a habit **before** you restart. `restart` first stops the program that was still running. `sudo systemctl reload nginx` is
-safer: if the new settings are wrong, nginx goes on with the old ones.
+safer: if the new settings are wrong, it only says `Job for nginx.service failed.`, and nginx goes on with the old ones.
 
 ## The port is taken
 
@@ -102,7 +102,7 @@ says more, such as `Changing to the requested working directory failed: No such 
 
 | It says | Cause |
 |---|---|
-| `status=203/EXEC` | The program in `ExecStart=` can't be started: a wrong path, no `x` permission, or a script with no `#!` in its first line, or a wrong one |
+| `status=203/EXEC` | The program in `ExecStart=` can't be started: a wrong path, no `x` permission, a folder that the user in `User=` may not enter, or a script with no `#!` in its first line, or a wrong one |
 | `status=200/CHDIR` | The folder in `WorkingDirectory=` doesn't exist |
 | `status=217/USER` | The user in `User=` doesn't exist |
 
@@ -116,7 +116,8 @@ systemd-analyze verify /etc/systemd/system/shop.service
 ```
 
 For a simple service, `systemctl start` prints **nothing**, even if the program fails right after the start. So look at `systemctl status shop`
-each time. [Run a script as a service](/guides/run-a-script-as-a-service/) goes through a unit file line by line.
+each time. `activating (auto-restart)` is a failure too: systemd is about to try again, and `systemctl --failed` doesn't list it. [Run a
+script as a service](/guides/run-a-script-as-a-service/) goes through a unit file line by line.
 
 ## Start request repeated too quickly
 

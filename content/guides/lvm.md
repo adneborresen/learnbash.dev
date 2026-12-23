@@ -121,8 +121,9 @@ Filesystem             Size  Used Avail Use% Mounted on
   forgot it, catch up with `sudo resize2fs /dev/data/shop` for ext4, or `sudo xfs_growfs /srv/shop` for xfs.
 - **`-L +10G` adds 10 GB, `-L 10G` means 10 GB in total.** The plus sign is easy to forget.
 - **`-l +100%FREE` adds everything that's left.** This is the small `l`, which counts in percent, or in pieces of 4 MB, called
-  extents. (`vgcreate -s 16M` would make a group with larger ones.)
-- **Swap in a volume** has no file system, so leave out `-r`: `swapoff`, `lvextend`, `mkswap`, `swapon`.
+  extents: `-l +10` adds only 40 MB. (`vgcreate -s 16M` would make a group with larger pieces.)
+- **Swap in a volume** has no file system, so leave out `-r`: `swapoff`, `lvextend`, `mkswap`, `swapon`. `mkswap` gives it a new
+  UUID. If `/etc/fstab` names the old one, change the line to `/dev/data/swap`.
 
 ### Ubuntu uses only half of the disk
 
@@ -144,7 +145,15 @@ This gives all of it to the system, without a restart:
 sudo lvextend -l +100%FREE -r /dev/ubuntu-vg/ubuntu-lv
 ```
 
-Take `-L +15G` instead if you want to keep something for a [snapshot](#a-snapshot-before-an-update) or another volume.
+Take `-L +15G` instead if you want to keep something for a [snapshot](#a-snapshot-before-an-update) or another volume. Other
+systems have other names, such as `/dev/rhel/root` on Red Hat. `sudo lvs` shows them.
+
+If `/` is already full to the last byte, `lvextend` stops with `write error failed: No space left on device`: LVM first wants to
+save a copy of its settings in `/etc/lvm`. Delete something small, or leave out the copy this once with `-An`:
+
+```sh
+sudo lvextend -An -l +100%FREE -r /dev/ubuntu-vg/ubuntu-lv
+```
 
 If `VFree` is 0 and the disk is larger all the same, your provider has enlarged it. Then [the partition has to grow
 first](/howto/use-a-bigger-disk/#with-lvm).
@@ -212,9 +221,12 @@ sudo mount /dev/data/shop /srv/shop
   data/shop: Merged: 100.00%
 ```
 
-The volume with the system can't be unmounted. For that one, the answer is `Merging of snapshot … will occur on next activation`:
-restart the machine. The folder `/boot` is usually a partition of its own, and not part of the snapshot. If the update brought a new
-kernel, choose the old one in the boot menu.
+If you forgot `umount`, the answer is `Merging of snapshot … will occur on next activation`, and the old state isn't back yet, not
+even after unmounting and mounting again. Switch the volume off and on in between: `sudo umount /srv/shop`, then
+`sudo lvchange -an data/shop` and `sudo lvchange -ay data/shop`.
+
+The volume with the system can't be unmounted. There, the same answer means: restart the machine. The folder `/boot` is usually a
+partition of its own, and not part of the snapshot. If the update brought a new kernel, choose the old one in the boot menu.
 
 **You only need one old file:** mount the snapshot in another folder, and copy the file from there. xfs also needs the option
 `nouuid`, because the snapshot has the same UUID as the original: `-o ro,nouuid`.
@@ -227,7 +239,8 @@ sudo mount -o ro /dev/data/before-update /mnt/old
 ## Make a volume smaller
 
 Growing is safe. Shrinking isn't: if the volume gets smaller than the file system in it, the end is cut off. Make a backup first. The
-volume can't be in use, and **xfs can't be made smaller at all** (`Xfs filesystem shrinking is unsupported`).
+volume can't be in use, and **xfs can't be made smaller at all** (`Xfs filesystem shrinking is unsupported`, or `File system reduce
+is required and not supported (xfs)`).
 
 ```sh
 sudo umount /srv/shop
@@ -242,8 +255,9 @@ Resizing the filesystem on /dev/mapper/data-shop to 6553600 (4k) blocks.
   Size of logical volume data/shop changed from 50.00 GiB (12800 extents) to 25.00 GiB (6400 extents).
 ```
 
-**Never leave out `-r` here.** It checks the file system and shrinks it before the volume. Newer versions of LVM refuse to cut off a file
-system without it. Older ones only ask, with `THIS MAY DESTROY YOUR DATA (filesystem etc.)`, and that's meant literally: afterwards,
+**Never leave out `-r` here.** It checks the file system and shrinks it before the volume. Newer versions of LVM, such as the one in Ubuntu
+26.04, refuse to cut off a file system without it: `File system reduce is required`. Older ones only ask, with
+`THIS MAY DESTROY YOUR DATA (filesystem etc.)`, and that's meant literally: afterwards,
 `mount` says [`wrong fs type, bad option, bad superblock`](/errors/wrong-fs-type/). If this has just happened, write nothing, and set
 the old size again with `lvextend`, without `-r`.
 
@@ -268,7 +282,8 @@ sudo pvremove /dev/sda            # remove the mark of LVM from it
   Labels on physical volume "/dev/sda" successfully wiped.
 ```
 
-If the machine is restarted in the middle, nothing is lost. `sudo pvmove` without a name goes on.
+If the machine is restarted in the middle, nothing is lost. LVM goes on with it after the start. `sudo pvmove` without a name shows how
+far it is, and finishes it.
 
 ## Remove everything
 
@@ -289,7 +304,10 @@ sudo pvremove /dev/sda /dev/sdb
 | Message | What to do |
 |---|---|
 | `Insufficient free space: … extents needed` | [Add a disk](#the-group-is-full-add-a-disk), or ask for less |
+| `write error failed: No space left on device` | `/` is full: [add `-An`](#ubuntu-uses-only-half-of-the-disk) |
+| `File system reduce is required (see resize2fs or --resizefs.)` | `-r` is missing. [Read this first](#make-a-volume-smaller) |
 | `Can't open /dev/sdb exclusively. Mounted filesystem?` | The disk is in use. Look at `lsblk`: it's probably the wrong one |
+| `Can't initialize physical volume … of volume group "data" without -ff` | It's in a group already, perhaps with files. Look at `sudo pvs`, and don't use `-ff` |
 | `Cannot use /dev/sdb: device is partitioned` | There are partitions on it. Name one of them, `/dev/sdb1` |
 | `Logical volume data/shop contains a filesystem in use` | `umount` it first |
 | `Physical volume "/dev/sda" still in use` | There's still data on it: `pvmove` first |
@@ -308,9 +326,8 @@ snapshots. The installers of Ubuntu Server and Red Hat set it up by themselves, 
 
 ## Usual mistakes
 
-- **`lvextend` on a full group.** Look at `vgs` before you plan.
-- **Mixing up the letters.** `-L` takes a size (`-L 10G`), `-l` a number of extents or percent (`-l 100%FREE`). `-l 10` is 40 MB.
-- **Giving everything to one volume on the first day.** Growing takes a minute, shrinking a night.
+- **Giving everything to one volume on the first day.** Growing takes a minute and disturbs nobody. For shrinking, you have to
+  switch off what uses the volume.
 - **A snapshot as a backup.** It's on the same disks, and it depends on the original.
 - **A hyphen in the name.** `/dev/ubuntu-vg/ubuntu-lv` is `ubuntu--vg-ubuntu--lv` in `df` and `lsblk`. The doubled ones belong to the
   name.

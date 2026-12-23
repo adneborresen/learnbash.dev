@@ -19,10 +19,10 @@ The first line finds the name, which is a continent and a large city. The second
 the result:
 
 ```
-               Local time: Thu 2026-07-02 14:00:00 CEST
-           Universal time: Thu 2026-07-02 12:00:00 UTC
-                 RTC time: Thu 2026-07-02 12:00:00
-                Time zone: Europe/Oslo (CEST, +0200)
+               Local time: Wed 2026-12-23 12:54:11 CET
+           Universal time: Wed 2026-12-23 11:54:11 UTC
+                 RTC time: Wed 2026-12-23 11:54:11
+                Time zone: Europe/Oslo (CET, +0100)
 System clock synchronized: yes
               NTP service: active
           RTC in local TZ: no
@@ -80,13 +80,13 @@ and 5:00 in summer. If a job has to run at 3:00 in Oslo:
   doesn't know it.
 - A systemd timer takes the zone at the end: `OnCalendar=*-*-* 03:00 Europe/Oslo`.
 
-After changing the zone, restart cron and other services that write times, because some only read the zone when they start:
-`sudo systemctl restart cron`. On Fedora and Red Hat, the service is called `crond`.
+After changing the zone, restart the services that write times, or the machine. `cron` notices the new zone by itself, but nginx
+and `rsyslog`, for example, go on writing the old time until `sudo systemctl restart nginx rsyslog`.
 
 ## Usual mistakes
 
 - **A typing error in `TZ`** gives no error message. You get UTC. On most systems the first part of the name then stands
   in place of the zone: `Thu Jul  2 12:00:00 Europe 2026`.
 - **`TZ=UTC+1`** is one hour *behind* UTC. The sign is the other way round here. Use the name of a city.
-- **The minutes are wrong, too.** Then it's the clock and not the zone. `sudo timedatectl set-ntp true` sets it from the
-  internet.
+- **The minutes are wrong, too.** Then it's the clock and not the zone, and `timedatectl` says
+  `System clock synchronized: no`. `sudo timedatectl set-ntp true` sets it from the internet.

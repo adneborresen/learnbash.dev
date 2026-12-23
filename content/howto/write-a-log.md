@@ -92,7 +92,7 @@ to look for:
 
 ```sh
 logger -t shop-backup "214 photos copied"
-journalctl -t shop-backup --since today
+sudo journalctl -t shop-backup --since today
 ```
 
 Without systemd there's no `journalctl`. Look in `/var/log/syslog` or `/var/log/messages` there.
@@ -110,6 +110,8 @@ Most Linux servers have `logrotate`. It starts a new file regularly and deletes 
     missingok
 }
 ```
+
+`sudo logrotate -d /etc/logrotate.conf` shows what it would do, and changes nothing.
 
 ## Usual mistakes
 

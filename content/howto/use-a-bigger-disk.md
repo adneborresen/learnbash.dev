@@ -11,6 +11,7 @@ exercises: [how-full-is-it]
 lsblk                            # which disk, which partition?
 sudo growpart /dev/sda 1         # enlarge the partition: disk, space, number
 sudo resize2fs /dev/sda1         # enlarge the file system in it (ext4)
+sudo xfs_growfs /srv/data        # ... for xfs instead, with the folder
 ```
 
 A disk, the partition on it and the file system in the partition each have a size of their own. Your provider or the virtual
@@ -43,8 +44,8 @@ depends on `lsblk`:
 | Nothing, the folder is next to `sda` itself | Only step 3, with `/dev/sda` |
 | A partition, and below it a line with `lvm` | Step 2, then [the steps for LVM](#with-lvm) |
 
-If the disk still has the old size, Linux hasn't noticed yet. Restart the machine, or ask the disk again:
-`echo 1 | sudo tee /sys/class/block/sda/device/rescan`. Some providers need a restart in any case, and some of them a
+If the disk still has the old size, Linux hasn't noticed yet. Restart the machine. If its name begins with `sd`, you can also ask it
+again: `echo 1 | sudo tee /sys/class/block/sda/device/rescan`. Some providers need a restart in any case, and some of them a
 complete stop and start in their web page.
 
 ## 2. The partition
@@ -178,8 +179,9 @@ it](/guides/add-a-disk/#3-create-a-file-system) in a folder of its own.
   read the table again. If it says that it couldn't, restart the machine.
 - **`growpart` fails because the disk is completely full**, with `failed to make temp dir` or `failed: sfdisk --list`. It needs a
   few kilobytes in `/tmp`. Give it a place in memory: `sudo env TMPDIR=/dev/shm growpart /dev/sda 1`.
-- **It ends at 2 TB.** The disk has the old kind of [partition table](/commands/fdisk/#usual-mistakes) (`dos` in `fdisk -l`), which
-  can't do more.
+- **`MBR/dos partitioned disk is larger than 2TB`.** The old kind of [partition table](/commands/fdisk/#usual-mistakes) ends there, and
+  `growpart` may then fail with `failed to resize` and change nothing. `sudo parted /dev/sda resizepart 1 2199GB` takes what's
+  possible. For more, the disk needs GPT.
 - **Expecting it to work backwards.** A provider can't make a disk smaller again. For that, you'd create a new one and copy.
 - **Doing it by hand when it has happened already.** Images for the cloud often contain `cloud-init`, which enlarges the
   partition and the file system of `/` at every start. There, a restart is all it takes. Look with `df -h` first.

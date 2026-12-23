@@ -81,8 +81,9 @@ first: `127.0.1.1 web01.example.com web01`.
   of systemd, `systemd-resolved`, knows the machine's name and answers without the file.)
 - **Somebody has replaced `/etc/hosts`**, and the line got lost.
 - **The change is gone after a restart.** On many cloud servers, a program called `cloud-init` writes the file anew. Then the
-  first lines of the file say so, and also where to change it: in `/etc/cloud/templates/`, or with
-  `manage_etc_hosts: false` in `/etc/cloud/cloud.cfg`.
+  first lines of the file say so. It may even write the name that the server had in the beginning. Correct the line with
+  `127.0.1.1` in the template that's named there, such as `/etc/cloud/templates/hosts.debian.tmpl`. `manage_etc_hosts: false`
+  in `/etc/cloud/cloud.cfg` only helps if your provider doesn't switch it on again.
 - **It's a container.** Docker writes the name into `/etc/hosts` itself, but not with `--network host` or `--network none`. Give
   it the line at the start: `docker run --hostname web01 --add-host web01:127.0.1.1 …`. Inside, `sed -i` can't replace this file
   (`Device or resource busy`), but `tee -a` can add to it.

@@ -39,8 +39,9 @@ setup: |
 0 3 * * *  /home/ada/backup.sh
 ```
 
-This runs every day at 3:00. `*` means "every". When you save and leave the editor, the list is in effect. If
-you don't get on with the editor it opens, choose another: `EDITOR=nano crontab -e`.
+This runs every day at 3:00. `*` means "every". When you save and leave the editor, the list is in effect. The
+first time, Debian and Ubuntu ask which editor you want; 1 is `nano`, the easiest. If you don't get on with
+the editor that opens, choose another: `EDITOR=nano crontab -e`.
 
 | Field | Values |
 |---|---|
@@ -128,7 +129,8 @@ Some versions, like the one here, save the previous list themselves, in `~/.cach
 
 ## It works in the terminal, but not in cron
 
-Cron starts jobs without your `~/.bashrc`, in your home folder, with `sh` and a very short `PATH`. So:
+Cron starts jobs without your `~/.bashrc`, in your home folder, with `sh` and a short `PATH`: only folders of the
+system, and often just `/usr/bin:/bin`. So:
 
 - Write full paths: `/home/ada/backup.sh`, `/usr/local/bin/node`. Or put a line such as
   `PATH=/usr/local/bin:/usr/bin:/bin` at the top of the list.
@@ -144,6 +146,7 @@ says whether cron started it at all: `sudo journalctl -u cron` on Debian and Ubu
 - **The time zone.** Servers often run on UTC. `date` shows the time cron goes by.
 - **Two runs at once.** If a job can take longer than the time between two runs, use
   [`flock`](/commands/flock/).
+- **`missing newline before EOF`**: a list from a file must end with a line break. Press Enter after the last line.
 - **`sudo crontab -e`** edits root's list, not yours. The jobs then run as root, and their files belong to
   root.
 - **The machine was off at 3:00.** The job isn't made up for later. `anacron` or a systemd timer can do that.

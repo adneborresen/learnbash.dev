@@ -88,6 +88,7 @@ can't print.
 
 - **Started on your own computer**, over a connection such as `ssh web01 ./import.sh`. Log in first, start `tmux` *there*,
   then the program.
-- **Only `&`.** It gives you the prompt back but doesn't protect the program when the terminal closes.
-- **Even `tmux` is gone after logging out.** Some systems end everything a user has started (`KillUserProcesses=yes` in
-  systemd). There, type `loginctl enable-linger` once and start it with `systemd-run --user --scope tmux new -s import`.
+- **Only `&`.** It gives you the prompt back but doesn't protect the program when the terminal closes or the connection breaks
+  off. That it went on once, after you typed `exit`, proves nothing.
+- **Even `tmux` is gone after logging out**, and what you started with `nohup`. Some systems end everything a user has started
+  (`KillUserProcesses=yes` in systemd). There, type `loginctl enable-linger` once and start it with `systemd-run --user --scope tmux new -s import`.

@@ -64,7 +64,7 @@ sudo dmesg -T | grep -i 'out of memory'
 ```
 
 ```
-[Sun Mar  2 03:12:44 2025] Out of memory: Killed process 2154 (mysqld) total-vm:…
+[Wed Dec 23 12:41:59 2026] Out of memory: Killed process 5401 (python3) total-vm:1385648kB, …
 ```
 
 ## Readable times, and only problems

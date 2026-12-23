@@ -159,6 +159,7 @@ sudo sysctl --system
 
 ## Usual mistakes
 
-- **Changing `limits.conf` for a service.** It only counts for people who log in. A service needs `LimitNOFILE`.
+- **Changing `limits.conf` for a service.** It only counts for people who log in, and on Debian and Ubuntu for their cron jobs. A
+  service needs `LimitNOFILE`.
 - **Raising the limit first.** Look at what is open. Twenty times the same log file is a bug, not a lack of files.
 - **Confusing it with `Argument list too long`.** That's about [too many names on one line](/errors/argument-list-too-long/).

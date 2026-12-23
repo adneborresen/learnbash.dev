@@ -146,11 +146,11 @@ When a signal ended a process, its exit status is 128 plus the number of the sig
 
 ## Services: don't kill, ask systemd
 
-What systemd starts, systemd should stop. If you `kill` a service, it may be started again at once,
-because that's what systemd is for:
+What systemd starts, systemd should stop. If you `kill` a service, its file decides what happens. After
+`kill -KILL`, `cron` on Ubuntu is back at once, and `nginx` stays away until somebody starts it. So ask systemd:
 
 ```sh
-systemctl status nginx      # is it running? since when? last lines of its log
+sudo systemctl status nginx      # is it running? since when? last lines of its log
 sudo systemctl restart nginx
 sudo systemctl stop nginx
 ```

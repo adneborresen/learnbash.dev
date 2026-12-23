@@ -53,20 +53,30 @@ same label. For [LVM](/guides/lvm/), write the name of the volume, `/dev/data/sh
 
 | Option | Effect |
 |---|---|
-| `defaults` | Nothing special: read and write, mounted at the start, only by root. Needed only if no other option is there |
+| `defaults` | The usual settings (`rw,suid,dev,exec,auto,nouser,async`): read and write, mounted at the start, only by root. Needed only if no other option is there |
 | `nofail` | The server starts even if this one is missing or broken |
 | `ro` | Read only |
 | `noexec` | Programs on it can't be started, although `bash script.sh` still works |
 | `nosuid`, `nodev` | Ignore set-user-ID programs and device files. Good for disks that others can write to |
 | `noatime` | Don't note when a file was read. Saves a little writing. The normal setting, `relatime`, is already sparing with it |
 | `noauto` | Don't mount it at the start, only with `mount /mnt/stick` |
-| `user` | Everybody may mount it, not only root. Includes `noexec`, `nosuid` and `nodev` |
+| `user` | Everybody may mount it, not only root, and unmount it again. Includes `noexec`, `nosuid` and `nodev` |
 | `x-systemd.automount` | Mount it when somebody first opens the folder |
 | `x-systemd.device-timeout=10s` | Wait 10 seconds for the disk, not 90 |
 | `_netdev` | It's reached over the network, so wait for that |
 
-**Use `nofail` for everything but the disk with the system.** With it, the start goes on without waiting. Nothing tells you that the
-disk is missing, though. Not even `systemctl --failed` lists it. Look at `df -h`, or ask `sudo findmnt --verify`.
+**Use `nofail` for everything but the disk with the system.** With it, the start goes on without waiting. That has two
+consequences:
+
+- **Nothing tells you that a disk is missing.** Not even `systemctl --failed` lists it. (A damaged one is there, as `systemd-fsck@…`.) Look
+  at `df -h`, or ask `sudo findmnt --verify`.
+- **A service can start before its disk is there**, and write into the empty folder. If the files of a database are on this disk, type
+  `sudo systemctl edit mysql`, and add two lines. It then waits for the disk, and doesn't start without it:
+
+```
+[Unit]
+RequiresMountsFor=/srv/data
+```
 
 ## Lines to copy
 
@@ -85,7 +95,8 @@ UUID=5632-49C3  /mnt/stick  vfat  noauto,user,uid=1000,gid=1000,umask=022  0  0
 ```
 
 The numbers of a user are in the output of `id ada`. `umask` names the permissions that are taken away: `022` gives `rwxr-xr-x`, and `077`
-hides everything from others.
+hides everything from others. The same options work for a disk from Windows (NTFS), with the type `ntfs-3g` and the package of that name.
+`findmnt --verify` warns that the kernel doesn't know this type, which is harmless.
 
 **A folder of another Linux server (NFS).** It needs the package `nfs-common`, or `nfs-utils` on Fedora and Red Hat:
 
@@ -198,8 +209,12 @@ Give root password for maintenance
 ```
 
 With a wrong option there's no waiting: `[FAILED] Failed to mount srv-data.mount - /srv/data.` appears at once, and the rest is the
-same. SSH usually isn't there yet, so go to the machine's screen, or to the console in your provider's web page. Log in as root,
-then:
+same.
+
+**Try SSH first.** On Ubuntu 24.04, the start sometimes goes on behind this message, up to the normal login, and only the disk is missing. Then
+correct the file with `sudo`, and that's all.
+
+If SSH doesn't answer, go to the machine's screen, or to the console in your provider's web page. Log in as root, then:
 
 ```sh
 findmnt --verify                 # which line is it?
@@ -210,9 +225,6 @@ exit
 `exit` reads the file again and goes on with the start, up to the login. If the mistake is still there, you're back in the same place.
 If the file can't be saved, the main disk is mounted read only: `mount -o remount,rw /`. What to do when root has no password
 is in [how Linux starts](/guides/how-linux-starts/#emergency-mode).
-
-On Ubuntu 24.04, the start sometimes goes on behind this message, up to the normal login. The disk is missing all the same. Log in as
-usual, and correct the file with `sudo`.
 
 A network drive that can't be reached never leads to emergency mode. Without `nofail`, though, logging in can take much longer, because the
 system waits for the attempt to end.

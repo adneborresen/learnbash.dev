@@ -3,7 +3,7 @@ title: Run something on a schedule with cron
 description: "Start a script every night or every five minutes with cron: write the line, avoid the usual traps, and find out why a job doesn't run."
 category: Work on servers
 keywords: [cron job, cron jobs, crontab syntax, schedule script, run every 5 minutes, crontab not working, cron environment, nightly backup, systemd timer]
-related: [commands/crontab, commands/flock, guides/script-template, guides/read-logs, guides/dates-and-times, guides/run-a-script-as-a-service]
+related: [commands/crontab, guides/systemd-timers, commands/flock, guides/script-template, guides/read-logs]
 exercises: [every-night-at-three, works-here-not-there, cron-never-runs]
 setup: |
   mkdir -p site bin .cache
@@ -25,7 +25,8 @@ give it a table with one line for each job, the *crontab*.
 crontab -e
 ```
 
-This opens your table in an editor. Add one line, save, and leave the editor:
+This opens your table in an editor. (The first time, Debian and Ubuntu ask which one; 1 is `nano`, the easiest.) Add
+one line, save, and leave the editor:
 
 ```
 0 3 * * * /home/ada/bin/nightly
@@ -97,7 +98,7 @@ cron starts your command in another world than your terminal:
 | | In your terminal | In cron |
 |---|---|---|
 | Folder | Where you are | Your home folder |
-| `PATH` | Long | Short, often only `/usr/bin:/bin` |
+| `PATH` | Long, with your own folders | Only folders of the system, often just `/usr/bin:/bin` |
 | `~/.bashrc` | Read | Not read: no aliases, no variables |
 | Shell | Bash | `sh` |
 | Output | On the screen | Sent as a mail, or lost |
@@ -149,7 +150,8 @@ Send both kinds of output to a log, and add to it:
 ```
 
 Without this, cron sends the output by mail to the user, if the server has a mail system at all.
-Many haven't, and then the only trace of an error is lost. `MAILTO=ada@example.com` in the first
+Many haven't, and then the only trace of an error is lost: Ubuntu's log says
+`No MTA installed, discarding output`. `MAILTO=ada@example.com` in the first
 line of the table sends it elsewhere, and a job that prints nothing sends nothing.
 
 ## Watch it work
@@ -160,11 +162,20 @@ Don't wait until 3:00. Set the job to every minute, look at the log, then set th
 * * * * * /home/ada/bin/nightly >> /home/ada/nightly.log 2>&1
 ```
 
-Did cron start it at all? On systems with systemd, ask the journal:
+Did cron start it at all? On systems with systemd, ask the journal. This practice machine has none; the output
+comes from an Ubuntu server:
 
 ```sh
-journalctl -u cron --since today
+sudo journalctl -u cron --since today
 ```
+
+```
+Dec 23 11:53:01 web01 CRON[4012]: pam_unix(cron:session): session opened for user ada…
+Dec 23 11:53:02 web01 CRON[4023]: (ada) CMD (/home/ada/bin/nightly >> /home/ada/nightly.log 2>&1)
+Dec 23 11:53:03 web01 CRON[4012]: pam_unix(cron:session): session closed for user ada
+```
+
+The line with `CMD` means that cron has started it. It says nothing about whether it worked.
 
 The service is called `crond` on Fedora and Red Hat. Older systems write to `/var/log/syslog` or
 `/var/log/cron`.
@@ -189,7 +200,8 @@ fails with a syntax error:
 0 3 * * * tar -czf /backup/site-$(date +%F).tar.gz /srv/site
 ```
 
-Write `\%`, or better, keep such things in a script and only the script's name in the table.
+In the log you see where it was cut off: `(ada) CMD (tar -czf /backup/site-$(date +)`. Write `\%`, or better,
+keep such things in a script and only the script's name in the table.
 
 ## Whose table?
 
@@ -203,15 +215,26 @@ System jobs can also be files in `/etc/cron.d/`. They have a sixth field with th
 0 3 * * * backup /usr/local/bin/nightly
 ```
 
-Scripts in `/etc/cron.daily/` run once a day, without a line of their own. On Debian and Ubuntu
-their names must not contain a dot: `cleanup.sh` is silently skipped.
+Without the user, or without a line break at the end, the whole file is ignored, and the log has an `ERROR`.
+
+Scripts in `/etc/cron.daily/` run once a day, without a line of their own. On Debian and Ubuntu, the names in
+both folders must not contain a dot: `cleanup.sh` is silently skipped.
 
 ## systemd timers
 
-On most servers there's a second way. A timer has two small files in `/etc/systemd/system/`,
-`nightly.service` with what to run and `nightly.timer` with when:
+On most servers there's a second way, with two small files instead of one line. What to run is in
+`/etc/systemd/system/nightly.service`:
 
+```ini
+[Service]
+Type=oneshot
+User=ada
+ExecStart=/home/ada/bin/nightly
 ```
+
+And when, in `/etc/systemd/system/nightly.timer`:
+
+```ini
 [Timer]
 OnCalendar=*-*-* 03:00
 Persistent=true
@@ -220,15 +243,15 @@ Persistent=true
 WantedBy=timers.target
 ```
 
-That's more to write. In return the output is in the journal, `systemctl list-timers` shows the next
-run, the same job never runs twice at once, and `Persistent=true` makes up for a run that was missed
-while the machine was off. `sudo systemctl enable --now nightly.timer` starts it.
+`sudo systemctl enable --now nightly.timer` switches it on. The output is in the journal, a job never runs twice at
+once, and `Persistent=true` makes up for a run that was missed while the machine was off.
+[systemd timers instead of cron](/guides/systemd-timers/) goes through it step by step.
 
 ## It doesn't run: a checklist
 
 1. `crontab -l`: is the line there, for the right user?
 2. `systemctl status cron`: is the service running?
-3. Does the log say that it was started? Then the script is the problem, not cron.
+3. Does the log say that it was started (`CMD`)? Then the script is the problem, not cron.
 4. Full paths everywhere, in the line and in the script?
 5. Is the script executable, and is its first line right? `ls -l`, `head -n 1`.
 6. Is there a `%` in the line?
