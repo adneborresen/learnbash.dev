@@ -1,10 +1,16 @@
 // Runs the learnbash VM headlessly in Node (build scripts and tests).
 import fs from "node:fs";
 import path from "node:path";
+import v8 from "node:v8";
 import { V86 } from "v86";
 import { AgentClient } from "../../src/engine/agent-client.ts";
 import { VmSession, type StartOptions, type V86Like } from "../../src/engine/vm-session.ts";
 import { ROOT } from "./paths.ts";
+
+// v86 translates the guest's code to many small WebAssembly modules, again
+// after every restore. By default V8 also optimises them, which costs three
+// times the processor time of everything else in these short runs.
+v8.setFlagsFromString("--liftoff-only");
 
 export { ROOT };
 export const IMAGE_DIR = path.join(ROOT, "build/image");
