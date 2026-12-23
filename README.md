@@ -14,9 +14,11 @@ Learn Bash and Linux in a real Linux system that runs entirely in your browser (
 
 No account, no ads, and it works offline.
 
-Everything that makes a claim is proven by tests in the same Linux system: every exercise's
-solution and wrong attempts, every example in a document, every quiz answer. To write content,
-see [docs/authoring.md](docs/authoring.md).
+Tests in the same Linux system prove every exercise's solution and wrong attempts, every example
+with a Run button, and every quiz answer. What can't run there (systemd, disks, firewalls, other
+systems) was tried elsewhere or comes from documentation; the pages say so, and
+[docs/next-steps.md](docs/next-steps.md) lists what still needs a real device or an expert. To write
+content, see [docs/authoring.md](docs/authoring.md).
 
 ## Requirements
 
