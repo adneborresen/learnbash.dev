@@ -3,7 +3,7 @@ title: Test your scripts
 description: "Find mistakes before others do: ShellCheck, bash -n, a few lines of test functions, a throwaway folder, and Bats for more."
 category: Write better scripts
 keywords: [shellcheck, unit test bash, bats, lint shell script, assert, test functions, dry run, continuous integration, bash testing framework]
-related: [guides/debug-a-script, guides/script-template, commands/source, commands/mktemp, guides/pitfalls]
+related: [guides/debug-a-script, guides/script-template, commands/source, commands/mktemp, guides/pitfalls, guides/scripts-in-containers-and-ci, guides/bash-or-python]
 exercises: [prove-it, spot-the-typo, a-test-runner]
 setup: |
   cat > prices.sh <<'EOF'

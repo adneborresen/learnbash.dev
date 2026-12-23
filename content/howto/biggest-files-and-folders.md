@@ -59,10 +59,10 @@ find shop -type f -printf '%s %p\n' | sort -rn | head -n 3 |
 
 `%s` is the size in bytes. `numfmt` turns the first number on each line into a readable size, after the sorting.
 
-Everything above a limit, without an order:
+All files above a limit:
 
 ```run
-find shop -type f -size +300k -exec ls -lh {} + | cut -d ' ' -f 5-
+find shop -type f -size +300k -exec ls -lhS {} + | cut -d ' ' -f 5-
 ```
 
 ```output
@@ -70,7 +70,7 @@ find shop -type f -size +300k -exec ls -lh {} + | cut -d ' ' -f 5-
 400K … shop/old exports/orders 2025.csv
 ```
 
-`-size +300k` finds files of more than 300 KiB. `M` and `G` work the same way.
+`-size +300k` means more than 300 KiB; `M` and `G` work the same way. `ls -S` lists the largest first.
 
 ## Before you delete something
 

@@ -6,42 +6,39 @@ keywords: [batch rename, bulk rename, rename multiple files, change file extensi
 related: [guides/safe-loops-over-files, commands/rename, commands/mv, syntax/parameter-expansion, guides/filenames-with-spaces]
 exercises: [rename-them-all, spaces-to-dashes, lower-case-names]
 setup: |
-  mkdir -p photos/2025
-  printf 'a' > 'photos/IMG_desk lamp.jpeg'
-  printf 'b' > photos/IMG_shelf.jpeg
-  printf 'c' > photos/IMG_Tray.jpeg
-  printf 'd' > 'photos/2025/old chair.jpeg'
+  mkdir -p 2025
+  printf 'a' > 'img_desk lamp.jpeg'
+  printf 'b' > img_shelf.jpeg
+  printf 'c' > img_tray.jpeg
+  printf 'd' > '2025/old chair.jpeg'
 ---
 
-```sh
+```run
 for f in *.jpeg; do
   echo mv -n -- "$f" "${f%.jpeg}.jpg"
 done
 ```
 
-This only prints the commands. Read them, then run it again without `echo`. `${f%.jpeg}` is the name without its
-ending, and `-n` never replaces a file that already has the new name.
-
-```run
-cd photos
-for f in *.jpeg; do echo mv -n -- "$f" "${f%.jpeg}.jpg"; done
-```
-
 ```output
-mv -n -- IMG_Tray.jpeg IMG_Tray.jpg
-mv -n -- IMG_desk lamp.jpeg IMG_desk lamp.jpg
-mv -n -- IMG_shelf.jpeg IMG_shelf.jpg
+mv -n -- img_desk lamp.jpeg img_desk lamp.jpg
+mv -n -- img_shelf.jpeg img_shelf.jpg
+mv -n -- img_tray.jpeg img_tray.jpg
 ```
 
-`echo` doesn't show the quotes, but `mv` gets exactly two names each time. So now for real:
+This only prints the commands. `${f%.jpeg}` is the name without its ending, and `-n` never replaces a file that
+already has the new name. `echo` doesn't show the quotes, but `mv` gets exactly two names each time.
+
+If the list is right, run it again without `echo`:
 
 ```run
-for f in *.jpeg; do mv -n -- "$f" "${f%.jpeg}.jpg"; done
+for f in *.jpeg; do
+  mv -n -- "$f" "${f%.jpeg}.jpg"
+done
 ls
 ```
 
 ```output
- 2025  'IMG_desk lamp.jpg'   IMG_shelf.jpg   IMG_Tray.jpg
+2025  'img_desk lamp.jpg'  img_shelf.jpg  img_tray.jpg
 ```
 
 ## Other new names
@@ -52,19 +49,19 @@ Only the last part of the line changes. Always try it with `echo` first.
 |---|---|
 | Another ending | `"${f%.jpeg}.jpg"` |
 | A text in front | `"2026-$f"` |
-| Without the text in front | `"${f#IMG_}"` |
+| Without the text in front | `"${f#img_}"` |
 | `lamp` instead of `desk` | `"${f/desk/lamp}"` |
 | Dashes instead of all spaces | `"${f// /-}"` |
 | Everything in lower case | `"${f,,}"` |
 
 ```run
 for f in *.jpg; do mv -n -- "$f" "${f// /-}"; done
-for f in *.jpg; do mv -n -- "$f" "${f#IMG_}"; done
+for f in *.jpg; do mv -n -- "$f" "${f#img_}"; done
 ls
 ```
 
 ```output
-2025  desk-lamp.jpg  shelf.jpg  Tray.jpg
+2025  desk-lamp.jpg  shelf.jpg  tray.jpg
 ```
 
 ## Number the files
@@ -81,9 +78,9 @@ done
 ```
 
 ```output
-mv -n -- Tray.jpg photo-001.jpg
-mv -n -- desk-lamp.jpg photo-002.jpg
-mv -n -- shelf.jpg photo-003.jpg
+mv -n -- desk-lamp.jpg photo-001.jpg
+mv -n -- shelf.jpg photo-002.jpg
+mv -n -- tray.jpg photo-003.jpg
 ```
 
 ## In all folders below
@@ -100,13 +97,13 @@ shopt -u globstar
 mv -n -- 2025/old chair.jpeg 2025/old chair.jpg
 ```
 
-Here `$f` contains the folder too. A change of the ending is fine. The others in the table would change the
-folder's name as well: use `"${f%/*}/"` for the folder and `"${f##*/}"` for the name.
+Here `$f` contains the folder too. For a new ending that makes no difference. For the other changes, take the two
+apart, or the folder's name changes as well: `"${f%/*}"` is the folder, `"${f##*/}"` the name.
 
 ## Usual mistakes
 
 - **`mv *.jpeg *.jpg`** can't work: the shell replaces both patterns before `mv` starts. With exactly one `.jpeg`
-  and one `.jpg`, it overwrites the second file.
-- **A file kept its old name.** With `-n`, `mv` skips it silently when the new name exists. `mv -nv` prints what was
+  and one `.jpg`, the second file is overwritten.
+- **A file kept its old name.** `-n` skips it without a message when the new name exists. `mv -nv` prints what was
   renamed.
-- **`mv: cannot stat '*.jpeg'`**: no file matched. Check the folder and capital letters: `.JPEG` is another ending.
+- **`mv: cannot stat '*.jpeg'`**: no file matched. Check the folder and the capitals: `.JPEG` is another ending.

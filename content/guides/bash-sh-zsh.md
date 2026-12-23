@@ -3,7 +3,7 @@ title: "Bash, sh and zsh: what's the difference?"
 description: "Which shell your script really runs in, what only works in Bash, what zsh does differently, and which one to choose."
 category: Understand the shell
 keywords: [sh vs bash, zsh vs bash, dash, posix shell, bashism, macos zsh, which shell, portable script, bad substitution]
-related: [syntax/shebang, guides/terminal-shell-bash, errors/unexpected-token, errors/bad-substitution, guides/open-a-terminal]
+related: [syntax/shebang, guides/terminal-shell-bash, errors/unexpected-token, errors/bad-substitution, guides/open-a-terminal, guides/scripts-in-containers-and-ci]
 exercises: [save-your-commands]
 setup: |
   cat > sizes.sh <<'EOF'

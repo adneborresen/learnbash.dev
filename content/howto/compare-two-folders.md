@@ -23,7 +23,7 @@ diff -rq backup site
 
 ```output
 Only in site: contact.html
-Files backup/pages/opening hours.html and site/pages/opening hours.html differ
+Files 'backup/pages/opening hours.html' and 'site/pages/opening hours.html' differ
 Only in backup/pages: sale.html
 ```
 
@@ -74,12 +74,12 @@ rsync -rcni --delete site/ backup/
 ```
 
 ```output
-*deleting   pages/sale.html
 >f+++++++++ contact.html
->fc........ pages/opening hours.html
+*deleting   pages/sale.html
+>fc.T...... pages/opening hours.html
 ```
 
-`deleting` marks files that only the second folder has, `+++++++++` files that only the first one has, and `c`
+`+++++++++` marks files that only the first folder has, `deleting` files that only the second one has, and `c`
 different contents. For another machine, write `ada@web01:/srv/www/site/` as the second folder. Both names end in a
 slash.
 

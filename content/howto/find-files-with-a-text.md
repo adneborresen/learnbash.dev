@@ -9,7 +9,7 @@ setup: |
   mkdir -p site/pages site/node_modules/menu
   printf '<h1>Shop</h1>\n<p>Call 555.0100</p>\n' > site/index.html
   printf '<p>Call 555.0100 before noon.</p>\n' > 'site/pages/about us.html'
-  printf '<p>We ship 5550100 parcels.</p>\n' > site/pages/numbers.html
+  printf '<p>Order 55540100 was sent at noon.</p>\n' > site/pages/example.html
   printf 'phone = 555.0100\n' > site/shop.conf
   printf '// 555.0100\n' > site/node_modules/menu/index.js
 ---
@@ -29,7 +29,7 @@ grep -rl '555.0100' site | sort
 site/index.html
 site/node_modules/menu/index.js
 site/pages/about us.html
-site/pages/numbers.html
+site/pages/example.html
 site/shop.conf
 ```
 
@@ -37,8 +37,8 @@ site/shop.conf
 
 ## A file is listed that doesn't contain it
 
-`numbers.html` contains `5550100`, without a dot. In a pattern, a dot stands for any character. `-F` takes the
-text exactly as it is:
+`example.html` contains `55540100`. In a pattern, a dot stands for any character, here for the `4`. `-F` takes
+the text exactly as it is:
 
 ```run
 grep -rlF '555.0100' site | sort
@@ -81,26 +81,25 @@ site/index.html:2:<p>Call 555.0100</p>
 site/pages/about us.html:1:<p>Call 555.0100 before noon.</p>
 ```
 
-## Files that contain two texts, or not this one
+## Files that contain two texts
 
-`-Z` and `xargs -0` hand the names over whole, also those with spaces. The second `grep` searches only the files
-that the first one found. A capital `-L` lists the files **without** a match:
+The second `grep` searches only the files that the first one found. `-Z` and `xargs -0` hand over the names whole,
+also those with spaces:
 
 ```run
 grep -rlZF '555.0100' site | xargs -0 -r grep -l 'noon'
-grep -rLF --include='*.html' '555.0100' site
 ```
 
 ```output
 site/pages/about us.html
-site/pages/numbers.html
 ```
+
+For the files that **don't** contain a text, use a capital `-L` instead of `-l`.
 
 ## Usual mistakes
 
 - **`grep TEXT *`** looks only at the files in this folder and says `Is a directory` for each folder.
 - **Capitals.** `Call` isn't `call`. `-i` ignores the difference.
-- **`Permission denied`** for some files. `2> /dev/null` hides these messages, `sudo` lets `grep` read the files.
 - **PDF and Word files** hold their text compressed, so `grep` doesn't find it there.
 - **You know the name, not the contents.** Then it's `find folder -name '*invoice*'`, see
   [find](/commands/find/).

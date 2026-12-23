@@ -136,6 +136,7 @@ rug
 
 - **`$items`** is only the first element. All of them are `"${items[@]}"`.
 - **`$items[1]`** without braces is the first element followed by the text `[1]`.
+- **`${#items}`** isn't the number of elements but the length of the first one. The number is `${#items[@]}`.
 - **`items=(a, b, c)`.** The commas become part of the elements. Only spaces separate them.
 - **`items+=bin`** without brackets adds the text to the first element.
 - **`export items`** has no effect on other programs. Only plain text can be exported: pass the elements as

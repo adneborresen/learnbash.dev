@@ -16,7 +16,7 @@ options:
     text: Read the awk program from this file.
   - flags: ["-k", "--csv"]
     text: "Read CSV files, with values in quotes that may contain commas (GNU awk 5.3 or newer)."
-related: [commands/cut, commands/sed, commands/sort, commands/uniq, guides/read-csv-and-json]
+related: [commands/cut, commands/sed, commands/sort, commands/uniq, guides/read-csv-and-json, guides/which-text-tool]
 exercises: [pick-a-word, rows-that-match, add-it-up, totals-per-name, average-per-shop, between-two-marks, last-word, longest-line, status-codes, sum-a-column, unique-in-order]
 setup: |
   cat > sales.txt <<'XSETUPX'

@@ -3,7 +3,7 @@ title: "Wildcards and regular expressions: which is which?"
 description: Wildcards match file names, regular expressions match text. The star means something different in each. How to tell them apart.
 category: Understand the shell
 keywords: [glob vs regex, asterisk, pattern matching, star in grep, regex tutorial, find name pattern, wildcard characters]
-related: [syntax/glob, commands/grep, syntax/regex-match, commands/find, commands/sed]
+related: [syntax/glob, commands/grep, syntax/regex-match, commands/find, commands/sed, guides/which-text-tool]
 exercises: [the-interns-logs, match-one-character, any-digit, how-many-times, dates-turned-round, emails-in-a-mess, mask-the-cards]
 setup: |
   cd "$LEARNER_HOME"

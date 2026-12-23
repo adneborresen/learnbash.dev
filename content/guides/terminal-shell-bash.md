@@ -3,7 +3,7 @@ title: "Terminal, shell, Bash: what's the difference?"
 description: "What terminal, console, shell, Bash, command line and prompt mean, and what happens between your keyboard and the running command."
 category: Start here
 keywords: [terminal vs shell, console, command line, cli, what is bash, tty, terminal emulator, login shell]
-related: [guides/open-a-terminal, guides/bash-sh-zsh, guides/how-bash-reads-a-line, guides/startup-files]
+related: [guides/open-a-terminal, guides/bash-sh-zsh, guides/how-bash-reads-a-line, guides/startup-files, guides/glossary]
 exercises: [look-around]
 ---
 

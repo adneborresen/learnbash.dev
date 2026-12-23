@@ -3,7 +3,7 @@ title: A template for Bash scripts
 description: "A starting point for scripts that other people run too: strict mode, help text, options, error messages, clean-up, and why each part is there."
 category: Write better scripts
 keywords: [bash boilerplate, script skeleton, script structure, usage message, main function, best practices, starter script]
-related: [guides/strict-mode, guides/command-line-options, syntax/trap, guides/test-your-scripts, guides/pitfalls]
+related: [guides/strict-mode, guides/command-line-options, syntax/trap, guides/test-your-scripts, guides/pitfalls, guides/bash-or-python]
 exercises: [how-do-i-use-this, options-like-the-pros, clean-up-after-yourself, trustworthy-backup]
 setup: |
   mkdir -p orders

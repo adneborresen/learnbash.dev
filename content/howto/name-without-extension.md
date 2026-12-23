@@ -58,7 +58,7 @@ echo "${path%.csv}.pdf"
 reports/may.pdf
 ```
 
-To do this with all files in a folder, see [How do I rename many files?](/howto/rename-many-files/)
+To do this with all files in a folder, see [renaming many files](/howto/rename-many-files/).
 
 ## The ending itself
 

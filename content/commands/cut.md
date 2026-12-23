@@ -26,7 +26,7 @@ options:
     text: Print this text between the fields.
   - flags: ["-z", "--zero-terminated"]
     text: Read and print entries that end in a null byte instead of lines.
-related: [commands/awk, commands/paste, commands/sort, commands/tr, syntax/string-operations]
+related: [commands/awk, commands/paste, commands/sort, commands/tr, syntax/string-operations, guides/which-text-tool]
 exercises: [pick-a-field, clean-handover, busiest-hour]
 setup: |
   cat > customers.csv <<'XSETUPX'

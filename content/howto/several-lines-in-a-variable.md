@@ -104,4 +104,4 @@ If the lines are separate things, as here, a list suits them better. `mapfile -t
 - **`echo $message`**, as above. When all lines end up in one, look for missing quotes first.
 - **`"$first\n$second"`** contains a backslash and an `n`. Write `"$first"$'\n'"$second"`.
 - **Empty lines at the end are gone.** `$( )` removes them all, for example in `text=$(cat notes.txt)`.
-- **`sh`** doesn't everywhere know `$'…'`. There, use quotes over several lines.
+- **`$'…'` in `sh`** isn't understood everywhere. There, use quotes over several lines.

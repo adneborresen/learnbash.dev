@@ -15,28 +15,23 @@ setup: |
   printf 'tray' > photos/tray.jpg
 ---
 
-```sh
-find photos -type f -exec sha256sum {} + | sort |
-  uniq -w 64 --all-repeated=separate | cut -c 67-
-```
-
-`sha256sum` calculates a fingerprint of each file: files with the same contents have the same one. `sort` puts them
-next to each other. `uniq -w 64` compares only the fingerprint, which has 64 characters, and prints all lines that
-repeat, with an empty line between the groups. `cut` removes the fingerprint.
-
 ```run
 find photos -type f -exec sha256sum {} + | sort |
   uniq -w 64 --all-repeated=separate | cut -c 67-
 ```
 
 ```output
+photos/shelf-copy.jpg
+photos/shelf.jpg
+
 photos/2025/IMG_2041.jpg
 photos/desk lamp (1).jpg
 photos/desk lamp.jpg
-
-photos/shelf-copy.jpg
-photos/shelf.jpg
 ```
+
+`sha256sum` calculates a fingerprint of each file: files with the same contents have the same one. `sort` puts them
+next to each other. `uniq -w 64` compares only the fingerprint, which has 64 characters, and prints all lines that
+repeat, with an empty line between the groups. `cut` removes the fingerprint.
 
 The names don't matter, only the contents. Nothing has been changed yet.
 
@@ -52,24 +47,27 @@ cat extra.txt
 ```
 
 ```output
+photos/shelf.jpg
 photos/desk lamp (1).jpg
 photos/desk lamp.jpg
-photos/shelf.jpg
 ```
 
-Open `extra.txt` in an editor and change it until it contains only what may go. Here the good names would be
-deleted, so two lines have to be swapped. Then delete what is in the list, one name per line:
+Open `extra.txt` in an editor and change it until it contains only what may go. Here
+the best names would go, so two of the lines need changing. Then delete what is in the list, one name per line:
 
 ```run
-printf '%s\n' photos/2025/IMG_2041.jpg 'photos/desk lamp (1).jpg' \
-  photos/shelf-copy.jpg > extra.txt
+cat > extra.txt <<'END'
+photos/shelf-copy.jpg
+photos/desk lamp (1).jpg
+photos/2025/IMG_2041.jpg
+END
 xargs -d '\n' -r rm -v -- < extra.txt
 ```
 
 ```output
-removed 'photos/2025/IMG_2041.jpg'
-removed 'photos/desk lamp (1).jpg'
 removed 'photos/shelf-copy.jpg'
+removed 'photos/desk lamp (1).jpg'
+removed 'photos/2025/IMG_2041.jpg'
 ```
 
 Check that at least one file of each group stays. There is no undo.

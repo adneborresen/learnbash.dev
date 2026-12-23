@@ -28,7 +28,7 @@ options:
     text: With status, show this many of the newest log lines.
   - flags: ["--user"]
     text: Work with your own services instead of the system's.
-related: [commands/journalctl, commands/ps, commands/ss, guides/website-is-down, guides/first-hour-on-a-server]
+related: [commands/journalctl, commands/ps, commands/ss, guides/website-is-down, guides/first-hour-on-a-server, guides/run-a-script-as-a-service]
 exercises: []
 ---
 

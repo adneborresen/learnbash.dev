@@ -25,7 +25,7 @@ options:
     text: Print each line at once, for input that arrives slowly.
   - flags: ["-z", "--null-data"]
     text: Read up to a null byte instead of the end of the line. For ordinary text, that is the whole file at once.
-related: [commands/awk, commands/grep, commands/tr, syntax/string-operations, guides/wildcards-and-regular-expressions]
+related: [commands/awk, commands/grep, commands/tr, syntax/string-operations, guides/wildcards-and-regular-expressions, guides/which-text-tool]
 exercises: [correct-the-label, edit-the-file-itself, only-some-lines, rearrange, between-two-marks, change-it-everywhere, dates-turned-round, mask-the-cards, middle-of-the-file, swap-the-columns]
 setup: |
   cat > shop.conf <<'XSETUPX'

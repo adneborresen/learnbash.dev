@@ -1,0 +1,99 @@
+---
+title: How can I tell whether a text is a number?
+description: Check in Bash that an input is a whole number, a negative one or a decimal one, before you calculate with it.
+category: Text and variables
+keywords: [check if number, is numeric, isdigit, validate input, only digits, check integer, is a string an integer, validate number, positive number]
+related: [syntax/regex-match, syntax/compare-numbers, errors/integer-expression-expected, howto/numbers-out-of-a-text, howto/calculate-with-decimals]
+exercises: [any-digit, how-many-times, compare-numbers]
+---
+
+```sh
+if [[ $text =~ ^[0-9]+$ ]]; then
+  echo "a whole number"
+fi
+```
+
+`[0-9]+` means one or more digits. `^` and `$` are the beginning and the end of the text, so nothing else may stand
+before or after them.
+
+```run
+for text in 42 007 -3 4.5 "12 pieces" ""; do
+  if [[ $text =~ ^[0-9]+$ ]]; then echo "[$text] yes"; else echo "[$text] no"; fi
+done
+```
+
+```output
+[42] yes
+[007] yes
+[-3] no
+[4.5] no
+[12 pieces] no
+[] no
+```
+
+## Negative numbers and decimals
+
+| Pattern | Accepts |
+|---|---|
+| `^[0-9]+$` | `42` |
+| `^-?[0-9]+$` | `42`, `-3` |
+| `^-?[0-9]+([.][0-9]+)?$` | `42`, `-3`, `4.5` |
+
+The longest one is easier to read in a variable. It must stand without quotes after `=~`:
+
+```run
+number='^-?[0-9]+([.][0-9]+)?$'
+for text in 4.5 -3 4,5 1.2.3; do
+  [[ $text =~ $number ]] && echo "$text is a number"
+done
+```
+
+```output
+4.5 is a number
+-3 is a number
+```
+
+Bash itself only calculates with whole numbers. For the others, see
+[calculating with decimals](/howto/calculate-with-decimals/).
+
+## A number between two limits
+
+Check the form first, then the value:
+
+```run
+percent=085
+if [[ $percent =~ ^[0-9]+$ ]] && (( 10#$percent <= 100 )); then
+  echo "fine: $(( 10#$percent ))"
+fi
+```
+
+```output
+fine: 85
+```
+
+`10#` is there because of the zero in front. Without it, Bash would read `085` as an octal number and complain.
+
+## In `sh`
+
+```run
+text=12a
+case $text in
+  '' | *[!0-9]*) echo "not a number" ;;
+  *) echo "a number" ;;
+esac
+```
+
+```output
+not a number
+```
+
+The first pattern is an empty text, the second anything that contains a character other than a digit.
+
+## Usual mistakes
+
+- **`(( text ))` or `[[ $text -eq … ]]` as the check.** They take a word for the name of a variable, so `lots` is 0
+  and no error. A text from a stranger can even contain a command that Bash then runs. Check with `=~` before.
+- **No `^` and `$`.** `[[ "12 pieces" =~ [0-9]+ ]]` is true, because there are digits *somewhere*.
+- **Quotes around the pattern.** `=~ "^[0-9]+$"` looks for exactly these characters.
+- **Very long numbers.** Bash calculates with numbers up to 9223372036854775807, and is wrong beyond that without
+  saying so.

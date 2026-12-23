@@ -3,7 +3,7 @@ title: The first ten commands
 description: "Ten commands are enough to look around, read files and tidy up: a short tour you can type along with."
 category: Start here
 keywords: [basic linux commands, bash for beginners, essential commands, getting started, most used commands]
-related: [guides/get-help, guides/keyboard-shortcuts, guides/cheat-sheet, guides/linux-folders]
+related: [guides/get-help, guides/keyboard-shortcuts, guides/cheat-sheet, guides/linux-folders, guides/glossary]
 exercises: [look-around, find-your-desk, make-a-backup, rename-and-clean]
 setup: |
   mkdir -p shop/orders shop/photos

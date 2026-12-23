@@ -10,7 +10,6 @@ setup: |
   printf '<h1>Shop</h1>\n<a href="http://old-shop.example/cart">Cart</a>\n' > site/index.html
   printf 'Write to help@old-shop.example.\n' > 'site/pages/about us.html'
   printf '<p>No address here.</p>\n' > site/pages/news.html
-  touch -d '2026-03-01 10:00' site/index.html site/pages/*.html
 ---
 
 ```sh
@@ -34,12 +33,12 @@ site/index.html:2:<a href="http://old-shop.example/cart">Cart</a>
 site/pages/about us.html:1:Write to help@old-shop.example.
 ```
 
-To see the lines as they would be afterwards, let `sed` print them. Without `-i` it changes nothing. `-n` and the
-`p` at the end print only the changed lines:
+To see the lines as they would be afterwards, leave out `-i`. Then `sed` only prints, and with `-n` and a `p` at the
+end only the changed lines:
 
 ```run
 grep -rlZ 'old-shop\.example' site |
-  xargs -0 -r sed -n 's/old-shop\.example/shop.example/gp'
+  xargs -0 -r sed -n 's/old-shop\.example/shop.example/gp' | sort
 ```
 
 ```output
@@ -67,37 +66,26 @@ site/index.html.bak
 site/pages/about us.html.bak
 ```
 
-When all is well, delete the originals. That was the list, so add `-delete`:
+When all is well, delete the originals. You've just seen the list, so add `-delete`:
+`find site -name '*.bak' -delete`.
 
-```run
-find site -name '*.bak' -delete
-```
-
-In a folder under Git you don't need copies: `git diff` shows every change, and `git restore .` takes back
-everything that isn't committed yet.
+In a folder under Git you don't need copies. `git diff` shows every change.
 
 ## Only certain files
 
 `grep` chooses the files. Leave out `.git`: a changed file in there can damage the repository.
 
 ```sh
-grep -rlZ --include='*.html' --exclude-dir=.git 'old' . | xargs -0 -r sed -i 's/old/new/g'
-```
-
-## The text contains slashes
-
-Take another separator for `sed`, such as `|`. Then the slashes need nothing in front of them:
-
-```sh
-grep -rlZ '/srv/photos' site | xargs -0 -r sed -i 's|/srv/photos|/mnt/photos|g'
+grep -rlZ --include='*.html' --exclude-dir=.git 'old' . |
+  xargs -0 -r sed -i 's/old/new/g'
 ```
 
 ## Usual mistakes
 
 - **A dot matches any character.** Write `\.`, as above. `*`, `[`, `^`, `$` and `\` need a backslash too.
+- **The text contains slashes.** Take another separator for `sed`: `s|/srv/photos|/mnt/photos|g`.
 - **Longer words change too**: `s/shop/store/g` turns `workshop` into `workstore`. `s/\bshop\b/store/g` takes only
   whole words, and `grep -w` finds them.
-- **Replacing it twice.** When the new text contains the old one, as in `s/shop/my shop/g`, a second run gives
+- **Running it twice.** When the new text contains the old one, as in `s/shop/my shop/g`, the second run gives
   `my my shop`.
-- **`sed -i` on every file** (`find … -exec sed -i …`) works, but gives also the files without the text a new date.
 - **On a Mac**, it's `sed -i '' 's/…/…/g'`, with an empty text after `-i`.

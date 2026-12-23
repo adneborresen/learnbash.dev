@@ -12,7 +12,7 @@ options:
     text: Start the program with an empty environment.
   - flags: ["-l"]
     text: Start the program as a login shell, by putting a dash in front of its name.
-related: [syntax/redirect-output, syntax/redirect-errors, commands/tee, commands/source, guides/processes-and-signals]
+related: [syntax/redirect-output, syntax/redirect-errors, commands/tee, commands/source, guides/processes-and-signals, guides/scripts-in-containers-and-ci]
 exercises: []
 setup: |
   cat > nightly.sh <<'EOF'

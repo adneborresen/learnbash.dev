@@ -20,7 +20,6 @@ The stars have to be outside the quotes, and the word inside them, so that it's 
 address="12 Harbour Street, Oslo"
 city=Oslo
 if [[ $address == *"$city"* ]]; then echo "delivered by bike"; fi
-[[ $address == *"$city"* ]] || echo "sent by post"
 ```
 
 ```output

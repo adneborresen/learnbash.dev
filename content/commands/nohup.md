@@ -5,7 +5,7 @@ category: Processes
 keywords: [run in background, keep running after logout, ssh disconnect, survive closing terminal, detach, disown]
 usage: nohup COMMAND [ARGUMENT]... &
 options: []
-related: [commands/jobs, syntax/background, commands/ssh, commands/crontab, guides/processes-and-signals]
+related: [commands/jobs, syntax/background, commands/ssh, commands/crontab, guides/processes-and-signals, guides/run-a-script-as-a-service]
 exercises: [keep-it-running]
 setup: |
   cat > export.sh <<'EOF'
