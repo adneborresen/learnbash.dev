@@ -425,6 +425,7 @@ test("cron: a line in words, its next times and its mistakes", async ({ page }) 
   await page.goto("/cron/#" + encodeURIComponent("0 3 * * * tar -czf b-$(date +%F).tgz site"));
   await expect(page.locator(".when")).toHaveText("At 03:00 every day.");
   await expect(page.locator(".next-runs li")).toHaveCount(5);
+  await expect(page.locator("#cron-result .timer")).toHaveText("OnCalendar=*-*-* 03:00:00");
   await expect(page.locator("#cron-result .warning")).toContainText("Write \\%");
   await page.getByLabel("Crontab line").fill("0 25 * * *");
   await expect(page.locator("#cron-result")).toHaveText(/The hour goes from 0 to 23/);

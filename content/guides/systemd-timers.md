@@ -172,6 +172,8 @@ days of the week, the date and the seconds.
 | On the last day of each month at 3:00 | `*-*~01 03:00` | only with a test in the command |
 | On the first Monday of each month at 3:00 | `Mon *-*-01..07 03:00` | only with a test in the command |
 
+You have the line of a crontab already? [This page](/cron/) turns it into `OnCalendar`.
+
 Several `OnCalendar` lines in one timer all count. Before you use one, ask systemd how it reads it:
 
 ```sh

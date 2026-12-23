@@ -187,6 +187,37 @@ export function nextRuns(job: CronJob, from: Date, count: number): Date[] {
   return runs;
 }
 
+/** Values as systemd writes them: * for all, 0/15 for steps, 9..17 for ranges. */
+function forSystemd(values: number[], from: number, to: number, show: (v: number) => string): string {
+  if (values.length === to - from + 1) return "*";
+  const step = values[1] - values[0];
+  if (step > 1 && values[0] === from && values.length > 2 && values.at(-1)! + step > to && values.every((v, i) => v === from + i * step)) return `${show(from)}/${step}`;
+  const parts: string[] = [];
+  for (let i = 0; i < values.length; ) {
+    let last = i;
+    while (values[last + 1] === values[last] + 1) last++;
+    if (last - i < 2) last = i;
+    parts.push(last === i ? show(values[i]) : `${show(values[i])}..${show(values[last])}`);
+    i = last + 1;
+  }
+  return parts.join(",");
+}
+
+/** The same schedule for a systemd timer: OnCalendar=, once or twice. Not for @reboot. */
+export function onCalendar({ schedule: s }: CronJob): string[] {
+  if (!s) return [];
+  const two = (v: number) => String(v).padStart(2, "0");
+  const every = s.minutes.length === 60 && s.hours.length === 24;
+  const time = every ? "*:*:00" : `${forSystemd(s.hours, 0, 23, two)}:${forSystemd(s.minutes, 0, 59, two)}:00`;
+  // There, the week begins on Monday.
+  const week = s.weekdays.map((d) => (d + 6) % 7).sort((a, b) => a - b);
+  const weekdays = forSystemd(week, 0, 6, (d) => WEEKDAYS[(d + 1) % 7].slice(0, 3));
+  const line = (days: string, week: string) => `${week === "*" ? "" : `${week} `}*-${forSystemd(s.months, 1, 12, two)}-${days} ${time}`;
+  const days = forSystemd(s.days, 1, 31, two);
+  // cron takes either of the two days, one line of systemd wants both.
+  return s.bothDays ? [line(days, weekdays)] : [line(days, "*"), line("*", weekdays)];
+}
+
 /** What often goes wrong with a line like this one. */
 export function cronWarnings(job: CronJob): string[] {
   const warnings: string[] = [];

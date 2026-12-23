@@ -2,7 +2,7 @@
 import "../site/common.ts";
 import "./hub.css";
 import "./calculator.css";
-import { cronWarnings, describeCron, FIELD_NAMES, nextRuns, parseCron } from "../site/cron.ts";
+import { cronWarnings, describeCron, FIELD_NAMES, nextRuns, onCalendar, parseCron } from "../site/cron.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = $<HTMLInputElement>("cron-line");
@@ -45,6 +45,12 @@ function show() {
     for (const run of runs) list.append(el("li", "", asText(run)));
     parts.push(el("h2", "", "The next times"), list, el("p", "muted", "If the server's clock shows the same as yours. Many servers run on UTC: date shows it."));
   }
+  // The same for a systemd timer.
+  const more = el("a", "", "What else a timer needs") as HTMLAnchorElement;
+  more.href = "/guides/systemd-timers/";
+  const timer = el("p", "muted");
+  timer.append(job.schedule ? "It goes under [Timer]. " : "", more);
+  parts.push(el("h2", "", "The same for a systemd timer"), el("pre", "timer", (job.schedule ? onCalendar(job).map((c) => `OnCalendar=${c}`) : ["OnBootSec=1min"]).join("\n")), timer);
   result.replaceChildren(...parts);
 }
 

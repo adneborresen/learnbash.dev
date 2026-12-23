@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { explainCommand, type CommandData, type ExplainedPart } from "../src/site/explain.ts";
 import { loadDocs } from "../scripts/lib/docs.ts";
 import { commandData } from "../scripts/vite-plugin-docs.ts";
-import { cronWarnings, describeCron, nextRuns, parseCron, type CronJob } from "../src/site/cron.ts";
+import { cronWarnings, describeCron, nextRuns, onCalendar, parseCron, type CronJob } from "../src/site/cron.ts";
 import { commandWarnings } from "../src/site/explain-warnings.ts";
 import { describeChmod, describeMode, letters, modeWarnings, octal, parseMode } from "../src/site/file-mode.ts";
 import { highlightBash, tokenize } from "../src/site/highlight.ts";
@@ -819,6 +819,15 @@ describe("cron schedules", () => {
     for (const line of ["0 3 * * * /home/ada/backup.sh >> /home/ada/backup.log 2>&1", "*/5 * * * * cd /srv/shop && php cron.php", "0 0 * * 0 bash -c 'x'", "@daily ~/bin/x", "0 0 * * * date +\\%F >> ~/log", "0 */6 * * * /x", "0 9 1 * * /x"]) {
       expect(warned(line), line).toBe("");
     }
+  });
+
+  // 900 random schedules gave the same next six times in systemd-analyze calendar (systemd 255).
+  test("the same for a systemd timer", () => {
+    for (const [line, ...lines] of [
+      ["30 8 * * 1-5", "Mon..Fri *-*-* 08:30:00"], ["*/5 * * * *", "*-*-* *:00/5:00"], ["* * * * *", "*-*-* *:*:00"], ["0 */2 * * *", "*-*-* 00/2:00:00"], ["0 9,17 * * 0,6", "Sat,Sun *-*-* 09,17:00:00"],
+      ["0 0 1 1,4,7,10 *", "*-01/3-01 00:00:00"], ["15 3 */2 * *", "*-*-01/2 03:15:00"], ["0 8-18 * * 7", "Sun *-*-* 08..18:00:00"], ["@daily", "*-*-* 00:00:00"], ["@reboot"],
+      ["0 6 13 * 5", "*-*-13 06:00:00", "Fri *-*-* 06:00:00"],
+    ]) expect(onCalendar(parseCron(line) as CronJob), line).toEqual(lines);
   });
 });
 
