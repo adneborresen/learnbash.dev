@@ -3,6 +3,7 @@
 // commands and options in the reference pages (virtual:command-data). It never
 // runs anything. What it doesn't know it says, rather than guessing.
 import { OTHER_COMMANDS, RUNS_ANOTHER, SAME_AS, SEE } from "./explain-commands.ts";
+import { TOOLS, type Tool } from "./explain-tools.ts";
 import { describeChmod } from "./file-mode.ts";
 import { regexUrl } from "./routes.ts";
 
@@ -267,7 +268,8 @@ Object.assign(ROLES, {
   mkfifo: { rest: "The name of the pipe." },
   dos2unix: { rest: "The file to change." },
   unix2dos: { rest: "The file to change." },
-  ifconfig: { args: ["The network card."] },
+  ifconfig: { args: ["The network card."], rest: "What to change: up switches it on, down switches it off, and an address sets it." },
+  at: { rest: "When to run it, such as 14:30, tomorrow or now + 5 minutes." },
   renice: { args: ["How nice: from -20 to 19."], rest: "The number of the process." },
   traceroute: { args: ["The machine to reach."] },
   getconf: { args: ["The limit or setting to print."], rest: "The place it applies to." },
@@ -341,6 +343,8 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
   fallocate: { "-l SIZE": "How much space.", "-d": "Gives back the parts that contain only zeros." },
   xzgrep: { "-c": "Counts the lines instead of printing them.", "-i": "Ignores upper and lower case." },
   "ssh-add": { "-l": "Lists the keys that are loaded.", "-D": "Forgets all keys.", "-d": "Forgets this key.", "-t SECONDS": "Forgets the key after this time.", "-q": "Reports nothing." },
+  wget: { "-nH": "Without a folder named after the server.", "--cut-dirs NUM": "Leaves out this many folders of the address.", "-R LIST": "Doesn't keep files with these names or endings.", "-A LIST": "Only keeps files with these names or endings.", "-k": "Changes the links so that they work here.", "-p": "Also fetches the pictures and styles of a page.", "-m": "Copies a whole website, and later only what has changed." },
+  ss: { "-w": "Shows raw sockets.", "-x": "Shows sockets on this machine (Unix).", "-e": "Shows more details.", "-m": "Shows how much memory they use.", "-i": "Shows details of TCP.", "-o": "Shows timers.", "-r": "Prints names instead of addresses." },
   ssh: { "-s": "Asks for a subsystem of the server, such as sftp.", "-F FILE": "Reads the settings from this file instead of ~/.ssh/config.", "-G": "Only prints the settings that apply to this server." },
   apt: { "--no-install-recommends": "Leaves out packages that are only recommended.", "-q": "Fewer messages.", "-qq": "Only prints errors.", "--purge": "Removes the settings too.", "--only-upgrade": "Only updates packages that are installed already.", "--fix-broken": "Repairs packages that are only half installed.", "-f": "Repairs packages that are only half installed.", "--reinstall": "Installs the package again.", "-s": "Only shows what would happen.", "-d": "Only downloads the packages." },
   ionice: { "-c CLASS": "The class: 3 only uses the disk when nobody else does.", "-n LEVEL": "The level in the class: from 0 (first) to 7 (last).", "-p PID": "Changes this running process." },
@@ -370,8 +374,21 @@ MORE_OPTIONS.zgrep = MORE_OPTIONS.grep;
 MORE_OPTIONS.typeset = MORE_OPTIONS.declare;
 
 function moreOptions(name: string): OptionInfo[] {
-  if (!Object.hasOwn(MORE_OPTIONS, name)) return [];
-  return Object.entries(MORE_OPTIONS[name]).map(([key, text]) => {
+  return Object.hasOwn(MORE_OPTIONS, name) ? optionList(MORE_OPTIONS[name]) : [];
+}
+
+/** "With push, replace what is there; with clean, really delete." after git push: "Replace what is there." */
+function onlyFor(sub: string | undefined, text: string): string {
+  if (!sub) return text;
+  for (const part of text.split(/(?:; |\. )(?=with )/i)) {
+    const m = /^with ([^,]+), (.*)$/i.exec(part);
+    if (m && m[1].split(/ (?:and|or) /).includes(sub)) return sentence(capital(m[2]));
+  }
+  return text;
+}
+
+function optionList(options: Record<string, string> = {}): OptionInfo[] {
+  return Object.entries(options).map(([key, text]) => {
     const [flag, arg] = key.split(" ");
     return { flags: [flag], arg, text };
   });
@@ -382,6 +399,8 @@ const ONLY_WITH_EQUALS = new Set(["ls --color", "cp --backup", "cp --preserve", 
 
 /** What the words like "if=disk.img" of dd mean. */
 const DD: Record<string, string> = {
+  oflag: "How to write; sync waits until each block is really on the disk.",
+  iflag: "How to read; fullblock waits for complete blocks.",
   if: "The file or disk to read from.", of: "The file or disk to write to. What was there is overwritten.", bs: "How much to copy at a time.",
   count: "How many blocks to copy.", skip: "How many blocks of the input to skip first.", seek: "How many blocks of the output to skip first.",
   status: "How much to report while copying.", conv: "How to treat the data on the way.",
@@ -636,6 +655,12 @@ interface Command {
   seen: Set<string>;
   /** Words before the command that this one runs; undefined: it runs none. */
   runsAfter?: number;
+  /** For tools such as git and docker: what is known about the words so far, the last one last. */
+  tools: Tool[];
+  /** The word that says what to do: commit in git commit. */
+  sub?: string;
+  /** How many words that aren't options came before the arguments of the last tool. */
+  toolAt: number;
   /** The find that runs this command, until \\; or +. */
   outer?: Command;
 }
@@ -877,7 +902,7 @@ class Reader {
     if (/^\(\(/.test(rest) && !this.command) {
       const end = this.groupEnd(this.i);
       this.push(end - this.i, "A calculation with whole numbers. It counts as true when the result isn't 0.", this.page("arithmetic"));
-      this.command = { name: "((", shown: "((", positional: 0, noMoreOptions: true, seen: new Set() };
+      this.command = { name: "((", shown: "((", positional: 0, noMoreOptions: true, seen: new Set(), tools: [], toolAt: 0 };
       return true;
     }
     const m = /^(;;&|;;|;&|&&|\|\||\|&|\||&|;|\(|\))/.exec(rest);
@@ -955,7 +980,7 @@ class Reader {
     const same = !this.own.has(shown) && Object.hasOwn(SAME_AS, shown) ? SAME_AS[shown] : undefined;
     const name = same?.[1] ?? shown;
     const info = this.data.commands[name];
-    this.command = { name, shown, info, positional: 0, noMoreOptions: false, seen: new Set(), runsAfter: WRAPPERS[name] };
+    this.command = { name, shown, info, positional: 0, noMoreOptions: false, seen: new Set(), runsAfter: WRAPPERS[name], tools: Object.hasOwn(TOOLS, name) ? [TOOLS[name]] : [], toolAt: 0 };
     if (/[$`]/.test(word)) return this.push(word.length, `Runs the command that ${this.describeExpansions(word)} names.`, undefined, this.substitutions(word));
     this.command.script = plain.includes("/") && !/^\/(usr\/)?(local\/)?s?bin\//.test(plain);
     if (this.command.script) return this.push(word.length, `Runs the program or script ${plain}.`, this.page("shebang"));
@@ -1032,6 +1057,17 @@ class Reader {
     const dd = c.name === "dd" && /^(\w+)=/.exec(word)?.[1];
     if (dd && Object.hasOwn(DD, dd)) return this.push(word.length, DD[dd]);
     if (c.name === "date" && /^["']?\+/.test(word)) return this.push(word.length, "How to print the date: % and a letter stand for a part of it, such as %Y for the year.", undefined, this.substitutions(word));
+    // git commit, docker run: the first word says what to do.
+    const subs = c.positional === c.toolAt ? c.tools.at(-1)?.subs : undefined;
+    if (subs && Object.hasOwn(subs, word)) {
+      const sub = subs[word];
+      const tool = typeof sub === "string" ? { text: sub } : sub;
+      c.tools.push(tool);
+      c.sub ??= word;
+      c.toolAt = ++c.positional;
+      if (tool.runsAfter !== undefined) c.runsAfter = c.positional + tool.runsAfter;
+      return this.push(word.length, tool.text ?? "What to do.");
+    }
     const role = this.role(c, word);
     const url = c.positional === 0 ? patternUrl(c, word) : undefined;
     c.positional++;
@@ -1052,7 +1088,11 @@ class Reader {
     }
     if (c.name === "chmod" && c.positional === 0 && !c.seen.has("--reference")) role = `The permissions to set. ${describeChmod(word) ?? ""}`.trim();
     if (c.name === "ssh" && c.positional > 0) role = "The command to run on the other machine.";
-    if (c.name === "git" && c.positional > 0) role = "";
+    const tool = c.tools.at(-1);
+    // python3 -m json.tool file: the program is named already.
+    const index = c.positional - c.toolAt + (/^python3?$/.test(c.name) && (c.seen.has("-m") || c.seen.has("-c")) ? 1 : 0);
+    if (tool && (tool.args || tool.rest)) role = tool.args?.[index] ?? tool.rest ?? "";
+    else if (c.tools.length > 1) role = "";
     if (!roles && (c.script || this.own.has(c.name))) role = `An argument for ${c.name}${c.positional < 9 ? `: there, it's $${c.positional + 1}` : ""}.`;
     // export NAME=value: like an assignment, the value isn't split.
     const assigned = /^(export|local|readonly|declare|typeset)$/.test(c.name) ? /^[A-Za-z_]\w*(?:\[[^\]]*\])?\+?=([\s\S]*)$/.exec(word)?.[1] : undefined;
@@ -1149,8 +1189,9 @@ class Reader {
   private option(word: string, written = word): void {
     const c = this.command!;
     // bash backup.sh -v: from here on, the options belong to the script.
-    if ((c.name === "bash" || c.name === "sh") && c.positional > 0) return this.push(written.length, "An option for the script: what it does depends on how that is written.");
-    const options = [...(c.info?.options ?? []), ...moreOptions(c.name)];
+    if (/^(bash|sh|zsh|dash|python3?|perl|ruby|node|php)$/.test(c.name) && (c.positional > 0 || (c.name.startsWith("python") && c.seen.has("-m")))) return this.push(written.length, "An option for the script: what it does depends on how that is written.");
+    const known = c.tools.map((t) => optionList(t.options));
+    const options = [...known.slice(1).reverse().flat(), ...(c.info?.options ?? []).map((o) => ({ ...o, text: onlyFor(c.sub, o.text) })), ...moreOptions(c.name), ...(known[0] ?? [])];
     const find = (flag: string) => options.find((o) => o.flags.includes(flag));
     const page = c.info?.url && `${c.info.url}#options`;
     const eq = word.indexOf("=");
@@ -1231,7 +1272,7 @@ class Reader {
       const end = afterRegex ? this.i + /^\S+/.exec(this.src.slice(this.i))![0].length : this.wordEnd(this.i);
       const word = this.src.slice(this.i, Math.max(end, this.i + 1));
       if (word === close) {
-        this.command = { name: "[", shown: "[", positional: 0, noMoreOptions: true, seen: new Set() };
+        this.command = { name: "[", shown: "[", positional: 0, noMoreOptions: true, seen: new Set(), tools: [], toolAt: 0 };
         return this.push(word.length, "The end of the test.", this.page("test"));
       }
       if (Object.hasOwn(TESTS, word) && !compared) this.push(word.length, TESTS[word], this.page("test"));

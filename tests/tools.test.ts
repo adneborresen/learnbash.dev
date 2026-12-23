@@ -232,6 +232,18 @@ describe("explaining a command line", () => {
     expect(notes("nginx --banana")[1]).toContain("man nginx");
   });
 
+  test("tools whose first word says what to do", () => {
+    expect(notes("docker run --rm -it -p 80:80 node:20 grep x y").slice(1)).toEqual([
+      expect.stringMatching(/^run → Creates a container/), "--rm → Deletes the container when it ends.", expect.stringMatching(/^-it → -i: .* -t: /), expect.stringMatching(/^-p → /), expect.stringMatching(/^80:80 → PORTS for -p: /),
+      expect.stringMatching(/^node:20 → The image/), ...notes("grep x y"), // from here on it's another command
+    ]);
+    expect(notes("docker compose logs -f web").slice(2)).toEqual(["logs → Prints what the containers wrote.", "-f → Goes on printing new lines.", "web → Only this service."]);
+    expect(notes("git log --graph main").slice(1)).toEqual(["log → Lists the commits.", "--graph → Draws lines that show how branches split and joined.", "main → Only this branch, or commits that changed this file."]);
+    expect(notes("python3 -m venv .venv").at(-1)).toBe(".venv → An argument for the program.");
+    expect(notes("python3 app.py --port 80")[2]).toContain("An option for the script");
+    expect(notes("git frobnicate")[1]).toBe("frobnicate → What git should do.");
+  });
+
   test("scripts, functions and everyday tools without a page", () => {
     expect(notes("greet() { echo hi; }; greet Ada").slice(-2)).toEqual([
       "greet → Runs the function greet, which is defined here.",

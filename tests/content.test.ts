@@ -11,6 +11,7 @@ import { commandData } from "../scripts/vite-plugin-docs.ts";
 import { searchEntries } from "../scripts/vite-plugin-search.ts";
 import { searchPages } from "../src/site/search-rank.ts";
 import { OTHER_COMMANDS, SAME_AS, SEE } from "../src/site/explain-commands.ts";
+import { TOOLS, type Tool } from "../src/site/explain-tools.ts";
 import { explainCommand, type ExplainedPart } from "../src/site/explain.ts";
 
 // Built at runtime so this file doesn't show up in the real scan.
@@ -129,7 +130,9 @@ test("what the explainer says about other commands leads to pages that exist", (
   for (const [name, [, command]] of Object.entries(SAME_AS)) expect(own.has(command) || command === "readlink", `${name}: ${command}`).toBe(true);
   // A command with a page is explained by its page.
   expect([...Object.keys(OTHER_COMMANDS), ...Object.keys(SEE)].filter((name) => own.has(name))).toEqual([]);
-  for (const text of [...Object.values(OTHER_COMMANDS), ...Object.values(SAME_AS).map(([t]) => t)]) expect(text).toMatch(/^[A-Z][^]*\.$/);
+  const textsOf = (t: string | Tool): string[] =>
+    typeof t === "string" ? [t] : [t.text, ...Object.values(t.options ?? {}), ...(t.args ?? []), t.rest, ...Object.values(t.subs ?? {}).flatMap(textsOf)].filter((x) => x !== undefined);
+  for (const text of [...Object.values(OTHER_COMMANDS), ...Object.values(SAME_AS).map(([t]) => t), ...Object.values(TOOLS).flatMap(textsOf)]) expect(text).toMatch(/^\S[^]*(\.|…)$/);
 });
 
 test("the search answers what people ask", () => {
