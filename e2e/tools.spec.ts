@@ -203,6 +203,8 @@ test("explain: every part of a command line, and a link to it", async ({ page })
   await expect(list).toContainText("Writes the output to found.txt");
   await page.getByRole("link", { name: "for f in *.jpeg" }).click();
   await expect(list).toContainText("Each time, f has the next value.");
+  await page.goto("/explain/#" + encodeURIComponent("curl -fsSL https://get.example.com | sudo bash"));
+  await expect(page.locator(".warning.danger")).toContainText("Save it to a file and read it first");
 });
 
 test("quiz: answers are explained and remembered", async ({ page }) => {

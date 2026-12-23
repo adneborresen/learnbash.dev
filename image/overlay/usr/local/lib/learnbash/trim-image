@@ -69,6 +69,24 @@ for file in /usr/share/bash-completion/completions/*; do
   command -v "${name#_}" >/dev/null 2>&1 || rm -f "$file"
 done
 
+# Time zones: a selection, for TZ=Asia/Tokyo date and the like.
+zones=/usr/share/zoneinfo
+mkdir /tmp/zones
+for zone in UTC GMT CET EST5EDT \
+            Europe/London Europe/Dublin Europe/Lisbon Europe/Madrid Europe/Paris Europe/Berlin Europe/Amsterdam Europe/Rome \
+            Europe/Oslo Europe/Stockholm Europe/Copenhagen Europe/Helsinki Europe/Warsaw Europe/Vienna Europe/Zurich Europe/Prague \
+            Europe/Athens Europe/Kyiv Europe/Istanbul Europe/Moscow \
+            America/New_York America/Chicago America/Denver America/Los_Angeles America/Toronto America/Vancouver \
+            America/Mexico_City America/Bogota America/Sao_Paulo America/Argentina/Buenos_Aires \
+            Africa/Cairo Africa/Lagos Africa/Nairobi Africa/Johannesburg \
+            Asia/Dubai Asia/Karachi Asia/Kolkata Asia/Dhaka Asia/Bangkok Asia/Jakarta Asia/Singapore Asia/Hong_Kong Asia/Shanghai \
+            Asia/Seoul Asia/Tokyo Asia/Manila Australia/Perth Australia/Sydney Pacific/Auckland; do
+  mkdir -p "/tmp/zones/$(dirname "$zone")"
+  cp -L "$zones/$zone" "/tmp/zones/$zone"
+done
+rm -rf "$zones"
+mv /tmp/zones "$zones"
+
 # Nothing left may miss a library that was removed above.
 missing=0
 for file in /bin/* /sbin/* /usr/bin/* /usr/sbin/* /usr/lib/ssh/* /usr/lib/*.so*; do

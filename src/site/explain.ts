@@ -29,6 +29,8 @@ export interface ExplainedPart {
   url?: string;
   /** What's inside a $( ), <( ) or the like. */
   inside?: ExplainedPart[];
+  /** For the name of a command: the command, without its folder. */
+  command?: string;
 }
 
 const KEYWORDS: Record<string, [note: string, page: string]> = {
@@ -121,7 +123,176 @@ const ROLES: Record<string, { args?: string[]; rest?: string; last?: string }> =
   crontab: { rest: "The file with the schedule." },
   seq: { rest: "Where to start, the step, and where to stop." },
   tee: { rest: "The file to write a copy to." },
+  usermod: { rest: "The user to change." },
+  userdel: { rest: "The user to delete." },
+  groupadd: { rest: "The name of the new group." },
+  passwd: { rest: "The user whose password changes." },
+  su: { rest: "The user to become." },
+  ping: { rest: "The machine to reach." },
+  nc: { args: ["The machine to connect to.", "The port."] },
+  dig: { rest: "The name to look up (or @ and the server to ask)." },
+  mount: { args: ["The disk or partition.", "The folder where its files appear."] },
+  umount: { rest: "The disk, or the folder it is mounted on." },
+  systemctl: { args: ["What to do, for example status, start, stop, restart or enable."], rest: "The service." },
+  apt: { args: ["What to do, for example update, install, remove or search."], rest: "The package." },
+  touch: { rest: "The file to create, or to give a new date." },
+  tar: { rest: "What goes into the archive (or comes out of it)." },
+  diff: { args: ["The first file.", "The second file."] },
+  comm: { args: ["The first file.", "The second file."] },
+  ps: {},
   xargs: {},
+};
+
+const FILE = { rest: "A file to read." };
+for (const name of ["cat", "less", "more", "head", "tail", "sort", "wc", "cut", "nl", "tac", "rev", "paste", "column", "fold", "fmt", "strings", "xxd", "od", "sha256sum", "sha1sum", "md5sum", "zcat", "zgrep", "zless"]) ROLES[name] ??= FILE;
+Object.assign(ROLES, {
+  zgrep: ROLES.grep, egrep: ROLES.grep, fgrep: ROLES.grep, gawk: ROLES.awk,
+  uniq: { args: ["The file to read.", "The file to write to."] },
+  ls: { rest: "What to list." },
+  du: { rest: "What to measure." },
+  df: { rest: "Shows only the disk that this is on." },
+  tree: { rest: "The folder to show." },
+  stat: { rest: "What to describe." },
+  file: { rest: "The file to look at." },
+  rmdir: { rest: "The empty folder to delete." },
+  nano: { rest: "The file to edit." },
+  vi: { rest: "The file to edit." },
+  vim: { rest: "The file to edit." },
+  cmp: { args: ["The first file.", "The second file."] },
+  join: { args: ["The first file.", "The second file."] },
+  gzip: { rest: "The file to compress." },
+  gunzip: { rest: "The file to unpack." },
+  zip: { args: ["The archive to make."], rest: "What goes into it." },
+  unzip: { args: ["The archive."], rest: "What to take out of it." },
+  split: { args: ["The file to divide.", "The beginning of the names of the pieces."] },
+  shred: { rest: "The file to destroy." },
+  realpath: { rest: "The path to work out." },
+  readlink: { rest: "The link to follow." },
+  umask: { args: ["The permissions that new files don't get."] },
+  history: { args: ["How many commands to show."] },
+  shuf: FILE,
+  base64: FILE,
+  iconv: FILE,
+  factor: { rest: "The number to split." },
+  numfmt: { rest: "The number to write differently." },
+  rename: { args: ["What to replace in the names.", "What to put in its place."], rest: "The file to rename." },
+  flock: { args: ["The lock file: only one command at a time can hold it."] },
+  patch: { args: ["The file to change.", "The file with the changes."] },
+  printenv: { rest: "The variable to print." },
+  let: { rest: "A calculation." },
+  set: { rest: "A new argument: they become $1, $2 and so on." },
+  namei: { rest: "The path to follow." },
+  ip: { rest: "Part of the question or change." },
+  basename: { args: ["The path.", "The ending to remove."] },
+  dirname: { rest: "The path." },
+  mktemp: { args: ["The pattern for the name; the X are replaced."] },
+  install: { rest: "What to copy.", last: "Where the copy goes." },
+  type: { rest: "The name to look up." },
+  which: { rest: "The command to look for." },
+  help: { rest: "The built-in command to explain." },
+  apropos: { rest: "The word to look for." },
+  alias: { rest: "The short name and what it stands for." },
+  unalias: { rest: "The alias to remove." },
+  unset: { rest: "What to remove." },
+  readonly: { rest: "The variable that can't change any more." },
+  declare: { rest: "The variable." },
+  mapfile: { rest: "The array to fill." },
+  readarray: { rest: "The array to fill." },
+  shift: { args: ["How many arguments to drop."] },
+  break: { args: ["How many loops to leave."] },
+  continue: { args: ["How many loops to go on with."] },
+  return: { args: ["The exit status of the function."] },
+  trap: { args: ["What to do."], rest: "When to do it: a signal, or EXIT for the end of the script." },
+  getopts: { args: ["The letters of the options; a colon after one means it takes a value.", "The variable for the letter found."] },
+  shopt: { rest: "The option of Bash to change." },
+  eval: { rest: "Part of the command to run." },
+  expr: { rest: "Part of the calculation." },
+  bc: FILE,
+  wait: { rest: "The background job to wait for." },
+  jobs: { rest: "The job to show." },
+  fg: { args: ["The job to bring to the foreground."] },
+  bg: { args: ["The job to let go on in the background."] },
+  disown: { rest: "The job to let go." },
+  pgrep: { args: ["The name (or part of it) to look for."] },
+  pkill: { args: ["The name (or part of it) of the programs to signal."] },
+  killall: { rest: "The name of the programs to stop." },
+  pidof: { rest: "The name of the program." },
+  id: { args: ["The user to show."] },
+  groups: { args: ["The user to show."] },
+  who: {},
+  groupdel: { rest: "The group to delete." },
+  host: { args: ["The name or address to look up."] },
+  getent: { args: ["Which list to search: hosts, passwd, group…"], rest: "What to look for in it." },
+  "ssh-copy-id": { args: ["The machine that should accept your key (user@host)."] },
+  sftp: { args: ["The machine to connect to (and the file or folder there)."] },
+  "ssh-add": { rest: "The key to load." },
+  service: { args: ["The service.", "What to do with it."] },
+  dpkg: { rest: "The package." },
+  dnf: { args: ["What to do, for example install, remove or search."], rest: "The package." },
+  yum: { args: ["What to do, for example install, remove or search."], rest: "The package." },
+  brew: { args: ["What to do, for example install, uninstall or search."], rest: "The package." },
+  git: { args: ["What git should do."] },
+  docker: { args: ["What docker should do."] },
+  bash: { args: ["The script to run."], rest: "An argument for the script." },
+  sh: { args: ["The script to run."], rest: "An argument for the script." },
+  bats: { rest: "The file with tests." },
+  shellcheck: { rest: "The script to check." },
+  chsh: { rest: "The user to change." },
+  logger: { rest: "The message to put in the log." },
+  hostname: { args: ["The new name."] },
+  pushd: { args: ["The folder to go to."] },
+  cal: { rest: "The month or year to show." },
+});
+
+/** Options that no page lists: rare ones, and those of commands without a page. A word after the option is its value. */
+const MORE_OPTIONS: Record<string, Record<string, string>> = {
+  bash: {
+    "-c COMMANDS": "Runs the commands in the next word instead of a script.", "-x": "Prints each command before it runs, to find mistakes.",
+    "-n": "Only checks for syntax errors; nothing runs.", "-e": "Stops at the first command that fails.", "-u": "Treats unset variables as an error.",
+    "-i": "Interactive: behaves as in a terminal, so ~/.bashrc is read.", "-l": "Starts as a login shell, so ~/.bash_profile or ~/.profile is read.",
+    "-v": "Prints each line as it is read.", "-s": "Reads the commands from the input.",
+    "-o SETTING": "Turns on the setting that follows, like set -o.",
+  },
+  shopt: { "-s": "Turns the option on.", "-u": "Turns the option off.", "-q": "Prints nothing; the exit status tells whether the option is on.", "-p": "Prints the settings as commands." },
+  readlink: { "-f": "Follows every link and prints the full path of what is at the end.", "-e": "Like -f, but fails if it doesn't exist." },
+  unzip: { "-l": "Only lists what is inside.", "-d": "Unpacks into the folder that follows.", "-p": "Prints the file instead of saving it.", "-o": "Replaces existing files without asking.", "-q": "Reports nothing." },
+  zip: { "-r": "Includes everything inside folders.", "-e": "Asks for a password to encrypt it.", "-q": "Reports nothing." },
+  namei: { "-l": "Shows the permissions and owner of each part." },
+  dirs: { "-v": "One folder per line, with its number.", "-c": "Empties the list." },
+  renice: { "-n": "How nice the program should be: from -20 (first in line) to 19 (last).", "-p": "What follows are process IDs.", "-u": "What follows are users." },
+  grep: {
+    "-h": "Leaves out the file names.", "-H": "Prints the file name before each line.", "-m NUM": "Stops after this many matching lines.", "-a": "Treats every file as text.",
+    "-s": "No messages about files that can't be read.", "-Z": "Ends each file name with a zero byte, for xargs -0.", "-f FILE": "Reads the patterns from a file, one per line.",
+    "-b": "Prints the position of each match.", "-z": "Lines end with a zero byte.", "-P": "Perl-style regular expressions.",
+  },
+  ls: {
+    "-s": "Shows the space each file takes on the disk.", "-b": "Shows special characters in names as codes.", "-i": "Shows the number of each file (inode).", "-F": "Marks folders with / and programs with *.",
+    "-g": "Like -l, without the owner.", "-o": "Like -l, without the group.", "-n": "Like -l, with numbers for the owner and group.", "-m": "Separates the names with commas.", "-U": "In the order of the disk, unsorted.",
+    "-c": "Uses the time of the last change to the file's details.", "-u": "Uses the time the file was last read.", "-X": "Sorts by extension.", "-v": "Sorts numbers in names by value.",
+    "--block-size SIZE": "The unit for sizes.",
+  },
+  find: { "-nouser": "Whose owner no longer exists.", "-nogroup": "Whose group no longer exists.", "-samefile FILE": "The same file under other names.", "-regex PATTERN": "Whose whole path matches this regular expression.", "-quit": "Stops the search." },
+  lsof: { "-d LIST": "Only these file descriptors." },
+  ulimit: { "-S": "The limit that the user may raise again.", "-H": "The limit that only root can raise.", "-a": "All limits.", "-n": "How many files may be open at once.", "-s": "The size of the stack.", "-u": "How many processes one user may have." },
+  mount: { "--bind": "Makes a folder appear in a second place.", "-a": "Mounts everything listed in /etc/fstab." },
+  hash: { "-r": "Forgets all remembered places." },
+};
+MORE_OPTIONS.sh = MORE_OPTIONS.bash;
+MORE_OPTIONS.zgrep = MORE_OPTIONS.grep;
+
+function moreOptions(name: string): OptionInfo[] {
+  if (!Object.hasOwn(MORE_OPTIONS, name)) return [];
+  return Object.entries(MORE_OPTIONS[name]).map(([key, text]) => {
+    const [flag, arg] = key.split(" ");
+    return { flags: [flag], arg, text };
+  });
+}
+
+/** What the words like "if=disk.img" of dd mean. */
+const DD: Record<string, string> = {
+  if: "The file or disk to read from.", of: "The file or disk to write to. What was there is overwritten.", bs: "How much to copy at a time.",
+  count: "How many blocks to copy.", skip: "How many blocks of the input to skip first.", seek: "How many blocks of the output to skip first.",
+  status: "How much to report while copying.", conv: "How to treat the data on the way.",
 };
 
 /** Commands that run another command: how many words come before it. */
@@ -150,6 +321,93 @@ const SMALL_COMMANDS: Record<string, string> = {
   let: "Calculates with whole numbers.",
   eval: "Joins its arguments and runs them as a command. Dangerous with text from elsewhere.",
   clear: "Clears the terminal.",
+  readlink: "Prints where a symbolic link points.",
+  getent: "Looks something up in the system's lists of users, groups or machines.",
+  namei: "Follows a path step by step, to see where permission is missing.",
+  zip: "Packs files into a .zip archive.",
+  unzip: "Unpacks a .zip archive.",
+  gunzip: "Unpacks a .gz file.",
+  zcat: "Prints what is inside a .gz file.",
+  zgrep: "Searches inside .gz files, like grep.",
+  zless: "Shows a .gz file page by page, like less.",
+  bg: "Lets a paused job go on in the background.",
+  fg: "Brings a job back to the foreground.",
+  disown: "Lets a background job go on when you close the terminal.",
+  suspend: "Pauses this shell.",
+  renice: "Changes the priority of a program that is running.",
+  pushd: "Goes to a folder and remembers where you came from.",
+  popd: "Goes back to the folder you were in before the last pushd.",
+  dirs: "Shows the folders that pushd remembers.",
+  unalias: "Removes an alias.",
+  ulimit: "Shows or sets limits for the programs started here.",
+  hash: "Shows where Bash remembers to have found commands.",
+  tty: "Prints the name of this terminal.",
+  printenv: "Prints environment variables.",
+  bind: "Shows or changes what keys do at the prompt.",
+  nproc: "Prints how many processors there are.",
+  groupdel: "Deletes a group.",
+  uname: "Prints which system this is.",
+  hostname: "Prints the name of this machine.",
+  arch: "Prints the type of processor.",
+  tput: "Asks the terminal for colours, its size and more.",
+  stty: "Shows or changes the settings of the terminal.",
+  reset: "Repairs a terminal that shows strange characters.",
+  logout: "Leaves a login shell.",
+  egrep: "The same as grep -E.",
+  fgrep: "The same as grep -F.",
+  gawk: "The GNU version of awk.",
+  vim: "A text editor with modes, the bigger brother of vi. :q! leaves it without saving.",
+  emacs: "A text editor. Ctrl+X and then Ctrl+C leaves it.",
+  git: "Keeps the history of a project (version control).",
+  gh: "Works with GitHub from the terminal.",
+  docker: "Runs programs in containers.",
+  kubectl: "Manages programs on a Kubernetes cluster.",
+  make: "Runs the steps described in a Makefile.",
+  python: "Runs a Python program.",
+  python3: "Runs a Python program.",
+  pip: "Installs Python packages.",
+  node: "Runs a JavaScript program.",
+  npm: "Installs JavaScript packages and runs the scripts of a project.",
+  npx: "Runs a program from a JavaScript package.",
+  perl: "Runs a Perl program.",
+  java: "Runs a Java program.",
+  gcc: "Compiles C programs.",
+  psql: "Talks to a PostgreSQL database.",
+  mysql: "Talks to a MySQL database.",
+  sqlite3: "Works with an SQLite database.",
+  openssl: "Works with certificates, keys and encryption.",
+  gpg: "Encrypts and signs files.",
+  "ssh-copy-id": "Puts your public key on another machine, so that you can log in with it.",
+  "ssh-add": "Loads a private key, so that its passphrase is asked only once.",
+  "ssh-agent": "Keeps your private keys in memory for a while.",
+  service: "Starts, stops or asks about a service (older than systemctl).",
+  dpkg: "Installs and lists .deb packages.",
+  dnf: "Installs and updates packages on Fedora and Red Hat.",
+  yum: "Installs and updates packages on older Red Hat systems.",
+  pacman: "Installs and updates packages on Arch Linux.",
+  apk: "Installs and updates packages on Alpine Linux.",
+  brew: "Installs and updates packages on macOS.",
+  snap: "Installs and updates snap packages.",
+  reboot: "Restarts the machine.",
+  shutdown: "Turns the machine off or restarts it.",
+  dmesg: "Prints the messages of the kernel.",
+  htop: "Shows running programs, like top, with colours and a mouse.",
+  tmux: "Keeps terminals open, also when the connection breaks.",
+  screen: "Keeps terminals open, also when the connection breaks.",
+  chsh: "Changes the shell you get when you log in.",
+  chroot: "Runs a command with another folder as /.",
+  logger: "Writes a message to the system's log.",
+  iptables: "Shows or changes the rules of the firewall.",
+  ufw: "Manages the firewall on Ubuntu.",
+  ifconfig: "Shows the network connections (older than ip).",
+  netstat: "Shows network connections (older than ss).",
+  traceroute: "Shows the way to another machine.",
+  nslookup: "Looks up the address of a name.",
+  host: "Looks up the address of a name.",
+  bats: "Runs tests written for Bash.",
+  cal: "Prints a calendar.",
+  factor: "Splits numbers into prime factors.",
+  umount: "Detaches a disk or partition from its folder.",
   yes: "Prints y (or its argument) over and over, to answer questions.",
 };
 
@@ -233,6 +491,8 @@ interface Command {
   /** An option that still needs its argument. */
   pending?: OptionInfo & { flag: string };
   noMoreOptions: boolean;
+  /** Started by its path, like ./backup.sh. */
+  script?: boolean;
   /** Options seen, e.g. "-e". */
   seen: Set<string>;
   /** Words before the command that this one runs; undefined: it runs none. */
@@ -247,12 +507,17 @@ class Reader {
   private command?: Command;
   /** Here-documents whose text starts on the next line. */
   private heredocs: Array<{ end: string; tabs: boolean; raw: boolean }> = [];
+  /** Functions and aliases that the text itself defines. */
+  private own: Map<string, "function" | "alias">;
   /** Open `case` statements; true: a pattern comes next. */
   private cases: boolean[] = [];
 
-  constructor(src: string, data: CommandData) {
+  constructor(src: string, data: CommandData, own = new Map<string, "function" | "alias">()) {
     this.src = src;
     this.data = data;
+    this.own = own;
+    for (const m of src.matchAll(/(?:^|[;&|({\n]|\s)(?:function\s+)?([A-Za-z_][\w-]*)\s*\(\s*\)/g)) own.set(m[1], "function");
+    for (const m of src.matchAll(/\balias\s+([\w.-]+)=/g)) own.set(m[1], "alias");
   }
 
   read(): ExplainedPart[] {
@@ -271,7 +536,7 @@ class Reader {
   }
 
   private nested(text: string): ExplainedPart[] {
-    return new Reader(text, this.data).read();
+    return new Reader(text, this.data, this.own).read();
   }
 
   /** The end of the word that starts at `from`. */
@@ -477,6 +742,8 @@ class Reader {
   private commandWord(word: string): void {
     const rest = this.src.slice(this.i);
     if (word === "[[" || word === "[") return this.test(word);
+    // done < <(command)
+    if (/^[<>]\(/.test(word)) return this.push(word.length, this.describeWord(word), this.page("process-substitution"), this.substitutions(word));
     if (word === "for" || word === "select") return this.forLoop();
     if (word === "case") return this.caseStart();
     if (word === "function") {
@@ -506,12 +773,21 @@ class Reader {
   }
 
   private startCommand(word: string): void {
+    const at = this.parts.length;
+    this.explainCommandName(word);
+    this.parts[at].command = this.command!.name;
+  }
+
+  private explainCommandName(word: string): void {
     const plain = word.replace(/^\\/, "").replace(/^(['"])(.*)\1$/, "$2");
     const name = plain.replace(/^.*\/(?=[^/]+$)/, "");
     const info = this.data.commands[name];
     this.command = { name, info, positional: 0, noMoreOptions: false, seen: new Set(), runsAfter: WRAPPERS[name] };
     if (/[$`]/.test(word)) return this.push(word.length, `Runs the command that ${this.describeExpansions(word)} names.`, undefined, this.substitutions(word));
-    if (plain.includes("/") && !/^\/(usr\/)?(local\/)?s?bin\//.test(plain)) return this.push(word.length, `Runs the program or script ${plain}.`, this.page("shebang"));
+    this.command.script = plain.includes("/") && !/^\/(usr\/)?(local\/)?s?bin\//.test(plain);
+    if (this.command.script) return this.push(word.length, `Runs the program or script ${plain}.`, this.page("shebang"));
+    if (this.own.has(name)) return this.push(word.length, `Runs the ${this.own.get(name)} ${name}, which is defined here.`, this.page(this.own.get(name) === "function" ? "functions" : ""));
+    if (/^!(!|-?\d+$|[\w./-]+$)/.test(word)) return this.push(word.length, word === "!!" ? "Runs the previous command again." : `Runs the last command from the history that starts with ${word.slice(1)} again.`);
     if (info) return this.push(word.length, info.text, info.url);
     if (Object.hasOwn(SMALL_COMMANDS, name)) return this.push(word.length, SMALL_COMMANDS[name]);
     this.push(word.length, `A command that isn't in our reference. Try man ${name}, ${name} --help or help ${name}.`);
@@ -521,7 +797,9 @@ class Reader {
     const c = this.command!;
     if (c.pending) {
       const { flag, arg, text } = c.pending;
-      c.pending = undefined;
+      const second = /^(\S+) (\S+)$/.exec(arg ?? "");
+      c.pending = second ? { ...c.pending, arg: second[2] } : undefined;
+      if (second) return this.push(word.length, `${second[1]} for ${flag}: ${this.value(word, lower(text))}`, undefined, this.substitutions(word));
       // find -exec runs a command until ; or +
       return this.push(word.length, `${arg ?? "Value"} for ${flag}: ${this.value(word, lower(text))}`, undefined, this.substitutions(word));
     }
@@ -529,15 +807,28 @@ class Reader {
     if (word === "\\;" || word === "';'") {
       return this.push(word.length, "The end of the command that find runs (the backslash keeps it from the shell).");
     }
+    if (c.name === "find") {
+      const sign: Record<string, string> = {
+        "!": "Not: turns the next test round.", "\\!": "Not: turns the next test round. The backslash keeps it from the shell.",
+        "\\(": "Tests that belong together start here. The backslash keeps the parenthesis from the shell.", "\\)": "The end of the tests that belong together.",
+      };
+      if (Object.hasOwn(sign, word)) return this.push(word.length, sign[word]);
+    }
     if (word === "{}") return this.push(word.length, "Stands for what was found.");
     if (word === "--" && !c.noMoreOptions) {
       c.noMoreOptions = true;
       return this.push(word.length, "The end of the options: what follows isn't an option, even if it starts with a dash.");
     }
-    if (/^-./.test(word) && !c.noMoreOptions && !/^-\d+$/.test(word)) return this.option(word);
+    // chmod -x file: permissions to take away, not an option.
+    const permissions = c.name === "chmod" && c.positional === 0 && /^-[rwxXst]+$/.test(word);
+    if (/^-./.test(word) && !c.noMoreOptions && !permissions && !/^-\d+$/.test(word)) return this.option(word);
     if (/^-\d+$/.test(word) && !c.noMoreOptions) {
       if (c.name === "head" || c.name === "tail") return this.push(word.length, `Short for -n ${word.slice(1)}: the number of lines.`);
       if (c.name === "kill") return this.push(word.length, `The signal to send, by number${word === "-9" ? ": 9 is KILL, which can't be refused" : ""}.`);
+      if (/^(printf|seq|expr|test|\w+\.sh)$/.test(c.name) || !c.info?.options.some((o) => o.flags.some((f) => /^-\d/.test(f) || f === "-NUM"))) {
+        c.positional++;
+        return this.push(word.length, c.name === "nice" ? "How nice the command should be: higher lets others go first." : this.value(word, this.role(c, word)));
+      }
       return this.option(word);
     }
     if (/^\+/.test(word) && c.info?.options.some((o) => o.flags.some((f) => f.startsWith("+")))) return this.option(word);
@@ -549,8 +840,15 @@ class Reader {
     }
     if (c.runsAfter !== undefined && c.positional >= c.runsAfter) {
       if (c.name === "env" && /^[A-Za-z_]\w*=/.test(word)) return this.push(word.length, "Sets this variable for the command that follows.");
+      if (c.name === "time" && (word === "{" || Object.hasOwn(KEYWORDS, word))) {
+        this.command = undefined;
+        return this.commandWord(word);
+      }
       return this.startCommand(word); // sudo, xargs, timeout 5 …
     }
+    const dd = c.name === "dd" && /^(\w+)=/.exec(word)?.[1];
+    if (dd && Object.hasOwn(DD, dd)) return this.push(word.length, DD[dd]);
+    if (c.name === "date" && /^["']?\+/.test(word)) return this.push(word.length, "How to print the date: % and a letter stand for a part of it, such as %Y for the year.", undefined, this.substitutions(word));
     const role = this.role(c, word);
     c.positional++;
     this.push(word.length, role, undefined, this.substitutions(word));
@@ -567,6 +865,8 @@ class Reader {
       role = roles.args?.[index] ?? (roles.last && isLast && c.positional > 0 ? roles.last : roles.rest);
     }
     if (c.name === "ssh" && c.positional > 0) role = "The command to run on the other machine.";
+    if (c.name === "git" && c.positional > 0) role = "";
+    if (!roles && (c.script || this.own.has(c.name))) role = `An argument for ${c.name}${c.positional < 9 ? `: there, it's $${c.positional + 1}` : ""}.`;
     return this.value(word, role);
   }
 
@@ -655,7 +955,9 @@ class Reader {
 
   private option(word: string, written = word): void {
     const c = this.command!;
-    const options = c.info?.options ?? [];
+    // bash backup.sh -v: from here on, the options belong to the script.
+    if ((c.name === "bash" || c.name === "sh") && c.positional > 0) return this.push(written.length, "An option for the script: what it does depends on how that is written.");
+    const options = [...(c.info?.options ?? []), ...moreOptions(c.name)];
     const find = (flag: string) => options.find((o) => o.flags.includes(flag));
     const page = c.info?.url && `${c.info.url}#options`;
     const eq = word.indexOf("=");
@@ -692,6 +994,10 @@ class Reader {
       }
       if (i >= word.length) return this.push(written.length, notes.length === 1 ? notes[0].replace(/^-\w: /, "") : notes.join(" "), page);
     }
+    if (word === "--help") return this.push(written.length, "Prints a short help text and stops.");
+    if (word === "--version") return this.push(written.length, "Prints the version and stops.");
+    if (this.own.has(c.name)) return this.push(written.length, `An option for ${c.name}: what it does depends on how that is written.`);
+    if (c.script) return this.push(written.length, `An option for ${c.name}: what it does depends on that program.`);
     const where = Object.hasOwn(this.data.commands, c.name) ? "that isn't in our reference" : "";
     this.push(written.length, `An option of ${c.name}${where ? ` ${where}` : ""}. Look for it in man ${c.name}.`, c.info?.url);
   }

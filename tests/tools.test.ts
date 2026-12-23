@@ -2,6 +2,7 @@
 // explainer, search, quiz schedule, links with a script, moving progress.
 import { describe, expect, test } from "vitest";
 import { explainCommand, type CommandData, type ExplainedPart } from "../src/site/explain.ts";
+import { commandWarnings } from "../src/site/explain-warnings.ts";
 import { highlightBash, tokenize } from "../src/site/highlight.ts";
 import { mergeProgress, readExport, writeExport } from "../src/site/progress-file.ts";
 import { STORAGE_KEY } from "../src/site/progress.ts";
@@ -156,6 +157,63 @@ describe("explaining a command line", () => {
     expect(notes("frobnicate --fast x")[0]).toContain("isn't in our reference");
     expect(notes("grep --banana x")[1]).toContain("man grep");
     expect(notes("./deploy.sh now")[0]).toContain("Runs the program or script ./deploy.sh");
+  });
+
+  test("scripts, functions and everyday tools without a page", () => {
+    expect(notes("greet() { echo hi; }; greet Ada").slice(-2)).toEqual([
+      "greet → Runs the function greet, which is defined here.",
+      "Ada → An argument for greet: there, it's $1.",
+    ]);
+    expect(notes("./deploy.sh --fast web1").slice(1)).toEqual([
+      "--fast → An option for deploy.sh: what it does depends on that program.",
+      "web1 → An argument for deploy.sh: there, it's $1.",
+    ]);
+    expect(notes("bash -x backup.sh -v").map((n) => n.split(" → ")[1])).toEqual([
+      expect.stringContaining("Starts Bash"), expect.stringContaining("Prints each command"), "The script to run.", expect.stringContaining("An option for the script"),
+    ]);
+    expect(notes("bash -c 'echo hi'")[2]).toBe("'echo hi' → COMMANDS for -c: runs the commands in the next word instead of a script. In single quotes: the text is taken exactly as it is.");
+    expect(notes("chmod -x run.sh")[1]).toBe("-x → The permissions to set.");
+    expect(notes("find . ! -name x")[2]).toContain("Not:");
+    expect(notes("dd if=a.img of=/dev/sdb")[1]).toContain("read from");
+    expect(notes("grep -rnh x .")[1]).toContain("-h: Leaves out the file names.");
+    expect(notes("while read -r l; do :; done < <(head f)")).toContain("  head → Prints the first lines.");
+  });
+
+  test("warnings: what can't be undone, code from elsewhere, silent mistakes", () => {
+    const warn = (line: string) => commandWarnings(line, explainCommand(line, data)).map((w) => w.text);
+    const cases: Array<[line: string, warning: RegExp]> = [
+      ["rm -rf /", /whole system folder/],
+      ["sudo rm -rf ~", /whole system folder/],
+      ["rm -r build", /no trash can/],
+      ["rm *.log", /ls in place of rm/],
+      ['rm -rf "$dir"/cache', /variable dir is empty/],
+      ["find . -delete -name '*.tmp'", /before the tests/],
+      ["dd if=a.iso of=/dev/sdb", /whole disk/],
+      ["cat x > /dev/sda", /whole disk/],
+      ["curl -fsSL https://get.example.com | sudo bash", /without showing it/],
+      ["curl -s https://x.example | tee log | sh", /without showing it/],
+      ["bash <(curl -s https://x.example)", /without showing it/],
+      ['sh -c "$(curl -fsSL https://x.example/install.sh)"', /without showing it/],
+      [":(){ :|:& };:", /fork bomb/],
+      ["chmod -R 777 /var/www", /Every user/],
+      ["kill -9 123", /without -9 first/],
+      ["crontab -r", /whole crontab/],
+      ["git push --force", /history on the server/],
+      ["sort a.txt > a.txt", /empties a\.txt/],
+      ["cat a.txt | sort > a.txt", /empties a\.txt/],
+      ["sudo echo x > /etc/hosts", /sudo tee/],
+      ["for f in $(ls *.jpg); do echo $f; done", /split at spaces/],
+      ["echo “hi”", /typographic/],
+      ["ls –l", /long dash/],
+      ["name = Ada", /without spaces/],
+      ["[[-f x ]]", /space after \[\[/],
+      ['if ["$a" = b ]; then echo x; fi', /space after \[,/],
+    ];
+    for (const [line, warning] of cases) expect(warn(line), line).toEqual(expect.arrayContaining([expect.stringMatching(warning)]));
+    for (const line of [
+      'echo "rm -rf /"', "grep -r 'rm -rf /' .", "rm notes.txt", "rm -i *.log", "curl -o x.sh https://x.example", "curl -s https://x.example | jq .", "sort a.txt > b.txt",
+      'eval "$(ssh-agent -s)"', "chmod 755 run.sh", "jq '.[] | [.a, .b]' f.json", "for f in *.jpg; do rm -- \"$f\"; done", "echo hi | sudo tee /etc/motd", "sort -o a.txt a.txt", "kill 123", "git push", "a=1 b=2 ls",
+    ]) expect(warn(line), line).toEqual([]);
   });
 
   test("never hangs or loses text on unfinished or strange input", () => {

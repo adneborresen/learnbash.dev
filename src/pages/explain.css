@@ -4,6 +4,8 @@
 .command-line { font-size: 1.05rem; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--term-bg); color: #e6e6e6; padding: 14px 16px; }
 .part-text { cursor: pointer; border-bottom: 2px solid #4a5563; padding-bottom: 1px; }
 .part-text.marked { background: #2b4a8a; border-color: #8fb4ff; }
+.warning { margin: 10px 0; padding: 10px 14px; border-left: 4px solid var(--bad); border-radius: 0 6px 6px 0; background: var(--bad-bg); }
+.warning.mistake { border-color: var(--accent); background: var(--code-bg); }
 .explained dl { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); margin: 0; }
 .explained dt, .explained dd { margin: 0; padding: 7px 10px; border-bottom: 1px solid var(--border); }
 .explained dt { padding-left: calc(10px + var(--depth) * 18px); overflow-wrap: anywhere; }

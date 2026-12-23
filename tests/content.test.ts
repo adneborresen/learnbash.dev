@@ -5,7 +5,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, expect, test } from "vitest";
-import { challengeShard, CHALLENGES_DIR, findTodoReviews, loadChallenges } from "../scripts/lib/challenges.ts";
+import { challengeShard, CHALLENGES_DIR, findTodoReviews, loadAllExercises, loadChallenges } from "../scripts/lib/challenges.ts";
+import { docExamples, loadDocs } from "../scripts/lib/docs.ts";
+import { commandData } from "../scripts/vite-plugin-docs.ts";
+import { explainCommand, type ExplainedPart } from "../src/site/explain.ts";
 
 // Built at runtime so this file doesn't show up in the real scan.
 const M = ["TODO", "REVIEW"].join("-");
@@ -91,4 +94,26 @@ test("the slices of the challenge tests leave no challenge out, and a bad slice 
   for (const bad of ["0/4", "5/4", "2/0", "2", "/4", "2/", "2/4/1", "-2/4", "1.5/4", "two/four", " 2/4", "2/4 ", "2 / 4", "2-4"]) {
     expect(() => challengeShard(all, bad), JSON.stringify(bad)).toThrow("CHALLENGE_SHARD must look like 2/4");
   }
+});
+
+test("the command explainer knows what the site teaches", () => {
+  const { challenges, practice } = loadAllExercises();
+  const { docs } = loadDocs();
+  const data = commandData(docs);
+  const lines = [
+    ...docs.flatMap((d) => docExamples(d.body).map((e) => e.command)),
+    ...[...challenges, ...practice].map((e) => e.solution.join("\n")),
+  ];
+  let explained = 0;
+  const unknown: string[] = [];
+  const read = (parts: ExplainedPart[]) => {
+    for (const p of parts) {
+      if (p.note) explained++;
+      if (/isn't in our reference|Look for it in man|^The text .*, given to the command/.test(p.note ?? "")) unknown.push(p.text);
+      read(p.inside ?? []);
+    }
+  };
+  for (const line of lines) read(explainCommand(line, data));
+  // Not zero: some examples are wrong on purpose.
+  expect(unknown.length / explained, unknown.join("\n")).toBeLessThan(0.01);
 });

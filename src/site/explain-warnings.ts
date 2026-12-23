@@ -1,0 +1,135 @@
+// What to look out for in a command line, before running it: things that can't
+// be undone, code from elsewhere, and mistakes that Bash doesn't point out.
+// Works on the parts found by explain.ts, so that text in quotes isn't
+// mistaken for a command.
+import type { ExplainedPart } from "./explain.ts";
+
+export interface Warning {
+  /** danger: may destroy something. mistake: probably doesn't do what was meant. */
+  kind: "danger" | "mistake";
+  text: string;
+}
+
+interface Command {
+  name: string;
+  /** Words after the name; redirections such as "> out.txt" are one word. */
+  words: string[];
+  /** Commands inside its $( ) and <( ). */
+  inside: Command[];
+  /** The one that feeds it through a pipe. */
+  from?: Command;
+  sudo: boolean;
+}
+
+const OPERATORS = new Set(["|", "|&", "||", "&&", ";", "&", "(", ")", ";;", ";&", ";;&"]);
+const WRAPPERS = new Set(["sudo", "doas", "xargs", "nohup", "env", "exec", "command", "time", "timeout", "nice", "watch"]);
+const SHELLS = new Set(["bash", "sh", "zsh", "dash", "python", "python3", "perl", "node", "ruby"]);
+const DOWNLOADS = new Set(["curl", "wget"]);
+
+function commandsIn(parts: ExplainedPart[]): Command[] {
+  const found: Command[] = [];
+  let current: Command | undefined;
+  let before: Command | undefined;
+  let sudo = false;
+  const end = (piped: boolean) => {
+    before = piped ? current : undefined;
+    current = undefined;
+    sudo = false;
+  };
+  for (const part of parts) {
+    if (!part.note) {
+      if (part.text.includes("\n")) end(false);
+      continue;
+    }
+    const inside = part.inside ? commandsIn(part.inside) : [];
+    if (part.command) {
+      if (current && WRAPPERS.has(current.name)) sudo ||= current.name === "sudo" || current.name === "doas";
+      current = { name: part.command, words: [], inside, from: before, sudo };
+      found.push(current);
+    } else if (OPERATORS.has(part.text)) end(part.text === "|" || part.text === "|&");
+    else if (current) {
+      current.words.push(part.text);
+      current.inside.push(...inside);
+    } else if (inside.length > 0) found.push(...inside);
+  }
+  return found;
+}
+
+const unquoted = (word: string) => word.replace(/["']/g, "");
+const isOption = (word: string) => /^-./.test(word);
+/** Has the command this one-letter option, also in a bundle such as -rf? */
+const has = (c: Command, letter: string, long?: string) => c.words.some((w) => (/^-[A-Za-z]+$/.test(w) && w.includes(letter)) || (long !== undefined && w === long));
+const DISK = /^\/dev\/(sd|hd|vd|xvd|nvme|mmcblk|disk|rdisk)/;
+const TOP = /^(\/|\/\*|~|~\/|~\/\*|\$HOME|\$HOME\/|\$\{HOME\}|\/(home|etc|usr|var|boot|bin|lib|opt|root|srv)\/?\*?)$/;
+
+function redirectTarget(word: string): string | undefined {
+  return /^(?:1|&)?>\|?\s*([^>&\s].*)$/.exec(word)?.[1];
+}
+
+export function commandWarnings(line: string, parts: ExplainedPart[]): Warning[] {
+  const found = new Map<string, Warning>();
+  const danger = (text: string) => found.set(text, { kind: "danger", text });
+  const mistake = (text: string) => found.set(text, { kind: "mistake", text });
+
+  if (/[“”„‘’‚]/.test(line)) mistake("The quotes in this line are typographic ones (“ ”), from a web page or a word processor. For Bash they are ordinary letters. Type them again as \" or '.");
+  if (/(^|\s)[–—][A-Za-z-]/.test(line)) mistake("An option starts with a long dash (–). That happens when text is copied from a document. Type it again as - or --.");
+  if (/\u00a0/.test(line)) mistake("There is a special space in this line (a non-breaking space) that Bash doesn't treat as a space. Type the spaces again.");
+  if (/([\w:.]+)\s*\(\s*\)\s*\{\s*\1\s*\|\s*\1\s*&\s*\}\s*;\s*\1/.test(line)) danger("This is a fork bomb: it starts copies of itself until the machine hangs. Don't run it.");
+
+  const check = (c: Command) => {
+    c.inside.forEach(check);
+    const plain = c.words.map(unquoted);
+    const targets = plain.filter((w) => !isOption(w) && !/^\d*[<>&]/.test(w));
+
+    const bracket = /^\[\[?(?=[^[])/.exec(c.name);
+    if (bracket) mistake(`There must be a space after ${bracket[0]}, because it is a command with arguments.`);
+    else if (c.words[0] === "=" || /^=./.test(c.words[0] ?? "")) mistake(`To set a variable, write it without spaces around the =, like ${/^[A-Za-z_]\w*$/.test(c.name) ? c.name : "name"}=value. Here, ${c.name} is a command and = is given to it.`);
+    if (c.name === "rm" || c.name === "shred") {
+      if (has(c, "r", "--recursive") || has(c, "R")) {
+        if (targets.some((t) => TOP.test(t))) danger("This deletes a whole system folder or your home folder, with everything in it. Don't run it.");
+        else danger("Deletes folders with everything in them. There is no trash can: what is gone is gone.");
+      } else if (targets.some((t) => t.includes("*")) && !has(c, "i") && !has(c, "I")) danger("Deletes every file that matches, without asking. Put ls in place of rm first to see which ones.");
+      const variable = targets.map((t) => /^\$\{?(\w+)\}?\//.exec(t)).find((m) => m && !["HOME", "PWD", "TMPDIR"].includes(m[1]));
+      if (variable) danger(`If the variable ${variable[1]} is empty, the path starts at / and the wrong things are deleted. \${${variable[1]}:?} stops the command in that case.`);
+    }
+    if (c.name === "find" && plain.includes("-delete")) {
+      danger("Deletes everything it finds. Run it without -delete first and read the list.");
+      const first = plain.findIndex((w) => /^-(name|iname|type|mtime|mmin|size|path|empty|user|newer|regex|perm)$/.test(w));
+      if (first > plain.indexOf("-delete")) danger("-delete comes before the tests, so it deletes everything in the folder. Put it at the end.");
+    }
+    if (c.name === "dd" && plain.some((w) => w.startsWith("of=") && DISK.test(w.slice(3)))) danger("Writes over a whole disk. Everything on it is lost. Check its name with lsblk twice.");
+    if (/^mkfs/.test(c.name) || c.name === "wipefs" || c.name === "fdisk") danger("Erases or divides a disk. Check its name with lsblk twice.");
+    if (plain.some((w) => DISK.test(redirectTarget(w) ?? "") || (c.name === "shred" && DISK.test(w)))) danger("Writes over a whole disk. Everything on it is lost.");
+    if (c.name === "mv" && targets.at(-1) === "/dev/null") danger("Moving a file to /dev/null doesn't throw it away: as root, it breaks /dev/null. Use rm to delete a file.");
+    if (c.name === "chmod") {
+      if (targets.some((t) => /^0?777$|^a[+=]rwx$|^[+]rwx$|^o[+=]r?w/.test(t))) danger("Every user of the machine may change this afterwards. That is almost never what a problem with permissions needs.");
+    }
+    if ((c.name === "chmod" || c.name === "chown") && has(c, "R", "--recursive") && targets.slice(1).some((t) => TOP.test(t))) danger("Changes the owner or permissions of a whole system folder. Afterwards you may not be able to log in any more.");
+    if (c.name === "kill" && (plain.includes("-9") || plain.includes("-KILL") || plain.includes("-SIGKILL"))) danger("With -9, the program can't save its work or clean up. Try kill without -9 first.");
+    if (c.name === "crontab" && has(c, "r")) danger("Deletes your whole crontab at once. (To edit it, use -e, right next to the r on the keyboard.)");
+    if (c.name === "git") {
+      if (plain[0] === "push" && plain.some((w) => w === "--force" || w === "-f")) danger("Overwrites the history on the server, also the work of others. --force-with-lease refuses if there is something new.");
+      if (plain[0] === "reset" && plain.includes("--hard")) danger("Throws away all changes that aren't committed.");
+      if (plain[0] === "clean" && has(c, "f")) danger("Deletes all files that git doesn't know. Run it with -n first to see which ones.");
+    }
+
+    const downloads = (list: Command[]) => list.some((d) => DOWNLOADS.has(d.name));
+    if (SHELLS.has(c.name) && ((c.from && (DOWNLOADS.has(c.from.name) || (c.from.from && DOWNLOADS.has(c.from.from.name)))) || downloads(c.inside))) {
+      danger("Runs whatever that address sends, right now and without showing it to you. Save it to a file and read it first, unless you trust the site completely.");
+    }
+    // eval "$(ssh-agent)" and the like are the normal way to start those.
+    if (c.name === "eval" && c.inside.length === 0) danger("eval runs text as a command. If part of it comes from a file, a person or the internet, so can the command.");
+
+    // sort list.txt > list.txt
+    const out = c.words.map(redirectTarget).filter((w) => w !== undefined).map(unquoted);
+    for (let from: Command | undefined = c; from; from = from.from) {
+      const reads = ["cat", "sort", "uniq", "grep", "sed", "awk", "cut", "tr", "head", "tail", "jq", "tac", "nl", "column", "paste"].includes(from.name);
+      const same = reads && out.find((w) => from!.words.some((o) => unquoted(o) === w || new RegExp(`^<\\s*${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`).test(unquoted(o))));
+      if (same) danger(`The shell empties ${same} before ${from.name} can read it. Write to another file, then use mv to replace the old one.`);
+    }
+    if (c.sudo && out.some((w) => /^\/(etc|usr|root|var|opt|boot|sys|proc)\//.test(w))) mistake("sudo doesn't apply to the redirection: your own shell opens the file, without root's permissions. Use … | sudo tee FILE instead.");
+  };
+  commandsIn(parts).forEach(check);
+  if (/\bfor\s+\w+\s+in\s+(\$\(\s*(ls|find)\b|`\s*(ls|find)\b)/.test(line)) mistake("The names are split at spaces, so a file called “my photo.jpg” becomes two. Let the shell find the files: for f in *.jpg.");
+  return [...found.values()];
+}

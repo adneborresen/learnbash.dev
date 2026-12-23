@@ -89,8 +89,9 @@ as_learner() {
 # in_new_terminal CODE: runs Bash code in a new interactive login shell of the
 # learner, as if they opened another terminal: ~/.bashrc is read, aliases work.
 # (Bash reads the code line by line, so an alias works from the next line on.)
+# Tab completion isn't loaded: it takes most of a new shell's start.
 in_new_terminal() {
-  setsid -w timeout -k 1 10 su -s /bin/bash learner -c 'cd && exec bash -li' <<<"PS1= PS2=
+  BASH_COMPLETION_VERSINFO=0 setsid -w timeout -k 1 10 su -s /bin/bash learner -c 'cd && exec bash -li' <<<"PS1= PS2=
 $1
 exit" 2>/dev/null
 }

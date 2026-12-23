@@ -54,6 +54,9 @@ describe("tools of the later parts", () => {
     ["process tools", "ps -o comm= -p $$; pgrep -x init | head -n 1", /bash[\s\S]*^1$/m],
     ["process substitution", "cat <(echo from-a-process)", /^from-a-process$/m],
     ["/dev/stdin", "echo through | cat /dev/stdin", /^through$/m],
+    ["time zones", "TZ=Asia/Tokyo date -d @0 '+%H:%M %Z'", /^09:00 JST$/m],
+    ["ping without root", "ping -c 1 localhost", /1 packets received/],
+    ["localhost for wget and nc too", "getent hosts localhost", /^127\.0\.0\.1 /m],
     ["nano for crontab -e and others", 'echo "$EDITOR"', /^nano$/m],
     ["accented letters, typed", "printf 'José' | wc -mc", /^ *4 +5$/m],
   ];

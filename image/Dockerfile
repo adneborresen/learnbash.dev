@@ -24,7 +24,7 @@ RUN apk add --no-cache \
       \
       tar gzip patch bc jq sudo shadow lsof rsync cronie util-linux-misc flock \
       curl iproute2-ss openssh-client-default openssh-keygen openssh-sftp-server \
-      dropbear busybox-extras \
+      dropbear busybox-extras tzdata \
       \
       mandoc mandoc-apropos man-pages mandoc-doc \
       bash-doc coreutils-doc findutils-doc grep-doc sed-doc gawk-doc diffutils-doc \

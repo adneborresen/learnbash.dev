@@ -5,6 +5,7 @@ import "./hub.css";
 import "./explain.css";
 import data from "virtual:command-data";
 import { explainCommand, type ExplainedPart } from "../site/explain.ts";
+import { commandWarnings, type Warning } from "../site/explain-warnings.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = $<HTMLTextAreaElement>("command");
@@ -24,7 +25,7 @@ const EXAMPLES = [
 let nextId = 0;
 
 /** The line itself, each explained part linked to its explanation. */
-function render(parts: ExplainedPart[]) {
+function render(parts: ExplainedPart[], warnings: Warning[]) {
   const line = document.createElement("pre");
   line.className = "command-line";
   line.tabIndex = 0;
@@ -72,12 +73,23 @@ function render(parts: ExplainedPart[]) {
     span.addEventListener("click", () => row.dt.scrollIntoView({ block: "center", behavior: "smooth" }));
     line.append(span);
   }
-  output.replaceChildren(line, list);
+  const notes = warnings.map(({ kind, text }) => {
+    const p = document.createElement("p");
+    p.className = `warning ${kind}`;
+    const strong = document.createElement("strong");
+    strong.textContent = kind === "danger" ? "Careful:" : "Probably a mistake:";
+    p.append(strong, ` ${text}`);
+    return p;
+  });
+  output.replaceChildren(line, ...notes, list);
 }
 
 function explain(line: string) {
   if (line.trim() === "") output.replaceChildren();
-  else render(explainCommand(line.trim(), data));
+  else {
+    const parts = explainCommand(line.trim(), data);
+    render(parts, commandWarnings(line.trim(), parts));
+  }
 }
 
 $("explain-form").addEventListener("submit", (e) => {
