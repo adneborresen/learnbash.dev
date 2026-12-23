@@ -156,6 +156,7 @@ function loadAttempts(dir: string, where: string, kind: "accepted" | "wrong", ch
 interface AnyMeta {
   id: string;
   check: "state" | "answer";
+  other_ways: Record<string, string>;
 }
 
 /** Loads and validates one exercise folder; undefined (and errors) if it isn't complete. */
@@ -200,6 +201,7 @@ function loadExercise<M extends AnyMeta, S extends string>(
 
   const accepted = loadAttempts(dir, where, "accepted", meta?.check, errors);
   const wrong = loadAttempts(dir, where, "wrong", meta?.check, errors);
+  for (const name of Object.keys(meta?.other_ways ?? {})) if (!accepted.some((a) => a.name === name)) errors.push(`${where}/challenge.md: other_ways: there is no accepted/${name}.sh`);
   if (wrong.length === 0) errors.push(`${where}: add at least one common wrong attempt in wrong/ (it must fail the checker)`);
 
   if (errors.length > before || !meta || !sections) return undefined;
@@ -346,6 +348,13 @@ export function solutionHtml(commands: string[]): string {
   return html;
 }
 
+/** Other solutions that are worth comparing with. */
+function otherWaysHtml(e: LoadedChallenge | LoadedPractice): string {
+  return Object.entries(e.meta.other_ways)
+    .map(([name, text]) => `<h3>Another way</h3>\n${renderMarkdown(text)}${solutionHtml(e.accepted.find((a) => a.name === name)!.commands)}`)
+    .join("");
+}
+
 function compile(e: LoadedChallenge | LoadedPractice, text: Pick<CompiledExercise, "eyebrow" | "storyHtml" | "goalHtml" | "hintsHtml" | "explanationHtml">): CompiledExercise {
   return {
     id: e.meta.id,
@@ -354,7 +363,7 @@ function compile(e: LoadedChallenge | LoadedPractice, text: Pick<CompiledExercis
     check: e.meta.check,
     answerLabel: e.meta.answer_label,
     edit: e.meta.edit,
-    solutionHtml: e.meta.show_solution ? solutionHtml(e.solution) : undefined,
+    solutionHtml: e.meta.show_solution ? solutionHtml(e.solution) + otherWaysHtml(e) : undefined,
     lookUp: [], // filled in by the build, which also has the documents
     setup: e.setup,
     checkScript: e.check,

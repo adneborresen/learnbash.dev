@@ -48,7 +48,7 @@ test("script challenge: write in the editor, run in the terminal, Check", async 
   await expect(editor).toHaveValue(/# checked\n$/);
   await check.click();
   await expect(page.locator("#feedback")).toHaveClass(/pass/);
-  await page.getByText("One way to solve it").click();
+  await page.getByText("Compare with our solution").click();
   await expect(page.locator("#solution")).toContainText("Your order ships to $2.");
 
   // A new visit starts with the original script, but the work isn't lost.

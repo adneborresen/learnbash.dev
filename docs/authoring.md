@@ -45,6 +45,8 @@ expected_answer: correct-horse    # answer challenges only (used by the tests)
 edit: [greet.sh]                  # optional: files the page's own editor offers
 show_solution: false              # optional: don't show solution.sh once solved, because it
                                   # isn't what the challenge teaches (cat instead of less)
+other_ways:                       # optional: attempts from accepted/ to show after the solution,
+  with-awk: awk does both steps at once.  # with what is different or better about them
 ---
 
 ## Story
@@ -254,7 +256,7 @@ title: Count the words
 kind: drill                # drill: one command line; script: write a script; fix: repair something
 level: Easy                # Easy, Medium or Hard
 topics: [text, pipes]      # from PRACTICE_TOPICS in src/content/practice.ts
-check: answer              # and answer_label, expected_answer, edit, show_solution as above
+check: answer              # and answer_label, expected_answer, edit, show_solution, other_ways as above
 ---
 
 ## Task

@@ -23,6 +23,8 @@ const shared = {
   edit: z.array(homeFile).max(3).default([]),
   /** Show solution.sh once solved. Off when it isn't what the exercise teaches (e.g. cat instead of less). */
   show_solution: z.boolean().default(true),
+  /** Attempts from accepted/ worth showing after the solution: name → what is different or better about it (Markdown). */
+  other_ways: z.record(z.string(), z.string().min(10).max(300)).default({}),
 };
 
 function answerFieldsMatchCheck(meta: { check: string; answer_label?: string; expected_answer?: string }, ctx: z.RefinementCtx) {
@@ -102,7 +104,7 @@ export interface CompiledExercise {
   goalHtml: string;
   hintsHtml: string[];
   explanationHtml: string;
-  /** One way to solve it, shown once solved. */
+  /** Our solution and other ways worth comparing with, shown once solved. */
   solutionHtml?: string;
   /** Pages of the reference about what this exercise practises, shown once solved. */
   lookUp: Array<{ title: string; url: string }>;

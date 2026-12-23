@@ -7,6 +7,9 @@ topics: [text, pipes, awk]
 check: answer
 answer_label: Hour of the day
 expected_answer: "09"
+other_ways:
+  by-its-place: The hour is always at the same place in the field, so `awk` can cut it out by position.
+  count-from-the-right: '`awk` alone does the counting too, in an array with one entry for each hour. Fewer steps, and faster for a very large file.'
 ---
 
 ## Task
