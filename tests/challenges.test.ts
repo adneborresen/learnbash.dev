@@ -4,8 +4,13 @@
 //   3. alternative solutions in accepted/ pass and attempts in wrong/ fail,
 //   4. setup is deterministic (same files every time).
 // Run one challenge:  npx vitest run tests/challenges.test.ts -t 01-look-around
+//
+// One emulated machine needs over 20 minutes for all of them, so CI runs this
+// file in several jobs at once (.github/workflows/ci.yml), each with its own
+// slice: CHALLENGE_SHARD=2/4 tests the 2nd of 4 slices. Without the variable,
+// as in `npm test`, every challenge is tested.
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { loadChallenges, type LoadedChallenge } from "../scripts/lib/challenges.ts";
+import { challengeShard, loadChallenges, type LoadedChallenge } from "../scripts/lib/challenges.ts";
 import { createSession, startChallenge, typeCommand, type NodeSession } from "../scripts/lib/node-vm.ts";
 
 const { challenges, errors } = loadChallenges();
@@ -36,7 +41,7 @@ async function typeAll(commands: string[]): Promise<string> {
 const FINGERPRINT = `cd /home/learner && find . -printf '%y %m %u %p\\n' | LC_ALL=C sort | sha256sum
 find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum`;
 
-for (const c of challenges) {
+for (const c of challengeShard(challenges, process.env.CHALLENGE_SHARD)) {
   describe(c.folder, () => {
     test("the starting state does not pass", async () => {
       await start(c);
