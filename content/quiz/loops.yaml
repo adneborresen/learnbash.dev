@@ -1,0 +1,139 @@
+topic: Loops
+questions:
+  - id: loop-quoted-list
+    code: |
+      names="Ada Lin Sam"
+      for n in "$names"; do echo "Hi $n"; done
+    options:
+      - Hi Ada Lin Sam
+      - |
+        Hi Ada
+        Hi Lin
+        Hi Sam
+      - Hi
+    explain: |
+      In quotes, the list is a single word, so the loop runs once. For several items, use an array:
+      `for n in "${names[@]}"`.
+    more: /syntax/for-loop/
+  - id: loop-over-ls
+    question: How many times does the loop run?
+    code: |
+      touch "my notes.txt"
+      for f in $(ls); do echo "$f"; done
+    options:
+      - "2"
+      - "1"
+      - "0"
+    prove: |
+      touch "my notes.txt"
+      for f in $(ls); do echo "$f"; done | wc -l
+    explain: |
+      The output of `ls` is split at the space: `my` and `notes.txt`. `for f in *` runs once, with the whole
+      name.
+    more: /guides/safe-loops-over-files/
+  - id: c-style-loop
+    code: |
+      for ((i = 0; i < 3; i++)); do printf '%s ' "$i"; done
+    options:
+      - 0 1 2
+      - 0 1 2 3
+      - 1 2 3
+    explain: |
+      It starts at 0 and goes on as long as `i` is less than 3.
+    more: /syntax/for-loop/
+  - id: until-loop
+    code: |
+      n=3
+      until [ "$n" -eq 0 ]; do
+        printf '%s ' "$n"
+        n=$((n - 1))
+      done
+    options:
+      - 3 2 1
+      - 3 2 1 0
+      - nothing
+    explain: |
+      `until` repeats while its condition is false. When `n` reaches 0 it stops, before printing it.
+    more: /syntax/while-loop/
+  - id: continue-skips
+    code: |
+      for n in 1 2 3 4; do
+        [ "$n" = 2 ] && continue
+        [ "$n" = 4 ] && break
+        printf '%s ' "$n"
+      done
+    options:
+      - 1 3
+      - 1 3 4
+      - 1 2 3
+    explain: |
+      `continue` goes on with the next number, `break` ends the loop.
+    more: /syntax/break-continue/
+  - id: read-last-line
+    code: |
+      printf 'a\nb' > f
+      while read -r line; do echo "$line"; done < f
+    options:
+      - a
+      - |
+        a
+        b
+      - b
+    explain: |
+      The last line has no line break. `read` gets its text but reports failure, so the loop ends before
+      using it. `while read -r line || [[ -n $line ]]` handles that.
+    more: /syntax/read-lines/
+  - id: loop-variable-after
+    code: |
+      for f in a b c; do :; done
+      echo "$f"
+    options:
+      - c
+      - a
+      - an empty line
+    explain: |
+      The loop variable is an ordinary variable and keeps its last value.
+    more: /syntax/for-loop/
+  - id: loop-no-match
+    code: |
+      for f in *.csv; do echo "found $f"; done
+    question: What does this print in an empty folder?
+    options:
+      - found *.csv
+      - nothing
+      - "an error: no such file"
+    explain: |
+      Nothing matches, so the pattern itself is the only item. Start the loop with `[ -e "$f" ] || continue`,
+      or set `nullglob`.
+    more: /guides/safe-loops-over-files/
+  - id: ssh-eats-input
+    question: How many lines does the loop print?
+    code: |
+      printf '1\n2\n3\n' > list
+      while read -r n; do
+        echo "$n"
+        cat > /dev/null
+      done < list
+    options:
+      - "1"
+      - "3"
+      - "0"
+    prove: |
+      printf '1\n2\n3\n' > list
+      while read -r n; do echo "$n"; cat > /dev/null; done < list | wc -l
+    explain: |
+      Commands inside the loop share its input. `cat` reads all the lines that are left; `ssh` and `ffmpeg`
+      do the same. Give them `< /dev/null`.
+    more: /syntax/read-lines/
+  - id: trims-spaces
+    code: |
+      while read -r line; do echo "[$line]"; done <<< "  two words  "
+    options:
+      - "[two words]"
+      - "[  two words  ]"
+      - |
+        [two]
+        [words]
+    explain: |
+      `read` removes spaces at both ends. `while IFS= read -r line` keeps the line exactly as it is.
+    more: /syntax/read-lines/

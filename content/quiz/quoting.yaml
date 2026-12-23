@@ -11,6 +11,7 @@ questions:
     explain: |
       Nothing is special between **single** quotes, so `$name` stays as it is. With double quotes,
       `echo "Hello $name"` prints `Hello Ada`.
+    more: /syntax/quoting/
   - id: unquoted-spaces
     code: |
       text="a     b"
@@ -22,3 +23,112 @@ questions:
     explain: |
       Without quotes, Bash splits the value into the words `a` and `b`, and `echo` prints them with
       one space between them. `echo "$text"` keeps the five spaces.
+    more: /syntax/word-splitting/
+  - id: quotes-inside-quotes
+    code: |
+      name=Ada
+      echo "It's '$name'"
+    options:
+      - "It's 'Ada'"
+      - "It's '$name'"
+      - It's Ada
+    explain: |
+      Inside double quotes, a single quote is an ordinary character. It quotes nothing, so `$name` is
+      still replaced.
+    more: /syntax/quoting/
+  - id: escaped-dollar
+    code: |
+      price=5
+      echo "Costs \$$price"
+    options:
+      - Costs $5
+      - Costs \$5
+      - Costs $$price
+    explain: |
+      A backslash inside double quotes makes the next `$` an ordinary character. The second `$` starts
+      a variable as usual.
+    more: /syntax/escape/
+  - id: glued-quotes
+    code: |
+      echo "one"'two'three
+    options:
+      - onetwothree
+      - one two three
+      - "onetwo three"
+    explain: |
+      Quotes don't separate words, only spaces do. Quoted and unquoted parts that touch each other
+      form a single word.
+    more: /syntax/quoting/
+  - id: quoted-star
+    code: |
+      touch a.txt b.txt
+      echo "*.txt"
+    options:
+      - "*.txt"
+      - a.txt b.txt
+      - '"*.txt"'
+    explain: |
+      In quotes, `*` is an ordinary character. That's what you want for `find -name '*.txt'`, and what
+      you don't want for `rm "*.txt"`.
+    more: /syntax/glob/
+  - id: how-many-arguments
+    question: How many arguments does `count` receive?
+    code: |
+      count() { echo $#; }
+      file="my report.txt"
+      count $file "$file"
+    options:
+      - "3"
+      - "2"
+      - "4"
+    explain: |
+      `$file` without quotes is split into `my` and `report.txt`. `"$file"` is one argument. That makes
+      three.
+    more: /syntax/word-splitting/
+  - id: backslash-n-in-echo
+    code: |
+      echo "one\ntwo"
+    options:
+      - one\ntwo
+      - |
+        one
+        two
+      - onentwo
+    explain: |
+      Bash's `echo` prints `\n` as it is. `echo -e` or, better, `printf 'one\ntwo\n'` make a line break
+      of it. Other shells, such as `dash`, behave differently here.
+    more: /commands/printf/
+  - id: dollar-quotes
+    code: |
+      echo $'one\ttwo' | wc -w
+    options:
+      - "2"
+      - "1"
+      - "3"
+    explain: |
+      In `$'…'`, Bash turns `\t` into a real tab. A tab separates words, so `wc -w` counts two.
+    more: /syntax/ansi-c-quoting/
+  - id: empty-argument
+    code: |
+      count() { echo $#; }
+      empty=""
+      count $empty "$empty"
+    options:
+      - "1"
+      - "0"
+      - "2"
+    explain: |
+      An unquoted variable that is empty disappears. In quotes it stays, as an empty argument. That's why
+      `[ $empty = x ]` fails with an error and `[ "$empty" = x ]` doesn't.
+    more: /syntax/word-splitting/
+  - id: apostrophe-in-single-quotes
+    code: |
+      echo 'It'\''s late'
+    options:
+      - It's late
+      - It\'s late
+      - "'It's late'"
+    explain: |
+      A single quote can't be inside single quotes, not even with a backslash. So the text ends, `\'` adds
+      the character, and a new quoted text begins. `"It's late"` is easier to read.
+    more: /syntax/quoting/

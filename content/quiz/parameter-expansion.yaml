@@ -1,0 +1,127 @@
+topic: Changing values with ${…}
+questions:
+  - id: remove-suffix
+    code: |
+      f=backup.tar.gz
+      echo "${f%.*} ${f%%.*}"
+    options:
+      - backup.tar backup
+      - backup backup.tar
+      - backup.tar.gz backup
+    explain: |
+      `%` cuts the shortest match from the end, `%%` the longest.
+    more: /syntax/string-operations/
+  - id: remove-prefix
+    code: |
+      p=/var/log/app.log
+      echo "${p##*/}"
+    options:
+      - app.log
+      - var/log/app.log
+      - /var/log
+    explain: |
+      `##` cuts the longest match from the beginning: everything up to the last `/`. `${p%/*}` gives the
+      folder.
+    more: /syntax/string-operations/
+  - id: default-value
+    code: |
+      a=""
+      echo "${a:-none} ${a-none}."
+    options:
+      - none .
+      - none none.
+      - " none."
+    explain: |
+      `:-` uses the default when the variable is unset *or empty*. Without the colon, only when it's unset,
+      and `a` is set.
+    more: /syntax/default-values/
+  - id: default-doesnt-store
+    code: |
+      echo "${city:-Oslo}"
+      echo "[$city]"
+    options:
+      - |
+        Oslo
+        []
+      - |
+        Oslo
+        [Oslo]
+      - |
+
+        []
+    explain: |
+      `:-` only uses the default once. `${city:=Oslo}` also stores it in the variable.
+    more: /syntax/default-values/
+  - id: replace-one-or-all
+    code: |
+      s=a-b-c
+      echo "${s/-/+} ${s//-/+}"
+    options:
+      - a+b-c a+b+c
+      - a+b+c a+b-c
+      - a+b+c a+b+c
+    explain: |
+      One slash replaces the first match, two slashes replace all of them.
+    more: /syntax/string-operations/
+  - id: replace-is-a-pattern
+    code: |
+      s="1*2*3"
+      echo "${s//*/x}"
+    options:
+      - x
+      - 1x2x3
+      - 1*2*3
+    explain: |
+      `*` is a wildcard here and matches everything. For a real star write `${s//\*/x}`.
+    more: /syntax/string-operations/
+  - id: substring-negative
+    code: |
+      s=abcdef
+      echo "${s: -2} ${s:-2}"
+    options:
+      - ef abcdef
+      - ef ef
+      - ab ef
+    explain: |
+      With a space before the minus it's the last two characters. Without the space it's `:-`, the default
+      value, and `s` has a value.
+    more: /syntax/string-operations/
+  - id: length
+    code: |
+      s="two words"
+      echo "${#s}"
+    options:
+      - "9"
+      - "2"
+      - "8"
+    explain: |
+      `${#s}` counts characters, the space included.
+    more: /syntax/string-operations/
+  - id: upper-first
+    code: |
+      n=ada
+      echo "${n^} ${n^^}"
+    options:
+      - Ada ADA
+      - ADA Ada
+      - ada ADA
+    explain: |
+      `^` changes the first character, `^^` all of them. `,` and `,,` make lower case. macOS's old Bash 3.2
+      doesn't have these.
+    more: /syntax/string-operations/
+  - id: stop-when-unset
+    question: What happens?
+    code: |
+      rm -rf "${DIR:?}/cache"
+      echo "done"
+    options:
+      - "The script stops with an error, nothing is deleted"
+      - It deletes /cache and prints done
+      - It prints done
+    prove: |
+      out=$(bash -c 'echo rm -rf "${DIR:?}/cache"; echo done' 2> /dev/null)
+      [ -z "$out" ] && echo "The script stops with an error, nothing is deleted"
+    explain: |
+      `${DIR:?}` makes an empty or missing value an error. Without it, the command would be `rm -rf /cache`,
+      and with `"$DIR/"` even `rm -rf /`.
+    more: /syntax/default-values/

@@ -1,0 +1,123 @@
+topic: Functions
+questions:
+  - id: function-own-arguments
+    code: |
+      set -- outside
+      show() { echo "$1"; }
+      show inside
+      show again
+    options:
+      - |
+        inside
+        again
+      - |
+        inside
+        outside
+      - |
+        outside
+        outside
+    explain: |
+      In a function, `$1` is the function's own argument. The script's own `$1`, here
+      `outside`, isn't visible there.
+    more: /syntax/functions/
+  - id: no-local
+    code: |
+      total=10
+      add() { total=$1; }
+      add 5
+      echo "$total"
+    options:
+      - "5"
+      - "10"
+      - "15"
+    explain: |
+      Without `local`, a function changes the variables of the script. `local total=$1` would leave the
+      outer one alone.
+    more: /syntax/local-variables/
+  - id: return-is-status
+    code: |
+      f() { return 3; }
+      x=$(f)
+      echo "[$x] $?"
+    options:
+      - "[] 3"
+      - "[3] 0"
+      - "[3] 3"
+    explain: |
+      `return` sets the exit status, it isn't an output. To hand back a text, print it in the function and
+      collect it with `$(…)`.
+    more: /syntax/functions/
+  - id: dynamic-scope
+    code: |
+      show() { echo "$n"; }
+      call() { local n=2; show; }
+      n=1
+      call
+    options:
+      - "2"
+      - "1"
+      - an empty line
+    explain: |
+      A local variable is also visible in the functions called from there. That surprises people who know
+      other languages.
+    more: /syntax/local-variables/
+  - id: function-before-definition
+    question: What happens?
+    code: |
+      hello
+      hello() { echo hi; }
+    options:
+      - "hello: command not found"
+      - It prints hi
+      - Nothing
+    prove: |
+      { hello; hello() { echo hi; }; } 2>&1 | grep -o 'hello: command not found'
+    explain: |
+      Bash reads a script from top to bottom. When the first line runs, there's no function yet. Define
+      functions at the top.
+    more: /syntax/functions/
+  - id: function-prints-everything
+    code: |
+      size() {
+        echo "counting..."
+        echo 42
+      }
+      n=$(size)
+      echo "$n" | wc -l
+    options:
+      - "2"
+      - "1"
+      - "42"
+    explain: |
+      `$(…)` collects everything the function prints, so `n` holds both lines. Messages for people belong on
+      the error output: `echo "counting..." >&2`.
+    more: /guides/output-errors-and-pipes/
+  - id: all-arguments
+    code: |
+      count() { echo $#; }
+      pass() { count "$@"; count "$*"; }
+      pass "a b" c
+    options:
+      - |
+        2
+        1
+      - |
+        3
+        3
+      - |
+        2
+        2
+    explain: |
+      `"$@"` hands on each argument as it came. `"$*"` joins them all to one text.
+    more: /syntax/positional-parameters/
+  - id: shift-moves
+    code: |
+      f() { shift; echo "$1 $#"; }
+      f a b c
+    options:
+      - b 2
+      - a 3
+      - b 3
+    explain: |
+      `shift` throws away the first argument. The others move up, and `$#` is one less.
+    more: /commands/shift/

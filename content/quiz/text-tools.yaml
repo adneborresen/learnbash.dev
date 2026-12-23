@@ -1,0 +1,144 @@
+topic: Tools for text
+questions:
+  - id: uniq-needs-sort
+    code: |
+      printf 'a\nb\na\n' | uniq | wc -l
+    options:
+      - "3"
+      - "2"
+      - "1"
+    explain: |
+      `uniq` only removes repeated lines that follow each other. Sort first, or use `sort -u`.
+    more: /commands/uniq/
+  - id: sort-text-numbers
+    code: |
+      printf '10\n9\n100\n' | sort | head -n 1
+    options:
+      - "10"
+      - "9"
+      - "100"
+    explain: |
+      Without `-n`, `sort` compares text: `10` and `100` begin with `1`, which comes before `9`.
+    more: /commands/sort/
+  - id: cut-many-spaces
+    code: |
+      echo "a  b" | cut -d ' ' -f 2
+    options:
+      - an empty line
+      - b
+      - a
+    prove: |
+      [ "$(echo "a  b" | cut -d ' ' -f 2; echo x)" = $'\nx' ] && echo "an empty line"
+    explain: |
+      For `cut`, every space separates two fields. Between two spaces there's an empty one. `awk '{ print $2 }'`
+      treats several spaces as one gap.
+    more: /commands/cut/
+  - id: tr-letters
+    code: |
+      echo hello | tr el ip
+    options:
+      - hippo
+      - hipo
+      - hello
+    explain: |
+      `tr` replaces single characters: every `e` becomes `i`, every `l` becomes `p`. It doesn't look for the
+      word `el`.
+    more: /commands/tr/
+  - id: grep-dot
+    code: |
+      printf '1.5\n105\n' | grep -c '1.5'
+    options:
+      - "2"
+      - "1"
+      - "0"
+    explain: |
+      In a pattern, `.` stands for any character. `grep -F` or `'1\.5'` looks for a real dot.
+    more: /commands/grep/
+  - id: head-minus
+    code: |
+      seq 5 | head -n -2 | tail -n 1
+    options:
+      - "3"
+      - "2"
+      - "4"
+    explain: |
+      `head -n -2` prints everything but the last two lines: 1, 2 and 3. (On macOS, `head` can't do that.)
+    more: /commands/head/
+  - id: tail-plus
+    code: |
+      seq 5 | tail -n +4
+    options:
+      - |
+        4
+        5
+      - |
+        2
+        3
+        4
+        5
+      - |
+        5
+    explain: |
+      With a plus, `tail` starts at that line. `tail -n +2` is the usual way to skip a header.
+    more: /commands/tail/
+  - id: wc-no-newline
+    code: |
+      printf 'one\ntwo' | wc -l
+    options:
+      - "1"
+      - "2"
+      - "0"
+    explain: |
+      `wc -l` counts line breaks, and there's none after `two`. Files should end with a line break.
+    more: /commands/wc/
+  - id: sort-by-field
+    code: |
+      printf 'b:2\na:3\nc:1\n' | sort -t : -k 2 | cut -d : -f 1 | tr -d '\n'
+    options:
+      - cba
+      - abc
+      - bac
+    explain: |
+      `-t :` sets the separator, `-k 2` sorts by the second field: 1, 2, 3.
+    more: /commands/sort/
+  - id: uniq-count
+    code: |
+      printf 'x\ny\nx\n' | sort | uniq -c | sort -rn | head -n 1 | tr -s ' '
+    options:
+      - " 2 x"
+      - " 2 y"
+      - " 1 x"
+    explain: |
+      Sort, count, sort by the count, take the first: the usual way to find the most frequent line.
+    more: /commands/uniq/
+  - id: comm-columns
+    code: |
+      printf 'a\nb\n' > 1
+      printf 'b\nc\n' > 2
+      comm -12 1 2
+    options:
+      - b
+      - a
+      - |
+        a
+        c
+    explain: |
+      `comm` has three columns: only in the first, only in the second, in both. `-12` hides the first two.
+      Both files must be sorted.
+    more: /commands/comm/
+  - id: xargs-splits
+    question: How many arguments does `echo` get?
+    code: |
+      touch "a b.txt" c.txt
+      ls | xargs -n 1 echo
+    options:
+      - "One at a time, three in total"
+      - "One at a time, two in total"
+      - "Two at once"
+    prove: |
+      touch "a b.txt" c.txt
+      [ "$(ls | xargs -n 1 echo | wc -l)" = 3 ] && echo "One at a time, three in total"
+    explain: |
+      `xargs` splits its input at spaces as well as at line ends. For file names, use
+      `find … -print0 | xargs -0`.
+    more: /commands/xargs/

@@ -1,0 +1,122 @@
+topic: File names and wildcards
+questions:
+  - id: star-skips-hidden
+    code: |
+      touch a.txt .secret
+      echo *
+    options:
+      - a.txt
+      - .secret a.txt
+      - "*"
+    explain: |
+      `*` doesn't match names that begin with a dot. `.*` does, and `ls -A` shows all of them.
+    more: /syntax/glob/
+  - id: no-match-stays
+    code: |
+      echo *.pdf
+    question: What does this print in an empty folder?
+    options:
+      - "*.pdf"
+      - nothing, just an empty line
+      - "an error: no such file"
+    explain: |
+      When nothing matches, Bash leaves the pattern as it is. That's why a loop over `*.pdf` should check
+      whether the file exists, or `shopt -s nullglob` be set.
+    more: /syntax/glob/
+  - id: question-mark
+    code: |
+      touch img1.png img2.png img10.png
+      echo img?.png
+    options:
+      - img1.png img2.png
+      - img1.png img10.png img2.png
+      - img1.png
+    explain: |
+      `?` stands for exactly one character. `img10.png` has two between `img` and `.png`.
+    more: /syntax/glob/
+  - id: bracket-range
+    code: |
+      touch log1 log5 log9 logA
+      echo log[1-5]
+    options:
+      - log1 log5
+      - log1 log5 log9
+      - log1 log2 log3 log4 log5
+    explain: |
+      `[1-5]` matches one character from 1 to 5, and only names that exist are listed. `{1..5}` would print
+      all five, whether they exist or not.
+    more: /syntax/glob/
+  - id: braces-dont-look
+    code: |
+      echo file{1..3}.txt
+    question: What does this print in an empty folder?
+    options:
+      - file1.txt file2.txt file3.txt
+      - file{1..3}.txt
+      - nothing, just an empty line
+    explain: |
+      Braces only produce text: Bash doesn't look whether such files exist. That's what makes
+      `touch file{1..3}.txt` work.
+    more: /syntax/brace-expansion/
+  - id: brace-variable
+    code: |
+      n=3
+      echo {1..$n}
+    options:
+      - "{1..3}"
+      - 1 2 3
+      - "{1..$n}"
+    explain: |
+      Bash expands braces before variables. At that moment `$n` isn't a number yet, so the braces stay. Use
+      `for ((i = 1; i <= n; i++))` or `seq "$n"`.
+    more: /syntax/brace-expansion/
+  - id: brace-prefix
+    code: |
+      echo {a,b}{1,2}
+    options:
+      - a1 a2 b1 b2
+      - a1 b2
+      - a b 1 2
+    explain: |
+      Two braces next to each other give every combination, the last one changing fastest.
+    more: /syntax/brace-expansion/
+  - id: sorted-as-text
+    code: |
+      touch 1 2 10
+      echo *
+    options:
+      - 1 10 2
+      - 1 2 10
+      - 10 2 1
+    explain: |
+      File names are sorted as text: `10` starts with `1`, so it comes before `2`. Leading zeros (`01`, `02`,
+      `10`) give the order you expect.
+    more: /syntax/glob/
+  - id: dash-name
+    code: |
+      touch -- -n
+      echo *
+    options:
+      - nothing, not even a line break
+      - "-n"
+      - "an error: invalid option"
+    prove: |
+      touch -- -n
+      [ "$(echo *; echo x)" = x ] && echo "nothing, not even a line break"
+    explain: |
+      `*` becomes `-n`, and `echo` takes that as its option “no line break at the end”. Names that start with
+      a dash are read as options. `./*` avoids it.
+    more: /guides/filenames-with-spaces/
+  - id: slash-not-matched
+    code: |
+      mkdir docs
+      touch a.md docs/b.md
+      echo *.md
+    options:
+      - a.md
+      - a.md docs/b.md
+      - a.md b.md
+    explain: |
+      `*` never matches a `/`, so it doesn't look into folders. `*/*.md` looks one folder down; `**/*.md`
+      looks everywhere after `shopt -s globstar`.
+    more: /syntax/glob/

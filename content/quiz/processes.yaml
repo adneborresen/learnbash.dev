@@ -1,0 +1,81 @@
+topic: Processes
+questions:
+  - id: background-order
+    code: |
+      { sleep 0.2; echo background; } &
+      echo first
+      wait
+    options:
+      - |
+        first
+        background
+      - |
+        background
+        first
+      - first
+    explain: |
+      `&` starts the command and goes on at once. `wait` stays until it's done.
+    more: /syntax/background/
+  - id: wait-status
+    code: |
+      (exit 4) &
+      wait $!
+      echo "$?"
+    options:
+      - "4"
+      - "0"
+      - "1"
+    explain: |
+      `$!` is the process id of the last command started in the background. `wait` with that id returns its
+      exit status.
+    more: /commands/wait/
+  - id: kill-default
+    question: Which signal does `kill PID` send?
+    code: |
+      bash -c 'trap "echo TERM; exit" TERM; kill $$; sleep 1'
+    options:
+      - TERM
+      - KILL
+      - INT
+    explain: |
+      `TERM` asks the program to end, and it can clean up first. `kill -KILL` ends it at once; use it when
+      asking didn't help.
+    more: /guides/processes-and-signals/
+  - id: killed-status
+    code: |
+      sleep 10 &
+      kill -KILL $!
+      wait $! 2> /dev/null
+      echo "$?"
+    options:
+      - "137"
+      - "9"
+      - "1"
+    explain: |
+      A process ended by a signal has the status 128 plus the signal's number. `KILL` is 9, that makes 137.
+      Programs stopped for lack of memory show it too.
+    more: /errors/killed/
+  - id: timeout-status
+    code: |
+      timeout 0.1 sleep 5
+      echo "$?"
+    options:
+      - "124"
+      - "0"
+      - "5"
+    explain: |
+      `timeout` ends the command when the time is over and returns 124, so a script can tell it from an
+      ordinary failure.
+    more: /commands/timeout/
+  - id: sequence-with-ampersand
+    code: |
+      false & echo "$?"
+      wait
+    options:
+      - "0"
+      - "1"
+      - "127"
+    explain: |
+      Starting something in the background always succeeds. Whether the command itself failed, only `wait`
+      can say.
+    more: /syntax/background/

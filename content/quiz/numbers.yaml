@@ -1,0 +1,101 @@
+topic: Calculating
+questions:
+  - id: integer-division
+    code: |
+      echo $((7 / 2)) $((-7 / 2))
+    options:
+      - 3 -3
+      - 3 -4
+      - 3.5 -3.5
+    explain: |
+      Bash only knows whole numbers and cuts off the rest, towards zero. For decimals use `bc` or `awk`.
+    more: /syntax/arithmetic/
+  - id: leading-zero
+    question: What happens?
+    code: |
+      month=08
+      echo $((month + 1))
+    options:
+      - "An error: value too great for base"
+      - It prints 9
+      - It prints 09
+    prove: |
+      bash -c 'month=08; echo $((month + 1))' 2>&1 | grep -q 'value too great for base' && echo "An error: value too great for base"
+    explain: |
+      A number that begins with 0 is read as octal, and there's no digit 8 in octal. `$((10#$month + 1))`
+      says it's decimal.
+    more: /errors/value-too-great-for-base/
+  - id: octal-ten
+    code: |
+      echo $((010 + 1))
+    options:
+      - "9"
+      - "11"
+      - "011"
+    explain: |
+      `010` is octal for 8. Numbers from dates and file names often have such a zero in front.
+    more: /syntax/arithmetic/
+  - id: plus-is-text
+    code: |
+      a=1
+      a+=1
+      echo "$a"
+    options:
+      - "11"
+      - "2"
+      - "1+1"
+    explain: |
+      `+=` adds text to the end. To calculate, write `((a += 1))` or `a=$((a + 1))`.
+    more: /syntax/arithmetic/
+  - id: no-dollar-needed
+    code: |
+      width=4
+      echo $((width * width))
+    options:
+      - "16"
+      - width * width
+      - "0"
+    explain: |
+      Inside `$(( ))`, names are variables without a `$`, and `*` is multiplication, not a wildcard.
+    more: /syntax/arithmetic/
+  - id: post-increment-status
+    code: |
+      n=0
+      ((n++)) && echo yes || echo no
+      echo "$n"
+    options:
+      - |
+        no
+        1
+      - |
+        yes
+        1
+      - |
+        no
+        0
+    explain: |
+      `n++` gives the *old* value, 0, and `(( ))` counts 0 as failure. With `set -e` this line would even
+      stop the script.
+    more: /syntax/arithmetic/
+  - id: remainder
+    code: |
+      echo $((17 % 5))
+    options:
+      - "2"
+      - "3"
+      - "0.17"
+    explain: |
+      `%` is what remains of a division: 17 is 3 times 5, and 2 are left. `n % 2 == 0` finds even numbers.
+    more: /syntax/arithmetic/
+  - id: text-as-number
+    code: |
+      word=hello
+      echo $((word + 1))
+    options:
+      - "1"
+      - hello1
+      - "an error: not a number"
+    explain: |
+      Bash looks for a variable called `hello`. It isn't set, which counts as 0. So check input before you
+      calculate with it.
+    more: /syntax/arithmetic/

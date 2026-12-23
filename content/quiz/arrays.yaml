@@ -1,0 +1,121 @@
+topic: Arrays
+questions:
+  - id: array-without-index
+    code: |
+      a=(red green blue)
+      echo "$a"
+    options:
+      - red
+      - red green blue
+      - "3"
+    explain: |
+      The bare name means the first element, `${a[0]}`. All of them are `"${a[@]}"`.
+    more: /syntax/arrays/
+  - id: array-from-zero
+    code: |
+      a=(red green blue)
+      echo "${a[1]} ${#a[@]}"
+    options:
+      - green 3
+      - red 3
+      - green 2
+    explain: |
+      Counting starts at 0, so `${a[1]}` is the second element. `${#a[@]}` is how many there are.
+    more: /syntax/arrays/
+  - id: array-length-confusion
+    code: |
+      a=(red green blue)
+      echo "${#a}"
+    options:
+      - "3"
+      - "1"
+      - "14"
+    explain: |
+      It looks right, but it's the length of the first element, `red`. With `green` in front it would print
+      5. The number of elements is `${#a[@]}`.
+    more: /syntax/arrays/
+  - id: array-keeps-spaces
+    code: |
+      files=("my notes.txt" todo.txt)
+      for f in "${files[@]}"; do echo "$f"; done | wc -l
+    options:
+      - "2"
+      - "3"
+      - "1"
+    explain: |
+      `"${files[@]}"` in quotes gives one word per element, also when there are spaces inside. Without quotes
+      it would be three.
+    more: /syntax/arrays/
+  - id: array-append
+    code: |
+      a=(x)
+      a+=(y z)
+      a+=w
+      echo "${a[@]}"
+    options:
+      - xw y z
+      - x y z w
+      - x y z
+    explain: |
+      `a+=(…)` adds elements. Without the brackets, `a+=w` adds text to the first element.
+    more: /syntax/arrays/
+  - id: array-gap
+    code: |
+      a=(a b c)
+      unset 'a[1]'
+      echo "${#a[@]} ${a[2]}"
+    options:
+      - 2 c
+      - 2 b
+      - 3 c
+    explain: |
+      `unset` removes the element but doesn't move the others: `c` keeps the number 2. `a=("${a[@]}")`
+      numbers them again.
+    more: /syntax/arrays/
+  - id: mapfile-lines
+    code: |
+      mapfile -t lines < <(printf 'one\ntwo words\n')
+      echo "${#lines[@]}"
+    options:
+      - "2"
+      - "3"
+      - "1"
+    explain: |
+      `mapfile` makes one element per line, whatever is in it. `lines=($(…))` would split at spaces and give
+      three.
+    more: /commands/mapfile/
+  - id: associative-needs-declare
+    code: |
+      price[apple]=3
+      price[pear]=5
+      echo "${price[apple]}"
+    options:
+      - "5"
+      - "3"
+      - an empty line
+    explain: |
+      Without `declare -A price`, this is an ordinary array. `apple` and `pear` are taken for (unset)
+      numbers, so both mean element 0.
+    more: /syntax/associative-arrays/
+  - id: array-keys
+    code: |
+      declare -A stock=([lamp]=3)
+      for x in "${!stock[@]}"; do echo "$x"; done
+    options:
+      - lamp
+      - "3"
+      - lamp=3
+    explain: |
+      With `!`, you get the names (keys) instead of the values.
+    more: /syntax/associative-arrays/
+  - id: array-slice
+    code: |
+      a=(a b c d e)
+      echo "${a[@]:1:2}"
+    options:
+      - b c
+      - a b
+      - b c d
+    explain: |
+      From element 1 (the second), two elements.
+    more: /syntax/arrays/

@@ -1,0 +1,143 @@
+topic: Tests and decisions
+questions:
+  - id: nine-and-ten-text
+    code: |
+      [[ 9 > 10 ]] && echo yes || echo no
+    options:
+      - "yes"
+      - "no"
+    explain: |
+      In `[[ ]]`, `>` compares text, and `9` comes after `1`. Numbers are compared with `(( 9 > 10 ))` or
+      `[[ 9 -gt 10 ]]`.
+    more: /syntax/compare-numbers/
+  - id: single-bracket-greater
+    question: What does this leave behind?
+    code: |
+      [ 5 > 3 ]
+      ls
+    options:
+      - a file called 3
+      - nothing
+      - "an error: unexpected operator"
+    prove: |
+      [ 5 > 3 ]
+      [ "$(ls)" = 3 ] && echo "a file called 3"
+    explain: |
+      In single brackets, `>` is still a redirection: the test is only `[ 5 ]`, and its (empty) output goes to
+      the file `3`. Use `-gt`.
+    more: /syntax/compare-numbers/
+  - id: non-empty-is-true
+    code: |
+      answer=false
+      if [ "$answer" ]; then echo yes; else echo no; fi
+    options:
+      - "yes"
+      - "no"
+    explain: |
+      `[ "$answer" ]` asks whether the text is not empty. The word `false` is a text like any other. Compare
+      with a value instead: `[ "$answer" = true ]`.
+    more: /syntax/test/
+  - id: pattern-on-the-right
+    code: |
+      file=photo.jpg
+      [[ $file == *.jpg ]] && echo picture
+      [[ $file == "*.jpg" ]] && echo quoted
+    options:
+      - picture
+      - |
+        picture
+        quoted
+      - quoted
+    explain: |
+      In `[[ ]]`, the right side of `==` is a pattern, unless it's in quotes. Then it's compared as plain
+      text.
+    more: /syntax/compare-strings/
+  - id: regex-anywhere
+    code: |
+      [[ abc123 =~ [0-9]+ ]] && echo "${BASH_REMATCH[0]}"
+    options:
+      - "123"
+      - abc123
+      - "1"
+    explain: |
+      `=~` looks for the pattern anywhere in the text. What matched is in `BASH_REMATCH`. Use `^` and `$` to
+      match the whole text.
+    more: /syntax/regex-match/
+  - id: missing-spaces
+    question: What happens?
+    code: |
+      x=1
+      if [$x = 1]; then echo yes; fi
+    options:
+      - Bash looks for a command called [1
+      - It prints yes
+      - It prints nothing, without a message
+    prove: |
+      x=1
+      { if [$x = 1]; then echo yes; fi; } 2>&1 | grep -q '\[1: command not found' && echo "Bash looks for a command called [1"
+    explain: |
+      `[` is a command, so it needs a space after it like any other, and one before the `]`.
+    more: /errors/command-not-found/
+  - id: case-first-wins
+    code: |
+      case report.txt in
+        *)     echo any ;;
+        *.txt) echo text ;;
+      esac
+    options:
+      - any
+      - text
+      - |
+        any
+        text
+    explain: |
+      `case` takes the first pattern that matches, and `*` matches everything. It belongs at the end.
+    more: /syntax/case/
+  - id: case-or
+    code: |
+      case Y in
+        y|yes) echo go ;;
+        *)     echo stop ;;
+      esac
+    options:
+      - stop
+      - go
+      - |
+        go
+        stop
+    explain: |
+      Patterns care about upper and lower case. `[Yy]*` accepts both, or change the text first with
+      `${answer,,}`.
+    more: /syntax/case/
+  - id: directory-exists
+    code: |
+      mkdir data
+      [ -f data ] && echo f
+      [ -e data ] && echo e
+      [ -d data ] && echo d
+    options:
+      - |
+        e
+        d
+      - |
+        f
+        e
+        d
+      - d
+    explain: |
+      `-e` asks whether there is anything of that name, `-d` whether it's a folder, and `-f` whether it's a
+      regular file.
+    more: /syntax/file-tests/
+  - id: empty-variable-test
+    code: |
+      name=""
+      [[ -z $name ]] && echo empty
+      [[ -n $name ]] && echo full
+    options:
+      - empty
+      - full
+      - "an error: unary operator expected"
+    explain: |
+      `-z` is true for an empty text, `-n` for one that isn't. In `[[ ]]` the quotes around `$name` aren't
+      needed; in `[ ]` they are.
+    more: /syntax/compare-strings/

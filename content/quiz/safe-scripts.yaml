@@ -1,0 +1,158 @@
+topic: Scripts you can trust
+questions:
+  - id: goes-on-after-failure
+    code: |
+      cd /no/such/folder 2> /dev/null
+      echo "deleting everything here"
+    options:
+      - deleting everything here
+      - nothing
+      - "an error message"
+    explain: |
+      A failed command doesn't stop a script. After a failed `cd` it goes on in the wrong folder. Write
+      `cd "$dir" || exit 1`.
+    more: /guides/strict-mode/
+  - id: set-e-stops
+    code: |
+      set -e
+      echo one
+      false
+      echo two
+    options:
+      - one
+      - |
+        one
+        two
+      - nothing
+    explain: |
+      With `set -e`, the script ends at the first command that fails outside a condition.
+    more: /syntax/strict-mode/
+  - id: set-e-in-condition
+    code: |
+      set -e
+      check() { false; echo "still running"; }
+      if check; then echo ok; fi
+    options:
+      - |
+        still running
+        ok
+      - nothing
+      - ok
+    explain: |
+      In a condition, `set -e` is switched off, also inside the function that is called there. So it can't
+      replace checking results.
+    more: /guides/strict-mode/
+  - id: set-e-pipe
+    code: |
+      set -e
+      false | cat
+      echo "still here"
+    options:
+      - still here
+      - nothing
+    explain: |
+      A pipeline's status is that of its last command, and `cat` succeeded. `set -o pipefail` makes the whole
+      pipeline fail.
+    more: /syntax/strict-mode/
+  - id: trap-exit
+    code: |
+      trap 'echo cleaned up' EXIT
+      echo working
+      exit 1
+    options:
+      - |
+        working
+        cleaned up
+      - working
+      - |
+        cleaned up
+        working
+    explain: |
+      What `trap … EXIT` sets runs whenever the script ends: at the end, at `exit`, and when it stops because
+      of an error.
+    more: /syntax/trap/
+  - id: unset-u
+    code: |
+      set -u
+      echo "start"
+      echo "$usr" 2> /dev/null
+      echo "end"
+    question: Which words does the script print before it ends?
+    options:
+      - start
+      - |
+        start
+        end
+      - nothing
+    prove: |
+      bash -c 'set -u; echo start; echo "$usr"; echo end' 2> /dev/null
+    explain: |
+      `set -u` makes the typing mistake (`usr` for `user`) an error, and the script stops there.
+    more: /errors/unbound-variable/
+  - id: exec-replaces
+    code: |
+      exec echo hello
+      echo world
+    options:
+      - hello
+      - |
+        hello
+        world
+      - world
+    explain: |
+      `exec` replaces the shell with the command. When `echo` is done, there's no script left to go on.
+    more: /commands/exec/
+  - id: shebang-ignored
+    question: Which shell runs the script?
+    code: |
+      printf '#!/bin/sh\necho "${BASH_VERSION:+bash}"\n' > s
+      bash s
+    options:
+      - bash
+      - sh
+      - Both, one after the other
+    explain: |
+      Started as `bash s`, the first line is only a comment. It counts when you run the file itself, with
+      `./s`.
+    more: /syntax/shebang/
+  - id: same-file-twice
+    code: |
+      x=1
+      cat > settings <<'END'
+      x=2
+      END
+      bash settings
+      echo "$x"
+      source settings
+      echo "$x"
+    options:
+      - |
+        1
+        2
+      - |
+        2
+        2
+      - |
+        1
+        1
+    explain: |
+      `bash settings` runs it in a new shell, whose variables are gone afterwards. `source` runs it in the
+      current one.
+    more: /commands/source/
+  - id: dry-run-echo
+    code: |
+      touch a.log b.log
+      echo rm *.log
+      ls | wc -l
+    options:
+      - |
+        rm a.log b.log
+        2
+      - "0"
+      - |
+        rm *.log
+        2
+    explain: |
+      With `echo` in front, you see the command after Bash has replaced the wildcard, and nothing happens. A
+      good habit before deleting.
+    more: /commands/rm/

@@ -1,0 +1,138 @@
+topic: Files and permissions
+questions:
+  - id: numbers-to-letters
+    code: |
+      touch f
+      chmod 640 f
+      stat -c %A f
+    options:
+      - "-rw-r-----"
+      - "-rw-r--r--"
+      - "-rwxr-----"
+    explain: |
+      4 is read, 2 is write, 1 is execute. 6 for the owner (read and write), 4 for the group (read), 0 for
+      everybody else.
+    more: /guides/permissions/
+  - id: folder-without-x
+    code: |
+      mkdir d
+      echo hi > d/f
+      chmod 644 d
+      cat d/f 2> /dev/null || echo "no way in"
+    options:
+      - no way in
+      - hi
+    explain: |
+      A folder needs `x` to be entered. With `r` alone you may see the names, but not open the files.
+    more: /guides/permissions/
+  - id: delete-read-only
+    code: |
+      echo hi > f
+      chmod 444 f
+      rm -f f
+      ls | wc -l
+    options:
+      - "0"
+      - "1"
+    explain: |
+      Deleting changes the *folder*, not the file. If you may write in the folder, you can delete a
+      read-only file.
+    more: /guides/permissions/
+  - id: link-follows-name
+    code: |
+      echo one > a
+      ln -s a b
+      rm a
+      echo two > a
+      cat b
+    options:
+      - two
+      - one
+      - "an error: no such file"
+    explain: |
+      A symbolic link only remembers the name. It leads to whatever has that name now.
+    more: /commands/ln/
+  - id: hard-link-keeps
+    code: |
+      echo one > a
+      ln a b
+      rm a
+      cat b
+    options:
+      - one
+      - "an error: no such file"
+      - an empty file
+    explain: |
+      A hard link is a second name for the same content. It exists as long as one name is left.
+    more: /commands/ln/
+  - id: mv-into-folder
+    code: |
+      mkdir d
+      touch d/f f
+      mv f d
+      ls
+    options:
+      - d
+      - |
+        d
+        f
+      - f
+    explain: |
+      When the target is a folder, `mv` moves the file into it, and replaces `d/f` without asking. `mv -n`
+      doesn't overwrite, `mv -i` asks.
+    more: /commands/mv/
+  - id: cp-folder
+    code: |
+      mkdir -p a/x b
+      cp -r a b
+      find b | sort
+    options:
+      - |
+        b
+        b/a
+        b/a/x
+      - |
+        b
+        b/x
+      - b
+    explain: |
+      `b` exists, so the copy is put into it as `b/a`. If `b` didn't exist, it would become the copy itself.
+    more: /commands/cp/
+  - id: umask-default
+    code: |
+      umask 027
+      touch f
+      stat -c %a f
+    options:
+      - "640"
+      - "750"
+      - "027"
+    explain: |
+      New files start from 666, and `umask` takes away rights: 2 for the group, 7 for others. That leaves 640.
+      Files never get `x` by themselves.
+    more: /commands/umask/
+  - id: dot-dot
+    code: |
+      mkdir -p a/b/c
+      cd a/b/c
+      cd ../..
+      basename "$PWD"
+    options:
+      - a
+      - b
+      - c
+    explain: |
+      Each `..` goes one folder up: from `c` to `b`, from `b` to `a`.
+    more: /commands/cd/
+  - id: mkdir-p
+    code: |
+      mkdir -p x/y
+      mkdir -p x/y && echo fine
+    options:
+      - fine
+      - "an error: File exists"
+      - nothing
+    explain: |
+      `-p` creates what's missing and doesn't mind what's there already. That makes scripts safe to run
+      twice.
+    more: /commands/mkdir/

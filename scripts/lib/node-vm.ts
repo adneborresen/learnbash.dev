@@ -88,6 +88,10 @@ export function bootFromImage() {
 export interface NodeSession {
   session: VmSession;
   terminal: SerialText;
+  /** The machine as it is now, to go back to with restore(). It must be idle at the prompt. */
+  save(): Promise<ArrayBuffer>;
+  /** Puts back a saved machine. Much cheaper than startChallenge(), which decompresses and runs the setup. */
+  restore(saved: ArrayBuffer): Promise<void>;
   destroy(): Promise<void>;
 }
 
@@ -101,7 +105,13 @@ export async function createSession(): Promise<NodeSession> {
     rawSize: manifest.sizes.stateRaw,
   });
   const terminal = new SerialText((l) => session.onOutput(l));
-  return { session, terminal, destroy: () => session.destroy() };
+  return {
+    session,
+    terminal,
+    save: async () => (await vm.save_state()) as ArrayBuffer,
+    restore: (saved) => vm.restore_state(saved),
+    destroy: () => session.destroy(),
+  };
 }
 
 /** (Re)starts a challenge and waits until the learner's prompt is visible. */
