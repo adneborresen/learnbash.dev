@@ -5,6 +5,10 @@ import { respell, searchPages, type SearchEntry } from "./search-rank.ts";
 let dialog: HTMLDialogElement | undefined;
 let entries: SearchEntry[] | undefined;
 
+export async function loadEntries(): Promise<void> {
+  entries ??= (await import("virtual:search-index")).default;
+}
+
 function build(): HTMLDialogElement {
   const d = document.createElement("dialog");
   d.className = "search";
@@ -81,13 +85,7 @@ function build(): HTMLDialogElement {
   });
 
   update();
-  void import("virtual:search-index").then(
-    (m) => {
-      entries = m.default;
-      update();
-    },
-    () => (note.textContent = "The search couldn't be loaded. Check your connection and reload the page."),
-  );
+  void loadEntries().then(update, () => (note.textContent = "The search couldn't be loaded. Check your connection and reload the page."));
   return d;
 }
 

@@ -112,14 +112,14 @@ function errorOf(entries: SearchEntry[], query: string): SearchEntry | undefined
     const program = /^(?:\S*sh: (?:line )?(?:\d+: )?)?([\w-]+): /.exec(lines[0])?.[1];
     const parts = (text: string) => text.split(" · ").flatMap((k) => withoutNames(k).split("…")).map((k) => message(k).replace(/^[^a-z0-9]+|[^a-z0-9)]+$/g, "")).filter((k) => !COMMON.test(k) && !"no such file or directory".includes(k) && (/\S \S+ \S/.test(k) ? k.length >= 12 : /\S \S/.test(k) && k.length >= 16));
     const others = entries.filter((e) => !/^(Error message|Course|Practice|Other command)$/.test(e.kind));
-    const said = Math.max(best?.phrase.length ?? 0, own?.phrase.length ?? 0);
+    const length = Math.max(best?.phrase.length ?? 0, own?.phrase.length ?? 0);
     let elsewhere: { page: SearchEntry; points: number } | undefined;
     for (const page of others) {
       for (const [text, bonus] of [[page.words, 3], [page.inside ?? "", 0]] as const) {
         for (const phrase of parts(text)) {
           // The page of the program that complains knows best, and a page with an error as its title better than one that mentions it.
           const points = phrase.length + bonus + (page.kind === "Command" && page.title === program ? 8 : 0);
-          if (place(phrase) >= 0 && points > (elsewhere?.points ?? 0) && (!best || (bonus > 0 && points > said + (COMMON.test(best.phrase) ? 3 : 12)))) elsewhere = { page, points };
+          if (place(phrase) >= 0 && points > (elsewhere?.points ?? 0) && (!best || (bonus > 0 && points > length + (COMMON.test(best.phrase) ? 3 : 12)))) elsewhere = { page, points };
         }
       }
     }

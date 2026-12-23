@@ -14,7 +14,11 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   addEventListener("load", () => void navigator.serviceWorker.register("/sw.js").catch(() => {}));
 }
 
-for (const button of document.querySelectorAll<HTMLElement>("[data-search]")) button.addEventListener("click", () => void openSearch());
+for (const button of document.querySelectorAll<HTMLElement>("[data-search]")) {
+  button.addEventListener("click", () => void openSearch());
+  // The list of all pages is large: fetch it as soon as somebody reaches for the button.
+  for (const event of ["pointerenter", "focus"]) button.addEventListener(event, () => void import("./search.ts").then((m) => m.loadEntries()).catch(() => {}), { once: true });
+}
 
 document.addEventListener("keydown", (e) => {
   // "/" opens the search, unless someone is typing (also in the terminal).
