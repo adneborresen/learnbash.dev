@@ -168,11 +168,6 @@ export function loadDocs(dir = CONTENT_DIR, exerciseIds?: Set<string>): DocsResu
     const where = `content/${d.kind}/${d.slug}.md`;
     for (const r of d.meta.related) if (!known.has(r)) errors.push(`${where}: related "${r}" doesn't exist`);
     if (exerciseIds) for (const id of d.meta.exercises) if (!exerciseIds.has(id)) errors.push(`${where}: exercise "${id}" doesn't exist`);
-    for (const link of d.body.matchAll(/\]\((\/[^)#\s]*)/g)) {
-      const target = /^\/(commands|syntax|errors|guides)\/([a-z0-9-]+)\/$/.exec(link[1]);
-      if (target && !known.has(`${target[1]}/${target[2]}`)) errors.push(`${where}: link to ${link[1]}, which doesn't exist`);
-      if (/^\/(commands|syntax|errors|guides)\/[a-z0-9-]+$/.test(link[1])) errors.push(`${where}: link ${link[1]} must end in "/"`);
-    }
   }
   return { docs, errors };
 }

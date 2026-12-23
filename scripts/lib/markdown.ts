@@ -18,7 +18,7 @@ export function codeBlock(code: string, language = "", file?: string): string {
 export function headingId(text: string): string {
   return text
     .toLowerCase()
-    .replace(/<[^>]*>|&[a-z]+;/g, "")
+    .replace(/<[^>]*>|&#?[a-z0-9]+;/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
