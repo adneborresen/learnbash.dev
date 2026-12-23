@@ -203,6 +203,67 @@ test("vi: a file that belongs to root", async () => {
   expect(await check()).toMatchObject({ passed: true });
 }, 120_000);
 
+test("Ctrl+C: a program in front is stopped, and started again in the background", async () => {
+  const { check } = await interactive("in-the-background");
+  const inFront = node.terminal.waitFor("Making 900 previews", 20_000);
+  keys("./previews.sh\n");
+  await inFront;
+  expect((await check()).message).toContain("Ctrl+C");
+  const prompt = node.terminal.waitFor("$ ", 20_000);
+  keys("\x03");
+  await prompt;
+  expect((await check()).message).toContain("isn't running");
+  keys("./previews.sh > previews.log &\n");
+  keys("jobs > running.txt\n");
+  await expect.poll(async () => (await check()).message, { timeout: 30_000, interval: 2000 }).toContain("the prompt is yours");
+}, 120_000);
+
+test("Ctrl+C: a log is followed until its line has come", async () => {
+  const { check } = await interactive("follow-the-log");
+  const seen = node.terminal.waitFor(/gate 4\b.*ERROR E17/, 60_000);
+  keys("tail -f /var/log/scanners.log\n");
+  await seen;
+  await running("tail");
+  const prompt = node.terminal.waitFor("$ ", 20_000);
+  keys("\x03");
+  await prompt;
+  await running("tail", false);
+  expect(await check("E17")).toMatchObject({ passed: true });
+}, 120_000);
+
+test("a closed terminal: what was started with & ends, what was started with nohup goes on", async () => {
+  const { check } = await interactive("keep-it-running");
+  const uploading = async () => (await node.session.agent.run("pgrep -c upload-photos")).out.trim();
+  for (const [start, left] of [["./upload-photos.sh > ~/upload.log &", "0"], ["nohup ./upload-photos.sh > ~/upload.log 2>&1 &", "1"]]) {
+    keys(`${start}\n`);
+    await expect.poll(uploading, { timeout: 30_000 }).toBe("1");
+    const again = node.terminal.waitFor("$ ", 30_000);
+    await pause(500);
+    keys("close-terminal\n");
+    await again;
+    await pause(2000);
+    expect(await uploading(), start).toBe(left);
+    // The new terminal takes commands.
+    const answer = node.terminal.waitFor("still 12 here", 20_000);
+    keys("echo still $((3 * 4)) here\n");
+    await answer;
+  }
+  expect(await check()).toMatchObject({ passed: true });
+}, 120_000);
+
+test("top shows the hungry program, and q ends it", async () => {
+  const { check } = await interactive("who-is-hungry");
+  const shown = node.terminal.waitFor("load average", 30_000);
+  keys("top\n");
+  await shown;
+  await running("top");
+  await pause(4000);
+  keys("q");
+  await running("top", false);
+  expect((await check("price-imp+")).message).toContain("cut");
+  expect(await check("price-import")).toMatchObject({ passed: true });
+}, 120_000);
+
 test("Ctrl+C: a script with a trap finishes its work first", async () => {
   const c = challenges.find((item) => item.meta.id === "stop-gracefully")!;
   await startChallenge(node, { setup: c.setup });

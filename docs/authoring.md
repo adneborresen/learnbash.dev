@@ -180,6 +180,9 @@ run_script --again greet.sh Sam                                 # in the same co
   challenge is about. Otherwise a script that just prints the example passes.
 - Say what you tried and what came back. Quote only the first line of long output.
 - Each run takes about half a second here, and several on a phone: use at most 8 runs.
+- To try a function of the script, load it so that its `exit` can't end the check:
+  `exit() { :; }; . ./script.sh; unset -f exit`.
+- Put `LC_ALL=C` before an `awk` in a checker: it's several times faster.
 - Don't require a particular way of writing it, unless the goal says so. If the goal is to use a
   certain feature (`local`, `trap`), check its effect.
 
@@ -195,7 +198,9 @@ guessing which commands were typed.
 ### solution.sh, accepted/ and wrong/
 
 One command per line, exactly as a learner would type them. Blank lines and `#` comments are
-ignored. Don't use interactive programs (`less`, `nano`), and don't use tabs (Tab completes names
+ignored. Don't use interactive programs (`less`, `nano`; `vi` can take its
+keys through a pipe, see part 15; keys that must be pressed one by one are tested in
+`tests/course-interactions.test.ts`), and don't use tabs (Tab completes names
 when typed). Write a file with a here-document; it is typed as one command, and learners see it as
 that file's contents once they've solved the challenge:
 

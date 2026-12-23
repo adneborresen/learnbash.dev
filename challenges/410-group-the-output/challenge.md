@@ -3,7 +3,7 @@ id: group-the-output
 title: "One destination for all"
 module: streams
 concept: "Braces group commands, so one redirection covers them all"
-introduces: ["{ }"]
+introduces: ["{ }", ";"]
 reuses: [">", echo, grep, wc, cat, "~"]
 check: state
 ---

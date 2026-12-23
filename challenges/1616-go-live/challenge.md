@@ -97,5 +97,5 @@ What went wrong in other shops on evenings like this:
   `ssh shop@web01 cp -a www www-4.1`.
 
 The check is worth a script of its own, because then it is quick enough to run every time. In the last
-part you will write one that watches a website, and one that goes back to the old version by itself if
-the new one doesn't answer.
+part you will write one that watches a website, and one that puts a new version online and brings the old
+one back with a single command.

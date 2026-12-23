@@ -3,7 +3,7 @@ id: otherwise
 title: Otherwise
 module: first-scripts
 concept: "More than two cases: elif and else"
-introduces: [else]
+introduces: [elif, else]
 reuses: [if, grep, "^ $", /dev/null, "$1"]
 check: state
 edit: [order.sh]
