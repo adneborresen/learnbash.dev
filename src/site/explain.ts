@@ -464,6 +464,21 @@ const TAKES_LINES = new Set(["watch", "parallel", "hyperfine", "tmux", "ssh"]);
 /** The same with a word after the option -c. */
 const LINE_AFTER_C = new Set(["bash", "sh", "dash", "ash", "zsh", "ksh", "su", "runuser", "flock"]);
 
+/** What a - alone means, where it isn't the input. */
+const DASH: Record<string, string> = {
+  cd: "The folder you were in before.",
+  su: "A fresh login: with the other user's settings and in their home folder.",
+};
+
+/** What a - means as the value of an option that wants a file. */
+function dashAfter(c: Command, flag: string, arg = ""): string | undefined {
+  const out = "Stands for the output: it goes to the terminal or into the pipe, not into a file.";
+  const into = "Stands for the input: what comes through the pipe, or from the keyboard.";
+  if (c.name === "tar" && (flag === "-f" || flag === "--file")) return ["-c", "--create"].some((o) => c.seen.has(o)) ? out : into;
+  if (!/FILE|ARCHIVE|SCRIPT/.test(arg)) return undefined;
+  return /^(-o|-O|--output|--output-document|--out|-out)$/.test(flag) ? out : into;
+}
+
 /** A command line in quotes that another shell runs. In double quotes, this shell comes first. */
 function quotedLine(word: string): { text: string; note: string } | undefined {
   const m = /^'([^']+)'$/.exec(word) ?? /^"((?:[^"\\]|\\[\s\S])+)"$/.exec(word);
@@ -1090,6 +1105,11 @@ class Reader {
         c.pending = undefined;
         return this.push(word.length, line.note, undefined, this.nested(line.text));
       }
+      const stands = word === "-" ? dashAfter(c, flag, arg) : undefined;
+      if (stands) {
+        c.pending = undefined;
+        return this.push(word.length, `${arg} for ${flag}: ${lower(stands)}`);
+      }
       const second = /^(\S+) (\S+)$/.exec(arg ?? "");
       c.pending = second ? { ...c.pending, arg: second[2] } : undefined;
       if (second) return this.push(word.length, `${second[1]} for ${flag}: ${this.value(word, lower(text))}`, undefined, this.substitutions(word));
@@ -1199,7 +1219,6 @@ class Reader {
       role = roles.args?.[index] ?? (roles.last && isLast && c.positional > 0 && !toFolder ? roles.last : roles.rest);
     }
     if (c.name === "chmod" && c.positional === 0 && !c.seen.has("--reference")) role = `The permissions to set. ${describeChmod(word) ?? ""}`.trim();
-    if (c.name === "su" && word === "-") role = "A fresh login: with the other user's settings and in their home folder.";
     if (LINE_AFTER_C.has(c.name) && c.name.endsWith("sh") && c.seen.has("-c")) role = c.positional === 0 ? "The name for error messages: $0 in the command line before." : `The argument $${c.positional} in the command line before.`;
     if (this.isRunning(c) && isLast) role = "The process ID of the program.";
     if (c.name === "screen") role = c.positional > 0 && c.seen.has("/dev") ? "The speed of the connection." : c.seen.has("-X") || c.seen.has("-Q") ? "The command for the session." : "The session.";
@@ -1212,6 +1231,13 @@ class Reader {
     if (tool.args || tool.rest) role = tool.args?.[index] ?? tool.rest ?? "";
     else if (c.tools.length > 1) role = "";
     if (!roles && (c.script || this.own.has(c.name))) role = `An argument for ${c.name}${c.positional < 9 ? `: there, it's $${c.positional + 1}` : ""}.`;
+    if (word === "-") {
+      if (Object.hasOwn(DASH, c.name)) return DASH[c.name];
+      if (/^(ba|da|z|k|a)?sh$/.test(c.name) && c.seen.has("-s")) return "The end of the options: what follows is for the script.";
+      if (c.name === "git" && /^(checkout|switch|merge)$/.test(c.sub ?? "")) return "The branch you were on before.";
+      if (c.name === "docker" && c.sub === "build") return "The Dockerfile comes from the input. There are no other files then.";
+      if (/\b(file|script|program)\b/i.test(role ?? "") && !/\bfolder\b/.test(role ?? "")) return `${role} The - stands for the input: what comes through the pipe, or from the keyboard.`;
+    }
     // export NAME=value: like an assignment, the value isn't split.
     const assigned = /^(export|local|readonly|declare|typeset)$/.test(c.name) ? /^[A-Za-z_]\w*(?:\[[^\]]*\])?\+?=([\s\S]*)$/.exec(word)?.[1] : undefined;
     if (assigned?.startsWith("(")) return `${role ?? "The variable."} In parentheses: the elements of the list.`;

@@ -311,6 +311,13 @@ describe("explaining a command line", () => {
     expect(notes("ssh web01 grep -n x log").slice(2)).toEqual(notes("grep -n x log"));
     expect(notes("bash -c 'echo \"$1\"' x lamp").slice(-2)).toEqual([expect.stringContaining("$0"), expect.stringContaining("$1")]);
     expect(notes("trap '' INT")[1]).toContain("ignored");
+    // A - alone: the output, the input, or something of its own.
+    expect(notes("tar -c -f - site")[3]).toContain("the output");
+    expect(notes("tar -x -f -")[3]).toContain("the input");
+    expect(notes("cat a - b")[2]).toMatch(/file.*stands for the input/);
+    expect(notes("cd -")[1]).toBe("- → The folder you were in before.");
+    expect(notes("git switch -")[2]).toBe("- → The branch you were on before.");
+    expect(notes("echo -")[1]).not.toContain("the input");
     expect(notes("sed -Ei.bak 's/a/b/' f")[1]).toMatch(/^-Ei\.bak → -E: .* -i: Changes the file itself, and keeps a copy .* with \.bak/);
     expect(notes("chmod -x run.sh")[1]).toBe("-x → The permissions to set. Takes away from everyone the permission to run it (for a folder: enter it).");
     expect(notes("find . ! -name x")[2]).toContain("Not:");
