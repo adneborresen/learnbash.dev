@@ -2,7 +2,7 @@
 title: whoami
 description: Prints the name of the user you are working as at the moment.
 category: Permissions and users
-keywords: [current user, user name, which user am I, am I root, logged in as]
+keywords: [current user, user name, which user am I, am I root, logged in as, get username]
 usage: whoami
 options: []
 related: [commands/id, commands/who, commands/sudo, commands/groups]

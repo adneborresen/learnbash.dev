@@ -2,7 +2,7 @@
 title: realpath
 description: Prints the full path of a file, without links, dots or double dots.
 category: Files and folders
-keywords: [absolute path, full path of a file, resolve symlink, relative path, readlink, canonical path]
+keywords: [absolute path, full path of a file, resolve symlink, relative path, readlink, canonical path, absolute path from relative path]
 usage: realpath [OPTION]... FILE...
 options:
   - flags: ["-e", "--canonicalize-existing"]

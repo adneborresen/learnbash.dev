@@ -2,7 +2,7 @@
 title: How do I show output on the screen and save it in a file at once?
 description: Send the output of a command or of a whole script to the screen and to a log file at the same time with tee, errors included.
 category: Inside a script
-keywords: [tee, output to file and terminal, log and display, save output and show it, duplicate output, tee stderr, exec tee]
+keywords: [tee, output to file and terminal, log and display, save output and show it, duplicate output, tee stderr, exec tee, print to stdout and file]
 related: [commands/tee, howto/write-a-log, syntax/redirect-errors, syntax/process-substitution]
 exercises: [watch-and-keep, everything-in-one-log]
 setup: |

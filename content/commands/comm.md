@@ -2,7 +2,7 @@
 title: comm
 description: Compares two sorted lists and shows what is only in the first, only in the second, or in both.
 category: Working with text
-keywords: [compare two lists, common lines, lines only in one file, difference between lists, missing lines, intersection]
+keywords: [compare two lists, common lines, lines only in one file, difference between lists, missing lines, intersection, lines not in other file]
 usage: comm [OPTION]... FILE1 FILE2
 options:
   - flags: ["-1"]

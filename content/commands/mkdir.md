@@ -2,7 +2,7 @@
 title: mkdir
 description: Creates new folders, one or several at a time.
 category: Files and folders
-keywords: [create folder, make directory, new folder, create directory, nested folders]
+keywords: [create folder, make directory, new folder, create directory, nested folders, create directory if not exists, make parent directories]
 usage: mkdir [OPTION]... DIRECTORY...
 options:
   - flags: ["-p", "--parents"]

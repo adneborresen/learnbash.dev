@@ -2,7 +2,7 @@
 title: "Find mistakes: `bash -x`, `bash -n`"
 description: See which commands a script really runs, with which values, and find syntax errors without running it.
 category: Script options
-keywords: [debug bash script, trace script, "set -x", "bash -x", verbose, print commands, find error in script, check syntax, shellcheck]
+keywords: [debug bash script, trace script, "set -x", "bash -x", verbose, print commands, find error in script, check syntax, shellcheck, stack trace, FUNCNAME]
 related: [guides/debug-a-script, commands/set, syntax/strict-mode, syntax/trap, errors/unexpected-end-of-file]
 exercises: [watch-it-think, spot-the-typo]
 setup: |
@@ -95,6 +95,39 @@ PS4='+ line $LINENO: ' bash -x sale.sh 20
 + line 7: echo 'price: 20'
 price: 20
 ```
+
+## Who called this function?
+
+In a longer script, a message says that something is wrong, but not how the script got there. Bash remembers the way: `FUNCNAME` holds the names
+of the functions that are running, the newest first, and `BASH_LINENO` the lines from which they were called.
+
+```run
+cat > send.sh <<'END'
+#!/bin/bash
+fail() {
+  echo "error: $1" >&2
+  for ((i = 1; i < ${#FUNCNAME[@]}; i++)); do
+    echo "  in ${FUNCNAME[i]}, called from line ${BASH_LINENO[i]}" >&2
+  done
+  exit 1
+}
+weigh() { [[ -f $1 ]] || fail "no file $1"; }
+send_all() {
+  weigh "parcel 7"
+}
+send_all
+END
+bash send.sh
+```
+
+```output
+error: no file parcel 7
+  in weigh, called from line 11
+  in send_all, called from line 13
+  in main, called from line 0
+```
+
+`main` is the script itself. Other languages call such a list a *stack trace*.
 
 ## Find syntax errors
 

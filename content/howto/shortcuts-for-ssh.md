@@ -2,7 +2,7 @@
 title: How do I make a shortcut for an SSH server?
 description: "Give servers short names in ~/.ssh/config, with user, port and key, so that ssh shop is enough, also for scp, rsync and Git."
 category: Network
-keywords: [ssh config file, ssh alias, ~/.ssh/config, ssh without typing user and port, identityfile, proxyjump, jump host, bastion, serveraliveinterval, ssh keeps disconnecting, two github accounts, ssh -G]
+keywords: [ssh config file, ssh alias, ~/.ssh/config, ssh without typing user and port, identityfile, proxyjump, jump host, bastion, serveraliveinterval, two github accounts, ssh -G, ssh keep alive]
 related: [guides/ssh-keys, commands/ssh, commands/scp, commands/rsync, errors/permission-denied-publickey]
 exercises: [a-name-for-the-server]
 setup: |

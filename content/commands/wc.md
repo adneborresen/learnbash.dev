@@ -2,7 +2,7 @@
 title: wc
 description: Counts the lines, words and characters of a file or of a command's output.
 category: Reading files
-keywords: [count lines, count words, number of lines, word count, count characters, count files]
+keywords: [count lines, count words, number of lines, word count, count characters, count files, count lines of code, count lines in all files]
 usage: wc [OPTION]... [FILE]...
 options:
   - flags: ["-l", "--lines"]
@@ -66,6 +66,18 @@ ls orders | wc -l
 
 `ls | wc -l` is a quick way to count the files in a folder. Folders are
 counted too, hidden files aren't.
+
+All files of a kind, also in the folders below, for example the lines of a program:
+
+```run
+find . -name '*.txt' -exec cat {} + | wc -l
+```
+
+```output
+7
+```
+
+`cat` puts them one after the other, so you get one number for all.
 
 ## Lines, words and bytes
 

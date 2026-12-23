@@ -2,7 +2,7 @@
 title: How do I print only one column?
 description: "Pick one column out of a text or a command's output: awk for columns separated by spaces, cut for a comma or another sign."
 category: Programs and the machine
-keywords: [get second column, awk print column, extract column, nth field, last column, cut columns, one field from output, parse command output]
+keywords: [get second column, awk print column, extract column, nth field, last column, cut columns, one field from output, parse command output, print all but first column]
 related: [commands/awk, commands/cut, howto/sum-a-column, howto/split-text-at-a-comma, syntax/read-lines]
 exercises: [pick-a-word, pick-a-field, csv-column]
 setup: |

@@ -2,7 +2,7 @@
 title: Dates and times in Bash
 description: "Print, calculate and compare dates in scripts: formats for file names, yesterday, days between two dates, time zones and daylight saving."
 category: Write better scripts
-keywords: [current date, yesterday, date arithmetic, days between dates, timestamp, date format, unix time, epoch, measure time, utc, add days to date]
+keywords: [current date, yesterday, date arithmetic, days between dates, timestamp, date format, unix time, epoch, measure time, utc, add days to date, loop through dates]
 related: [commands/date, commands/touch, commands/find, guides/cron, commands/time]
 exercises: [what-time-is-it, days-between]
 setup: |
@@ -109,6 +109,34 @@ date -d '2026-03-05 10:00 2 hours' +%T
 ```output
 09:00:00
 12:00:00
+```
+
+## Every day from … to …
+
+Let the loop count the days, and `date` work out the date. That way, months and leap years are right:
+
+```run
+day=2026-02-27
+last=2026-03-02
+while [[ ! $day > $last ]]; do
+  echo "report-$day.csv"
+  day=$(date -d "$day + 1 day" +%F)
+done
+```
+
+```output
+report-2026-02-27.csv
+report-2026-02-28.csv
+report-2026-03-01.csv
+report-2026-03-02.csv
+```
+
+`! $day > $last` means "not after the last day". For the last seven days, `{6..0}` counts them:
+
+```sh
+for ago in {6..0}; do
+  date -d "$ago days ago" +%F
+done
 ```
 
 ## Compare two dates

@@ -2,7 +2,7 @@
 title: hostname
 description: Shows the name of the machine you are working on.
 category: Disk and system
-keywords: [computer name, server name, which server am I on, change hostname, machine name, ip address]
+keywords: [computer name, server name, which server am I on, change hostname, machine name, ip address, get hostname]
 usage: hostname [OPTION]... [NAME]
 options:
   - flags: ["-s"]

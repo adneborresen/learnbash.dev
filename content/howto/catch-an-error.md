@@ -2,7 +2,7 @@
 title: How do I catch an error, like try and catch?
 description: "Bash has no try and catch. What does the same: if, || and a function that stops at the first error, how to keep the error message, and cleaning up in every case."
 category: Inside a script
-keywords: [try catch, try except, error handling, handle errors, catch error message, exception, throw error, on error do something, finally]
+keywords: [try catch, try except, error handling, handle errors, catch error message, exception, throw error, on error do something, finally, capture stdout and stderr in different variables]
 related: [syntax/if, syntax/and-or, syntax/exit-status, syntax/trap, guides/strict-mode, howto/try-again-when-it-fails, howto/send-a-message-when-it-fails]
 exercises: [failure-in-the-middle, clean-up-after-yourself, stop-at-the-first-error]
 setup: |
@@ -83,8 +83,26 @@ fi
 Failed, because: cp: cannot stat 'shop/new/index.html': No such file or directory
 ```
 
-If the command also prints a result, both end up in the variable. Then write the messages to a file instead:
-`result=$(command 2> error.log)`.
+If the command also prints a result, both end up in one variable. To get them in two, let the messages go through a file:
+
+```run
+errors=$(mktemp)
+result=$(sort shop/new/prices.txt shop/new/more.txt 2> "$errors")
+status=$?
+message=$(< "$errors")
+rm "$errors"
+echo "result: $result"
+echo "message: $message"
+echo "exit status: $status"
+```
+
+```output
+result: 
+message: sort: cannot read: shop/new/more.txt: No such file or directory
+exit status: 2
+```
+
+Take `$?` right after the command. After the next line, it belongs to that one.
 
 ## Different errors, different answers
 

@@ -2,7 +2,7 @@
 title: "Compare text: `==`, `!=`, `-z`, `<`"
 description: Check whether two texts are equal, whether a text is empty, contains a word or starts with something.
 category: Tests and decisions
-keywords: [compare strings, string equals, string contains, starts with, ends with, empty string, not equal, ignore case, if string is empty, string starts with]
+keywords: [compare strings, string equals, string contains, starts with, ends with, empty string, not equal, ignore case, if string is empty, string starts with, case insensitive comparison]
 related: [syntax/test, syntax/compare-numbers, syntax/regex-match, syntax/case, syntax/string-operations]
 exercises: [compare-words, choose-a-path]
 ---

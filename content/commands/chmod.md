@@ -2,7 +2,7 @@
 title: chmod
 description: Changes who may read, change or run your files and folders.
 category: Permissions and users
-keywords: [change permissions, make a script executable, "chmod +x", "chmod 755", "chmod 777", file mode, read only, access rights]
+keywords: [change permissions, make a script executable, "chmod +x", "chmod 755", "chmod 777", file mode, read only, access rights, remove execute permission, make file read only]
 usage: chmod [OPTION]... MODE FILE...
 options:
   - flags: ["-R", "--recursive"]

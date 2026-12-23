@@ -45,7 +45,7 @@ const NOISE = new Set(["a", "mean", "means", "meaning", "an", "the", "to", "of",
 /** The page of the command in a pasted command line, such as "sudo ls -la /srv". */
 function commandOf(entries: SearchEntry[], query: string): SearchEntry | undefined {
   const line = query.replace(/^\s*\$\s+/, "").trim(); // the prompt, copied along
-  const name = /^(?:sudo\s+)?([a-z0-9_-]+)(?=\s.*(?:\s-|[|><$;&*~/="'.@])|\s+-)/.exec(line)?.[1];
+  const name = /^(?:sudo\s+)?([a-z0-9_-]+)(?=\s.*(?:\s-|[|><$;&*~/="'.@])|\s+-)/.exec(line.replace(/(?<=[a-z])'(?=[a-z])/g, ""))?.[1]; // "script doesn't stop" is a question
   return name ? entries.find((e) => (e.kind === "Command" || e.kind === "Other command") && e.title === name) : undefined;
 }
 

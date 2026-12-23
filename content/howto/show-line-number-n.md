@@ -2,7 +2,7 @@
 title: How do I show only line 5 of a file?
 description: Print one line or a range of lines by their numbers with sed, and look at the place an error message names.
 category: Files and folders
-keywords: [print specific line, nth line of a file, get line by number, print lines 10 to 20, line range, go to line, sed -n p]
+keywords: [print specific line, nth line of a file, get line by number, print lines 10 to 20, line range, go to line, sed -n p, replace nth line, replace a line by number]
 related: [commands/sed, commands/head, commands/nl, howto/delete-lines, commands/tail]
 exercises: [middle-of-the-file, only-some-lines]
 setup: |
@@ -66,6 +66,24 @@ Line 3 is: 1002;Baker;bookend
 ```
 
 If the file has fewer lines, `sed` prints nothing, and `$line` is empty.
+
+## Replace this line
+
+`3c` changes line 3 into the text after it. Look at the result first, then let `-i` write it into the file:
+
+```run
+sed '3c 1002;Baker;two bookends' orders.csv | head -n 4
+```
+
+```output
+order;customer;item
+1001;Olsen;desk lamp
+1002;Baker;two bookends
+1003;Ito;shelf
+```
+
+With a variable: `sed "${n}c $text" orders.csv`. A backslash in the text has a special meaning for `sed`. How to [delete a line](/howto/delete-lines/)
+or [add one](/howto/insert-a-line-after-another/) has pages of its own.
 
 ## An error message names a line
 

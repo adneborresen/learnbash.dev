@@ -2,7 +2,7 @@
 title: How do I run a command on several servers?
 description: Loop over a list of servers with ssh, note the ones that failed, run a local script on all of them, or ask them all at the same time.
 category: Inside a script
-keywords: [ssh loop, multiple servers, run command on many hosts, ssh in a for loop, parallel ssh, run local script remotely, "ssh stops after first host", ansible]
+keywords: [ssh loop, multiple servers, run command on many hosts, ssh in a for loop, parallel ssh, run local script remotely, "ssh stops after first host", ansible, run script on remote machine]
 related: [commands/ssh, guides/ssh-keys, guides/parallel, howto/loop-over-a-list, commands/rsync]
 exercises: [once-for-each]
 setup: |

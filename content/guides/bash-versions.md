@@ -2,7 +2,7 @@
 title: "Bash versions: what came when, and which one you have"
 description: "Which Bash is on Ubuntu, Debian, Red Hat and a Mac, which version brought which feature, what newer ones do differently, and how a script asks."
 category: Write better scripts
-keywords: [bash version, which bash version, BASH_VERSINFO, BASH_VERSION, bash 5.3, bash 5.2, bash 4 features, bash 3.2 macos, upgrade bash, bash changelog, new in bash]
+keywords: [bash version, which bash version, BASH_VERSINFO, BASH_VERSION, bash 5.3, bash 5.2, bash 4 features, bash 3.2 macos, upgrade bash, bash changelog, new in bash, check bash version]
 related: [guides/bash-sh-zsh, guides/linux-and-macos, syntax/shebang, howto/compare-versions, howto/which-linux-is-this, guides/scripts-in-containers-and-ci]
 ---
 

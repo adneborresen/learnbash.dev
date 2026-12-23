@@ -2,7 +2,7 @@
 title: cd
 description: Changes the folder you are working in.
 category: Files and folders
-keywords: [change directory, change folder, go to folder, go back, parent folder, home folder, chdir]
+keywords: [change directory, change folder, go to folder, go back, parent folder, home folder, chdir, change directory in a script, cd in a script doesn't work]
 usage: cd [-L|-P] [DIR]
 options:
   - flags: ["-P"]
