@@ -58,8 +58,8 @@ If `$failed` is `yes` after that, print a message with `>&2` and `exit 1`.
 
 ## Explanation
 
-With `&`, a script can do several things at once. But then it also has to say where the threads come
-together again. That is what **`wait`** is for:
+With `&`, a script can do several things at once. But then it also has to say at which point they must all
+be done. That is what **`wait`** is for:
 
 | Command | Waits for | Its exit status |
 |---|---|---|

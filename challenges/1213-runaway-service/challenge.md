@@ -51,7 +51,7 @@ This is what looking after a machine often looks like, and the order of the step
 | Step | Question | Tool |
 |---|---|---|
 | 1 | Who is it? | `top`, `ps aux --sort=-%cpu` |
-| 2 | Which of several copies? | `ps -fp PID`, `pgrep -a NAME` |
+| 2 | Which of several copies? | `pgrep -a NAME`, and compare the numbers |
 | 3 | Will it end by itself? | `kill PID`, then wait a few seconds |
 | 4 | If not | `kill -KILL PID` |
 | 5 | What has it left behind? | lock files, half-written files |
@@ -67,7 +67,7 @@ Usual mistakes:
 - **Not looking into the log.** `nohup … &` always gives you the prompt back, whether the program
   started or ended at once with an error.
 
-Real servers have a **service manager** for this, on most systems `systemd`. It starts programs when the
-machine starts, collects their output, and starts them again when they end. Underneath, it does the same
-as you did here, with the same signals. The small machine of this course has none, so you were the service
+Real servers have a **service manager** for this, on most Linux systems `systemd`. It starts programs when
+the machine starts, collects their output, and can start them again when they end. Underneath, it does the
+same as you did here, with the same signals. The small machine of this course has none, so you were the service
 manager today.

@@ -21,8 +21,8 @@ In the end, `~/print-labels.sh` prints the labels in the background, on the prin
 and you have your prompt.
 
 Begin with what you know, `./print-labels.sh &`. Press <kbd>Enter</kbd> once more and read what the shell
-says about it. Then get it to where it can ask its question, answer it, and send it to the background
-again, without ending it in between.
+says about it. Then get it to where it can read your answer, give the answer, and send it to the
+background again, without ending it in between.
 
 What is printed, and where, is in `~/labels.log`.
 
@@ -71,8 +71,9 @@ pauses it. A paused command does nothing at all: no labels come out. But it is s
 memory, and waits, for days if necessary. If you forget the `bg`, you may wonder in the evening why nothing
 has been printed.
 
-It also happens by accident. If an editor suddenly vanishes while you are working in it, you have probably
-pressed <kbd>Ctrl</kbd>+<kbd>Z</kbd> to undo something. Type `fg`, and it is back, with your text.
+It also happens by accident. If a program such as `less` or the editor `vi` suddenly vanishes while you are
+working in it, you have probably pressed <kbd>Ctrl</kbd>+<kbd>Z</kbd>, perhaps to undo something. Type `fg`,
+and it is back, just as you left it.
 
 With several jobs, name the one you mean by its number: `fg %2`, `bg %1`, `kill %1`. Without a number, `fg`
 and `bg` take the job that `jobs` marks with a `+`, usually the last one you paused or started.

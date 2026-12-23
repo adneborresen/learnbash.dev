@@ -34,8 +34,9 @@ running in each line?
 ## Hint 2
 
 `ps aux` lists everything that is running, one program per line. The first column is the user, the last
-one is the command. A line counts if `gate-bell` is the program that runs, not only a word that some
-other program was given.
+one is the command. On the screen, long commands are cut off at the edge; behind a pipe, `ps` prints them
+in full. A line counts if `gate-bell` is the program that runs, not only a word that some other program
+was given.
 
 ## Hint 3
 
@@ -64,7 +65,7 @@ learner   2290  0.0  2.4   5948  2256 ?        S    09:40   0:00 tail -f /var/lo
 | `%CPU`, `%MEM` | how much of the processor and the memory it uses |
 | `TTY` | its terminal; `?` means that it has none and runs by itself |
 | `START`, `TIME` | when it was started, and the processor time it has used so far |
-| `COMMAND` | the program with its arguments |
+| `COMMAND` | the program with its arguments; on the screen, `ps` cuts it off at the edge |
 
 `gate-bell` is a script, so the command begins with the program that carries it out, `/bin/bash`. Names in
 square brackets, like `[kthreadd]`, are parts of Linux itself.

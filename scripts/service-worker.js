@@ -13,6 +13,9 @@ const VM = "learnbash-vm"; // only the current snapshot, it's large
 const ASSETS = `learnbash-assets-${BUILD}`;
 const PAGES = `learnbash-pages-${BUILD}`;
 const SAVED = "learnbash-saved";
+// The pages of the saved copy are in a cache of their own ("learnbash-copy-…"), which
+// this worker only reads: until a new version of the worker takes over, the present
+// one gets pages of the new site, and those need files that the copy doesn't have.
 
 self.addEventListener("install", () => self.skipWaiting());
 
@@ -21,7 +24,7 @@ self.addEventListener("activate", (event) => {
     (async () => {
       const saved = await caches.match("/offline.json", { cacheName: SAVED });
       const keep = [BUILD, saved && (await saved.json()).build];
-      const old = (name) => /^learnbash-(assets|pages)-/.test(name) && !keep.includes(name.split("-").at(-1));
+      const old = (name) => /^learnbash-(assets|pages|copy)-/.test(name) && !keep.includes(name.split("-").at(-1));
       await Promise.all((await caches.keys()).filter(old).map((name) => caches.delete(name)));
       await self.clients.claim();
     })(),
@@ -35,10 +38,9 @@ function save(event, cacheName, request, response) {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(cacheName);
-      if (cacheName === VM) {
-        for (const old of await cache.keys()) if (old.url !== request.url) await cache.delete(old);
-      }
       await cache.put(request, copy);
+      // Now that the new snapshot is here as a whole.
+      if (cacheName === VM) for (const old of await cache.keys()) if (old.url !== request.url) await cache.delete(old);
     })().catch(() => {}),
   );
 }
@@ -58,7 +60,7 @@ async function findVm(key) {
 /** The pages to use offline: of the version that's here as a whole, if there is one. */
 async function offlinePages() {
   const saved = await caches.match("/offline.json", { cacheName: SAVED });
-  return saved ? `learnbash-pages-${(await saved.json()).build}` : PAGES;
+  return saved ? `learnbash-copy-${(await saved.json()).build}` : PAGES;
 }
 
 async function fromCache(event, cacheName) {

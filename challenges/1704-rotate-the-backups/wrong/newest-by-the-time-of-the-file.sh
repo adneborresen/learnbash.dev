@@ -24,7 +24,7 @@ tar -czf "$new" -C "${folder%/*}" -- "$name"
 mv -- "$new" "$name-$(date +%F).tar.gz"
 
 # The day is written so that alphabetical order is the order of time: oldest first.
-ls -t "$name"-????-??-??.tar.gz | tail -n +$((number + 1)) | while IFS= read -r old; do
+ls -t "$name"-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].tar.gz | tail -n +$((number + 1)) | while IFS= read -r old; do
   rm -- "$old"
 done
 EOF

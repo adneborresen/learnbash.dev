@@ -24,6 +24,8 @@ where="~/${output#"$LEARNER_HOME/"}"
 if [ "$terminal" != 0 ]; then
   [ "$state" != T ] || fail "~/upload-photos.sh is only paused, so no photos are uploaded."
   [[ $output != /dev/ttyS0 ]] || fail "~/upload-photos.sh is running, but it prints on your screen. When the terminal closes, that is lost. Its output belongs in ~/upload.log."
+  # 1088 is ttyS0. Anything else is a terminal that a program has made, such as tmux.
+  [ "$terminal" = 1088 ] || fail "~/upload-photos.sh is running in a terminal of its own, such as a window of tmux, and that one is still open. It is a good way, too. But here, start it so that it needs no terminal at all."
   fail "~/upload-photos.sh is running, but its terminal is still open. Will it survive without? Type close-terminal to find out."
 fi
 case $output in

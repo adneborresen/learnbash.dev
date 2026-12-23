@@ -71,7 +71,7 @@ looks at the variable at a place where stopping does no harm.
 
 | | `trap … EXIT` | `trap … TERM INT` |
 |---|---|---|
-| Runs | when the script ends, for whatever reason | when this signal arrives |
+| Runs | when the script ends, for almost any reason | when this signal arrives |
 | Afterwards | the script is over | the script goes on, unless the commands contain `exit` |
 | Good for | cleaning up | finishing, or saving where you are |
 

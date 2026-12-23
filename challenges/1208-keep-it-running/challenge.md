@@ -63,20 +63,21 @@ nohup ./upload-photos.sh > ~/upload.log 2>&1 &
 | `2>&1` | its error messages, too |
 | `&` | you get your prompt back at once |
 
-Without a redirection, `nohup` writes the output into a file called `nohup.out` in the current folder.
-That works, but a name of your own is easier to find.
+The first line in the log, `nohup: ignoring input`, comes from `nohup` itself: the command can't read from
+the keyboard any more. Without a redirection, `nohup` writes the output into a file called `nohup.out` in
+the current folder. That works, but a name of your own is easier to find.
 
 In the new terminal, `jobs` prints nothing. The upload isn't a job of this shell. It goes on by itself,
 and you find it with `pgrep` or `ps`, look into its log, and stop it with `kill` if you have to.
 
 If you have already started something without `nohup`, <kbd>Ctrl</kbd>+<kbd>Z</kbd> and `bg` bring it into
-the background, and `disown` makes the shell forget the job, so that it doesn't pass the signal on. But its
-output still goes to the old screen and is lost.
+the background, and `disown` makes the shell forget the job, so that it doesn't pass the signal on. But if
+you haven't redirected its output, that still goes to the old screen and is lost.
 
 Sometimes a job survives without all this, for example when you leave a shell with `exit`. Bash
 normally doesn't send the signal then. Don't count on it. Whether it goes well depends on the settings and
 on how the connection ends.
 
 `nohup` doesn't protect from everything. A normal `kill` still ends the command, and so does a restart of
-the machine. And it can't ask questions, because nobody is there to answer. For work on servers, many
-people use `tmux`: it keeps the whole terminal alive, and you can come back to it from another computer.
+the machine. For work on servers, many people use `tmux`: it keeps the whole terminal alive, and you can
+come back to it from another computer.

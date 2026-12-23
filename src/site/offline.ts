@@ -18,7 +18,7 @@ export async function savedList(): Promise<OfflineList | undefined> {
 
 export async function saveOffline(list: OfflineList, onProgress: (done: number, total: number) => void): Promise<void> {
   await navigator.storage?.persist?.().catch(() => false);
-  const pages = `learnbash-pages-${list.build}`;
+  const pages = `learnbash-copy-${list.build}`; // see scripts/service-worker.js
   const jobs: Array<[cache: string, url: string]> = [
     ...list.assets.map((url): [string, string] => [`learnbash-assets-${list.build}`, url]),
     ...list.pages.map((url): [string, string] => [pages, url]),
@@ -56,5 +56,5 @@ export async function saveOffline(list: OfflineList, onProgress: (done: number, 
   }
   // Now that all of it is here, the service worker keeps it, and earlier copies can go.
   await (await caches.open("learnbash-saved")).put("/offline.json", new Response(JSON.stringify(list)));
-  for (const name of await caches.keys()) if (/^learnbash-(assets|pages)-/.test(name) && !name.endsWith(list.build)) await caches.delete(name);
+  for (const name of await caches.keys()) if (/^learnbash-(assets|pages|copy)-/.test(name) && !name.endsWith(list.build)) await caches.delete(name);
 }

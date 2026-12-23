@@ -21,8 +21,9 @@ one, another shop sells things it doesn't have.
 
 Enter the process ID of the `stock-sync` that works for **Lisbon**.
 
-`ps aux | grep` would find it, with a lot of other lines around it. Type `pgrep stock-sync` instead and
-see what you get.
+`ps aux | grep` would find it, too, but your own `grep` is always among the results, and the number is
+somewhere in the middle of each line. There is a command made for this. Type `pgrep stock-sync` and see
+what you get.
 
 ## Hint 1
 
@@ -67,7 +68,7 @@ usual trap: `stock-sync` is in `stock-sync-demo` as well. `pgrep -x stock-sync` 
 the same. The habit to take along from here: before you do anything to a process, look at it with `-a`.
 
 You also need `-f` for programs that are carried out by another one. If someone starts a script with
-`bash sync.sh`, the program is called `bash`, and only `-f` finds the word `sync`. The same goes for
+`bash sync.sh`, the program is called `bash`, and only `-f` finds the word `sync`. The same often goes for
 programs in Python or Java.
 
 Process IDs are handed out in the order in which processes start. The same program gets another number

@@ -17,8 +17,9 @@ for picture in lund/{lamp-small,lamp-large,shelf} rossi/{sofa-red,sofa-blue,armc
   [ -s "$picture.jpg" ] || fail "The picture ~/photos/$picture.jpg is gone. $reset, and remove only the lock file."
 done
 
-if still_running rossi; then
-  read -r pid < "$EXPECTED/rossi"
+# Any process for Rossi, also one that was started again in the meantime.
+pid=$(pgrep -o -f '/photo-resize rossi$')
+if [ -n "$pid" ]; then
   [ -e rossi/resize.lock ] || fail "The lock file is gone, but photo-resize for Rossi is still running, as process $pid."
   fail "photo-resize for Rossi is still running, as process $pid. If you have asked it to stop, it didn't listen."
 fi

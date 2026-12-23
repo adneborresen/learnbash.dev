@@ -80,7 +80,7 @@ Usual mistakes:
 - **`timeout 3 cd …`** or a function of your script. `timeout` can only start programs and scripts.
 
 A program that ignores `TERM` goes on after the time is up, and `timeout` waits with it. For such cases,
-`timeout -k 5 3 COMMAND` sends the signal `KILL` 5 seconds later.
+`timeout -k 5 3 COMMAND` sends the signal `KILL` 5 seconds later. The exit status is then 137 instead of 124.
 
 Give a limit to everything a script has to wait for when nobody is watching: servers, printers, other
 people's programs. Many of them have an option of their own for it, such as `curl --max-time 10`

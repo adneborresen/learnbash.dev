@@ -2,6 +2,11 @@
 . /usr/local/lib/learnbash/check-lib.sh
 given=$(answer_trimmed)
 [ -n "$given" ] || fail "Type the name of the program or its process ID into the answer box first."
+# A whole line of lsof or pgrep -a is fine, too: the first number in it is the process ID.
+read -ra words <<< "$given"
+for word in "${words[@]}"; do
+  [[ ! $word =~ ^[0-9]+$ ]] || { given=$word; break; }
+done
 if [[ $given =~ ^[0-9]+$ ]]; then
   number=$given
   { read -r given < "/proc/$number/comm"; } 2> /dev/null || fail "There is no process $number now."

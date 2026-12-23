@@ -56,6 +56,7 @@ for where in north south; do
   [[ $out != *Total* ]] || fail "When the count in the $where fails, the script still prints a total: ${out%%$'\n'*}  It uses the old number from the $where."
   [ "$status" != 0 ] || fail "When the count in the $where fails, there is no total. But the script ends with status 0, as if everything was fine."
   [ "$status" = 1 ] || fail "When the count in the $where fails, the script should end with status 1. It ended with $status."
+  [ -s "$sandbox/.$where.err" ] || [ -z "$out" ] || fail "When the count in the $where fails, the script says so on the normal output: ${out%%$'\n'*}  Send the message to the error output with >&2."
   [ -s "$sandbox/.$where.err" ] || fail "When the count in the $where fails, the script stops without a word. Print a message on the error output."
 done
 pass "Both counts at the same time, and no total before both are done."

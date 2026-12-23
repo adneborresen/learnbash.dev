@@ -38,7 +38,8 @@ There are two ways:
 - `ps aux --sort=-%cpu` prints the usual list once, sorted by that column. The minus puts the largest
   first. You only need its beginning.
 
-On a narrow screen, `top` cuts long names and puts a `+` at the end. `ps` shows them in full.
+On a narrow screen, `top` cuts long names off and puts a `+` at the end, or has no room for the names at
+all. `ps` with `head` behind it shows them in full.
 
 ## Hint 3
 

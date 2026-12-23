@@ -4,7 +4,7 @@ unchanged ask-supplier.sh || fail "~/ask-supplier.sh has changed. Press Reset to
 need_script delivery-times.sh executable
 
 # Two mornings in one run. On the first, lund hangs, rossi fails, and okafor needs a second. The hanging
-# one notes when it was given more than 5 seconds. On the second morning, everybody answers at once.
+# one notes when it was given more than 4 seconds. On the second morning, everybody answers at once.
 # (Reading from a pipe that nobody writes to is a pause without starting a process. sh starts faster.)
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='mkfifo .pause
@@ -13,7 +13,7 @@ cat > ask-supplier.sh <<"END"
 echo "$1" >> ~/.asked
 if [ ! -e ~/.good ]; then
   case $1 in
-    lund) read -r -t 5 <> ~/.pause; echo > ~/.too-long; exit 0 ;;
+    lund) read -r -t 4.3 <> ~/.pause; echo > ~/.too-long; exit 0 ;;
     rossi) exit 9 ;;
     okafor) read -r -t 1 <> ~/.pause ;;
   esac
@@ -21,11 +21,12 @@ fi
 echo "$1: 4 days"
 END
   ./delivery-times.sh > .bad.out 2> .bad.err; echo $? > .bad.status
-  mv .asked .bad.asked; echo > .good
+  mv .asked .bad.asked 2> /dev/null; echo > .good
   if [ -e .too-long ]; then echo exit > delivery-times.sh; fi' seconds=25 run_script delivery-times.sh
 
-[ ! -e "$sandbox/.too-long" ] || fail "A supplier that never answers still gets more than 5 seconds. After 3 seconds, the script should give up on it."
+[ ! -e "$sandbox/.too-long" ] || fail "A supplier that never answers still gets more than 4 seconds. After 3 seconds, the script should give up on it."
 err=${err%%$'\n'*}
+[ -e "$sandbox/.asked" ] || [ -e "$sandbox/.bad.asked" ] || fail "The script doesn't ask anybody any more. It should run ~/ask-supplier.sh for each of the four suppliers.${err:+  Bash says: ${err#*delivery-times.sh: }}"
 if [ "$out" != $'lund: 4 days\nrossi: 4 days\ntanaka: 4 days\nokafor: 4 days' ]; then
   fail "On a morning when all four suppliers answer at once, the script should print their four answers and nothing else. It printed: ${out//$'\n'/ / }${err:+  Bash says: ${err#*delivery-times.sh: }}"
 fi

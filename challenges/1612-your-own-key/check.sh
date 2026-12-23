@@ -16,7 +16,7 @@ leaked=/run/learnbash/leaked
 leak=$(grep -l -- '-----BEGIN .*PRIVATE KEY-----' /srv/keys/* 2> /dev/null | head -n 1)
 if [ -n "$leak" ]; then
   fingerprint "$leak" >> "$leaked"
-  fail "$leak is a private key, and everybody can read it there. Delete it. As it isn't secret any more, make a new pair as well."
+  fail "$leak is a private key, and you have just handed it out. Delete it there. It isn't secret any more, so make a new pair as well."
 fi
 
 if [ ! -e "$key" ]; then
@@ -38,14 +38,15 @@ read -r number letters owner < <(stat -c '%a %A %U' "$key")
 (((8#$number & 8#077) == 0)) || fail "The private key is $letters, so others can read it too. ssh would refuse to use it."
 
 if [ -e "$leaked" ] && grep -qxF -- "$private" "$leaked"; then
-  fail "This private key was in /srv/keys before, where everybody could read it. Delete both files in ~/.ssh and make a new pair."
+  fail "This private key has been in /srv/keys before, so it isn't secret any more. Delete both files in ~/.ssh and make a new pair."
 fi
 
 [ -e "$handed" ] || fail "The key pair is ready. Siobhan's folder has no learner.pub yet."
+[ ! -L "$handed" ] || fail "/srv/keys/learner.pub is only a link to your own folder, and Siobhan can't look in there. Put a copy of the file in its place."
 given=$(fingerprint "$handed")
 [ -n "$given" ] || fail "/srv/keys/learner.pub isn't a public key. It should be a copy of ~/.ssh/id_ed25519.pub."
 [ "$given" = "$public" ] || fail "/srv/keys/learner.pub is a public key, but not the one that belongs to your private key."
 number=$(stat -c %a "$handed")
-((8#$number & 8#004)) || fail "/srv/keys/learner.pub is there, but Siobhan may not read it. A public key can be readable for everybody."
+((8#$number & 8#004)) || fail "/srv/keys/learner.pub is the right half, but its permissions keep Siobhan from reading it. Everybody may read a public key."
 { [ -s /srv/keys/tariq.pub ] && [ -s /srv/keys/madina.pub ]; } || fail "Your key is there, but the key of Tariq or Madina is gone. Press Reset to get them back."
 pass "Siobhan has the half she needs, and the other half has never left this machine."

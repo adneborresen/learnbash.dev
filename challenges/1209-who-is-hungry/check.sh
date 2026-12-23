@@ -7,6 +7,7 @@ if [[ $given =~ ^[0-9]+$ ]]; then
   { read -r given < "/proc/$given/comm"; } 2> /dev/null || fail "There is no process $given now. Enter the name of the program."
 fi
 case ${given##*/} in
+  *+) fail "The + means that top has cut the name off, as the screen is too narrow. ps aux | grep, with the part you can read, shows it in full." ;;
   price-import) pass "price-import has kept the processor busy all morning. The search had nothing to do with it." ;;
   search-index) fail "search-index uses the most memory, but hardly any processor time. Look at the other column, or sort by it." ;;
   chat-server) fail "chat-server only waits for customers. It hardly uses the processor." ;;

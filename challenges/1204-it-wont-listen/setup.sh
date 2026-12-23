@@ -14,6 +14,10 @@ cat > /opt/shop/photo-resize <<'EOF'
 # Usage: photo-resize SUPPLIER
 trap '' TERM INT HUP      # nobody may interrupt a picture
 cd ~/photos/"$1" || exit 1
+if [ -e resize.lock ]; then
+  echo "photo-resize: ~/photos/$1/resize.lock exists, so another one is working here." >&2
+  exit 1
+fi
 echo "photo-resize is working in this folder" > resize.lock
 # The resizer reports each picture when it is done.
 while read -r picture < /run/resizer; do

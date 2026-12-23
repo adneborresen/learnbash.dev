@@ -14,7 +14,7 @@ for ((i = 0; i < 8; i++)); do
   sleep 0.25
 done
 cd "$LEARNER_HOME/newsletter" || fail "The folder ~/newsletter is gone. Press Reset to get it back."
-if still_running newsletter-send; then
+if pgrep -x newsletter-send > /dev/null; then
   [ -e sending.lock ] || fail "The lock file is gone, but newsletter-send is still running and sends one mail after the other."
   fail "newsletter-send is still running and sends one mail after the other."
 fi
@@ -23,4 +23,8 @@ if [ ! -s continue-at.txt ]; then
 fi
 [ ! -e sending.lock ] || fail "newsletter-send has stopped, but ~/newsletter/sending.lock is still there."
 read -r address < continue-at.txt
+# After the last mail in the log, the next address in the list has to follow.
+mapfile -t sent < /var/log/newsletter.log
+next=$(tail -n "+$((${#sent[@]} + 1))" "$EXPECTED/subscribers.txt" | head -n 1)
+[ "$address" = "$next" ] || fail "~/newsletter/continue-at.txt says ${address:-nothing}, but that isn't the one that comes next. newsletter-send writes down the right one if you ask it to stop. Press Reset and try it like that."
 pass "The newsletter has stopped properly. It can go on later with ${address%%@*}."
