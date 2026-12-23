@@ -5,6 +5,7 @@
 import type { VmSession } from "../engine/vm-session.ts";
 import { CodeEditor } from "./code-editor.ts";
 import { Drafts } from "./drafts.ts";
+import { syntaxErrorPage } from "./syntax-errors.ts";
 
 const SAVE_AFTER = 700;
 
@@ -30,7 +31,7 @@ interface OpenFile {
 export interface FileEditorOptions {
   /** Where unsaved work is kept for the next visit, e.g. the exercise's id. */
   draftKey?: string;
-  /** The learner has changed the text (not: another text was loaded). */
+  /** The learner has changed the text or put an earlier one back (not: another text was loaded). */
   onEdit?: () => void;
 }
 
@@ -109,6 +110,11 @@ export class FileEditor {
     this.editor.textarea.disabled = true;
     this.current = this.files[0];
     this.show(this.current);
+  }
+
+  /** Puts the cursor into a line (the first one is 1) and shows it. */
+  goToLine(line: number): void {
+    this.editor.goToLine(line);
   }
 
   attach(session: VmSession): void {
@@ -229,6 +235,8 @@ export class FileEditor {
 
   private showProblem(): void {
     this.problem.textContent = this.current.problem ?? "";
+    const page = syntaxErrorPage(this.current.problem ?? "");
+    if (page) this.problem.append(" ", Object.assign(document.createElement("a"), { href: page, textContent: "What does this mean?" }));
     this.problem.hidden = !this.current.problem;
   }
 
@@ -273,6 +281,7 @@ export class FileEditor {
     file.text = file.earlier[file.shown];
     file.drafts?.resume(file.text);
     this.show(file);
+    this.options.onEdit?.();
     this.editor.textarea.focus();
     void this.flush();
   }

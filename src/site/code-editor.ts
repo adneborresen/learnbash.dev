@@ -55,6 +55,19 @@ export class CodeEditor {
     this.draw();
   }
 
+  /** Selects a line (the first one is 1) and scrolls to it. */
+  goToLine(line: number): void {
+    const lines = this.value.split("\n");
+    const at = Math.min(Math.max(line, 1), lines.length) - 1;
+    const start = lines.slice(0, at).reduce((sum, l) => sum + l.length + 1, 0);
+    this.textarea.focus({ preventScroll: true });
+    this.textarea.setSelectionRange(start, start + lines[at].length);
+    const { lineHeight } = getComputedStyle(this.textarea);
+    this.textarea.scrollTop = Math.max(0, at * parseFloat(lineHeight) - this.textarea.clientHeight / 3);
+    this.textarea.scrollLeft = 0;
+    this.textarea.scrollIntoView({ block: "nearest" });
+  }
+
   set label(text: string) {
     this.textarea.setAttribute("aria-label", text);
   }

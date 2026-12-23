@@ -26,8 +26,8 @@ is no such program, the script can't be started, although it's there itself:
 -bash: ./report.sh: cannot execute: required file not found
 ```
 
-The "required file" is the interpreter. Those are the words of Bash 5.2 and later. Older versions name it,
-which is clearer, and so does zsh, the shell of a Mac:
+The "required file" is the interpreter. Those are the words of Bash 5.2, which is on many
+servers today. Older versions and 5.3 name it, which is clearer, and so does zsh, the shell of a Mac:
 
 ```
 bash: ./report.sh: /usr/local/bin/bash: bad interpreter: No such file or directory

@@ -29,6 +29,7 @@ test("script challenge: write in the editor, run in the terminal, Check", async 
   // A mistake Bash itself can see is shown under the editor.
   await editor.fill('#!/bin/bash\nif true; then\n  echo "Welcome, $1!"\n');
   await expect(page.locator(".file-problem")).toContainText(/line \d+: syntax error/);
+  await expect(page.locator(".file-problem a")).toHaveAttribute("href", "/errors/unexpected-end-of-file/");
 
   // Typed character by character: Enter keeps the indentation, Tab indents.
   await editor.fill("#!/bin/bash\n");
@@ -189,6 +190,27 @@ test("playground: run a script, share it as a link, open that link", async ({ pa
   await expect(editor).toHaveValue(/sort -rn/);
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect.poll(() => screenText(page)).toMatch(/\d+ 10\.0\.\d\.\d+/);
+});
+
+test("playground: look for mistakes in a script", async ({ page }) => {
+  await page.goto("/playground/");
+  await ready(page);
+  const editor = page.getByLabel("Text of script.sh");
+  await expect(editor).toHaveValue(/Hello/);
+  const look = page.getByRole("button", { name: "Look for mistakes" });
+  await look.click();
+  await expect(page.locator("#hints-title")).toHaveText("No common mistakes found.");
+
+  await editor.fill('#!/bin/bash\ncount=3\nfor i in {1..$count}; do\n  cp $1 "copy $i.txt"\ndone\necho "$cuont copies"\n');
+  await expect(page.locator("#hints")).toBeHidden(); // they were about the text before
+  await look.click();
+  await expect(page.locator("#hints-title")).toHaveText("3 things to look at");
+  await expect(page.locator("#hints-title")).toBeFocused();
+  await expect(page.locator("#hints-list li")).toContainText([/Line 3.*\{1\.\.\$n\}/, /Line 4.*Write "\$1"/, /Line 6.*Do you mean \$count/]);
+  // The number of the line leads there.
+  await page.getByRole("button", { name: "Go to line 6" }).click();
+  await expect(editor).toBeFocused();
+  expect(await editor.evaluate((t: HTMLTextAreaElement) => t.value.slice(t.selectionStart, t.selectionEnd))).toBe('echo "$cuont copies"');
 });
 
 test("playground: the learner's own script survives examples, links and reloads", async ({ page }) => {

@@ -3,6 +3,7 @@ import "../site/common.ts";
 import "./playground.css";
 import { PLAYGROUND_EXAMPLES, PLAYGROUND_FILE, PLAYGROUND_SETUP } from "../content/playground.ts";
 import { FileEditor } from "../site/file-editor.ts";
+import { scriptHints, type ScriptHint } from "../site/script-hints.ts";
 import { stillRunning } from "../site/still-running.ts";
 import { confirmClick, disableWhile, Machine } from "../site/machine.ts";
 import { fromFragment, toFragment } from "../site/share-link.ts";
@@ -18,6 +19,7 @@ const editor = new FileEditor($("editor"), [PLAYGROUND_FILE], {
     // The text isn't the one from the list or the link any more. With the link still
     // in the address bar, a reload would show that one instead of the learner's.
     example.value = "";
+    hideHints();
     if (location.hash.startsWith("#script=")) history.replaceState(null, "", location.pathname);
   },
 });
@@ -27,7 +29,7 @@ machine.view.term.onKey(({ domEvent }) => {
   if (domEvent.key === "Enter") editor.refreshSoon();
 });
 
-const starting = disableWhile([run, $<HTMLButtonElement>("share"), $<HTMLButtonElement>("reset"), example]);
+const starting = disableWhile([run, $<HTMLButtonElement>("look"), $<HTMLButtonElement>("share"), $<HTMLButtonElement>("reset"), example]);
 // Reset stays available while the script is saved: it's the way out when the machine hangs.
 const running = disableWhile([run]);
 starting(true);
@@ -48,6 +50,41 @@ async function start() {
   starting(false);
 }
 
+const LABELS: Record<ScriptHint["kind"], string> = { danger: "Careful:", mistake: "Probably a mistake:", tip: "Better:" };
+
+/** The hints belong to the text as it was: they go away when it changes. */
+function hideHints() {
+  $("hints").hidden = true;
+}
+
+function showHints() {
+  const hints = scriptHints(editor.text);
+  const { length } = hints;
+  $("hints-title").textContent = editor.text.trim() === "" ? "The script is empty." : length === 0 ? "No common mistakes found." : length === 1 ? "One thing to look at" : `${length} things to look at`;
+  $("hints-list").replaceChildren(...hints.map(({ lines, kind, text, url }) => {
+    const item = document.createElement("li");
+    item.className = kind;
+    const where = document.createElement("span");
+    where.className = "lines";
+    where.append(lines.length > 1 ? "Lines " : "Line ");
+    lines.forEach((line, i) => {
+      const button = Object.assign(document.createElement("button"), { type: "button", textContent: String(line) });
+      button.setAttribute("aria-label", `Go to line ${line}`);
+      button.addEventListener("click", () => editor.goToLine(line));
+      where.append(...(i > 0 ? [", ", button] : [button]));
+    });
+    const p = document.createElement("p");
+    p.append(Object.assign(document.createElement("strong"), { textContent: LABELS[kind] }), " ");
+    // Code stands between ‹ and ›.
+    text.split(/[‹›]/).forEach((piece, i) => p.append(i % 2 ? Object.assign(document.createElement("code"), { textContent: piece }) : piece));
+    if (url) p.append(" ", Object.assign(document.createElement("a"), { href: url, textContent: "More about it" }));
+    item.append(where, p);
+    return item;
+  }));
+  $("hints").hidden = false;
+  $("hints-title").focus();
+}
+
 async function openShared() {
   if (!location.hash) return;
   const script = await fromFragment(location.hash);
@@ -56,6 +93,7 @@ async function openShared() {
     return;
   }
   editor.setText(script);
+  hideHints();
   $("shared").hidden = false;
 }
 
@@ -87,6 +125,11 @@ if (session) {
     if (started === attempt) running(false);
   });
 
+  $("look").addEventListener("click", () => {
+    showHints();
+    void editor.flush(); // Bash's own opinion about it appears below the text
+  });
+
   $("share").addEventListener("click", async () => {
     const link = new URL(await toFragment(editor.text), location.href).href;
     try {
@@ -109,6 +152,7 @@ if (session) {
     const chosen = PLAYGROUND_EXAMPLES.find((e) => e.title === example.value);
     if (!chosen) return;
     editor.setText(chosen.script);
+    hideHints();
     $("shared").hidden = true;
   });
 }

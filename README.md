@@ -8,8 +8,8 @@ Learn Bash and Linux in a real Linux system that runs entirely in your browser (
 - **practice**: drills, scripts to write and broken machines to repair,
 - a **reference** (commands, Bash syntax, error messages), **guides** and short answers to
   everyday questions (**How do I …?**), whose examples run on the page,
-- **tools**: a playground, a command explainer that also warns about mistakes, a chmod
-  calculator, a crontab explainer, a tester for regular expressions, a quiz, a test that finds
+- **tools**: a playground that also finds common mistakes in scripts, a command explainer that
+  warns before damage, a chmod calculator, a crontab explainer, a tester for regular expressions, a quiz, a test that finds
   the right part to start with, and a search that knows the words people use.
 
 No account, no ads, and it works offline.
@@ -69,9 +69,10 @@ Build outputs land in `build/`: `build/image/` (kernel, initramfs, `packages.txt
   feedback and `/api/usage` anonymous counts of what happens on challenge pages
   (`src/feedback/`), in a Cloudflare D1 database bound as `FEEDBACK_DB`.
 - `src/site/` – shared styles, URLs, progress (saved in the browser's localStorage), and the
-  logic of the tools: explainer (`explain.ts`, `explain-warnings.ts`), search
+  logic of the tools: explainer (`explain.ts`, `explain-warnings.ts`), common mistakes in scripts (`script-hints.ts`), search
   (`search-rank.ts`), highlighting, permissions, cron, regular expressions, quiz. It needs no
-  browser, so `tests/tools.test.ts` and `tests/regex.test.ts` cover it.
+  browser, so `tests/tools.test.ts`, `tests/regex.test.ts` and
+  `tests/script-hints.test.ts` cover it.
 - `dev/` – developer pages (engine playground).
 - `docs/` – how to write content (`authoring.md`), the plans of the course, the practice exercises
   and the documents, and measurements from the first prototype (`spike-results.md`).

@@ -69,9 +69,9 @@ The title is the message as people see it, without the changing parts.
 
 | Category | Pages |
 |---|---|
-| Start here | open-a-terminal first-ten-commands get-help keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary learning-plan from-windows |
+| Start here | open-a-terminal first-ten-commands get-help keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary learning-plan from-windows for-teachers |
 | Understand the shell | how-bash-reads-a-line quoting filenames-with-spaces wildcards-and-regular-expressions output-errors-and-pipes where-commands-come-from startup-files bash-sh-zsh which-text-tool awk-step-by-step linux-and-macos |
-| Write better scripts | script-template strict-mode debug-a-script pitfalls safe-loops-over-files command-line-options read-csv-and-json dates-and-times parallel test-your-scripts one-liners bash-or-python scripts-in-containers-and-ci bigger-scripts secure-scripts faster-scripts tab-completion |
+| Write better scripts | script-template strict-mode debug-a-script pitfalls safe-loops-over-files command-line-options read-csv-and-json dates-and-times parallel test-your-scripts one-liners bash-or-python scripts-in-containers-and-ci bigger-scripts secure-scripts faster-scripts tab-completion bash-versions |
 | Work on servers | permissions ssh-keys cron read-logs processes-and-signals disk-full server-is-slow website-is-down backups first-hour-on-a-server run-a-script-as-a-service interview-questions package-managers networking-basics add-a-disk vim-basics |
 
 ## How do I …?: `content/howto/`

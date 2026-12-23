@@ -22,12 +22,19 @@
       <div id="editor"></div>
       <div class="buttons">
         <button type="button" class="primary" id="run" disabled>Run</button>
+        <button type="button" id="look" disabled>Look for mistakes</button>
         <button type="button" id="share" disabled>Copy link to this script</button>
         <label class="examples"><span class="visually-hidden">Load an example</span>
           <select id="example" disabled><option value="">Load an example…</option></select></label>
         <button type="button" id="reset" disabled>Reset</button>
       </div>
       <p id="playground-status" class="muted" role="status"></p>
+      <section class="hints" id="hints" aria-labelledby="hints-title" hidden>
+        <h2 id="hints-title" tabindex="-1"></h2>
+        <ol id="hints-list"></ol>
+        <p class="muted" id="hints-more">These are the common ones. <a href="https://www.shellcheck.net/" rel="noopener">ShellCheck</a>
+          knows many more: a free program that also works in most editors.</p>
+      </section>
     </div>
     <div class="terminal-side">
       <!--terminal-->
@@ -40,6 +47,8 @@
       saves it and types <code>bash script.sh</code> for you.</p>
     <ul>
       <li>Files to play with are in <code>~/samples</code>: a web server log, a price list, some JSON and a text.</li>
+      <li><strong>Look for mistakes</strong> reads your script without running it, and explains what often goes wrong:
+        variables without quotes, loops over the output of <code>ls</code>, misspelt names.</li>
       <li><code>sudo</code> works, so you can become root, add users and change the system.</li>
       <li>A small web server answers on <code>http://localhost:8080</code>, and <code>ssh localhost</code> works too.</li>
       <li>It has no connection to the internet, so you can't install packages or fetch pages from elsewhere.</li>

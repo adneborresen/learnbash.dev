@@ -70,7 +70,7 @@ If a new script doesn't start, the message tells you what is missing:
 |---|---|
 | `Permission denied` | The file isn't executable: `chmod u+x evening.sh` |
 | `command not found` | You typed `evening.sh` without `./` |
-| `cannot execute: required file not found` | A typing mistake in the `#!` line (older versions of Bash say `bad interpreter`) |
+| `cannot execute: required file not found` | A typing mistake in the `#!` line (other versions of Bash say `bad interpreter`) |
 
 Without a `#!` line, a script often still works when you start it from Bash, because Bash then runs
 the file itself. Started by another program, it may fail or run in `sh`, a simpler shell that doesn't

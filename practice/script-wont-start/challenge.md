@@ -62,7 +62,7 @@ program from its first line. That line looks right, but `cat -A` shows every cha
 
 `$` marks the end of the line, and `^M` is a carriage return. Windows ends lines with a carriage return
 and a line feed, Linux with only a line feed. So Linux looks for a program called `/bin/bash` plus an
-invisible character, and there is none. Older versions of Bash say `bad interpreter` instead.
+invisible character, and there is none. Other versions of Bash say `bad interpreter` instead.
 
 ```sh
 sed -i 's/\r$//' low-stock.sh

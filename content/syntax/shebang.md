@@ -99,7 +99,7 @@ chmod +x addresses
 - **No such line, or something before it.** After an empty line or a space, `#!` is an ordinary comment. The
   file then runs with Bash if you start it from Bash, but with `sh` if cron does. Some programs refuse it with
   `Exec format error`.
-- **`cannot execute: required file not found`** (before Bash 5.2: `bad interpreter`). The program in the first
+- **`cannot execute: required file not found`** (only Bash 5.2 says so; others: `bad interpreter`). The program in the first
   line doesn't exist. Either the path has a typing mistake, or the file comes from Windows and an invisible
   character follows `bash`. With `env`, the message is `env: ‘bash\r’: No such file or directory`.
   `sed -i 's/\r$//' SCRIPT` removes the character. More on
