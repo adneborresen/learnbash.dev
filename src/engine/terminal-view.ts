@@ -59,7 +59,16 @@ export class TerminalView {
     this.observer.observe(container);
     this.enableTouchScrolling(container);
     // Tab belongs to the shell, so Shift+Tab is the way out with the keyboard.
-    this.term.attachCustomKeyEventHandler((e) => !(e.key === "Tab" && e.shiftKey));
+    this.term.attachCustomKeyEventHandler((e) => {
+      if (e.key === "Tab" && e.shiftKey) return false;
+      // xterm.js doesn't know this one; nano shows it for "Go To Line".
+      if (e.ctrlKey && e.key === "/") {
+        if (e.type === "keydown") this.session?.sendInput(String.fromCharCode(31));
+        e.preventDefault();
+        return false;
+      }
+      return true;
+    });
   }
 
   /**

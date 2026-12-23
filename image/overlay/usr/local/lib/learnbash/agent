@@ -30,12 +30,14 @@ reply_text() {
   reply "$1" "$2"
 }
 
-# run_script <b64-script> [b64-answer]: runs the script, output to $out.
+# run_script <seconds> <b64-script> [b64-answer]: runs the script, output to
+# $out. The limits are for phones, which can be ten times slower than the
+# computer a script was written on.
 run_script() {
-  base64 -d <<<"$1" > "$work/script.sh"
+  base64 -d <<<"$2" > "$work/script.sh"
   local answer=""
-  [[ -n ${2-} ]] && answer=$(base64 -d <<<"$2")
-  (cd /root && ANSWER="$answer" exec timeout 10 bash "$work/script.sh") > "$out" 2>&1 </dev/null
+  [[ -n ${3-} ]] && answer=$(base64 -d <<<"$3")
+  (cd /root && ANSWER="$answer" exec timeout "$1" bash "$work/script.sh") > "$out" 2>&1 </dev/null
 }
 
 set_time() { date -u -s "@$(base64 -d <<<"$1")" > /dev/null; }
@@ -54,13 +56,13 @@ while IFS= read -r line; do
     WINSIZE)
       set_winsize "$a1" "$a2" > "$out" 2>&1; reply "$id" $? ;;
     RUN)
-      run_script "$a1" "$a2"; reply "$id" $? ;;
+      run_script 30 "$a1" "$a2"; reply "$id" $? ;;
     START)
       if ! set_time "$a1" > "$out" 2>&1 || ! set_winsize "$a2" "$a3" >> "$out" 2>&1; then
         reply "$id" 125
         continue
       fi
-      run_script "$a4"; reply "$id" $? ;;
+      run_script 60 "$a4"; reply "$id" $? ;;
     RESTART_SHELL)
       pkill -KILL -t ttyS0; reply_text "$id" 0 "" ;;
     *)

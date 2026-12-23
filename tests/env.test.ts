@@ -52,6 +52,9 @@ describe("tools of the later parts", () => {
     ["vi", "vi --help 2>&1 | head -n 1", /BusyBox|vi/],
     ["checksums, archives", "echo x > f; tar -czf f.tgz f && tar -tzf f.tgz", /^f$/m],
     ["process tools", "ps -o comm= -p $$; pgrep -x init | head -n 1", /bash[\s\S]*^1$/m],
+    ["process substitution", "cat <(echo from-a-process)", /^from-a-process$/m],
+    ["/dev/stdin", "echo through | cat /dev/stdin", /^through$/m],
+    ["nano for crontab -e and others", 'echo "$EDITOR"', /^nano$/m],
     ["accented letters, typed", "printf 'José' | wc -mc", /^ *4 +5$/m],
   ];
   for (const [name, command, output] of works) {
@@ -177,8 +180,8 @@ describe("guest agent", () => {
     await sh("cd ~");
   });
 
-  test("kills scripts that run longer than 10 seconds", async () => {
-    const r = await node.session.agent.run("sleep 30");
+  test("kills scripts that run longer than 30 seconds", async () => {
+    const r = await node.session.agent.run("sleep 50");
     expect(r.code).toBe(124); // exit code of `timeout`
-  }, 30000);
+  }, 60_000);
 });

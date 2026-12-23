@@ -90,7 +90,7 @@ as_learner() {
 # learner, as if they opened another terminal: ~/.bashrc is read, aliases work.
 # (Bash reads the code line by line, so an alias works from the next line on.)
 in_new_terminal() {
-  setsid -w timeout -k 1 4 su -s /bin/bash learner -c 'cd && exec bash -li' <<<"PS1= PS2=
+  setsid -w timeout -k 1 10 su -s /bin/bash learner -c 'cd && exec bash -li' <<<"PS1= PS2=
 $1
 exit" 2>/dev/null
 }
@@ -126,7 +126,7 @@ need_script() {
 #   stdin=TEXT    text the script can read (default: nothing)
 #   prepare=CODE  Bash code run in the copy before the script (as the learner)
 #   folder=DIR    folder to start in, relative to home (default: home)
-#   seconds=N     time limit (default 4; the whole check has 10)
+#   seconds=N     time limit (default 6; the whole check has 30)
 run_script() {
   local again=""
   [ "$1" = --again ] && { again=1; shift; }
@@ -140,7 +140,7 @@ run_script() {
     chmod 755 "$sandbox"
   fi
   # shellcheck disable=SC2016 # expanded by the inner shells
-  printf '%s' "${stdin-}" | timeout -k 1 "${seconds:-4}" /bin/busybox unshare -m /bin/sh -c '
+  printf '%s' "${stdin-}" | timeout -k 1 "${seconds:-6}" /bin/busybox unshare -m /bin/sh -c '
     mount --bind "$1" /home/learner && shift && exec su -s /bin/bash learner -c '\''
       code=$1 dir=$2 file=$3; shift 3
       cd "/home/learner/$dir" || exit 125
@@ -152,6 +152,6 @@ run_script() {
   # shellcheck disable=SC2034 # used by the checkers
   out=$(cat /run/learnbash/run.out) err=$(cat /run/learnbash/run.err)
   if [ "$status" = 124 ] || [ "$status" = 137 ]; then
-    fail "~/$file was still running after ${seconds:-4} seconds. Does a loop never end, or does it wait for input?"
+    fail "~/$file was still running after ${seconds:-6} seconds. Does a loop never end, or does it wait for input?"
   fi
 }

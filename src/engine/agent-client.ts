@@ -37,11 +37,9 @@ export class AgentClient {
   private pending = new Map<number, (r: AgentResult | Error) => void>();
   private readyWaiters: Array<() => void> = [];
   private vm: SerialVm;
-  private timeoutMs: number;
 
-  constructor(vm: SerialVm, timeoutMs = 20000) {
+  constructor(vm: SerialVm) {
     this.vm = vm;
-    this.timeoutMs = timeoutMs;
     vm.add_listener("serial1-output-byte", (byte) => this.onByte(byte));
   }
 
@@ -52,12 +50,14 @@ export class AgentClient {
 
   send(cmd: AgentCommand, ...args: Array<string | number>): Promise<AgentResult> {
     const id = this.nextId++;
+    // A little longer than the agent's own limits (30 and 60 seconds).
+    const seconds = cmd === "START" ? 75 : 45;
     const line = ["LB1", id, cmd, ...args.map((a) => toBase64(String(a)))].join(" ") + "\n";
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(new Error(`guest agent did not answer ${cmd} within ${this.timeoutMs} ms`));
-      }, this.timeoutMs);
+        reject(new Error(`guest agent did not answer ${cmd} within ${seconds} seconds`));
+      }, seconds * 1000);
       this.pending.set(id, (r) => {
         clearTimeout(timer);
         if (r instanceof Error) reject(r);

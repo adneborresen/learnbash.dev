@@ -95,7 +95,7 @@ The learner is user `learner` (home `/home/learner`), with an Ubuntu-like `~/.ba
 `ls`/`grep`). There is no network except the machine itself.
 
 Also installed: `tar`, `gzip`, `patch`, `bc`, `jq`, `rsync`, `curl`, `ssh`/`scp`/`ssh-keygen`, `ss`,
-`lsof`, `flock`, `column`, `useradd` and friends, `crontab`, `man` (with pages for all of these),
+`lsof`, `flock`, `column`, `useradd` and friends, `crontab`, `man` (with pages for most of these),
 `tree`, `nano`, and BusyBox's `vi`. Not installed: `git`, `python`, `vim`, `systemctl`, `apt`.
 `sudo` refuses unless setup calls `allow_sudo`. About 7 MB of disk space is free.
 
@@ -113,7 +113,7 @@ fix_owner                                    # give the files to the learner
 - Runs as root from a pristine VM on every start and Reset, so it never needs to clean up.
 - Must be **deterministic**: the same files every time (the tests verify this). Generate "random"
   data with a fixed seed, e.g. `awk 'BEGIN { srand(42); ... }'`.
-- Must finish within 10 seconds (the agent kills it after that). Aim for less than one: every
+- Aim for less than one second here (the agent kills it after 60, but phones are ten times slower): every
   process started is slow in the emulator, so generate long files with one `awk` program.
 
 Helpers from `setup-lib.sh`:
@@ -172,7 +172,7 @@ run_script --again greet.sh Sam                                 # in the same co
 - Try several inputs: ordinary ones, a name with spaces, an empty value, and the failure the
   challenge is about. Otherwise a script that just prints the example passes.
 - Say what you tried and what came back. Quote only the first line of long output.
-- Each run takes about half a second and the whole check has 10: use at most 8 runs.
+- Each run takes about half a second here, and several on a phone: use at most 8 runs.
 - Don't require a particular way of writing it, unless the goal says so. If the goal is to use a
   certain feature (`local`, `trap`), check its effect.
 

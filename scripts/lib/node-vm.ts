@@ -192,7 +192,7 @@ const CONTINUED = /(?:^|[\r\n])> $/;
 
 /**
  * Types an example from a document line by line, like its Run button does,
- * and returns exactly what the commands print: no prompts, no echo.
+ * and returns what the commands print: no prompts, no echo, no carriage returns.
  */
 export async function runExample(node: NodeSession, example: string, timeoutMs = 20000): Promise<string> {
   let printed = "";
@@ -223,5 +223,5 @@ export async function runExample(node: NodeSession, example: string, timeoutMs =
       if (Date.now() > deadline) throw new Error(`no prompt after ${JSON.stringify(line)}; the terminal shows: ${JSON.stringify(text.slice(-300))}`);
     }
   }
-  return utf8Text(printed);
+  return utf8Text(printed).replaceAll("\r", "");
 }
