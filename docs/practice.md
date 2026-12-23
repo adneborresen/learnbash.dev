@@ -102,6 +102,6 @@ nothing else was damaged.
 | endless-loop | A process gone mad | Medium | processes, loops | A script loops forever at 100% because its condition never changes; stop it and repair it |
 | cannot-write-together | We can't both edit it | Medium | permissions | A shared folder without group write and setgid |
 | report-is-wrong | The totals are wrong | Hard | awk, robust scripts | Quoting and a text comparison lose rows in a report script |
-| names-with-spaces | It skips some files | Medium | loops, robust scripts | An unquoted loop breaks on names with spaces |
+| skipped-files | It skips some files | Medium | loops, robust scripts | An unquoted loop breaks on names with spaces |
 | lost-changes | My settings don't stick | Hard | files, robust scripts | The file is a link to a generated file that a job rewrites; change the source |
 | log-rotation-broke | No new log lines | Hard | processes, files | The service still writes to the renamed log after rotation |
