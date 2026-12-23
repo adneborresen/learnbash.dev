@@ -2,7 +2,7 @@
 title: find
 description: Finds files and folders by name, type, size or age, and can run a command on each of them.
 category: Searching
-keywords: [search for a file, locate file, find by name, find large files, find old files, recursive search, delete old files, exclude a directory, find files by content]
+keywords: [search for a file, locate file, find by name, find large files, find old files, recursive search, delete old files, exclude a directory, find files by content, find -exec, find -mtime]
 usage: find [FOLDER]... [TEST]... [ACTION]...
 options:
   - flags: ["-name"]

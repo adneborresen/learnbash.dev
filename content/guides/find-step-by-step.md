@@ -2,7 +2,7 @@
 title: find, step by step
 description: "Learn find on one small folder: by name, size and age, leaving folders out, lists of your own, running commands, and deleting without regret."
 category: Understand the shell
-keywords: [find tutorial, learn find, find examples, find command linux, find -exec, find -prune, exclude folder find, find -printf, find -mtime, find -newermt, find xargs, find delete files]
+keywords: [find tutorial, learn find, find examples, find command linux, find -prune, exclude folder find, find -printf, find -newermt, find xargs]
 related: [commands/find, guides/safe-loops-over-files, howto/delete-old-files, howto/biggest-files-and-folders, commands/xargs]
 exercises: [the-big-ones, but-not-those, do-it-to-each, clear-out-the-old]
 setup: |
