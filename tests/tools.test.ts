@@ -223,6 +223,15 @@ describe("explaining a command line", () => {
     expect(notes("./deploy.sh now")[0]).toContain("Runs the program or script ./deploy.sh");
   });
 
+  test("the same command under another name, and what runs another command", () => {
+    expect(notes("ggrep -rn TODO src")).toEqual([expect.stringContaining("The GNU version of grep"), ...notes("grep -rn TODO src").slice(1)]);
+    expect(explainCommand("ggrep x", data)[0]).toMatchObject({ text: "ggrep", command: "grep", url: "/commands/grep/" });
+    expect(notes("ggrep() { echo hi; }; ggrep x").at(-2)).toContain("Runs the function ggrep");
+    expect(notes("ionice -c 3 grep x y").slice(-3)).toEqual(notes("grep x y"));
+    expect(notes("taskset -c 0,1 grep x y").slice(-3)).toEqual(notes("grep x y"));
+    expect(notes("nginx --banana")[1]).toContain("man nginx");
+  });
+
   test("scripts, functions and everyday tools without a page", () => {
     expect(notes("greet() { echo hi; }; greet Ada").slice(-2)).toEqual([
       "greet → Runs the function greet, which is defined here.",
@@ -254,6 +263,13 @@ describe("explaining a command line", () => {
       ['rm -rf "$dir"/cache', /variable dir is empty/],
       ["find . -delete -name '*.tmp'", /before the tests/],
       ["dd if=a.iso of=/dev/sdb", /whole disk/],
+      ["sudo parted /dev/sdb mklabel gpt", /divides a disk/],
+      ["ionice -c 3 rm -r build", /no trash can/],
+      ["sudo shutdown -h now", /can't be switched on/],
+      ["sudo userdel -r ada", /home folder too/],
+      ["sudo iptables -F", /rules of the firewall/],
+      ["sudo ufw enable", /lock yourself out/],
+      ["docker system prune -a --volumes", /data in volumes/],
       ["cat x > /dev/sda", /whole disk/],
       ["curl -fsSL https://get.example.com | sudo bash", /without showing it/],
       ["curl -s https://x.example | tee log | sh", /without showing it/],
@@ -289,6 +305,7 @@ describe("explaining a command line", () => {
       'eval "$(ssh-agent -s)"', "chmod 755 run.sh", "jq '.[] | [.a, .b]' f.json", "for f in *.jpg; do rm -- \"$f\"; done", "echo hi | sudo tee /etc/motd", "sort -o a.txt a.txt", "kill 123", "sed -i.bak 's/a/b/' f", "sed -Ei 's/a/b/' f", "git push", "a=1 b=2 ls",
       "curl -s https://x.example | python3 -m json.tool", "curl -s https://x.example | perl -ne 'print if /a/'", 'bash deploy.sh "$(curl -s https://x.example)"',
       "echo ===== Done =====", "grep = settings.ini", "tr = ' ' < f", 'echo "It’s done"', "ls # the “big” ones", "sudo fdisk -l", "wipefs /dev/sdb1", "rm './*'", "git clean -nfd", "grep error app.log > error",
+      "sudo shutdown -r now", "sudo shutdown -c", "sudo sfdisk -d /dev/sda > table.txt", "sudo parted -l", "sudo iptables -L -n", "docker ps -a",
     ]) expect(warn(line), line).toEqual([]);
   });
 

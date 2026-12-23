@@ -40,6 +40,7 @@ refused`.
 
 A connection that hangs for a long time and ends with `Connection timed out` is a different case: there
 was no answer at all, usually because of a firewall or a wrong address.
+With [`No route to host`](/errors/no-route-to-host/), the machine is off, or a firewall says no.
 
 ## Which ports are open?
 

@@ -158,5 +158,5 @@ answers](/howto/wait-until-a-port-answers/). `ssh` ends with status 255 in all t
 - **Adding routes because the message says "route".** With `No route to host`, there's nearly always one. The machine at its end
   is missing, or says no.
 - **Restarting the web server.** If only that were stopped, you'd see [`Connection refused`](/errors/connection-refused/).
-- **On a Mac: every address in the local network fails, but the browser gets there.** Since macOS 15, each program needs
-  permission. Look in System Settings, Privacy & Security, Local Network, and allow your terminal.
+- **On a Mac, it fails in iTerm2 or Visual Studio Code, but works in Apple's own Terminal.** Since macOS 15, other programs need
+  permission to talk to the local network: System Settings, Privacy & Security, Local Network.

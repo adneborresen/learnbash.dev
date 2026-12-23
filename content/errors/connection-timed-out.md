@@ -48,7 +48,7 @@ No answer is different from "no". Compare what happens:
 |---|---|
 | Waiting, then `timed out` | Nobody answers: wrong address, machine off, or a firewall drops the request |
 | `Connection refused`, at once | The machine answers, but [no program listens on this port](/errors/connection-refused/) |
-| `No route to host` | The machine is off, a router can't reach it, or a firewall says no openly |
+| `No route to host` | [The machine is off, a router can't reach it, or a firewall says no openly](/errors/no-route-to-host/) |
 | `Could not resolve host` | [The name isn't known](/errors/could-not-resolve-host/), so nobody was even asked |
 
 So don't look at the settings of the web server first. The request never reached it.

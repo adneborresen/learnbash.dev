@@ -27,9 +27,10 @@ root
 
 The command ran all the same: `root` is its answer. The line above is only a complaint. `web01` isn't some server you
 wanted to reach, it's the name of the machine you're on, and the machine can't find an address for it. On Debian and
-Ubuntu, `sudo` looks that up each time, because its rules can be different for each machine.
+Ubuntu, `sudo` looks that up each time, because its rules can be different for each machine. (The [new
+`sudo`](/guides/ubuntu-26-04/) of Ubuntu 26.04 no longer does.)
 
-After the last colon, Ubuntu says `Name or service not known` or `Temporary failure in name resolution` instead of
+After the last colon, most systems say `Name or service not known` or `Temporary failure in name resolution` instead of
 `Try again`.
 
 ## Repair it

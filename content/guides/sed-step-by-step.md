@@ -131,12 +131,12 @@ sed -n '/EUR/!p' prices.txt
 | `4,6` | 4 to 6 |
 | `/EUR/` | those with `EUR` |
 | `/^\[lamps/,/^$/` | from the heading to the next empty line |
-| `8,+2` | line 8 and the two after it (GNU) |
+| `8,+2` | line 8 and the two after it (on a Mac from macOS 11 on) |
 | `/EUR/!` | those without `EUR` |
 | none | all |
 
 A range starts again when the first pattern matches again further down, and runs to the end of the file if the second one
-never comes.
+never comes. `sed` looks for the second pattern only from the next line on.
 
 ## 3. Delete lines
 
@@ -180,7 +180,7 @@ last slash changes that:
 |---|---|
 | `g` | all matches in the line |
 | `2` | only the second one |
-| `I` | upper and lower case are the same (GNU) |
+| `I` | upper and lower case are the same (on a Mac from macOS 11 on) |
 | `p` | print the line if something was replaced |
 
 They can be combined. `-n` and `p` together show only the lines that have changed. That's the quickest way to check a
@@ -213,7 +213,7 @@ small table  120 EUR
 
 ## 5. When there are slashes in the text
 
-After `s`, any character can be the separator. Take one that isn't in the text, such as `|`:
+After `s`, almost any character can be the separator. Take one that isn't in the text, such as `|`:
 
 ```run
 sed -n 's|/srv/old|/srv/shop|p' prices.txt
@@ -223,14 +223,15 @@ sed -n 's|/srv/old|/srv/shop|p' prices.txt
 # photos: /srv/shop/photos
 ```
 
-With slashes, it would have to be `s/\/srv\/old/\/srv\/shop/`.
+With slashes, it would have to be `s/\/srv\/old/\/srv\/shop/`. In an address, the first separator needs a backslash:
+`\|/srv|d` deletes all lines with `/srv`.
 
 ## 6. Use what was found
 
 You often know what the text looks like, but not what it is. In the new text, `&` stands for whatever was found:
 
 ```run
-sed -n -E 's/[0-9]+ EUR/<b>&<\/b>/p' prices.txt
+sed -n -E 's|[0-9]+ EUR|<b>&</b>|p' prices.txt
 ```
 
 ```output
@@ -239,6 +240,8 @@ floor lamp  <b>89 EUR</b> (was 99 EUR)
 oak desk    <b>240 EUR</b>
 small desk  <b>120 EUR</b>
 ```
+
+If the new text has a real `&` in it, write `\&`: `s/desk/desk \& chair/`.
 
 `[0-9]+` means "one or more digits". With `-E`, the characters `+ ? | ( ) { }` have their special meaning. Without it,
 they're ordinary characters.
@@ -350,8 +353,8 @@ It does them all at once, so nothing is changed twice: `y/;,/,./` turns `lamp;24
 
 ## 9. Change the file
 
-Up to now, nothing has happened to `prices.txt`. Once the output is right, add `-i.bak`. `sed` then writes into the file
-and keeps the old one with `.bak` at the end of its name:
+Up to now, nothing has happened to `prices.txt`. Once the output is right, add `-i.bak`. The result then goes into the file
+instead of onto the screen, and the old version stays, with `.bak` at the end of its name:
 
 ```run
 sed -i.bak '1s/03-01/04-01/; s/ (was.*//' prices.txt
@@ -380,7 +383,10 @@ head -n 1 prices.txt
 # price list, 2026-03-01
 ```
 
-Do it before the next `-i.bak`. That one overwrites the copy, and then both files are new.
+Do it before the next `-i.bak`. That one overwrites the copy, and then the first version is gone.
+
+**Take out `-n` before you add `-i`.** The file gets exactly what would have been on the screen. After
+`sed -n -i.bak 's/EUR/euros/p'`, only the lines that have changed are left in it.
 
 `-i` alone keeps no copy. On a Mac, it doesn't work without an ending: there, `sed -i '' '…' FILE` means "no copy". With
 `-i.bak`, the same line works on [both systems](/guides/linux-and-macos/).
@@ -468,9 +474,15 @@ awk '/^\[/ { part = $0 }  /EUR/ { print part, $0 }' prices.txt
 [desks] small desk  120 EUR
 ```
 
-So this is a good place to stop with `sed`. You'll meet lines such as `sed -n '1!G;h;$p'` on the web. That one prints a file
-from the last line to the first, and there's a command for it: [`tac`](/commands/tac/). When you need `h`, `G` or `x`
-yourself, go on with [awk, step by step](/guides/awk-step-by-step/).
+So this is a good place to stop with `sed`. You'll meet such lines on the web, and there's often a command that does the
+same:
+
+| On the web | What it does | Shorter |
+|---|---|---|
+| `sed -n '1!G;h;$p' FILE` | prints the lines from last to first | [`tac FILE`](/commands/tac/) |
+| `sed ':a;N;$!ba;s/\n/ /g' FILE` | joins all lines to one | [`paste -sd ' ' FILE`](/commands/paste/) |
+
+When you need the second memory yourself, go on with [awk, step by step](/guides/awk-step-by-step/).
 
 ## When something else is better
 
@@ -497,8 +509,10 @@ There's a tab, a space at the end, and `\r`, a [Windows line ending](/howto/wind
 
 - **Every line is there twice.** There's a `p` without `-n`.
 - **Too much has changed.** `.*` takes as much as it can. Say what may come instead: `[^)]*` is anything up to the next `)`.
-- **An error with `char 9`.** That's how far `sed` got in the script. Often a separator is missing, or
-  [the text contains one](/errors/sed-unknown-option/).
-- **``unmatched `{'``**: the closing brace is missing. On a Mac, there must be a `;` in front of it, as in all examples here.
+- **An error with `char 9`.** That's how far `sed` got in the script. With `-f`, it names the line instead. Often a separator is
+  missing, or [the text contains one](/errors/sed-unknown-option/).
+- **``unmatched `{'``**: the closing brace is missing.
+- **`extra characters at the end of p command`** on a Mac: there must be a `;` in front of the closing brace, as in all
+  examples here.
 - **``invalid reference \1 on `s' command's RHS``**: there's no group in the pattern. Without `-E`, `( )` are ordinary
   characters.

@@ -10,6 +10,7 @@ import { docExamples, loadDocs } from "../scripts/lib/docs.ts";
 import { commandData } from "../scripts/vite-plugin-docs.ts";
 import { searchEntries } from "../scripts/vite-plugin-search.ts";
 import { searchPages } from "../src/site/search-rank.ts";
+import { OTHER_COMMANDS, SAME_AS, SEE } from "../src/site/explain-commands.ts";
 import { explainCommand, type ExplainedPart } from "../src/site/explain.ts";
 
 // Built at runtime so this file doesn't show up in the real scan.
@@ -118,6 +119,17 @@ test("the command explainer knows what the site teaches", () => {
   for (const line of lines) read(explainCommand(line, data));
   // Not zero: some examples are wrong on purpose.
   expect(unknown.length / explained, unknown.join("\n")).toBeLessThan(0.01);
+});
+
+test("what the explainer says about other commands leads to pages that exist", () => {
+  const { docs } = loadDocs();
+  const urls = new Set(docs.map((d) => d.url));
+  const own = new Set(docs.filter((d) => d.kind === "commands").map((d) => d.slug));
+  for (const [name, url] of Object.entries(SEE)) expect(urls.has(url), `${name}: ${url}`).toBe(true);
+  for (const [name, [, command]] of Object.entries(SAME_AS)) expect(own.has(command) || command === "readlink", `${name}: ${command}`).toBe(true);
+  // A command with a page is explained by its page.
+  expect([...Object.keys(OTHER_COMMANDS), ...Object.keys(SEE)].filter((name) => own.has(name))).toEqual([]);
+  for (const text of [...Object.values(OTHER_COMMANDS), ...Object.values(SAME_AS).map(([t]) => t)]) expect(text).toMatch(/^[A-Z][^]*\.$/);
 });
 
 test("the search answers what people ask", () => {

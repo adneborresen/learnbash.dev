@@ -2,6 +2,7 @@
 // be undone, code from elsewhere, and mistakes that Bash doesn't point out.
 // Works on the parts found by explain.ts, so that text in quotes isn't
 // mistaken for a command.
+import { RUNS_ANOTHER } from "./explain-commands.ts";
 import type { ExplainedPart } from "./explain.ts";
 
 export interface Warning {
@@ -22,7 +23,7 @@ interface Command {
 }
 
 const OPERATORS = new Set(["|", "|&", "||", "&&", ";", "&", "(", ")", ";;", ";&", ";;&"]);
-const WRAPPERS = new Set(["sudo", "doas", "xargs", "nohup", "env", "exec", "command", "time", "timeout", "nice", "watch"]);
+const WRAPPERS = new Set(["sudo", "xargs", "nohup", "env", "exec", "command", "time", "timeout", "nice", "watch", ...Object.keys(RUNS_ANOTHER)]);
 const SHELLS = new Set(["bash", "sh", "zsh", "dash", "python", "python3", "perl", "node", "ruby"]);
 const DOWNLOADS = new Set(["curl", "wget"]);
 /** Their first words are ordinary text, also when it is a =. */
@@ -115,7 +116,7 @@ export function commandWarnings(line: string, parts: ExplainedPart[]): Warning[]
     }
     if (c.name === "dd" && plain.some((w) => w.startsWith("of=") && DISK.test(w.slice(3)))) danger("Writes over a whole disk. Everything on it is lost. Check its name with lsblk twice.");
     // fdisk -l and wipefs without -a only show what is there.
-    if (/^mkfs/.test(c.name) || (c.name === "wipefs" && (has(c, "a", "--all") || has(c, "o", "--offset"))) || (c.name === "fdisk" && !has(c, "l", "--list"))) danger("Erases or divides a disk. Check its name with lsblk twice.");
+    if (/^mkfs/.test(c.name) || (c.name === "wipefs" && (has(c, "a", "--all") || has(c, "o", "--offset"))) || (/^([cs]?fdisk|gdisk|parted)$/.test(c.name) && !has(c, "l", "--list") && !plain.includes("print") && !(c.name === "sfdisk" && has(c, "d", "--dump")))) danger("Erases or divides a disk. Check its name with lsblk twice.");
     if (plain.some((w) => DISK.test(redirectTarget(w) ?? "") || (c.name === "shred" && DISK.test(w)))) danger("Writes over a whole disk. Everything on it is lost.");
     if (c.name === "mv" && targets.at(-1) === "/dev/null") danger("Moving a file to /dev/null doesn't throw it away: as root, it breaks /dev/null. Use rm to delete a file.");
     if (c.name === "chmod") {
@@ -123,6 +124,11 @@ export function commandWarnings(line: string, parts: ExplainedPart[]): Warning[]
     }
     if ((c.name === "chmod" || c.name === "chown") && has(c, "R", "--recursive") && targets.slice(1).some((t) => TOP.test(t))) danger("Changes the owner or permissions of a whole system folder. Afterwards you may not be able to log in any more.");
     if (c.name === "kill" && (plain.includes("-9") || plain.includes("-KILL") || plain.includes("-SIGKILL"))) danger("With -9, the program can't save its work or clean up. Try kill without -9 first.");
+    if (/^(shutdown|poweroff|halt)$/.test(c.name) && !has(c, "r", "--reboot") && !has(c, "c") && !has(c, "k")) danger("Turns the machine off. A server that you only reach over the network can't be switched on again from there. To restart it, use reboot.");
+    if (c.name === "userdel" && has(c, "r", "--remove")) danger("Deletes the user's home folder too, with everything in it.");
+    if (/^ip6?tables$/.test(c.name) && has(c, "F", "--flush")) danger("Deletes all rules of the firewall. If everything without a rule is refused, you can't reach the machine any more.");
+    if (c.name === "ufw" && plain[0] === "enable") danger("If you are logged in with ssh, run ufw allow ssh first. Otherwise you lock yourself out.");
+    if (/^(docker|podman)$/.test(c.name) && plain.includes("prune")) danger(`Deletes everything of that kind that isn't in use at the moment${plain.includes("--volumes") || plain[0] === "volume" ? ", also the data in volumes" : ""}.`);
     if (c.name === "crontab" && has(c, "r")) danger("Deletes your whole crontab at once. (To edit it, use -e, right next to the r on the keyboard.)");
     if (c.name === "git") {
       if (plain[0] === "push" && plain.some((w) => w === "--force" || w === "-f")) danger("Overwrites the history on the server, also the work of others. --force-with-lease refuses if there is something new.");

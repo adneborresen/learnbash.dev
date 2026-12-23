@@ -2,6 +2,7 @@
 // does (words, quotes, operators, redirections, substitutions) and looks up
 // commands and options in the reference pages (virtual:command-data). It never
 // runs anything. What it doesn't know it says, rather than guessing.
+import { OTHER_COMMANDS, RUNS_ANOTHER, SAME_AS, SEE } from "./explain-commands.ts";
 import { describeChmod } from "./file-mode.ts";
 import { regexUrl } from "./routes.ts";
 
@@ -148,7 +149,7 @@ const ROLES: Record<string, { args?: string[]; rest?: string; last?: string }> =
 const FILE = { rest: "A file to read." };
 for (const name of ["cat", "less", "more", "head", "tail", "sort", "wc", "cut", "nl", "tac", "rev", "paste", "column", "fold", "fmt", "strings", "xxd", "od", "sha256sum", "sha1sum", "md5sum", "zcat", "zgrep", "zless"]) ROLES[name] ??= FILE;
 Object.assign(ROLES, {
-  zgrep: ROLES.grep, egrep: ROLES.grep, fgrep: ROLES.grep, gawk: ROLES.awk,
+  zgrep: ROLES.grep, egrep: ROLES.grep, fgrep: ROLES.grep,
   uniq: { args: ["The file to read.", "The file to write to."] },
   ls: { rest: "What to list." },
   du: { rest: "What to measure." },
@@ -223,13 +224,10 @@ Object.assign(ROLES, {
   groups: { args: ["The user to show."] },
   who: {},
   groupdel: { rest: "The group to delete." },
-  host: { args: ["The name or address to look up."] },
-  getent: { args: ["Which list to search: hosts, passwd, group…"], rest: "What to look for in it." },
   "ssh-copy-id": { args: ["The machine that should accept your key (user@host)."] },
   sftp: { args: ["The machine to connect to (and the file or folder there)."] },
   "ssh-add": { rest: "The key to load." },
   service: { args: ["The service.", "What to do with it."] },
-  dpkg: { rest: "The package." },
   dnf: { args: ["What to do, for example install, remove or search."], rest: "The package." },
   yum: { args: ["What to do, for example install, remove or search."], rest: "The package." },
   brew: { args: ["What to do, for example install, uninstall or search."], rest: "The package." },
@@ -273,6 +271,28 @@ Object.assign(ROLES, {
   renice: { args: ["How nice: from -20 to 19."], rest: "The number of the process." },
   traceroute: { args: ["The machine to reach."] },
   getconf: { args: ["The limit or setting to print."], rest: "The place it applies to." },
+  getent: { args: ["The list to look in: passwd (users), group, hosts and so on."], rest: "The name to look up." },
+  shutdown: { args: ["When: now, +10 (in ten minutes) or a time such as 23:00."], rest: "The message for everybody who is logged in." },
+  dpkg: { rest: "The package, or its .deb file." },
+  ldd: { rest: "The program to look at." },
+  locate: { rest: "The part of the name to look for." },
+  nslookup: { args: ["The name or address to look up.", "The name server to ask."] },
+  host: { args: ["The name or address to look up.", "The name server to ask."] },
+  whois: { rest: "The name or address to look up." },
+  nmap: { rest: "The machine or network to look at." },
+  tcpdump: { rest: "The filter: which packets to show." },
+  pv: { rest: "A file to read." },
+  parallel: { rest: "The command to run, or behind ::: one of the values for it." },
+  "apt-cache": { args: ["What to do, for example search, show or policy."], rest: "The package." },
+  "apt-mark": { args: ["What to do, for example hold, unhold or showmanual."], rest: "The package." },
+  "ssh-keyscan": { rest: "The server to ask." },
+  telnet: { args: ["The machine to connect to.", "The port."] },
+  sysctl: { rest: "The setting to show, or to change with NAME=VALUE." },
+  adduser: { rest: "The name of the new user (and a group: then the user is added to it)." },
+  deluser: { rest: "The user to delete." },
+  mkswap: { rest: "The file or partition to prepare." }, swapon: { rest: "The file or partition to use." }, swapoff: { rest: "The file or partition to give back." },
+  taskset: { args: ["Which processors: a mask, or with -c a list of numbers."] },
+  chroot: { args: ["The folder that becomes /."] },
 });
 
 /** Options that no page lists: rare ones, and those of commands without a page. A word after the option is its value. */
@@ -282,7 +302,7 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
     "-n": "Only checks for syntax errors; nothing runs.", "-e": "Stops at the first command that fails.", "-u": "Treats unset variables as an error.",
     "-i": "Interactive: behaves as in a terminal, so ~/.bashrc is read.", "-l": "Starts as a login shell, so ~/.bash_profile or ~/.profile is read.",
     "-v": "Prints each line as it is read.", "-s": "Reads the commands from the input.",
-    "-o SETTING": "Turns on the setting that follows, like set -o.",
+    "-o SETTING": "Turns on the setting that follows, like set -o.", "--norc": "Doesn't read ~/.bashrc.", "--noprofile": "Doesn't read ~/.bash_profile or ~/.profile.",
   },
   declare: {
     "-a": "It's a list.", "-A": "It's a lookup table: names instead of numbers.", "-i": "It holds whole numbers.", "-r": "It can't be changed any more.", "-x": "Programs started from here receive it.",
@@ -308,7 +328,7 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
     "-c": "Uses the time of the last change to the file's details.", "-u": "Uses the time the file was last read.", "-X": "Sorts by extension.", "-v": "Sorts numbers in names by value.",
     "--block-size SIZE": "The unit for sizes.",
   },
-  find: { "-nouser": "Whose owner no longer exists.", "-nogroup": "Whose group no longer exists.", "-samefile FILE": "The same file under other names.", "-regex PATTERN": "Whose whole path matches this regular expression.", "-quit": "Stops the search." },
+  find: { "-nouser": "Whose owner no longer exists.", "-nogroup": "Whose group no longer exists.", "-cnewer FILE": "Whose contents or details changed after this file did.", "-samefile FILE": "The same file under other names.", "-regex PATTERN": "Whose whole path matches this regular expression.", "-quit": "Stops the search." },
   lsof: { "-d LIST": "Only these file descriptors." },
   ulimit: { "-S": "The limit that the user may raise again.", "-H": "The limit that only root can raise.", "-a": "All limits.", "-n": "How many files may be open at once.", "-s": "The size of the stack.", "-u": "How many processes one user may have." },
   mount: { "--bind": "Makes a folder appear in a second place.", "-a": "Mounts everything listed in /etc/fstab." },
@@ -320,15 +340,29 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
   scriptreplay: { "-T FILE": "The file with the times.", "-t FILE": "The file with the times.", "-d NUM": "This many times faster.", "-m SECONDS": "No pause is longer than this." },
   fallocate: { "-l SIZE": "How much space.", "-d": "Gives back the parts that contain only zeros." },
   xzgrep: { "-c": "Counts the lines instead of printing them.", "-i": "Ignores upper and lower case." },
-  "ssh-add": { "-l": "Lists the keys that are loaded.", "-D": "Forgets all keys.", "-d": "Forgets this key.", "-t SECONDS": "Forgets the key after this time." },
-  ssh: { "-s": "Asks for a subsystem of the server, such as sftp." },
+  "ssh-add": { "-l": "Lists the keys that are loaded.", "-D": "Forgets all keys.", "-d": "Forgets this key.", "-t SECONDS": "Forgets the key after this time.", "-q": "Reports nothing." },
+  ssh: { "-s": "Asks for a subsystem of the server, such as sftp.", "-F FILE": "Reads the settings from this file instead of ~/.ssh/config.", "-G": "Only prints the settings that apply to this server." },
+  apt: { "--no-install-recommends": "Leaves out packages that are only recommended.", "-q": "Fewer messages.", "-qq": "Only prints errors.", "--purge": "Removes the settings too.", "--only-upgrade": "Only updates packages that are installed already.", "--fix-broken": "Repairs packages that are only half installed.", "-f": "Repairs packages that are only half installed.", "--reinstall": "Installs the package again.", "-s": "Only shows what would happen.", "-d": "Only downloads the packages." },
+  ionice: { "-c CLASS": "The class: 3 only uses the disk when nobody else does.", "-n LEVEL": "The level in the class: from 0 (first) to 7 (last).", "-p PID": "Changes this running process." },
+  taskset: { "-c": "What follows is a list of processors, such as 0,2.", "-p": "Works on a running process." },
+  stdbuf: { "-o MODE": "How output is collected: L for line by line, 0 for not at all.", "-e MODE": "How error messages are collected: L for line by line, 0 for not at all.", "-i MODE": "How the input is collected: 0 for not at all." },
+  parallel: { "-j NUM": "How many run at the same time.", "-k": "Prints the results in the order of the input.", "--bar": "Shows how far it is.", "--dry-run": "Only prints the commands." },
+  entr: { "-r": "Stops the program first if it is still running.", "-c": "Clears the screen each time.", "-s": "What follows is a line for the shell.", "-d": "Also notices new files in the folders." },
+  cat: { "-e": "Shows the end of each line as $, and special characters as codes.", "-t": "Shows tabs as ^I, and special characters as codes." },
+  fuser: { "-k": "Ends these programs, without asking.", "-v": "Shows who they belong to.", "-n KIND": "What to look for: file, tcp or udp.", "-m": "Everything on the same file system." },
+  nginx: { "-t": "Only checks the configuration.", "-s SIGNAL": "Tells the running nginx what to do: reload, stop or quit.", "-T": "Checks the configuration and prints all of it." },
+  sysctl: { "-w": "Changes a setting until the next start.", "-p": "Reads the settings from /etc/sysctl.conf.", "-a": "Shows all settings." },
+  swapon: { "--show": "Shows what is used as swap.", "-a": "Starts using everything that /etc/fstab lists as swap." },
+  swapoff: { "-a": "Gives back everything that is used as swap." },
+  "ssh-keyscan": { "-H": "Hides the names of the servers in the output.", "-t KIND": "Only keys of this kind, such as ed25519.", "-p PORT": "The port of the server." },
+  sudo: { "-U USER": "With -l: what this user may do." },
   sort: { "-C": "Only checks whether the lines are in order; the exit status is the answer." },
   tail: { "-z": "Lines end with a zero byte." },
   head: { "-z": "Lines end with a zero byte." },
   date: { "-f FILE": "Reads the dates from a file, one per line." },
   local: { "-n": "The variable is another name for the one given.", "-r": "It can't be changed any more.", "-a": "It's a list.", "-A": "It's a lookup table.", "-i": "It holds whole numbers." },
   readonly: { "-p": "Lists all of them.", "-a": "It's a list.", "-A": "It's a lookup table.", "-f": "What follows are functions." },
-  rsync: { "--include PATTERN": "Copies what matches this, although a later --exclude would leave it out.", "-m": "Leaves out folders in which nothing is copied.", "--link-dest FOLDER": "Files that are the same in this older copy become hard links to it and take no space." },
+  rsync: { "--include PATTERN": "Copies what matches this, although a later --exclude would leave it out.", "-m": "Leaves out folders in which nothing is copied.", "--ignore-existing": "Skips files that are already there.", "--remove-source-files": "Deletes each file here once it is copied.", "--link-dest FOLDER": "Files that are the same in this older copy become hard links to it and take no space." },
   curl: { "--fail-with-body": "Counts an error from the server as a failure, and still prints the answer.", "-G": "Puts the data into the address, behind a ?.", "--data-urlencode DATA": "Data to send; special characters are written as %20 and the like." },
 };
 MORE_OPTIONS.sh = MORE_OPTIONS.bash;
@@ -355,10 +389,11 @@ const DD: Record<string, string> = {
 
 /** Commands that run another command: how many words come before it. */
 const WRAPPERS: Record<string, number> = {
-  sudo: 0, xargs: 0, nohup: 0, nice: 0, env: 0, exec: 0, command: 0, builtin: 0, time: 0, watch: 0, timeout: 1, setsid: 0, flock: 1, doas: 0, strace: 0,
+  sudo: 0, xargs: 0, nohup: 0, nice: 0, env: 0, exec: 0, command: 0, builtin: 0, time: 0, watch: 0, timeout: 1, setsid: 0, flock: 1, strace: 0,
+  ...RUNS_ANOTHER,
 };
 
-/** Built into Bash or too small for a page of their own. */
+/** Built into Bash or too small for a page of their own. More, which the site itself doesn't use, are in explain-commands.ts. */
 const SMALL_COMMANDS: Record<string, string> = {
   true: "Does nothing, successfully.",
   false: "Does nothing, and reports failure.",
@@ -413,7 +448,6 @@ const SMALL_COMMANDS: Record<string, string> = {
   logout: "Leaves a login shell.",
   egrep: "The same as grep -E.",
   fgrep: "The same as grep -F.",
-  gawk: "The GNU version of awk.",
   vim: "A text editor with modes, the bigger brother of vi. :q! leaves it without saving.",
   emacs: "A text editor. Ctrl+X and then Ctrl+C leaves it.",
   git: "Keeps the history of a project (version control).",
@@ -441,7 +475,6 @@ const SMALL_COMMANDS: Record<string, string> = {
   service: "Starts, stops or asks about a service (older than systemctl).",
   dpkg: "Installs and lists .deb packages.",
   dnf: "Installs and updates packages on Fedora and Red Hat.",
-  yum: "Installs and updates packages on older Red Hat systems.",
   pacman: "Installs and updates packages on Arch Linux.",
   apk: "Installs and updates packages on Alpine Linux.",
   brew: "Installs and updates packages on macOS.",
@@ -589,6 +622,8 @@ function patternUrl(c: Command, word: string): string | undefined {
 
 interface Command {
   name: string;
+  /** The name in the line, if that is another one: gsed for sed. */
+  shown: string;
   info?: CommandInfo;
   /** Words so far that aren't options. */
   positional: number;
@@ -842,7 +877,7 @@ class Reader {
     if (/^\(\(/.test(rest) && !this.command) {
       const end = this.groupEnd(this.i);
       this.push(end - this.i, "A calculation with whole numbers. It counts as true when the result isn't 0.", this.page("arithmetic"));
-      this.command = { name: "((", positional: 0, noMoreOptions: true, seen: new Set() };
+      this.command = { name: "((", shown: "((", positional: 0, noMoreOptions: true, seen: new Set() };
       return true;
     }
     const m = /^(;;&|;;|;&|&&|\|\||\|&|\||&|;|\(|\))/.exec(rest);
@@ -915,16 +950,21 @@ class Reader {
 
   private explainCommandName(word: string): void {
     const plain = word.replace(/^\\/, "").replace(/^(['"])(.*)\1$/, "$2");
-    const name = plain.replace(/^.*\/(?=[^/]+$)/, "");
+    const shown = plain.replace(/^.*\/(?=[^/]+$)/, "");
+    // A function of your own with that name comes first.
+    const same = !this.own.has(shown) && Object.hasOwn(SAME_AS, shown) ? SAME_AS[shown] : undefined;
+    const name = same?.[1] ?? shown;
     const info = this.data.commands[name];
-    this.command = { name, info, positional: 0, noMoreOptions: false, seen: new Set(), runsAfter: WRAPPERS[name] };
+    this.command = { name, shown, info, positional: 0, noMoreOptions: false, seen: new Set(), runsAfter: WRAPPERS[name] };
     if (/[$`]/.test(word)) return this.push(word.length, `Runs the command that ${this.describeExpansions(word)} names.`, undefined, this.substitutions(word));
     this.command.script = plain.includes("/") && !/^\/(usr\/)?(local\/)?s?bin\//.test(plain);
     if (this.command.script) return this.push(word.length, `Runs the program or script ${plain}.`, this.page("shebang"));
     if (this.own.has(name)) return this.push(word.length, `Runs the ${this.own.get(name)} ${name}, which is defined here.`, this.page(this.own.get(name) === "function" ? "functions" : ""));
     if (/^!(!|-?\d+$|[\w./-]+$)/.test(word)) return this.push(word.length, word === "!!" ? "Runs the previous command again." : `Runs the last command from the history that starts with ${word.slice(1)} again.`);
+    const see = [shown, name].filter((n) => Object.hasOwn(SEE, n)).map((n) => SEE[n])[0];
+    if (same) return this.push(word.length, same[0], info?.url ?? see);
     if (info) return this.push(word.length, info.text, info.url);
-    if (Object.hasOwn(SMALL_COMMANDS, name)) return this.push(word.length, SMALL_COMMANDS[name]);
+    for (const list of [SMALL_COMMANDS, OTHER_COMMANDS]) if (Object.hasOwn(list, name)) return this.push(word.length, list[name], see);
     this.push(word.length, `A command that isn't in our reference. Try man ${name}, ${name} --help or help ${name}.`);
   }
 
@@ -1159,7 +1199,7 @@ class Reader {
     if (this.own.has(c.name)) return this.push(written.length, `An option for ${c.name}: what it does depends on how that is written.`);
     if (c.script) return this.push(written.length, `An option for ${c.name}: what it does depends on that program.`);
     const where = Object.hasOwn(this.data.commands, c.name) ? "that isn't in our reference" : "";
-    this.push(written.length, `An option of ${c.name}${where ? ` ${where}` : ""}. Look for it in man ${c.name}.`, c.info?.url);
+    this.push(written.length, `An option of ${c.shown}${where ? ` ${where}` : ""}. Look for it in man ${c.shown}.`, c.info?.url);
   }
 
   private test(open: string): void {
@@ -1191,7 +1231,7 @@ class Reader {
       const end = afterRegex ? this.i + /^\S+/.exec(this.src.slice(this.i))![0].length : this.wordEnd(this.i);
       const word = this.src.slice(this.i, Math.max(end, this.i + 1));
       if (word === close) {
-        this.command = { name: "[", positional: 0, noMoreOptions: true, seen: new Set() };
+        this.command = { name: "[", shown: "[", positional: 0, noMoreOptions: true, seen: new Set() };
         return this.push(word.length, "The end of the test.", this.page("test"));
       }
       if (Object.hasOwn(TESTS, word) && !compared) this.push(word.length, TESTS[word], this.page("test"));

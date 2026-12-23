@@ -141,13 +141,15 @@ END
 
 Why each part is there:
 
-- **`[[ $- == *i* ]] || return`**: `scp`, `rsync` and `ssh web01 uptime` start a Bash too, and on most systems it reads this file.
-  Nothing below is meant for them.
+- **`[[ $- == *i* ]] || return`**: `scp`, `rsync` and `ssh web01 uptime` start a Bash on the server too, and on most systems it
+  reads this file. Nothing below is meant for them. `$-` contains an `i` only when somebody is typing.
 - **`HISTSIZE`, `HISTFILESIZE`**: how many commands an open shell and the file remember. Without them, it's 500.
-- **`HISTCONTROL=ignoreboth`** leaves out repeats and lines that start with a space.
-- **`histappend`**: a window that closes adds its commands to the file. Otherwise the last one replaces what the others wrote.
+- **`HISTCONTROL=ignoreboth`** leaves out a command you repeat at once, and lines that start with a space.
+- **`histappend`**: a window that closes always adds its commands to the file. Without it, a window with more than `HISTSIZE`
+  commands replaces the whole file, and what the others wrote is gone.
 - **`case ":$PATH:"`**: the file is read again when you type `. ~/.bashrc` or start `bash` in `bash`. Without the question, `PATH`
   would get longer each time.
+- **`EDITOR`**: the program that `git commit` or `crontab -e` opens when you have to write something.
 - **`mkcd` and `bak`** are [functions](/syntax/functions/), because they need `$1` in the middle. An
   [alias](/commands/alias/) only puts a longer text in the place of the first word.
 - **Aliases in a file of their own**: that's the list you'll change most often, and zsh can read it too.
@@ -239,7 +241,7 @@ pwd
 /home/learner/orders/2026
 ```
 
-When everything works, delete the files with a date in their names.
+When everything works, delete the old files with a date in their names. `ls -d ~/.*.20* ~/.ssh/*.20*` lists them.
 
 There are programs for this job, such as GNU Stow and chezmoi. For five files, these few lines of Bash are enough.
 
@@ -250,7 +252,7 @@ commit, look for what mustn't be in it:
 
 ```run
 cd ~/dotfiles
-grep -rniE 'passw|token|secret|api.?key' .
+grep -rniE 'passw|token|secret|api.?key|private key' .
 ```
 
 ```output
@@ -278,6 +280,8 @@ cat gitconfig
 [include]
   path = ~/.gitconfig.local
 ```
+
+If the second file is missing on another computer, Git ignores the line without a message.
 
 `git` isn't on this practice machine. On yours, continue like this:
 
@@ -319,14 +323,16 @@ git push -u origin main
 
 ## On another computer, on a server
 
-On a computer of your own:
+On a computer of your own, first create [a key](/guides/ssh-keys/) and add it to your account at GitHub, so that it may read
+the private repository. Then:
 
 ```sh
 git clone git@github.com:ada/dotfiles.git ~/dotfiles
 bash ~/dotfiles/install.sh
 ```
 
-Later, `git pull` gets the changes. The links are there already, so run the script again only when there's a new file.
+What isn't in the repository, you create there by hand: `~/.bashrc.local` and `~/.gitconfig.local`, if you need them. Later,
+`git pull` gets the changes. The links are there already, so run the script again only when it has a new line.
 
 A server needs less: no `git`, no key for your repository, and no list of your other servers. Send it the folder from your
 computer:
@@ -350,7 +356,8 @@ you have to do without them.
 ## A mistake has locked you out
 
 With one wrong line in `~/.bashrc`, every new window closes at once. `exit` does that, and so does `set -e`, at the first command
-that fails. So after each change, keep the old window open and test the file in a second shell:
+that fails. So after each change, keep the old window open and test the file in a second shell. `-i` lets Bash read
+`~/.bashrc` as in a new window, `-c` gives it a command to run:
 
 ```run
 echo 'exit' >> ~/dotfiles/bashrc
@@ -392,8 +399,8 @@ Once you're in, `mv ~/.bashrc ~/.bashrc.broken` gives you a normal shell again, 
 ## Usual mistakes
 
 - **A link has become a file again.** `sed -i` and some editors write a new file and put it in the place of the link. Better edit
-  the file in `~/dotfiles`. `ls -l ~/.vimrc` shows what you have. Copy your change into the folder, then let `install.sh` make
-  the link again.
+  the file in `~/dotfiles`. `ls -l ~/.vimrc` shows what you have. If it isn't a link, bring your change back with
+  `cp ~/.vimrc ~/dotfiles/vimrc`, then let `install.sh` make the link again.
 - **Nothing has changed after `git pull`.** The shell that is open has read the old version. Type `. ~/.bashrc`.
 - **Nothing is read over SSH.** Then `~/.bash_profile` doesn't read `~/.bashrc`. See [startup files](/guides/startup-files/).
 - **It's a Mac.** The shell in its Terminal is zsh, which reads `~/.zshrc`. Write `. ~/dotfiles/aliases` in there.

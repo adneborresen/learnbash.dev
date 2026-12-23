@@ -14,7 +14,7 @@ export const KEY_BAR: Array<[string, string, string]> = [
   ["Ctrl‑C", ctrl("c"), "Ctrl‑C (stop command)"],
   ["Ctrl‑O", ctrl("o"), "Ctrl‑O (save in nano)"],
   ["Ctrl‑X", ctrl("x"), "Ctrl‑X (exit nano)"],
-  ["Esc", ESC, "Escape"],
+  ["Esc", ESC, "Esc (leave a mode)"],
   ["↑", `${ESC}[A`, "Up arrow (previous command)"],
   ["↓", `${ESC}[B`, "Down arrow"],
   ["←", `${ESC}[D`, "Left arrow"],
