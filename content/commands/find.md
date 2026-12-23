@@ -100,7 +100,7 @@ options:
     text: Stay on this disk and don't go into other mounted file systems.
   - flags: ["-L"]
     text: Follow symbolic links. Goes in front of the folder.
-related: [commands/xargs, commands/grep, syntax/glob, guides/safe-loops-over-files, commands/rm]
+related: [commands/xargs, commands/grep, commands/locate, syntax/glob, guides/safe-loops-over-files]
 exercises: [lost-spreadsheet, the-right-kind, do-it-to-each, clear-out-the-old, big-and-old, change-it-everywhere, empty-folders, readable-by-everyone, who-owns-what]
 setup: |
   mkdir -p shop/photos/2025 shop/photos/2026 shop/logs shop/cache/css shop/drafts

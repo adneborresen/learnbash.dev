@@ -172,6 +172,10 @@ test("a pasted error message leads to its page", () => {
     "error: unexpected argument '--foo' found": "/errors/invalid-option/", "ls: illegal option -- z": "/errors/invalid-option/", "mkdir: photos: File exists": "/errors/file-exists/",
     "zsh: permission denied: ./script.sh": "/errors/permission-denied/", "Error: listen EADDRINUSE: address already in use :::3000": "/errors/address-already-in-use/",
     "ssh: connect to host 10.0.0.5 port 22: Operation timed out": "/errors/connection-timed-out/", "sed: -e expression #1, char 3: unterminated `s' command": "/errors/sed-unknown-option/",
+    "bash: warning: setlocale: LC_CTYPE: cannot change locale (UTF-8): No such file or directory": "/errors/cannot-change-locale/",
+    "ImportError: libGL.so.1: cannot open shared object file: No such file or directory": "/errors/loading-shared-libraries/",
+    "ERROR: permission denied while trying to connect to the docker API at unix:///var/run/docker.sock": "/errors/docker-permission-denied/",
+    "-bash: systemctl: command not found": "/errors/not-booted-with-systemd/",
     "ping: shop.example: Name or service not known": "/errors/could-not-resolve-host/", "ln: failed to create symbolic link 'new': Already exists": "/errors/file-exists/",
   };
   for (const [line, url] of Object.entries(others)) expect(first(line), line).toBe(url);

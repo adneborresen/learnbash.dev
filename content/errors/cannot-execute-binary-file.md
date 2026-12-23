@@ -3,7 +3,7 @@ title: "cannot execute binary file"
 description: The program was made for another kind of computer, or a program was given to Bash as if it were a script.
 category: Scripts
 keywords: ["Exec format error", ENOEXEC, "wrong architecture", "arm64 x86_64", "exec user process caused: exec format error", "zsh: exec format error", "bad CPU type in executable", "/bin/bash: /bin/bash: cannot execute binary file"]
-related: [commands/uname, commands/head, syntax/shebang, errors/bad-interpreter, errors/permission-denied]
+related: [commands/uname, commands/head, syntax/shebang, errors/bad-interpreter, commands/ldd]
 exercises: [which-one-runs, save-your-commands]
 setup: |
   printf '\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0\267\0\1\0\0\0' > shoptool

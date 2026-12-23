@@ -23,7 +23,7 @@ options:
     text: Use UDP instead of TCP.
   - flags: ["-n"]
     text: Take only addresses, and don't look up names.
-related: [commands/ss, commands/curl, commands/ping, guides/website-is-down, errors/connection-refused]
+related: [commands/ss, commands/nmap, commands/tcpdump, guides/website-is-down, errors/connection-refused]
 exercises: [wait-for-port]
 setup: |
   host_names web01

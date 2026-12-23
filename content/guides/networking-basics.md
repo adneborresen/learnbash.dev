@@ -203,7 +203,7 @@ If something is wrong, it stops at one of these steps, and the message says whic
 | [`Could not resolve host`](/errors/could-not-resolve-host/) | 1 | the name isn't known, or no name server answers |
 | [`Connection refused`](/errors/connection-refused/), `Could not connect` | 2 | the machine is there, but nothing listens at that port |
 | [`Connection timed out`](/errors/connection-timed-out/) | 2 | no answer at all: wrong address, machine off, or a firewall |
-| `No route to host`, `Network is unreachable` | 2 | there's no way to that network, nobody has this address, or a firewall says so |
+| [`No route to host`](/errors/no-route-to-host/), `Network is unreachable` | 2 | there's no way to that network, nobody has this address, or a firewall says so |
 | [`SSL certificate problem`](/errors/ssl-certificate-problem/) | 3 | the certificate is out of date or for another name |
 | `404`, `500`, `503` | 5 | the network is fine; look at the website |
 

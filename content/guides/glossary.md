@@ -3,7 +3,7 @@ title: The words of the command line
 description: "A glossary of Bash and Linux: about 100 words such as shell, path, pipe, inode, exit status and daemon, each explained in a sentence or two."
 category: Start here
 keywords: [glossary, dictionary, terminology, definitions, meaning of words, jargon, vocabulary, linux terms, bash terms]
-related: [guides/terminal-shell-bash, guides/first-ten-commands, guides/linux-folders, guides/cheat-sheet]
+related: [guides/what-is-linux, guides/terminal-shell-bash, guides/first-ten-commands, guides/linux-folders, guides/cheat-sheet]
 exercises: [look-around, ask-for-help]
 ---
 

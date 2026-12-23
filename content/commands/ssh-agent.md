@@ -19,7 +19,7 @@ options:
     text: Listen at this place instead of a new one each time, so that all terminals can find the agent.
   - flags: ["-D"]
     text: Stay in the foreground, for a service manager such as systemd.
-related: [commands/ssh-keygen, commands/ssh, commands/ssh-copy-id, commands/eval, guides/ssh-keys]
+related: [commands/ssh-keygen, commands/ssh, commands/ssh-copy-id, errors/too-many-authentication-failures, guides/ssh-keys]
 exercises: []
 setup: |
   start_ssh_server

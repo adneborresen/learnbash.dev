@@ -18,6 +18,7 @@ setup: |
   useradd -m -s /bin/bash ben
   echo 'summer prices' > /home/ada/prices.txt
   echo 'banner' > /srv/shop/banner.txt
+  rm -f /home/ada/.bash*
   chown -R ada: /home/ada /srv/shop/banner.txt
 ---
 

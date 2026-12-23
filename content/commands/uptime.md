@@ -9,7 +9,7 @@ options:
     text: Show only how long the system has been running, in words.
   - flags: ["-s", "--since"]
     text: Show the date and time when the system was started.
-related: [commands/top, commands/free, commands/who, commands/ps, guides/server-is-slow]
+related: [commands/top, commands/free, commands/who, commands/shutdown, guides/server-is-slow]
 exercises: []
 ---
 

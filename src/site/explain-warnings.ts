@@ -93,6 +93,33 @@ export function commandWarnings(line: string, parts: ExplainedPart[]): Warning[]
   if (/\u00a0/.test(line)) mistake("There is a special space in this line (a non-breaking space) that Bash doesn't treat as a space. Type the spaces again.");
   if (/([\w:.]+)\s*\(\s*\)\s*\{\s*\1\s*\|\s*\1\s*&\s*\}\s*;\s*\1/.test(line)) danger("This is a fork bomb: it starts copies of itself until the machine hangs. Don't run it.");
 
+  const firewall = (plain: string[]) => {
+    const after = (option: RegExp) => plain.slice(plain.findIndex((w) => option.test(w)) + 1 || plain.length);
+    const table = after(/^(-t|--table)$/)[0] ?? "filter";
+    if (plain.some((w) => /^(-[a-zA-Z]*F|--flush)$/.test(w))) {
+      const next = after(/^(-[a-zA-Z]*F|--flush)$/)[0] ?? "-";
+      const list = isOption(next) || next === "-" || isRedirection(next) ? undefined : next;
+      const what = `Deletes all rules of ${list ? `the list ${list}` : table !== "filter" ? `the table ${table}` : "the firewall"}`;
+      if (table !== "filter") danger(`${what}, also those that other programs need, such as Docker.`);
+      else danger(`${what}.${!list || /^(INPUT|OUTPUT)$/.test(list) ? " If everything without a rule is refused, you can't reach the machine any more." : ""}`);
+    }
+    if (/^(INPUT|OUTPUT) DROP\b/.test(after(/^(-P|--policy)$/).join(" "))) danger("Refuses everything without a rule. If you are logged in with ssh and no rule allows that, you lock yourself out.");
+  };
+
+  const containers = (c: Command, words: string[]) => {
+    const all = has(c, "a", "--all");
+    if (c.name !== "docker-compose" && words.includes("prune")) {
+      const kind = words[words.indexOf("prune") - 1];
+      // Pruning networks and builds loses nothing that can't be made again.
+      if (kind === "container" || kind === "system") danger(`Deletes all containers that have ended, with what was saved in them.${kind === "system" && all ? " Also all images that no container uses." : ""}${c.words.includes("--volumes") ? " Also the data in volumes that no container uses." : ""}`);
+      if (kind === "volume") danger(`Deletes the data in volumes that no container uses at the moment.${c.name === "docker" && !all ? " A new Docker only takes those without a name." : ""}`);
+      if (kind === "image" && all) danger("Deletes all images that no container uses at the moment. They must be downloaded or built again.");
+    }
+    if ((c.name === "docker-compose" || words[0] === "compose") && words.includes("down") && has(c, "v", "--volumes")) danger("Deletes the volumes too, with the data in them, such as a database.");
+    if (words[0] === "volume" && /^(rm|remove)$/.test(words[1] ?? "")) danger("Deletes the data in the volume, such as a database.");
+    if ((words[0] === "rm" || (words[0] === "container" && words[1] === "rm")) && c.inside.some((d) => d.name === c.name && (d.words.includes("ps") || d.words.includes("ls")))) danger("Deletes all containers that this list contains, with what was saved in them.");
+  };
+
   const check = (c: Command) => {
     c.inside.forEach(check);
     const plain = c.words.map(unquoted);
@@ -116,7 +143,7 @@ export function commandWarnings(line: string, parts: ExplainedPart[]): Warning[]
     }
     if (c.name === "dd" && plain.some((w) => w.startsWith("of=") && DISK.test(w.slice(3)))) danger("Writes over a whole disk. Everything on it is lost. Check its name with lsblk twice.");
     // fdisk -l and wipefs without -a only show what is there.
-    if (/^mkfs/.test(c.name) || (c.name === "wipefs" && (has(c, "a", "--all") || has(c, "o", "--offset"))) || (/^([cs]?fdisk|gdisk|parted)$/.test(c.name) && !has(c, "l", "--list") && !plain.includes("print") && !(c.name === "sfdisk" && has(c, "d", "--dump")))) danger("Erases or divides a disk. Check its name with lsblk twice.");
+    if (/^mkfs/.test(c.name) || (c.name === "mkswap" && targets.some((t) => DISK.test(t))) || (c.name === "cryptsetup" && targets[0] === "luksFormat") || (c.name === "wipefs" && (has(c, "a", "--all") || has(c, "o", "--offset"))) || (/^([cs]?fdisk|gdisk|parted)$/.test(c.name) && !has(c, "l", "--list") && !plain.includes("print") && !(c.name === "sfdisk" && has(c, "d", "--dump")))) danger("Erases or divides a disk. Check its name with lsblk twice.");
     if (plain.some((w) => DISK.test(redirectTarget(w) ?? "") || (c.name === "shred" && DISK.test(w)))) danger("Writes over a whole disk. Everything on it is lost.");
     if (c.name === "mv" && targets.at(-1) === "/dev/null") danger("Moving a file to /dev/null doesn't throw it away: as root, it breaks /dev/null. Use rm to delete a file.");
     if (c.name === "chmod") {
@@ -124,15 +151,20 @@ export function commandWarnings(line: string, parts: ExplainedPart[]): Warning[]
     }
     if ((c.name === "chmod" || c.name === "chown") && has(c, "R", "--recursive") && targets.slice(1).some((t) => TOP.test(t))) danger("Changes the owner or permissions of a whole system folder. Afterwards you may not be able to log in any more.");
     if (c.name === "kill" && (plain.includes("-9") || plain.includes("-KILL") || plain.includes("-SIGKILL"))) danger("With -9, the program can't save its work or clean up. Try kill without -9 first.");
-    if (/^(shutdown|poweroff|halt)$/.test(c.name) && !has(c, "r", "--reboot") && !has(c, "c") && !has(c, "k")) danger("Turns the machine off. A server that you only reach over the network can't be switched on again from there. To restart it, use reboot.");
-    if (c.name === "userdel" && has(c, "r", "--remove")) danger("Deletes the user's home folder too, with everything in it.");
-    if (/^ip6?tables$/.test(c.name) && has(c, "F", "--flush")) danger("Deletes all rules of the firewall. If everything without a rule is refused, you can't reach the machine any more.");
-    if (c.name === "ufw" && plain[0] === "enable") danger("If you are logged in with ssh, run ufw allow ssh first. Otherwise you lock yourself out.");
-    if (/^(docker|podman)$/.test(c.name) && plain.includes("prune")) danger(`Deletes everything of that kind that isn't in use at the moment${plain.includes("--volumes") || plain[0] === "volume" ? ", also the data in volumes" : ""}.`);
+    const off = /^(shutdown|poweroff|halt)$/.test(c.name) ? !has(c, "r", "--reboot") && !has(c, "c") && !has(c, "k") && !plain.includes("--show") && !(c.name !== "shutdown" && has(c, "w", "--wtmp-only")) : c.name === "systemctl" ? /^(poweroff|halt)$/.test(targets[0] ?? "") : /^(init|telinit)$/.test(c.name) && targets[0] === "0";
+    if (off) danger("Turns the machine off. A server that you only reach over the network can't be switched on again from there. To restart it, use reboot.");
+    if ((c.name === "userdel" && has(c, "r", "--remove")) || (c.name === "deluser" && plain.includes("--remove-home"))) danger("Deletes the user's home folder too, with everything in it.");
+    if (c.name === "deluser" && plain.includes("--remove-all-files")) danger("Deletes all files of the user, wherever they are.");
+    if (/^ip6?tables$/.test(c.name)) firewall(plain);
+    if (c.name === "ufw" && targets[0] === "enable" && !plain.includes("--dry-run")) danger("If you are logged in with ssh, run ufw allow ssh first. Otherwise you lock yourself out.");
+    if (/^(docker|podman|docker-compose)$/.test(c.name)) containers(c, targets);
+    if (c.name === "dropdb" || (c.name === "mysqladmin" && targets.includes("drop"))) danger("Deletes the whole database. Without a copy, nothing of it comes back.");
     if (c.name === "crontab" && has(c, "r")) danger("Deletes your whole crontab at once. (To edit it, use -e, right next to the r on the keyboard.)");
     if (c.name === "git") {
       if (plain[0] === "push" && plain.some((w) => w === "--force" || w === "-f")) danger("Overwrites the history on the server, also the work of others. --force-with-lease refuses if there is something new.");
       if (plain[0] === "reset" && plain.includes("--hard")) danger("Throws away all changes that aren't committed.");
+      if ((plain[0] === "checkout" && (plain.includes("--") || targets[1] === ".")) || (plain[0] === "restore" && !(has(c, "S", "--staged") && !has(c, "W", "--worktree")))) danger("Throws away your changes in these files that aren't committed.");
+      if (plain[0] === "stash" && targets[1] === "clear") danger("Throws away everything that you put aside.");
       if (plain[0] === "clean" && has(c, "f") && !has(c, "n", "--dry-run")) danger("Deletes all files that git doesn't know. Run it with -n first to see which ones.");
     }
 

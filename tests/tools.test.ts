@@ -244,6 +244,50 @@ describe("explaining a command line", () => {
     expect(notes("git frobnicate")[1]).toBe("frobnicate → What git should do.");
   });
 
+  test("tools: options with a number, a value that must be attached, several names, two values", () => {
+    expect(notes("git log -5 --oneline")[2]).toBe("-5 → Only this many.");
+    expect(notes("mysql -u root -psecret shop").slice(3)).toEqual([expect.stringMatching(/^-psecret → The password\. .* Here: secret\.$/), "shop → The database."]);
+    expect(notes("mysql -u root -p shop").slice(3)).toEqual(["-p → Asks for the password.", "shop → The database."]);
+    expect(notes("iptables -P INPUT DROP").slice(2)).toEqual([expect.stringMatching(/^INPUT → CHAIN for -P/), expect.stringMatching(/^DROP → TARGET for -P/)]);
+    expect(notes("git tag --annotate v1.0")[2].split(" → ")[1]).toBe(notes("git tag -a v1.0")[2].split(" → ")[1]);
+    expect(notes("git tag -a v1.0 -m x")[3]).toBe("v1.0 → The name.");
+    expect(notes("ffmpeg -i a.mp4 -unknown b.mp4")[3]).toContain("man ffmpeg"); // not -u, -n, -k …
+  });
+
+  test("tools: words that work like options, and words after a subcommand of a subcommand", () => {
+    expect(notes("ip route add default via 10.0.0.1 dev eth0").slice(4)).toEqual([
+      expect.stringMatching(/^via → Over this machine/), expect.stringMatching(/^10\.0\.0\.1 → ADDRESS for via/), "dev → On this network card.", expect.stringMatching(/^eth0 → CARD for dev/),
+    ]);
+    expect(notes("ip link set eth0 up").at(-1)).toBe("up → Switches it on.");
+    expect(notes("ip link show up").at(-1)).toBe("up → Only those that are switched on.");
+    expect(notes("kubectl rollout status deployment/web").at(-1)).toMatch(/^deployment\/web → What it is about/);
+    expect(notes("git log -- main")[2]).toMatch(/^-- → Files follow/);
+  });
+
+  test("tools: page options that belong to one subcommand", () => {
+    const page = (options: Array<[flag: string, arg: string | undefined, text: string]>) => ({ text: "x", url: "/", options: options.map(([flag, arg, text]) => ({ flags: [flag], arg, text })) });
+    const own: CommandData = { pages: [], commands: { tmux: page([["-s", "NAME", "With new, give the session this name."], ["-t", "NAME", "With attach or kill-session, say which one."]]), git: page([["-c", "NAME", "With switch, create a branch."]]) } };
+    const said = (line: string) => explainCommand(line, own).filter((p) => p.note).map((p) => p.note);
+    expect(said("tmux new-session -s work")[2]).toBe("Give the session this name.");
+    expect(said("tmux a -t work")[2]).toBe("Say which one.");
+    expect(said("tmux capture-pane -s x")[2]).toContain("man tmux");
+    expect(said("git switch -c new")[2]).toBe("Create a branch.");
+    expect(said("git -c user.name=Ada commit")[1]).toContain("only for this command");
+  });
+
+  test("commands that run another one, or don't: taskset -p, screen, parallel, tmux", () => {
+    expect(notes("taskset -cp 0,1 1234").at(-1)).toBe("1234 → The process ID of the program.");
+    expect(notes("screen -dmS work grep x y").slice(-3)).toEqual(notes("grep x y"));
+    expect(notes("screen -r work").at(-1)).toBe("work → The session.");
+    expect(notes("parallel -j 4 wc -l ::: a b").slice(3)).toEqual([...notes("wc -l"), expect.stringMatching(/^::: → The values/), "a → One of the values for the command.", "b → One of the values for the command."]);
+    const line = explainCommand("parallel 'wc -l {}; echo {}' ::: a", data).find((p) => p.text.startsWith("'"));
+    expect(line?.note).toBe("A whole command line, for the shell.");
+    expect(line?.inside?.filter((p) => p.command).map((p) => p.command)).toEqual(["wc", "echo"]);
+    expect(notes("tmux new -d \\; split-window -h \\; attach").filter((n) => /^(\\;|split-window|attach)/.test(n))).toEqual([
+      expect.stringContaining("another one follows"), "split-window → Divides the window.", expect.stringContaining("another one follows"), "attach → Shows a session again.",
+    ]);
+  });
+
   test("scripts, functions and everyday tools without a page", () => {
     expect(notes("greet() { echo hi; }; greet Ada").slice(-2)).toEqual([
       "greet → Runs the function greet, which is defined here.",
@@ -256,7 +300,17 @@ describe("explaining a command line", () => {
     expect(notes("bash -x backup.sh -v").map((n) => n.split(" → ")[1])).toEqual([
       expect.stringContaining("Starts Bash"), expect.stringContaining("Prints each command"), "The script to run.", expect.stringContaining("An option for the script"),
     ]);
-    expect(notes("bash -c 'echo hi'")[2]).toBe("'echo hi' → COMMANDS for -c: runs the commands in the next word instead of a script. In single quotes: the text is taken exactly as it is.");
+    expect(notes("bash -c 'echo hi'")[2]).toBe("'echo hi' → A whole command line, for the shell.");
+    // Commands in quotes, for another shell: explained inside, and with a warning about double quotes.
+    const inside = (line: string) => explainCommand(line, data).flatMap((p) => p.inside ?? []).filter((p) => p.note).map((p) => p.text);
+    expect(inside("ssh web01 'cd /srv && df -h'")).toEqual(["cd", "/srv", "&&", "df", "-h"]);
+    expect(inside("sh -c 'df -h'")).toEqual(["df", "-h"]);
+    expect(inside("trap 'echo \"$file\"' EXIT")).toEqual(["echo", '"$file"']);
+    expect(notes('ssh web01 "echo $HOME"')[2]).toContain("this shell puts in the values after each $");
+    expect(notes('ssh web01 "echo \\$HOME"')[2]).not.toContain("this shell puts in the values");
+    expect(notes("ssh web01 grep -n x log").slice(2)).toEqual(notes("grep -n x log"));
+    expect(notes("bash -c 'echo \"$1\"' x lamp").slice(-2)).toEqual([expect.stringContaining("$0"), expect.stringContaining("$1")]);
+    expect(notes("trap '' INT")[1]).toContain("ignored");
     expect(notes("sed -Ei.bak 's/a/b/' f")[1]).toMatch(/^-Ei\.bak → -E: .* -i: Changes the file itself, and keeps a copy .* with \.bak/);
     expect(notes("chmod -x run.sh")[1]).toBe("-x → The permissions to set. Takes away from everyone the permission to run it (for a folder: enter it).");
     expect(notes("find . ! -name x")[2]).toContain("Not:");
@@ -282,6 +336,20 @@ describe("explaining a command line", () => {
       ["sudo iptables -F", /rules of the firewall/],
       ["sudo ufw enable", /lock yourself out/],
       ["docker system prune -a --volumes", /data in volumes/],
+      ["docker compose down -v", /data in them/],
+      ["docker volume rm data", /data in the volume/],
+      ["docker rm -f $(docker ps -aq)", /all containers/],
+      ["sudo systemctl poweroff", /can't be switched on/],
+      ["sudo init 0", /can't be switched on/],
+      ["sudo deluser --remove-home ada", /home folder too/],
+      ["sudo iptables -F INPUT", /the list INPUT\. If everything/],
+      ["sudo iptables -t nat -F", /the table nat, also those that other programs need/],
+      ["sudo iptables -P INPUT DROP", /lock yourself out/],
+      ["sudo ufw --force enable", /lock yourself out/],
+      ["sudo cryptsetup luksFormat /dev/sdb1", /lsblk twice/],
+      ["dropdb shop", /whole database/],
+      ["git restore .", /aren't committed/],
+      ["git checkout -- a.txt", /aren't committed/],
       ["cat x > /dev/sda", /whole disk/],
       ["curl -fsSL https://get.example.com | sudo bash", /without showing it/],
       ["curl -s https://x.example | tee log | sh", /without showing it/],
@@ -318,6 +386,7 @@ describe("explaining a command line", () => {
       "curl -s https://x.example | python3 -m json.tool", "curl -s https://x.example | perl -ne 'print if /a/'", 'bash deploy.sh "$(curl -s https://x.example)"',
       "echo ===== Done =====", "grep = settings.ini", "tr = ' ' < f", 'echo "It’s done"', "ls # the “big” ones", "sudo fdisk -l", "wipefs /dev/sdb1", "rm './*'", "git clean -nfd", "grep error app.log > error",
       "sudo shutdown -r now", "sudo shutdown -c", "sudo sfdisk -d /dev/sda > table.txt", "sudo parted -l", "sudo iptables -L -n", "docker ps -a",
+      "shutdown --show", "sudo systemctl reboot", "docker network prune", "docker compose down", "sudo ufw --dry-run enable", "git restore --staged a.txt", "git checkout main", "sudo iptables -P INPUT ACCEPT", "mkswap /swapfile",
     ]) expect(warn(line), line).toEqual([]);
   });
 

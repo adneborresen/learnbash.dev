@@ -121,7 +121,7 @@ pattern, because Bash needs it to read the pattern at all.
 |---|---|
 | `inherit_errexit` | `set -e` also applies inside `$( )` |
 | `lastpipe` | in a script, the last command of a pipeline runs in this shell, so a loop there keeps its variables |
-| `histappend` | the history file is added to instead of replaced |
+| `histappend` | the history file is always added to, never replaced |
 | `autocd` | typing the name of a folder is enough to go there |
 | `cdspell` | `cd` corrects small typing mistakes |
 

@@ -3,7 +3,7 @@ title: Open a terminal
 description: How to get Bash on Windows with WSL, on macOS and on Linux, or in your browser, and how to check that it works.
 category: Start here
 keywords: [install bash, bash on windows, wsl, git bash, mac terminal, command prompt, linux terminal, online terminal]
-related: [guides/first-ten-commands, guides/terminal-shell-bash, guides/keyboard-shortcuts, guides/bash-sh-zsh]
+related: [guides/what-is-linux, guides/first-ten-commands, guides/terminal-shell-bash, guides/keyboard-shortcuts, guides/bash-sh-zsh]
 exercises: [look-around]
 ---
 

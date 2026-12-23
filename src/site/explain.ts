@@ -10,6 +10,8 @@ import { regexUrl } from "./routes.ts";
 export interface OptionInfo {
   flags: string[];
   arg?: string;
+  /** Only for the option with something directly behind it: -psecret, but not -p. */
+  attached?: boolean;
   text: string;
 }
 export interface CommandInfo {
@@ -284,20 +286,29 @@ Object.assign(ROLES, {
   nmap: { rest: "The machine or network to look at." },
   tcpdump: { rest: "The filter: which packets to show." },
   pv: { rest: "A file to read." },
-  parallel: { rest: "The command to run, or behind ::: one of the values for it." },
+  parallel: { rest: "One of the values for the command." },
   "apt-cache": { args: ["What to do, for example search, show or policy."], rest: "The package." },
   "apt-mark": { args: ["What to do, for example hold, unhold or showmanual."], rest: "The package." },
   "ssh-keyscan": { rest: "The server to ask." },
   telnet: { args: ["The machine to connect to.", "The port."] },
   sysctl: { rest: "The setting to show, or to change with NAME=VALUE." },
-  adduser: { rest: "The name of the new user (and a group: then the user is added to it)." },
-  deluser: { rest: "The user to delete." },
+  adduser: { args: ["The new user. If a group follows, the user exists already and is added to it.", "The group."] },
+  addgroup: { args: ["The new group. If two names follow on Alpine: the user to add to a group.", "The group."] },
+  deluser: { args: ["The user to delete. If a group follows, the user is only taken out of it.", "The group."] },
   mkswap: { rest: "The file or partition to prepare." }, swapon: { rest: "The file or partition to use." }, swapoff: { rest: "The file or partition to give back." },
   taskset: { args: ["Which processors: a mask, or with -c a list of numbers."] },
+  chrt: { args: ["How important it is: from 1 to 99, where 99 comes first. For -o, -b and -i, it must be 0."] },
+  fuser: { rest: "The file, the folder, or a port such as 80/tcp." },
+  "dpkg-deb": { args: ["The package, or with -b the folder.", "Where the result goes."] },
+  init: { args: ["0 turns the machine off, 6 restarts it, 1 starts only what is needed for repairs."] },
+  hyperfine: { rest: "A command to measure." },
+  "dpkg-reconfigure": { rest: "The package." },
+  "apt-key": { args: ["What to do: add, list or del."], rest: "The file with the key; a dash means the input." },
+  mongosh: { args: ["The database, by its name or a whole address (mongodb://…)."] },
   chroot: { args: ["The folder that becomes /."] },
 });
 
-/** Options that no page lists: rare ones, and those of commands without a page. A word after the option is its value. */
+/** Options that no page lists: rare ones, and those of commands without a page. A word after the option is its value; see explain-tools.ts. */
 const MORE_OPTIONS: Record<string, Record<string, string>> = {
   bash: {
     "-c COMMANDS": "Runs the commands in the next word instead of a script.", "-x": "Prints each command before it runs, to find mistakes.",
@@ -343,22 +354,50 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
   fallocate: { "-l SIZE": "How much space.", "-d": "Gives back the parts that contain only zeros." },
   xzgrep: { "-c": "Counts the lines instead of printing them.", "-i": "Ignores upper and lower case." },
   "ssh-add": { "-l": "Lists the keys that are loaded.", "-D": "Forgets all keys.", "-d": "Forgets this key.", "-t SECONDS": "Forgets the key after this time.", "-q": "Reports nothing." },
-  wget: { "-nH": "Without a folder named after the server.", "--cut-dirs NUM": "Leaves out this many folders of the address.", "-R LIST": "Doesn't keep files with these names or endings.", "-A LIST": "Only keeps files with these names or endings.", "-k": "Changes the links so that they work here.", "-p": "Also fetches the pictures and styles of a page.", "-m": "Copies a whole website, and later only what has changed." },
-  ss: { "-w": "Shows raw sockets.", "-x": "Shows sockets on this machine (Unix).", "-e": "Shows more details.", "-m": "Shows how much memory they use.", "-i": "Shows details of TCP.", "-o": "Shows timers.", "-r": "Prints names instead of addresses." },
+  wget: {
+    "-nH|--no-host-directories": "Without a folder named after the server.", "--cut-dirs NUM": "Leaves out this many folders of the address.", "-nd|--no-directories": "Puts all files into one folder.", "-R|--reject LIST": "Doesn't keep files with these names or endings.", "-A|--accept LIST": "Only keeps files with these names or endings.", "-m|--mirror": "Copies a whole website, and later only what has changed.",
+    "-E|--adjust-extension": "Adds .html to the names of pages.", "-H|--span-hosts": "Also follows links to other servers.", "-D|--domains LIST": "Only follows links to these servers.", "-X|--exclude-directories LIST": "Leaves out these folders.", "-N|--timestamping": "Only downloads what is newer than your copy.", "-nv|--no-verbose": "Prints only one line for each file.", "-v|--verbose": "Reports everything. That's usual.", "-a|--append-output FILE": "Adds wget's own messages to this file.",
+    "-t|--tries NUM": "Tries this many times; 0 means without end.", "-w|--wait SECONDS": "Waits this long between two downloads.", "--random-wait": "Sometimes waits longer, sometimes shorter.", "--retry-connrefused": "Also tries again if the server refuses.", "--limit-rate SPEED": "No faster than this, such as 500k a second.", "--progress HOW": "How to show the progress, such as dot or bar.", "--show-progress": "Shows the progress, also with -q or -nv.",
+    "--user USER": "The user name for the website.", "--password PASSWORD": "The password. It stays in the history; --ask-password is safer.", "--ask-password": "Asks for the password.", "--post-data TEXT": "Sends this to the server, like a form.", "--post-file FILE": "Sends this file to the server.", "--method NAME": "The kind of request, such as PUT.", "--body-data TEXT": "Sends this with it.", "--referer URL": "Says that you come from this page.", "--content-disposition": "Uses the name that the server suggests.", "--load-cookies FILE": "Sends the cookies in this file.", "--save-cookies FILE": "Stores the cookies in this file.", "--keep-session-cookies": "Also those that a browser would soon forget.", "-e|--execute SETTING": "Uses this setting, such as robots=off to ignore what a website asks of such programs.", "-4": "Only over IPv4.", "-6": "Only over IPv6.",
+    "--http-user USER": "The user name for the website.", "--http-password PASSWORD": "The password. It stays in the history.", "--ftp-user USER": "The user name for an FTP server.", "--ftp-password PASSWORD": "The password. It stays in the history.", "--max-redirect NUM": "Follows this many redirections to other addresses.", "--compression HOW": "auto accepts compressed answers.", "--certificate FILE": "Shows the server this certificate of yours.", "--private-key FILE": "The key that belongs to it.", "-K|--backup-converted": "Keeps the pages as they were, before -k changed them.",
+  },
+  ss: { "-w": "Shows raw sockets.", "-x": "Shows sockets on this machine (Unix).", "-e": "Shows more details.", "-m": "Shows how much memory they use.", "-i": "Shows details of TCP.", "-o": "Shows timers.", "-r": "Prints names instead of addresses.", "-K": "Closes the connections that fit, by force.", "-A KINDS": "Only these kinds, such as tcp,udp.", "-f KIND": "Only this kind, such as inet (IPv4) or unix.", "-Z": "Shows the SELinux marks of the programs.", "-O": "One line for each." },
   ssh: { "-s": "Asks for a subsystem of the server, such as sftp.", "-F FILE": "Reads the settings from this file instead of ~/.ssh/config.", "-G": "Only prints the settings that apply to this server." },
-  apt: { "--no-install-recommends": "Leaves out packages that are only recommended.", "-q": "Fewer messages.", "-qq": "Only prints errors.", "--purge": "Removes the settings too.", "--only-upgrade": "Only updates packages that are installed already.", "--fix-broken": "Repairs packages that are only half installed.", "-f": "Repairs packages that are only half installed.", "--reinstall": "Installs the package again.", "-s": "Only shows what would happen.", "-d": "Only downloads the packages." },
-  ionice: { "-c CLASS": "The class: 3 only uses the disk when nobody else does.", "-n LEVEL": "The level in the class: from 0 (first) to 7 (last).", "-p PID": "Changes this running process." },
-  taskset: { "-c": "What follows is a list of processors, such as 0,2.", "-p": "Works on a running process." },
+  apt: { "--no-install-recommends": "Leaves out packages that are only recommended.", "--install-suggests": "Also installs packages that are only suggested.", "-q": "Fewer messages.", "-qq": "Only prints errors.", "--purge": "Removes the settings too.", "--only-upgrade": "Only updates packages that are installed already.", "--no-upgrade": "Leaves packages alone that are installed already.", "--fix-broken": "Repairs packages that are only half installed.", "-f": "Repairs packages that are only half installed.", "-m|--fix-missing|--ignore-missing": "Goes on if a package can't be downloaded.", "--reinstall": "Installs the package again.", "-s": "Only shows what would happen.", "-d|--download-only": "Only downloads the packages.", "-t|--target-release|--default-release NAME": "Takes the packages from this release, such as bookworm-backports.", "-o|--option NAME=VALUE": "Uses this setting only for this command.", "--auto-remove|--autoremove": "Also removes packages that were only needed by these.", "--allow-downgrades": "Also goes back to an older version.", "--allow-unauthenticated": "Also installs packages that nobody has signed. That is dangerous.", "--print-uris": "Only prints the addresses of the packages.", "--force-yes": "Goes on even when that is dangerous. Outdated.", "--assume-yes": "Answers yes to all questions, for scripts.", "--assume-no": "Answers no to all questions, which only shows the plan.", "-V|--verbose-versions": "With the full versions." },
+  ionice: { "-c|--class CLASS": "The class: 3 only uses the disk when nobody else does.", "-n|--classdata LEVEL": "The level in the class: from 0 (first) to 7 (last).", "-p|--pid PID": "Changes this running process.", "-t|--ignore": "Runs the command also if that fails." },
+  taskset: { "-c|--cpu-list": "The processors are a list, such as 0,2.", "-p|--pid": "Works on a program that is running: its process ID comes last.", "-a|--all-tasks": "All parts of the program." },
+  chrt: { "-f|--fifo": "Runs until it is finished or waits by itself.", "-r|--rr": "Takes turns with others that are equally important. That's what it does without an option.", "-o|--other": "Like a normal program.", "-b|--batch": "For long work that nobody waits for.", "-i|--idle": "Only runs when nothing else does.", "-p|--pid": "Works on a program that is running: its process ID comes last.", "-m|--max": "Shows the possible numbers." },
   stdbuf: { "-o MODE": "How output is collected: L for line by line, 0 for not at all.", "-e MODE": "How error messages are collected: L for line by line, 0 for not at all.", "-i MODE": "How the input is collected: 0 for not at all." },
-  parallel: { "-j NUM": "How many run at the same time.", "-k": "Prints the results in the order of the input.", "--bar": "Shows how far it is.", "--dry-run": "Only prints the commands." },
-  entr: { "-r": "Stops the program first if it is still running.", "-c": "Clears the screen each time.", "-s": "What follows is a line for the shell.", "-d": "Also notices new files in the folders." },
-  cat: { "-e": "Shows the end of each line as $, and special characters as codes.", "-t": "Shows tabs as ^I, and special characters as codes." },
-  fuser: { "-k": "Ends these programs, without asking.", "-v": "Shows who they belong to.", "-n KIND": "What to look for: file, tcp or udp.", "-m": "Everything on the same file system." },
-  nginx: { "-t": "Only checks the configuration.", "-s SIGNAL": "Tells the running nginx what to do: reload, stop or quit.", "-T": "Checks the configuration and prints all of it." },
-  sysctl: { "-w": "Changes a setting until the next start.", "-p": "Reads the settings from /etc/sysctl.conf.", "-a": "Shows all settings." },
-  swapon: { "--show": "Shows what is used as swap.", "-a": "Starts using everything that /etc/fstab lists as swap." },
-  swapoff: { "-a": "Gives back everything that is used as swap." },
-  "ssh-keyscan": { "-H": "Hides the names of the servers in the output.", "-t KIND": "Only keys of this kind, such as ed25519.", "-p PORT": "The port of the server." },
+  parallel: { "-j|--jobs NUM": "How many run at the same time.", "-k|--keep-order": "Prints the results in the order of the input.", "--bar": "Shows how far it is.", "--eta": "Shows when it will be done.", "--progress": "Shows how many are running.", "--dry-run|--dryrun": "Only prints the commands.", "-a|--arg-file FILE": "Reads the values from this file.", "-n|--max-args NUM": "Gives each command this many values.", "-N NUM": "Gives each command this many values: {1}, {2} …", "-m": "Gives each command as many values as possible.", "-X": "Gives each command as many values as possible.", "-0|--null": "The values end with a zero byte, as from find -print0.", "-C|--colsep PATTERN": "Cuts each line into columns here: {1}, {2} …", "--header HOW": "With :, the first line has the names of the columns.", "--joblog FILE": "Writes down when each one ran and how it ended.", "--resume": "Skips what is in that file already.", "--halt WHEN": "When to stop, such as now,fail=1 at the first error.", "--retries NUM": "Tries again this many times after an error.", "--timeout SECONDS": "Ends each one after this time.", "--delay SECONDS": "Waits this long between two starts.", "--results FOLDER": "Stores each output in a file of this folder.", "-S|--sshlogin MACHINES": "Runs them on these machines, over SSH.", "--tag": "With the value in front of each line.", "--line-buffer|--lb": "Mixes the output, line by line, as it comes.", "-u|--ungroup": "Mixes the output as it comes.", "--pipe": "Divides the input among several commands.", "--block SIZE": "In pieces of this size.", "-I TEXT": "This stands for the value, instead of {}.", "-v|--verbose": "Also prints the commands.", "--will-cite": "Leaves out the note for scientists." },
+  entr: { "-r": "Stops the program first if it is still running.", "-c": "Clears the screen each time.", "-s LINE": "Gives what follows to the shell as a command line.", "-d": "Ends when a new file appears in one of the folders, so that a loop can start again with it.", "-p": "Waits for the first change before it runs the command.", "-n": "Doesn't use the keyboard, for scripts.", "-z": "Ends after the command has run once.", "-a": "Also counts changes while the command is running." },
+  fuser: { "-k|--kill": "Ends these programs, without asking.", "-i|--interactive": "With -k: asks first.", "-v|--verbose": "Shows the users and the names of the programs.", "-u|--user": "Shows the users.", "-n|--namespace KIND": "What to look for: file, tcp or udp.", "-m|--mount": "Everything on the same file system, for example on this USB stick.", "-TERM": "With -k: asks them to end, instead of ending them at once.", "-s|--silent": "Prints nothing; the exit status is the answer.", "-4": "Only IPv4.", "-6": "Only IPv6." },
+  nginx: { "-t": "Only checks the configuration.", "-s SIGNAL": "Tells the running nginx what to do: reload, stop or quit.", "-T": "Checks the configuration and prints all of it.", "-c FILE": "Reads this configuration instead of the usual one.", "-g SETTINGS": "Adds these settings; daemon off; keeps it in the foreground, for containers.", "-p FOLDER": "Looks for its files in this folder.", "-q": "With -t: only prints errors.", "-v": "Prints the version and stops.", "-V": "Prints the version and how nginx was built." },
+  sysctl: { "-w|--write": "Changes a setting until the next start.", "-p|--load FILE": "Reads the settings from the file that follows, or from /etc/sysctl.conf.", "--system": "Reads all files in which the system keeps settings, such as those in /etc/sysctl.d.", "-a|--all": "Shows all settings.", "-n|--values": "Prints only the value.", "-q|--quiet": "Doesn't print what it changes.", "-e|--ignore": "Doesn't mind settings that don't exist." },
+  swapon: { "--show": "Shows what is used as swap.", "-s|--summary": "Shows what is used as swap. Older than --show.", "-a|--all": "Starts using everything that /etc/fstab lists as swap.", "-p|--priority NUM": "Swap with a higher number is used first.", "-v|--verbose": "Reports what it does." },
+  swapoff: { "-a|--all": "Gives back everything that is used as swap.", "-v|--verbose": "Reports what it does." },
+  "ssh-keyscan": { "-H": "Hides the names of the servers in the output.", "-t KIND": "Only keys of this kind, such as ed25519.", "-p PORT": "The port of the server.", "-f FILE": "Asks all servers listed in this file.", "-T SECONDS": "Waits this long for an answer.", "-4": "Only over IPv4.", "-6": "Only over IPv6." },
+  adduser: { "--disabled-password": "Without a password: logging in only works with a key.", "--disabled-login": "The user can't log in.", "--gecos|--comment TEXT": "The full name and other details, so that it doesn't ask for them.", "--system": "A user for a service, not for a person.", "--group": "Also creates a group with the same name.", "--ingroup GROUP": "The main group.", "--home FOLDER": "The home folder.", "--no-create-home": "Doesn't create the home folder.", "--shell PROGRAM": "The shell.", "--uid NUM": "The number of the user.", "--gid NUM": "The number of the main group.", "--quiet": "Reports less.", "-D": "Without a password (Alpine).", "-S": "A user for a service, not for a person (Alpine).", "-G GROUP": "The group (Alpine).", "-H": "Doesn't create the home folder (Alpine).", "-h FOLDER": "The home folder (Alpine).", "-s PROGRAM": "The shell.", "-u NUM": "The number of the user.", "-g TEXT": "The full name (Alpine).", "-m": "Creates the home folder (Fedora, where adduser is another name for useradd)." },
+  deluser: { "--remove-home": "Deletes the home folder too.", "--remove-all-files": "Deletes all files of the user, wherever they are.", "--backup": "Packs the files into an archive first.", "--backup-to FOLDER": "Puts that archive here.", "--system": "Only if it is a user for a service.", "--group": "Deletes a group instead.", "--quiet": "Reports less." },
+  addgroup: { "--gid|-g NUM": "The number of the group.", "--system|-S": "A group for a service, not for people." },
+  poweroff: { "-f|--force": "Doesn't wait until all services have ended.", "-p|--poweroff": "Also switches the power off.", "--halt": "Stops the system, but leaves the power on.", "--reboot": "Restarts the machine instead.", "-w|--wtmp-only": "Only notes it in the log; the machine stays on.", "--no-wall": "Doesn't tell the people who are logged in." },
+  host: { "-t KIND": "Asks for this kind of entry, such as MX (mail) or TXT." },
+  // Commands that run another command.
+  doas: { "-u USER": "Runs the command as this user, not as root.", "-s": "Starts a shell.", "-n": "Fails instead of asking for a password." },
+  sshpass: { "-p PASSWORD": "The password. It stays in the history, and others may see it.", "-f FILE": "Reads the password from this file.", "-e": "Takes the password from the variable SSHPASS." },
+  cpulimit: { "-l|--limit NUM": "How much it may use: 50 is half a processor.", "-p|--pid PID": "This running process.", "-e|--exe NAME": "The program with this name.", "-b|--background": "Goes on in the background.", "-m|--monitor-forks|-i|--include-children": "Also the programs that it starts." },
+  unbuffer: { "-p": "It stands in the middle of a pipe, so it reads its input." },
+  caffeinate: { "-i": "It doesn't fall asleep, even if nobody uses it.", "-d": "The screen stays on too.", "-s": "As long as it is plugged in.", "-t SECONDS": "For this long.", "-w PID": "Until this process ends." },
+  "systemd-cat": { "-t|--identifier NAME": "The name in the journal.", "-p|--priority LEVEL": "How important the lines are, such as info or err." },
+  "systemd-run": { "--user": "With your own services instead of the system's.", "--scope": "Runs it right here, not in the background, but as a group that systemd knows.", "-u|--unit NAME": "The name of the service.", "-p|--property NAME=VALUE": "A setting for the service, such as MemoryMax=500M.", "-t|--pty": "Shows its output here and lets you type into it.", "-P|--pipe": "Connects it with the pipe.", "--wait": "Waits until it is finished.", "-G|--collect": "Forgets the service afterwards, even if it failed.", "--on-calendar TIME": "Runs it at this time, such as daily or 03:00.", "--on-active TIME": "Runs it after this time, such as 2h.", "--uid USER": "As this user.", "--gid GROUP": "As this group.", "-E|--setenv NAME=VALUE": "Sets an environment variable for it.", "--working-directory FOLDER": "Starts in this folder.", "-d|--same-dir": "Starts in the current folder.", "-r|--remain-after-exit": "The service stays in the list afterwards.", "-q|--quiet": "Reports less.", "--description TEXT": "A description." },
+  unshare: { "-m|--mount": "With its own view of what is mounted.", "-n|--net": "With a network of its own, without a connection.", "-p|--pid": "With process numbers of its own.", "-f|--fork": "Starts the command as a new process. -p needs that.", "--mount-proc": "Shows only its own processes in /proc.", "-u|--uts": "With a machine name of its own.", "-i|--ipc": "Without shared memory.", "-U|--user": "With users of its own.", "-r|--map-root-user": "Inside, you are root; outside, you stay who you are.", "-C|--cgroup": "With its own view of the limits.", "-R|--root FOLDER": "This folder becomes /.", "-w|--wd FOLDER": "Starts in this folder." },
+  nsenter: { "-t|--target PID": "The process whose surroundings it enters.", "-a|--all": "Enters all of them.", "-m|--mount": "Sees its files.", "-n|--net": "Uses its network.", "-p|--pid": "Sees its processes.", "-u|--uts": "Has its machine name.", "-i|--ipc": "Uses its shared memory.", "-U|--user": "Has its users.", "-C|--cgroup": "Has its limits.", "-r|--root": "Has its /.", "-w|--wd": "Starts in its current folder." },
+  ltrace: { "-c": "Only counts, and prints a table at the end.", "-e FILTER": "Only these functions.", "-f": "Also the programs that it starts.", "-p PID": "Watches this running process.", "-o FILE": "Writes to this file.", "-S": "Also shows what it asks of the kernel.", "-s NUM": "Prints this much of each text.", "-t": "With the time.", "-T": "Shows how long each call took." },
+  valgrind: { "--leak-check": "How closely to look for memory that is never given back.", "--show-leak-kinds": "Which kinds of it to show.", "--track-origins": "With =yes, also says where a wrong value came from.", "--tool": "What to measure; memcheck looks for memory mistakes.", "--log-file": "Writes to this file.", "-s": "With a summary of the mistakes." },
+  firejail: { "--net": "Its network; none means no network.", "--private": "With an empty home folder, or with this one.", "--noprofile": "Without the rules that exist for this program.", "--quiet": "Reports nothing.", "--list": "Lists what is running like this." },
+  "yum-config-manager": { "--add-repo URL": "Adds this one.", "--enable NAME": "Switches this one on.", "--disable NAME": "Switches this one off." },
+  "dpkg-deb": { "-b|--build": "Makes a package out of a folder.", "--root-owner-group": "All files in it belong to root.", "-c|--contents": "Lists the files in a package.", "-I|--info": "Prints what the package says about itself.", "-x|--extract": "Unpacks the files into a folder.", "-R|--raw-extract": "Unpacks the files, and what the package says about itself." },
+  prlimit: { "-p|--pid PID": "This running process.", "--nofile|-n": "How many files may be open at once.", "--as|-v": "How much memory it may use.", "--cpu|-t": "How many seconds of processor time." },
+  hyperfine: { "-w|--warmup NUM": "Runs each command this often first, without measuring.", "-r|--runs NUM": "Measures exactly this many times.", "-m|--min-runs NUM": "Measures at least this many times.", "-p|--prepare LINE": "Runs this before each measurement.", "-s|--setup LINE": "Runs this once before.", "-c|--cleanup LINE": "Runs this once afterwards.", "-N": "Without a shell, for very short commands.", "-i|--ignore-failure": "Goes on even if a command fails.", "-L|--parameter-list NAME VALUES": "Runs the command with each of these values in place of {NAME}.", "--export-json FILE": "Also writes the results to this file, as JSON.", "--export-markdown FILE": "Also writes the results to this file, as a table.", "--show-output": "Shows what the commands print." },
   sudo: { "-U USER": "With -l: what this user may do." },
   sort: { "-C": "Only checks whether the lines are in order; the exit status is the answer." },
   tail: { "-z": "Lines end with a zero byte." },
@@ -372,25 +411,30 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
 MORE_OPTIONS.sh = MORE_OPTIONS.bash;
 MORE_OPTIONS.zgrep = MORE_OPTIONS.grep;
 MORE_OPTIONS.typeset = MORE_OPTIONS.declare;
+MORE_OPTIONS.halt = MORE_OPTIONS.poweroff;
 
 function moreOptions(name: string): OptionInfo[] {
   return Object.hasOwn(MORE_OPTIONS, name) ? optionList(MORE_OPTIONS[name]) : [];
 }
 
-/** "With push, replace what is there; with clean, really delete." after git push: "Replace what is there." */
-function onlyFor(sub: string | undefined, text: string): string {
+/**
+ * "With push, replace what is there; with clean, really delete." after git push: "Replace what is there."
+ * Nothing if all of it is about other words: after git tag, that text says nothing about -f.
+ */
+function onlyFor(sub: string | undefined, text: string): string | undefined {
   if (!sub) return text;
-  for (const part of text.split(/(?:; |\. )(?=with )/i)) {
-    const m = /^with ([^,]+), (.*)$/i.exec(part);
-    if (m && m[1].split(/ (?:and|or) /).includes(sub)) return sentence(capital(m[2]));
-  }
-  return text;
+  const parts = text.split(/(?:; |\. )(?=with )/i).map((part) => /^with ((?:[\w.-]+, )+[\w.-]+ (?:and|or) [\w.-]+|[\w.-]+(?: (?:and|or) [\w.-]+)?), (.*)$/i.exec(part));
+  const own = parts.find((m) => m?.[1].split(/, | (?:and|or) /).includes(sub));
+  if (own) return sentence(capital(own[2]));
+  return parts.every((m) => m && !m[1].startsWith("-")) ? undefined : text;
 }
 
 function optionList(options: Record<string, string> = {}): OptionInfo[] {
   return Object.entries(options).map(([key, text]) => {
-    const [flag, arg] = key.split(" ");
-    return { flags: [flag], arg, text };
+    const attached = /^(-\w)\[\w+\]$/.exec(key);
+    if (attached) return { flags: [attached[1]], attached: true, text };
+    const [flags, ...arg] = key.split(" ");
+    return { flags: flags.split("|"), arg: arg.join(" ") || undefined, text };
   });
 }
 
@@ -408,9 +452,29 @@ const DD: Record<string, string> = {
 
 /** Commands that run another command: how many words come before it. */
 const WRAPPERS: Record<string, number> = {
-  sudo: 0, xargs: 0, nohup: 0, nice: 0, env: 0, exec: 0, command: 0, builtin: 0, time: 0, watch: 0, timeout: 1, setsid: 0, flock: 1, strace: 0,
+  sudo: 0, xargs: 0, nohup: 0, nice: 0, env: 0, exec: 0, command: 0, builtin: 0, time: 0, watch: 0, timeout: 1, setsid: 0, flock: 1, strace: 0, ssh: 1,
   ...RUNS_ANOTHER,
 };
+
+/** Their long options have a single dash, too: -strict isn't -s with a value. */
+const ONE_DASH = new Set(["find", "openssl", "ffmpeg", "ffprobe", "ffplay", "sqlite3"]);
+
+/** They give one quoted word such as 'ls -l | wc -l' to the shell, as a whole command line. */
+const TAKES_LINES = new Set(["watch", "parallel", "hyperfine", "tmux", "ssh"]);
+/** The same with a word after the option -c. */
+const LINE_AFTER_C = new Set(["bash", "sh", "dash", "ash", "zsh", "ksh", "su", "runuser", "flock"]);
+
+/** A command line in quotes that another shell runs. In double quotes, this shell comes first. */
+function quotedLine(word: string): { text: string; note: string } | undefined {
+  const m = /^'([^']+)'$/.exec(word) ?? /^"((?:[^"\\]|\\[\s\S])+)"$/.exec(word);
+  // "$1", "$(ssh-agent)": the line itself comes from somewhere else.
+  if (!m || /^"\$(\w+|[@*]|\{[^{}]*\}|\([^()]*\))"$/.test(word)) return undefined;
+  const first = word[0] === '"' && /(^|[^\\])(\\\\)*(\$[\w({@*#?!]|`)/.test(m[1]);
+  return {
+    text: word[0] === "'" ? m[1] : m[1].replace(/\\(["\\$`])/g, "$1"),
+    note: `A whole command line, for the shell.${first ? " In double quotes, this shell puts in the values after each $ before the command starts. Single quotes leave that to the other one." : ""}`,
+  };
+}
 
 /** Built into Bash or too small for a page of their own. More, which the site itself doesn't use, are in explain-commands.ts. */
 const SMALL_COMMANDS: Record<string, string> = {
@@ -990,20 +1054,42 @@ class Reader {
     if (same) return this.push(word.length, same[0], info?.url ?? see);
     if (info) return this.push(word.length, info.text, info.url);
     for (const list of [SMALL_COMMANDS, OTHER_COMMANDS]) if (Object.hasOwn(list, name)) return this.push(word.length, list[name], see);
+    // /usr/local/bin/backup.sh: a place for system commands, but not one that we know.
+    if (plain.includes("/")) {
+      this.command.script = true;
+      return this.push(word.length, `Runs the program or script ${plain}.`, this.page("shebang"));
+    }
     this.push(word.length, `A command that isn't in our reference. Try man ${name}, ${name} --help or help ${name}.`);
   }
 
   private argument(word: string): void {
     const c = this.command!;
-    const outer = c.name === "find" && c.runsAfter !== undefined ? c : c.outer;
+    const outer = /^(find|parallel|tmux)$/.test(c.name) && c.runsAfter !== undefined ? c : c.outer;
     const many = word === "+" && this.parts.filter((p) => p.note).at(-1)?.text === "{}";
-    if (outer && (many || /^(\\;|';'|";")$/.test(word))) {
+    const semicolon = /^(\\;|';'|";")$/.test(word);
+    const tmux = [c, outer].find((x) => x?.name === "tmux");
+    if (tmux && semicolon) {
+      this.command = { ...tmux, tools: tmux.tools.slice(0, 1), sub: undefined, positional: 0, toolAt: 0, runsAfter: undefined };
+      return this.push(word.length, "The end of this command of tmux; another one follows.");
+    }
+    if (outer?.name === "parallel" && /^:::[:+]{0,2}$/.test(word)) {
+      outer.runsAfter = undefined;
+      outer.seen.add(word);
+      this.command = outer; // what follows is for parallel again
+      return this.push(word.length, word.startsWith("::::") ? "Files follow. Each line in them is a value for the command." : "The values for the command follow. It runs once for each.");
+    }
+    if (outer?.name === "find" && (many || semicolon)) {
       outer.runsAfter = undefined;
       this.command = outer; // what follows is for find again
       return this.push(word.length, many ? "The end of the command that find runs: each time with as many of the found names as possible." : `The end of the command that find runs (the ${word[0] === "\\" ? "backslash keeps" : "quotes keep"} it from the shell).`);
     }
     if (c.pending) {
       const { flag, arg, text } = c.pending;
+      const line = (flag === "-c" || flag === "--command") && LINE_AFTER_C.has(c.name) ? quotedLine(word) : undefined;
+      if (line) {
+        c.pending = undefined;
+        return this.push(word.length, line.note, undefined, this.nested(line.text));
+      }
       const second = /^(\S+) (\S+)$/.exec(arg ?? "");
       c.pending = second ? { ...c.pending, arg: second[2] } : undefined;
       if (second) return this.push(word.length, `${second[1]} for ${flag}: ${this.value(word, lower(text))}`, undefined, this.substitutions(word));
@@ -1019,11 +1105,11 @@ class Reader {
     }
     if (word === "{}") {
       c.positional++;
-      return this.push(word.length, "Stands for what was found.");
+      return this.push(word.length, c.outer?.name === "parallel" ? "Stands for the value." : "Stands for what was found.");
     }
     if (word === "--" && !c.noMoreOptions) {
       c.noMoreOptions = true;
-      return this.push(word.length, "The end of the options: what follows isn't an option, even if it starts with a dash.");
+      return this.push(word.length, c.name === "git" ? "Files follow: names of files, even if a branch is called the same." : "The end of the options: what follows isn't an option, even if it starts with a dash.");
     }
     // chmod -x file: permissions to take away, not an option.
     const permissions = c.name === "chmod" && c.positional === 0 && /^-[rwxXst]+$/.test(word);
@@ -1031,7 +1117,7 @@ class Reader {
     if (/^-\d+$/.test(word) && !c.noMoreOptions) {
       if (c.name === "head" || c.name === "tail") return this.push(word.length, `Short for -n ${word.slice(1)}: the number of lines.`);
       if (c.name === "kill") return this.push(word.length, `The signal to send, by number${word === "-9" ? ": 9 is KILL, which can't be refused" : ""}.`);
-      if (/^(printf|seq|expr|test|\w+\.sh)$/.test(c.name) || !c.info?.options.some((o) => o.flags.some((f) => /^-\d/.test(f) || f === "-NUM"))) {
+      if (/^(printf|seq|expr|test|\w+\.sh)$/.test(c.name) || !this.options(c).some((o) => o.flags.some((f) => /^-\d/.test(f) || f === "-NUM"))) {
         c.positional++;
         return this.push(word.length, c.name === "nice" ? "How nice the command should be: higher lets others go first." : this.value(word, this.role(c, word)));
       }
@@ -1044,7 +1130,18 @@ class Reader {
       c.positional++;
       return this.push(word.length, "Every process on the system (a and x), with its user (u). An old spelling without a dash.");
     }
-    if (c.runsAfter !== undefined && c.positional >= c.runsAfter) {
+    if (c.runsAfter !== undefined && c.positional >= c.runsAfter && !this.isRunning(c)) {
+      const line = TAKES_LINES.has(c.name) && /\s/.test(word) ? quotedLine(word) : undefined;
+      if (line) {
+        c.positional++;
+        return this.push(word.length, line.note, undefined, this.nested(line.text));
+      }
+      if (c.name === "screen" && word.startsWith("/dev/")) {
+        c.runsAfter = undefined;
+        c.positional++;
+        c.seen.add("/dev");
+        return this.push(word.length, "The device to talk to, for example a small computer on a USB cable.");
+      }
       if (c.name === "env" && /^[A-Za-z_]\w*=/.test(word)) return this.push(word.length, "Sets this variable for the command that follows.");
       if (c.name === "time" && (["{", "for", "select", "case", "[["].includes(word) || Object.hasOwn(KEYWORDS, word))) {
         this.command = undefined;
@@ -1063,10 +1160,25 @@ class Reader {
       const sub = subs[word];
       const tool = typeof sub === "string" ? { text: sub } : sub;
       c.tools.push(tool);
-      c.sub ??= word;
+      c.sub ??= tool.as ?? word;
       c.toolAt = ++c.positional;
       if (tool.runsAfter !== undefined) c.runsAfter = c.positional + tool.runsAfter;
       return this.push(word.length, tool.text ?? "What to do.");
+    }
+    // ip … dev eth0: a word that works like an option.
+    const key = [...c.tools].reverse().flatMap((t) => optionList(t.words)).find((o) => o.flags.includes(word));
+    if (key) {
+      c.positional++;
+      if (key.arg) c.pending = { ...key, flag: word };
+      return this.push(word.length, key.text);
+    }
+    if (c.positional === 0 && (c.name === "trap" || c.name === "eval")) {
+      const special: Record<string, string> = { "''": "Nothing: the signals that follow are ignored.", '""': "Nothing: the signals that follow are ignored.", "-": "Back to what normally happens with these signals." };
+      const line = quotedLine(word);
+      if (line || (c.name === "trap" && Object.hasOwn(special, word))) {
+        c.positional++;
+        return this.push(word.length, line?.note ?? special[word], undefined, line && this.nested(line.text));
+      }
     }
     const role = this.role(c, word);
     const url = c.positional === 0 ? patternUrl(c, word) : undefined;
@@ -1077,21 +1189,27 @@ class Reader {
   private role(c: Command, word: string): string {
     const roles = ROLES[c.name];
     let role: string | undefined;
+    const isLast = /^([ \t]*($|[\n;&|<>)])|[ \t]+(#|\d+[<>]|\\;|';'|";"))/.test(this.src.slice(this.i + word.length));
     if (roles) {
       let index = c.positional;
       // grep -e PATTERN and -f FILE: every other word is a file. Same for sed and awk -f.
       if (["grep", "sed", "awk"].includes(c.name) && (c.seen.has("-e") || c.seen.has("-f"))) index += 1;
-      const isLast = /^([ \t]*($|[\n;&|<>)])|[ \t]+(#|\d+[<>]|\\;|';'|";"))/.test(this.src.slice(this.i + word.length));
       // cp -t FOLDER: the folder came first. (For rsync, -t means something else.)
       const toFolder = c.name !== "rsync" && (c.seen.has("-t") || c.seen.has("--target-directory"));
       role = roles.args?.[index] ?? (roles.last && isLast && c.positional > 0 && !toFolder ? roles.last : roles.rest);
     }
     if (c.name === "chmod" && c.positional === 0 && !c.seen.has("--reference")) role = `The permissions to set. ${describeChmod(word) ?? ""}`.trim();
-    if (c.name === "ssh" && c.positional > 0) role = "The command to run on the other machine.";
-    const tool = c.tools.at(-1);
+    if (c.name === "su" && word === "-") role = "A fresh login: with the other user's settings and in their home folder.";
+    if (LINE_AFTER_C.has(c.name) && c.name.endsWith("sh") && c.seen.has("-c")) role = c.positional === 0 ? "The name for error messages: $0 in the command line before." : `The argument $${c.positional} in the command line before.`;
+    if (this.isRunning(c) && isLast) role = "The process ID of the program.";
+    if (c.name === "screen") role = c.positional > 0 && c.seen.has("/dev") ? "The speed of the connection." : c.seen.has("-X") || c.seen.has("-Q") ? "The command for the session." : "The session.";
+    if (c.name === "parallel" && c.seen.has("::::")) role = "A file with values.";
+    // The words after kubectl rollout status mean the same as those after kubectl rollout.
+    const last = c.tools.at(-1);
+    const tool = last?.args || last?.rest ? last : { rest: c.tools.slice(1).reverse().find((t) => t.rest)?.rest };
     // python3 -m json.tool file: the program is named already.
     const index = c.positional - c.toolAt + (/^python3?$/.test(c.name) && (c.seen.has("-m") || c.seen.has("-c")) ? 1 : 0);
-    if (tool && (tool.args || tool.rest)) role = tool.args?.[index] ?? tool.rest ?? "";
+    if (tool.args || tool.rest) role = tool.args?.[index] ?? tool.rest ?? "";
     else if (c.tools.length > 1) role = "";
     if (!roles && (c.script || this.own.has(c.name))) role = `An argument for ${c.name}${c.positional < 9 ? `: there, it's $${c.positional + 1}` : ""}.`;
     // export NAME=value: like an assignment, the value isn't split.
@@ -1186,13 +1304,30 @@ class Reader {
     return inside.some((p) => p.note) ? inside : undefined;
   }
 
+  /** taskset -p 1234, screen -r work: the program runs already, so no command follows. */
+  private isRunning(c: Command): boolean {
+    if (c.name === "screen") return !["-m", "-dm", "-dmS"].some((o) => c.seen.has(o)) && [...c.seen].some((o) => /^-(r|R|x|d|D|dr|rd|dRR?|DRR?|X|Q)$/.test(o));
+    return /^(taskset|chrt)$/.test(c.name) && (c.seen.has("-p") || c.seen.has("--pid"));
+  }
+
+  /** The options that are known here: those of the last word first (git commit), then those of the page. */
+  private options(c: Command): OptionInfo[] {
+    const known = c.tools.map((t) => optionList(t.options));
+    const page = (c.info?.options ?? []).flatMap((o) => {
+      const text = onlyFor(c.sub, o.text);
+      return text ? [{ ...o, text }] : [];
+    });
+    // git -c NAME=VALUE commit: before the subcommand, "With switch, …" comes last.
+    const later = page.filter((o) => !c.sub && Object.hasOwn(c.tools[0]?.subs ?? {}, /^With ([\w-]+)/.exec(o.text)?.[1] ?? ""));
+    return [...known.slice(1).reverse().flat(), ...page.filter((o) => !later.includes(o)), ...moreOptions(c.name), ...(known[0] ?? []), ...later];
+  }
+
   private option(word: string, written = word): void {
     const c = this.command!;
     // bash backup.sh -v: from here on, the options belong to the script.
-    if (/^(bash|sh|zsh|dash|python3?|perl|ruby|node|php)$/.test(c.name) && (c.positional > 0 || (c.name.startsWith("python") && c.seen.has("-m")))) return this.push(written.length, "An option for the script: what it does depends on how that is written.");
-    const known = c.tools.map((t) => optionList(t.options));
-    const options = [...known.slice(1).reverse().flat(), ...(c.info?.options ?? []).map((o) => ({ ...o, text: onlyFor(c.sub, o.text) })), ...moreOptions(c.name), ...(known[0] ?? [])];
-    const find = (flag: string) => options.find((o) => o.flags.includes(flag));
+    if (/^(bash|sh|zsh|dash|python3?|perl|ruby|node|php|npx)$/.test(c.name) && (c.positional > 0 || (c.name.startsWith("python") && c.seen.has("-m")))) return this.push(written.length, `An option for the ${c.name === "npx" ? "program" : "script"}: what it does depends on how that is written.`);
+    const options = this.options(c);
+    const find = (flag: string) => options.find((o) => !o.attached && (o.flags.includes(flag) || (/^-\d+$/.test(flag) && o.flags.includes("-NUM"))));
     const page = c.info?.url && `${c.info.url}#options`;
     const eq = word.indexOf("=");
     const flag = word.startsWith("--") && eq > 0 ? word.slice(0, eq) : word;
@@ -1214,15 +1349,15 @@ class Reader {
       return this.push(written.length, `${others}-i: Changes the file itself, and keeps a copy of the old one with ${short(inPlace[2])} at the end of its name.`, page);
     }
     // Several one-letter options together (-la), the last one perhaps with its value (-n5).
-    if (!word.startsWith("--") && options.length > 0) {
+    if (!word.startsWith("--") && options.length > 0 && !ONE_DASH.has(c.name)) {
       const notes: string[] = [];
       let i = 1;
       for (; i < word.length; i++) {
-        const o = find(`-${word[i]}`);
+        const value = word.slice(i + 1);
+        const o = (value && options.find((x) => x.attached && x.flags.includes(`-${word[i]}`))) || find(`-${word[i]}`);
         if (!o) break;
         c.seen.add(`-${word[i]}`);
-        const value = word.slice(i + 1);
-        if (o.arg) {
+        if (o.arg || o.attached) {
           // "tar xfz a.tgz": without a dash, the value is always the next word.
           if (value === "" || written !== word) c.pending = { ...o, flag: `-${word[i]}` };
           else {

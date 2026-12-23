@@ -19,7 +19,7 @@ options:
   - flags: ["-t"]
     arg: TYPE
     text: Ask for this type of record, such as MX or TXT.
-related: [commands/ping, commands/curl, commands/ip, guides/website-is-down, errors/could-not-resolve-host]
+related: [commands/nslookup, commands/getent, commands/ip, guides/website-is-down, errors/could-not-resolve-host]
 exercises: [names-and-addresses]
 setup: |
   host_names shop.internal
@@ -107,7 +107,8 @@ getent hosts shop.internal | cut -d ' ' -f 1
 127.0.0.1
 ```
 
-When `dig` and the browser disagree, look for the name in `/etc/hosts`.
+When `dig` and the browser disagree, look for the name in `/etc/hosts`. On Ubuntu, that file rarely explains it: there, `dig` asks a
+helper on the same machine (`127.0.0.53`), which reads the file too.
 
 ## Usual mistakes
 

@@ -117,9 +117,9 @@ Then search for the package on [packages.ubuntu.com](https://packages.ubuntu.com
 processors. Some packages are missing for ARM, as in a Raspberry Pi or in Docker on a new Mac. There,
 `dpkg --print-architecture` says `arm64` or `armhf`.
 
-If your release is too old to be supported, its packages were moved away. `apt update` says that the repository
-`does not have a Release file`, or `404 Not Found`. It's time to upgrade the system. Until then, no security updates arrive
-either.
+The packages of an Ubuntu version between two LTS versions, such as 24.10, are moved away when its support ends, after nine
+months. The same happens to old versions of Debian. `apt update` then says that the repository `does not have a Release
+file`, or `404 Not Found`: [what to do](/errors/failed-to-fetch/). No security updates arrive any more either.
 
 ## It never was in the archive
 

@@ -67,7 +67,7 @@ Use `su -` unless you have a reason not to.
 `-c` takes the whole command as one text, so quote it:
 
 ```run
-sudo su - ada -c 'touch hello.txt && ls -A'
+sudo su - ada -c 'touch hello.txt && ls'
 ```
 
 ```output

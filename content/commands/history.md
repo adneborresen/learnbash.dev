@@ -98,7 +98,7 @@ HISTSIZE=10000              # commands to remember in this shell
 HISTFILESIZE=20000          # lines to keep in the file
 HISTCONTROL=ignoreboth      # skip repeats and lines that start with a space
 HISTTIMEFORMAT='%F %T  '    # show when each command was run
-shopt -s histappend         # add to the file instead of replacing it
+shopt -s histappend         # always add to the file, never replace it
 ```
 
 ## Keep a secret out of it

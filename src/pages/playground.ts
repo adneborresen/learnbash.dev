@@ -3,7 +3,7 @@ import "../site/common.ts";
 import "./playground.css";
 import { PLAYGROUND_EXAMPLES, PLAYGROUND_FILE, PLAYGROUND_SETUP } from "../content/playground.ts";
 import { FileEditor } from "../site/file-editor.ts";
-import { scriptHints, type ScriptHint } from "../site/script-hints.ts";
+import type { ScriptHint } from "../site/script-hints.ts";
 import { stillRunning } from "../site/still-running.ts";
 import { confirmClick, disableWhile, Machine } from "../site/machine.ts";
 import { fromFragment, toFragment } from "../site/share-link.ts";
@@ -57,8 +57,17 @@ function hideHints() {
   $("hints").hidden = true;
 }
 
-function showHints() {
-  const hints = scriptHints(editor.text);
+/** It knows hundreds of commands: loaded after the machine has started, not before. */
+const loadHints = () => import("../site/script-hints.ts");
+
+async function showHints() {
+  let hints: ScriptHint[];
+  try {
+    hints = (await loadHints()).scriptHints(editor.text);
+  } catch (e) {
+    console.error(e);
+    return say("This part of the page couldn't be loaded. Check your connection, and try again.");
+  }
   const { length } = hints;
   $("hints-title").textContent = editor.text.trim() === "" ? "The script is empty." : length === 0 ? "No common mistakes found." : length === 1 ? "One thing to look at" : `${length} things to look at`;
   $("hints-list").replaceChildren(...hints.map(({ lines, kind, text, url }) => {
@@ -101,6 +110,7 @@ const session = await machine.load();
 if (session) {
   editor.attach(session);
   await start();
+  loadHints().catch(() => undefined); // tried again when it's needed
   await openShared();
   addEventListener("hashchange", () => void openShared());
 
@@ -126,7 +136,7 @@ if (session) {
   });
 
   $("look").addEventListener("click", () => {
-    showHints();
+    void showHints();
     void editor.flush(); // Bash's own opinion about it appears below the text
   });
 

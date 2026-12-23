@@ -58,17 +58,22 @@ const message = (text: string) => text.toLowerCase().replace(/[`‘’'"]/g, "")
 function errorOf(entries: SearchEntry[], query: string): SearchEntry | undefined {
   if (!query.includes(": ")) return undefined;
   const lines = [message(query), message(query.replace(/`[^`']*'|‘[^’]*’|'[^']*'(?=\W|$)|"[^"]*"/g, " "))];
-  const longest = (phrases: (e: SearchEntry) => string[]) => {
+  const longest = (phrases: (e: SearchEntry) => string[], length = 0) => {
     let best: SearchEntry | undefined;
-    let length = 0;
     for (const e of entries) {
       if (e.kind !== "Error message") continue;
       for (const phrase of phrases(e)) if (phrase.length > length && lines.some((l) => l.includes(phrase))) [best, length] = [e, phrase.length];
     }
     return best;
   };
+  const title = longest((e) => [message(e.title.replace(/^\w+: /, ""))]);
+  // A keyword of another page can say more: "cannot change locale" in a message that ends with "No such file or
+  // directory", the reason that many programs add. Anywhere else, only if it's clearly longer than the title.
   // Several words: "126" or "date" alone would be found everywhere.
-  return longest((e) => [message(e.title.replace(/^\w+: /, ""))]) ?? longest((e) => e.words.split(" · ").map(message).filter((k) => /\S \S/.test(k) && k.length >= 10));
+  const words = (e: SearchEntry) => e.words.split(" · ").map(message).filter((k) => /\S \S/.test(k) && k.length >= 10);
+  const said = title ? message(title.title.replace(/^\w+: /, "")) : "";
+  const reason = /^(no such file or directory|permission denied|operation not permitted)$/.test(said);
+  return longest(words, reason ? 15 : said.length + 2) ?? title;
 }
 
 /** "folder?" is the word folder and "$PATH" is path, but $? and || stay what they are. */

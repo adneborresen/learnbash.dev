@@ -71,7 +71,7 @@ the signal's number, so 143 for `TERM`:
 
 ```run
 cat copy.sh
-timeout 2 bash copy.sh; echo "exit status: $?"
+timeout --foreground 2 bash copy.sh; echo "exit status: $?"
 ```
 
 ```output
@@ -85,7 +85,8 @@ stopped, half done
 exit status: 124
 ```
 
-`timeout` sent `TERM` after two seconds. (124 is its own way of saying that time was up.)
+`timeout` sent `TERM` after two seconds. (124 is its own way of saying that time was up. Without `--foreground`, the signal
+may arrive twice.)
 
 While a normal command runs, Bash waits for it to end before it runs the trap. `wait` is interrupted at once,
 which is why the script starts the long command in the background.

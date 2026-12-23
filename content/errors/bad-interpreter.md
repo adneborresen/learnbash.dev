@@ -3,7 +3,7 @@ title: "bad interpreter: No such file or directory"
 description: The program named in the first line of the script (after "#!") isn't there. A typo, another path, or Windows line endings.
 category: Scripts
 keywords: ["cannot execute: required file not found", "/bin/bash^M: bad interpreter", "/usr/bin/env: No such file or directory", "bash\\r", shebang, "script exists but no such file", "bad interpreter: Permission denied", "pip: bad interpreter", "file exists but not found alpine"]
-related: [syntax/shebang, errors/no-such-file-or-directory, errors/permission-denied, commands/env]
+related: [syntax/shebang, errors/no-such-file-or-directory, errors/permission-denied, commands/env, commands/ldd]
 exercises: [save-your-commands, script-wont-start]
 setup: |
   printf '#!/usr/local/bin/bash\necho "3 orders today"\n' > report.sh
