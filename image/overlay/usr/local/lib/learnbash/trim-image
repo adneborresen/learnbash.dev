@@ -52,7 +52,7 @@ rm -f /etc/ssh/moduli \
       /usr/bin/cvtsudoers /usr/sbin/sudo_logsrvd /usr/sbin/sudo_sendlog /usr/bin/sudoreplay \
       /usr/lib/libbrotlienc.so* /usr/lib/libcryptsetup.so* /usr/lib/libdevmapper.so* \
       /usr/lib/libfdisk.so* \
-      /usr/lib/libmount.so* /usr/lib/libblkid.so* /usr/lib/libkmod.so* /usr/lib/liblzma.so* \
+      /usr/lib/libmount.so* /usr/lib/libblkid.so* /usr/lib/libkmod.so* \
       /usr/lib/libjson-c.so* /usr/lib/libeconf.so*
 rm -f /usr/bin/gawk-[0-9]* # a second copy of gawk
 ln -sf /bin/busybox /bin/mountpoint # util-linux's needs a library nothing else uses

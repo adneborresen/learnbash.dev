@@ -20,16 +20,17 @@ FROM ${ALPINE} AS rootfs
 RUN apk add --no-cache \
       linux-virt \
       bash bash-completion coreutils findutils grep sed gawk diffutils \
-      less procps-ng ncurses-terminfo-base tree nano \
+      less procps-ng ncurses ncurses-terminfo-base tree nano \
       \
       tar gzip patch bc jq sudo shadow lsof rsync cronie util-linux-misc flock \
       curl iproute2-ss openssh-client-default openssh-keygen openssh-sftp-server \
-      dropbear busybox-extras tzdata \
+      dropbear busybox-extras tzdata tmux xz \
       \
       mandoc mandoc-apropos man-pages mandoc-doc \
       bash-doc coreutils-doc findutils-doc grep-doc sed-doc gawk-doc diffutils-doc \
       less-doc procps-ng-doc tree-doc nano-doc tar-doc gzip-doc patch-doc bc-doc \
-      jq-doc sudo-doc shadow-doc lsof-doc rsync-doc cronie-doc util-linux-doc curl-doc openssh-doc
+      jq-doc sudo-doc shadow-doc lsof-doc rsync-doc cronie-doc util-linux-doc curl-doc openssh-doc \
+      tmux-doc xz-doc
 RUN adduser -D -s /bin/bash -h /home/learner learner \
  && passwd -d learner >/dev/null \
  && echo learnbash > /etc/hostname

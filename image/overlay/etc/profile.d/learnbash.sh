@@ -1,3 +1,3 @@
 # shellcheck shell=sh
-export TERM=xterm-256color
+[ -n "$TMUX" ] || export TERM=xterm-256color
 export EDITOR=nano
