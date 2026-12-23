@@ -3,7 +3,7 @@ title: "sudo: a terminal is required to read the password"
 description: sudo wants to ask for a password, but nobody can type one there. Use ssh -t, let root run the job, or allow this one command without a password.
 category: Running commands
 keywords: ["a terminal is required to authenticate", "either use the -S option to read from standard input", "configure an askpass helper", "no tty present and no askpass program specified", "you must have a tty to run sudo", "sudo: a password is required", "interactive authentication is required", "Pseudo-terminal will not be allocated because stdin is not a terminal", "ssh run sudo command", "sudo in cron job", "sudo without password", "sudo in ci pipeline"]
-related: [commands/sudo, commands/visudo, commands/ssh, guides/cron, errors/not-in-the-sudoers-file]
+related: [commands/sudo, commands/visudo, commands/ssh, guides/cron, errors/not-in-the-sudoers-file, howto/answer-questions-automatically]
 exercises: [borrowed-powers, every-night-at-three]
 setup: |
   printf '#!/bin/sh\necho "shop restarted"\n' > /usr/local/bin/restart-shop

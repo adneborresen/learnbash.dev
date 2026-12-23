@@ -3,7 +3,7 @@ title: How do I keep a program running after I log out?
 description: "Start it in tmux and come back to it later, or with nohup if it needs nothing from you. What to do if it's already running."
 category: Programs and the machine
 keywords: [keep process running, ssh disconnect, survive logout, close terminal without killing, nohup, disown, tmux, screen, run in background on server]
-related: [commands/tmux, commands/nohup, commands/jobs, guides/processes-and-signals, guides/run-a-script-as-a-service]
+related: [commands/tmux, commands/nohup, commands/jobs, guides/processes-and-signals, guides/run-a-script-as-a-service, howto/tell-me-when-it-is-done]
 exercises: [keep-it-running, pause-and-resume, in-the-background]
 setup: |
   cat > import.sh <<'XSETUPX'

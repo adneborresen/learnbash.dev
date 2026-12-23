@@ -3,7 +3,7 @@ title: How do I use a variable in sed or awk?
 description: Put the value of a shell variable into a sed or awk command, also when it contains slashes or an ampersand.
 category: Text and variables
 keywords: [shell variable in sed, bash variable in awk, awk -v, sed double quotes, variable not expanded in sed, "unknown option to s", replace with variable, slash in sed]
-related: [commands/sed, commands/awk, syntax/quoting, syntax/string-operations, howto/replace-text-in-many-files]
+related: [commands/sed, commands/awk, syntax/quoting, syntax/string-operations, howto/replace-text-in-many-files, howto/fill-in-a-template]
 exercises: [pass-a-value, correct-the-label]
 setup: |
   printf 'lamp 25\ndesk 140\nrug 75\n' > prices.txt

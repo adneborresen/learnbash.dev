@@ -295,3 +295,4 @@ and `readonly` do the same. **Right:** two lines, `local data` and `data=$(cat g
 Quote variables, prefer `[[ ]]` and `(( ))`, begin scripts with `set -euo pipefail`, and put `echo`
 in front of anything that deletes until you've seen the list. Then run
 [ShellCheck](/guides/test-your-scripts/): in a script, it reports sixteen of these twenty mistakes.
+The [style guide](/guides/style-guide/) has the other habits.

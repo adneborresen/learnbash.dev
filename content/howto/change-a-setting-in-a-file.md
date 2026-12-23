@@ -3,7 +3,7 @@ title: How do I change a setting in a file from a script?
 description: Set a value in a configuration file with sed, whatever it was before, and add the line if it isn't there.
 category: Files and folders
 keywords: [edit config file, change value in config, sed replace value, update configuration, set key value, uncomment line, change port in config]
-related: [commands/sed, howto/add-a-line-once, howto/variable-in-sed-or-awk, howto/read-a-settings-file, commands/diff]
+related: [commands/sed, howto/add-a-line-once, howto/variable-in-sed-or-awk, howto/read-a-settings-file, commands/diff, howto/fill-in-a-template]
 exercises: [edit-the-file-itself, merge-configs, lost-changes]
 setup: |
   cat > shop.conf <<'EOF'

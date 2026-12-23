@@ -13,7 +13,7 @@ options:
     text: Show only jobs that are running.
   - flags: ["-s"]
     text: Show only jobs that are paused.
-related: [syntax/background, commands/nohup, commands/kill, commands/wait, guides/processes-and-signals]
+related: [syntax/background, commands/nohup, commands/kill, commands/wait, guides/processes-and-signals, howto/tell-me-when-it-is-done]
 exercises: [in-the-background, pause-and-resume]
 ---
 

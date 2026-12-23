@@ -3,7 +3,7 @@ title: How do I ask for a password in a script?
 description: Read a password with read -s so that it doesn't show on the screen, check it by asking twice, and pass it on without exposing it.
 category: Inside a script
 keywords: [hidden input, read password bash, hide typing, "read -s", input without echo, password prompt, secret input, stty -echo]
-related: [howto/keep-passwords-out-of-scripts, howto/ask-yes-or-no, commands/read, howto/make-a-password]
+related: [howto/keep-passwords-out-of-scripts, howto/ask-yes-or-no, commands/read, howto/make-a-password, howto/answer-questions-automatically]
 exercises: [ask-the-user]
 ---
 

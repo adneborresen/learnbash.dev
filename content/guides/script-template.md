@@ -3,7 +3,7 @@ title: A template for Bash scripts
 description: "A starting point for scripts that other people run too: strict mode, help text, options, error messages, clean-up, and why each part is there."
 category: Write better scripts
 keywords: [bash boilerplate, script skeleton, script structure, usage message, main function, best practices, starter script]
-related: [guides/strict-mode, guides/command-line-options, syntax/trap, guides/test-your-scripts, guides/pitfalls, guides/bash-or-python]
+related: [guides/strict-mode, guides/command-line-options, syntax/trap, guides/test-your-scripts, guides/pitfalls, guides/bash-or-python, guides/style-guide]
 exercises: [how-do-i-use-this, options-like-the-pros, clean-up-after-yourself, trustworthy-backup]
 setup: |
   mkdir -p orders
@@ -216,6 +216,7 @@ messages on standard error, and quotes around the variables.
 
 ## Before you call it finished
 
+- Is it easy to read? The [style guide](/guides/style-guide/) has the rules, and `shfmt` puts the spaces in order.
 - Run it without arguments, with too many, and with a file name that contains a space.
 - Run it twice. Does the second run do harm?
 - Run it from another folder: `cd / && ~/count-pieces ~/orders/monday.csv`.

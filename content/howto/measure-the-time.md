@@ -3,7 +3,7 @@ title: How do I measure how long a script takes?
 description: Time a command with time or a part of a script with SECONDS, print it as hours and minutes, and find the slow line of a script.
 category: Inside a script
 keywords: [execution time, elapsed time, stopwatch, time a script, how long did it take, benchmark, milliseconds, SECONDS, slow script, runtime]
-related: [commands/time, commands/date, syntax/debugging, guides/dates-and-times, howto/write-a-log]
+related: [commands/time, commands/date, syntax/debugging, guides/dates-and-times, howto/write-a-log, howto/tell-me-when-it-is-done]
 exercises: []
 setup: |
   cat > import.sh <<'EOS'

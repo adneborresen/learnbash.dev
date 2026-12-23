@@ -135,7 +135,7 @@ What zsh does differently is in the guide about [Bash, sh and zsh](/guides/bash-
 | `nproc` | `sysctl -n hw.ncpu` |
 | `tac` | `tail -r` |
 | `sha256sum`, `md5sum` | only from macOS 15 on; `shasum -a 256` and `md5` in every version |
-| `xdg-open`, `xclip` | `open`, `pbcopy` |
+| [`xdg-open`](/howto/open-a-file-from-the-terminal/), [`xclip`](/howto/copy-to-the-clipboard/) | `open`, `pbcopy` |
 | `timeout`, `watch`, `flock`, `wget`, `tree` | install them, or do without |
 
 Smaller differences that can cost you an hour:

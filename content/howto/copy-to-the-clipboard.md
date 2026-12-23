@@ -3,7 +3,7 @@ title: How do I copy a command's output to the clipboard?
 description: "Send output to the clipboard with pbcopy, wl-copy, xclip or clip.exe, paste it back, and copy from a server over SSH."
 category: Programs and the machine
 keywords: [clipboard from terminal, pbcopy linux, xclip, xsel, wl-copy, clip.exe, copy file contents, paste in terminal, copy from ssh, osc 52]
-related: [syntax/pipe, guides/keyboard-shortcuts, commands/base64, howto/set-a-variable-for-good, commands/tmux]
+related: [syntax/pipe, guides/keyboard-shortcuts, commands/base64, howto/set-a-variable-for-good, commands/tmux, howto/open-a-file-from-the-terminal]
 exercises: []
 ---
 

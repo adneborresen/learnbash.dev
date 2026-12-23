@@ -3,7 +3,7 @@ title: When a script grows
 description: "Keep a Bash script readable while it grows: functions, settings from outside, a second file with source, tests, and when to change to Python."
 category: Write better scripts
 keywords: [structure bash script, organise large bash script, split bash script into files, bash library, bash modules, main function, readonly constants, configuration, sourcing, refactor shell script]
-related: [guides/script-template, guides/test-your-scripts, syntax/functions, syntax/local-variables, commands/source, guides/bash-or-python]
+related: [guides/script-template, guides/test-your-scripts, syntax/functions, syntax/local-variables, commands/source, guides/bash-or-python, guides/style-guide]
 exercises: [function-inputs, function-answers, a-sensible-default, prove-it]
 setup: |
   mkdir -p reorder

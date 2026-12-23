@@ -72,7 +72,7 @@ The quotes around `EOF` make the difference above:
 | `<< 'EOF'` | stay exactly as they are |
 
 Use the quotes unless you want something filled in. In particular when you write a script with a here-document,
-its variables must not be replaced too early.
+its variables must not be replaced too early. If the text is in a file of its own, see [how to fill in a template](/howto/fill-in-a-template/).
 
 Without quotes, a backslash protects a single dollar sign:
 

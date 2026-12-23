@@ -74,7 +74,7 @@ running has ended.
 
 - **Slack and many other chats** give you an address for incoming messages, a *webhook*. They expect JSON, for Slack
   `{"text": "…"}`: [send it with `jq` and `curl`](/howto/send-json-with-curl/).
-- **ntfy** takes plain text, as in the example, and shows it on your phone.
+- **ntfy** takes plain text, as in the example, and shows it on your phone. [What to know about it](/howto/tell-me-when-it-is-done/#on-your-phone).
 - **Mail**: `mail -s "backup failed" ada@example.com < backup.log` works if the server is set up to send mail.
   Many aren't, so try it first.
 

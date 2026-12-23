@@ -3,7 +3,7 @@ title: Test your scripts
 description: "Find mistakes before others do: ShellCheck, bash -n, a few lines of test functions, a throwaway folder, and Bats for more."
 category: Write better scripts
 keywords: [shellcheck, unit test bash, bats, lint shell script, assert, test functions, dry run, continuous integration, bash testing framework]
-related: [guides/debug-a-script, guides/script-template, commands/source, commands/mktemp, guides/pitfalls, guides/scripts-in-containers-and-ci, guides/bash-or-python]
+related: [guides/debug-a-script, guides/script-template, commands/source, commands/mktemp, guides/pitfalls, guides/scripts-in-containers-and-ci, guides/bash-or-python, guides/style-guide]
 exercises: [prove-it, spot-the-typo, a-test-runner]
 setup: |
   cat > prices.sh <<'EOF'
@@ -73,8 +73,8 @@ Each message has a number, and the page for it (`https://www.shellcheck.net/wiki
 the problem with examples. Read a few of them: it's one of the best ways to learn Bash.
 
 You can paste a script into the website, or install it: `sudo apt install shellcheck`,
-`brew install shellcheck`. Then `shellcheck long.sh`. Most editors have an extension that shows the
-messages while you type. It isn't on this machine.
+`brew install shellcheck`. Then `shellcheck long.sh`. [Most editors](/guides/style-guide/#in-the-editor) have an extension that shows
+the messages while you type. It isn't on this machine.
 
 If you have a good reason to ignore a message, say so in the line above:
 

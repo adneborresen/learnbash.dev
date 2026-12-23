@@ -48,7 +48,8 @@ here. `read -p` shows its question only when a person types at a terminal, so th
 
 ## Don't ask when nobody is there
 
-Run by cron, the script has nobody to answer. Offer an option that skips the question:
+Run by cron, the script has nobody to answer. Offer an option that skips the question. (For other people's programs, see
+[how to answer their questions from a script](/howto/answer-questions-automatically/).)
 
 ```run
 cat > tidy.sh <<'END'

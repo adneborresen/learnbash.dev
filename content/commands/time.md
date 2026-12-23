@@ -7,7 +7,7 @@ usage: time [-p] COMMAND [ARGUMENT]...
 options:
   - flags: ["-p"]
     text: Show plain seconds, in the format that every system uses.
-related: [commands/date, syntax/debugging, commands/timeout, guides/server-is-slow]
+related: [commands/date, syntax/debugging, commands/timeout, guides/server-is-slow, howto/tell-me-when-it-is-done]
 exercises: []
 setup: |
   seq 1 30000 > numbers.txt

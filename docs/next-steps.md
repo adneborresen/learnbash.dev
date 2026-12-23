@@ -50,6 +50,10 @@ or real hardware). Small examples were also tried in containers of Ubuntu 26.04,
 - **macOS**: the different options of `date`, `sed -i`, `stat`, `find`, `ps`, `dscl`, and what Homebrew installs. Best places to start:
   `guides/linux-and-macos`, `guides/bash-sh-zsh`, and the last sections of the step-by-step guides.
 - **Windows and WSL**: `guides/from-windows`, `guides/open-a-terminal`, and in `guides/share-folders` how Windows connects to a share.
+- **A Mac and a Windows desktop**: the lines for them in `howto/open-a-file-from-the-terminal` and `howto/tell-me-when-it-is-done`. The latter also
+  has commands for Telegram, Slack and Discord that need a bot or a webhook.
+- **Keyboards** (`howto/type-special-characters`): the keys come from the layouts in Linux and in VS Code, and nobody has pressed them all. Those for
+  Nordic and Swiss Macs come from Linux's copies of the Mac layouts. For the Danish Mac, the key for `|` is missing.
 - **Installing Linux** (`guides/install-linux`): only the check of the image and `dd` were tried. Somebody should follow the page once from the
   stick to the desktop, on a computer with Windows 11 and BitLocker, and look at three things: can Windows shrink `C:` while BitLocker is on, what the
   installer says about it, and what it asks with Secure Boot. Rufus, balenaEtcher, UTM and VirtualBox, and the Raspberry Pi, weren't tried either.

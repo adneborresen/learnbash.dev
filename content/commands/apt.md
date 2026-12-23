@@ -92,6 +92,9 @@ apt-get update
 apt-get install -y --no-install-recommends curl jq
 ```
 
+An update can still stop at a question about a settings file that you've changed. See
+[how to answer it in advance](/howto/answer-questions-automatically/#apt-still-asks).
+
 ## On other systems
 
 | System | Install a program | Update everything |
