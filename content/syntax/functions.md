@@ -2,7 +2,7 @@
 title: "Functions: `name() { …; }`"
 description: Give several commands a name, pass them arguments, and use what they print or whether they worked.
 category: Loops and functions
-keywords: [define function, bash function, function arguments, return value, call function, reuse code, subroutine, "can only return from a function or sourced script"]
+keywords: [define function, bash function, function arguments, return value, call function, reuse code, subroutine, "can only return from a function or sourced script", recursion, recursive function]
 related: [syntax/local-variables, syntax/positional-parameters, syntax/exit-status, commands/source, commands/alias]
 exercises: [name-a-task, function-inputs, function-answers, retry, tic-tac-toe]
 setup: |
@@ -126,6 +126,33 @@ main "$@"
 
 Functions you want at every prompt go into `~/.bashrc`. For a file with functions that several scripts share,
 load it with [`source`](/commands/source/).
+
+## A function that calls itself
+
+That's called recursion. It fits things that contain others of their kind, such as folders in folders. Each call works on
+a smaller part, and one that finds nothing more to do ends it:
+
+```run
+mkdir -p shop/orders/2026 shop/photos
+show_tree() {
+  local folder=$1 indent=$2 entry
+  for entry in "$folder"/*/; do
+    [[ -d $entry ]] || continue
+    echo "$indent$(basename "$entry")"
+    show_tree "${entry%/}" "$indent  "
+  done
+}
+show_tree shop ""
+```
+
+```output
+orders
+  2026
+photos
+```
+
+`local` is needed here. Without it, all calls would share one `entry` and one `indent`, and the inner call would overwrite them. For
+folders, [`find`](/commands/find/) does this work already, and it's much faster.
 
 ## Look at a function, or remove it
 

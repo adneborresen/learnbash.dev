@@ -165,6 +165,8 @@ function rankPages(entries: SearchEntry[], query: string, limit: number): Search
 function rankBy(entries: SearchEntry[], all: string[], words: string[], mayMiss: number): SearchEntry[] {
   const phrase = all.join(" ");
   const core = words.join(" ");
+  // "bash starts with" is the keyword "starts with", though "with" alone says nothing.
+  const plain = all.filter((w) => w !== "bash" && w !== "linux").join(" ");
   const found: Array<{ entry: SearchEntry; score: number }> = [];
   for (const entry of entries) {
     const title = entry.title.toLowerCase();
@@ -184,9 +186,9 @@ function rankBy(entries: SearchEntry[], all: string[], words: string[], mayMiss:
     const name = wordsOf(title).join(" ");
     if (name === phrase || name === core) score += 60;
     // "delete a folder" also finds the keyword "delete folder", best as a keyword of its own.
-    else if (all.length > 1 && extra.split(" · ").some((k) => k === phrase || k === core)) score += 55;
+    else if (all.length > 1 && extra.split(" · ").some((k) => k === phrase || k === core || k === plain)) score += 55;
     else if (all.length === 1 && /[a-z]/.test(phrase) && extra.split(" · ").includes(phrase)) score += 20;
-    else if (all.length > 1 && [phrase, core].some((p) => p.includes(" ") && (title.includes(p) || extra.includes(p)))) score += 30;
+    else if (all.length > 1 && [phrase, core, plain].some((p) => p.includes(" ") && (title.includes(p) || extra.includes(p)))) score += 30;
     found.push({ entry, score: score + KIND_BONUS[entry.kind] - missing * 10 });
   }
   found.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, "en"));

@@ -2,7 +2,7 @@
 title: Open a terminal
 description: How to get Bash on Windows with WSL, on macOS and on Linux, or in your browser, and how to check that it works.
 category: Start here
-keywords: [install bash, bash on windows, wsl, git bash, mac terminal, command prompt, linux terminal, online terminal]
+keywords: [install bash, bash on windows, wsl, git bash, mac terminal, command prompt, linux terminal, online terminal, termux, chromebook linux, bash on ipad, bash on android]
 related: [guides/what-is-linux, guides/first-ten-commands, guides/terminal-shell-bash, guides/keyboard-shortcuts, guides/bash-sh-zsh, guides/install-linux]
 exercises: [look-around]
 ---
@@ -17,6 +17,7 @@ nothing.
 | Windows 10 or 11 | Install [WSL](#windows): `wsl --install` |
 | macOS | Open the app called Terminal, then read [about its old Bash](#macos) |
 | Linux | Open the app called Terminal, often with Ctrl+Alt+T |
+| A phone, a tablet or a Chromebook | Use this site, or [an app](#a-phone-a-tablet-a-chromebook) |
 
 ## On this site
 
@@ -99,6 +100,18 @@ relatives](/guides/bash-sh-zsh/) has more.
 
 Look for an app called Terminal or Konsole. On Ubuntu and many others, Ctrl+Alt+T opens it. The
 shell in it is nearly always Bash.
+
+## A phone, a tablet, a Chromebook
+
+This site works in their browsers too, with a row of the keys that the screen keyboard lacks. If you want a terminal of its own:
+
+| You have | Install |
+|---|---|
+| Android | [Termux](https://termux.dev), a terminal with Bash and its own `pkg install`. Its makers recommend the version from F-Droid or GitHub, not an old one from the Play Store |
+| iPhone, iPad | iSH from the App Store: a small Alpine Linux. It's slow, and begins with `sh`. `apk add bash` adds Bash |
+| Chromebook | A real Debian that is built in. In the settings, look for "Linux development environment" under "About ChromeOS", "Developers", and turn it on. A school or a company may have switched it off |
+
+For more than a few lines you want a keyboard. (This table comes from the descriptions of these programs; we haven't tried them.)
 
 ## A server
 

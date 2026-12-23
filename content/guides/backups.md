@@ -2,7 +2,7 @@
 title: Backups that work
 description: "Plan and write a backup with tar or rsync: what to copy, where to, how many to keep, how to check them, and how to practise the restore."
 category: Work on servers
-keywords: [backup script, tar backup, rsync backup, incremental backup, restore, rotate backups, 3-2-1 rule, database dump, snapshot, offsite]
+keywords: [backup script, tar backup, rsync backup, incremental backup, restore, rotate backups, 3-2-1 rule, database dump, snapshot, offsite, restic, borg]
 related: [commands/tar, commands/rsync, guides/cron, commands/sha256sum, guides/script-template, guides/databases-from-the-shell]
 exercises: [trustworthy-backup, an-exact-copy, is-it-intact, rotate-the-backups, backup-is-empty, backup-with-date]
 setup: |

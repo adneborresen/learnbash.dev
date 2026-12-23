@@ -2,7 +2,7 @@
 title: "Default value: `${name:-value}`"
 description: "Uses another value when a variable is empty or missing, stores it, or stops the script with a message."
 category: Variables and expansion
-keywords: [fallback, if variable is empty, if variable is unset, optional argument, required variable, ":-", ":=", ":?", ":+", "${1:-}"]
+keywords: [fallback, if variable is empty, if variable is unset, optional argument, required variable, ":-", ":=", ":?", ":+", "${1:-}", null coalescing]
 related: [syntax/parameter-expansion, syntax/positional-parameters, syntax/strict-mode, errors/unbound-variable]
 exercises: [a-sensible-default, a-name-that-isnt-set]
 ---

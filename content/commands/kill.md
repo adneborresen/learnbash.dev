@@ -2,7 +2,7 @@
 title: kill
 description: Sends a signal to a process, normally to ask it to stop.
 category: Processes
-keywords: [stop a program, end process, terminate, kill -9, SIGTERM, SIGKILL, program hangs, force quit]
+keywords: [stop a program, end process, terminate, kill -9, SIGTERM, SIGKILL, program hangs, force quit, list of signals]
 usage: kill [-SIGNAL] PID|%JOB...
 options:
   - flags: ["-TERM", "-15"]

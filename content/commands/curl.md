@@ -2,7 +2,7 @@
 title: curl
 description: Requests a web address, to download a file, test a website or talk to an API.
 category: Network
-keywords: [http request, download file, call api, test website, post json, status code, rest api, check url, save file, curl save output]
+keywords: [http request, download file, call api, test website, post json, status code, rest api, check url, save file, curl save output, follow redirect, curl -L]
 usage: curl [OPTION]... URL...
 options:
   - flags: ["-o", "--output"]

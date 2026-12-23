@@ -2,7 +2,7 @@
 title: "The website is down: what to check"
 description: "A checklist from the outside in: name, connection, web server, application, certificate. What each error means and where to look next."
 category: Work on servers
-keywords: [site not reachable, 502 bad gateway, 503 service unavailable, connection refused, nginx not starting, troubleshoot website, curl status code, dns not resolving, certificate expired]
+keywords: [site not reachable, 502 bad gateway, 503 service unavailable, connection refused, nginx not starting, troubleshoot website, curl status code, dns not resolving, certificate expired, apache not starting]
 related: [commands/curl, commands/ss, commands/systemctl, errors/connection-refused, guides/host-a-website, guides/read-logs]
 exercises: [did-it-answer, is-anybody-listening, ask-the-server, is-the-site-up, site-says-forbidden, wrong-host]
 setup: |

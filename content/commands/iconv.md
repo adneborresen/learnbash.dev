@@ -2,7 +2,7 @@
 title: iconv
 description: Converts text between character encodings, such as from Latin-1 or Windows-1252 to UTF-8.
 category: Working with text
-keywords: [convert encoding, utf-8, latin1, iso-8859-1, windows-1252, strange characters, broken umlauts, accents, file encoding]
+keywords: [convert encoding, utf-8, latin1, iso-8859-1, windows-1252, strange characters, broken umlauts, accents, file encoding, unicode]
 usage: iconv -f FROM -t TO [FILE]...
 options:
   - flags: ["-f"]

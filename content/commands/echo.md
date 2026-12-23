@@ -2,7 +2,7 @@
 title: echo
 description: Prints its arguments on one line, separated by single spaces.
 category: Shell built-ins
-keywords: [print text, show a message, print a variable, write to a file, output text, echo without newline]
+keywords: [print text, show a message, print a variable, write to a file, output text, echo without newline, hello world]
 usage: echo [-n] [-e] [TEXT]...
 options:
   - flags: ["-n"]

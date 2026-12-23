@@ -2,7 +2,7 @@
 title: "E: Unable to locate package"
 description: apt has no package of that name in its list. Fetch a fresh list first, then check the name and where the package comes from.
 category: Running commands
-keywords: ["apt install unable to locate package", "Couldn't find any package by glob", "has no installation candidate", "Package is not available, but is referred to by another package", "docker apt-get unable to locate package", "ubuntu universe repository", "apt package not found"]
+keywords: ["apt install unable to locate package", "Couldn't find any package by glob", "has no installation candidate", "Package is not available, but is referred to by another package", "docker apt-get unable to locate package", "ubuntu universe repository", "apt package not found", ppa, add-apt-repository]
 related: [commands/apt, guides/package-managers, errors/could-not-get-lock, errors/command-not-found, howto/which-linux-is-this]
 exercises: []
 ---
@@ -94,6 +94,10 @@ sudo apt update
 
 If `add-apt-repository` isn't there, it's in the package `software-properties-common`. On Debian, programs that aren't
 free software are in `non-free`, and those that need one of them in `contrib`.
+
+Some instructions begin with a PPA, such as `sudo add-apt-repository ppa:NAME/ARCHIVE`. That's an archive of one person or project on
+Ubuntu's website for developers. Without that line, `apt` doesn't find its packages. It works on Ubuntu, not on Debian, and
+[you have to trust whoever runs it](/guides/package-managers/#what-a-repository-is). The same line with `--remove` takes it out again.
 
 To see from where a package would come, and in which version:
 

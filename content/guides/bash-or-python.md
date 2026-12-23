@@ -2,7 +2,7 @@
 title: Bash or Python?
 description: "When a Bash script is the right choice and when another language is: signs to look for, one task in both, and how to use them together."
 category: Write better scripts
-keywords: [bash vs python, when to use bash, shell script vs python, rewrite bash script, limits of bash, choose scripting language]
+keywords: [bash vs python, when to use bash, shell script vs python, rewrite bash script, limits of bash, choose scripting language, python venv, pip install]
 related: [guides/script-template, guides/which-text-tool, guides/pitfalls, guides/test-your-scripts]
 exercises: [release-check, stock-report]
 setup: |

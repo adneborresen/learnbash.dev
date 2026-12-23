@@ -2,7 +2,7 @@
 title: "true"
 description: "Does nothing and always succeeds, for endless loops and for errors a script may ignore; false always fails, and the colon is a short form of true."
 category: Shell built-ins
-keywords: ["|| true", "while true", colon command, ":", "false", do nothing, no-op, pass, empty function, infinite loop, ignore error, "exit status 0"]
+keywords: ["|| true", "while true", colon command, ":", "false", do nothing, no-op, empty function, infinite loop, ignore error, "exit status 0", boolean]
 usage: "true"
 options: []
 related: [syntax/exit-status, syntax/and-or, syntax/while-loop, syntax/strict-mode, syntax/default-values]

@@ -2,7 +2,7 @@
 title: How do I check whether a text contains a word?
 description: "Find out in Bash whether a string contains another one: exactly, in capital or small letters, as a whole word, or one of several."
 category: Text and variables
-keywords: [string contains, string contains substring, check if string contains, substring in string, text in variable, contains word, find in string, position of substring, includes]
+keywords: [string contains, string contains substring, check if string contains, substring in string, text in variable, contains word, find in string, position of substring, includes, starts with]
 related: [syntax/compare-strings, syntax/case, syntax/regex-match, commands/grep, howto/is-it-in-the-list]
 exercises: [whole-words, choose-a-path]
 ---
