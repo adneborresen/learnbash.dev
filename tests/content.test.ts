@@ -150,7 +150,7 @@ test("the search answers what people ask", () => {
     // One word that is a whole keyword, typing mistakes, and what people ask about the site itself.
     reboot: "/commands/shutdown/", dir: "/commands/ls/", move: "/commands/mv/", copy: "/commands/cp/", delete: "/commands/rm/",
     chmd: "/commands/chmod/", greo: "/commands/grep/", systemclt: "/commands/systemctl/", "delte file": "/commands/rm/", "enviroment variables": "/commands/env/",
-    privacy: "/privacy/", "delete my progress": "/progress/", "work offline": "/progress/", license: "/licenses/", "docker permission denied": "/errors/docker-permission-denied/", docker: "/guides/docker-basics/", "docker compose": "/guides/docker-basics/",
+    privacy: "/privacy/", "delete my progress": "/progress/", "work offline": "/progress/", license: "/licenses/", "docker permission denied": "/errors/docker-permission-denied/", docker: "/guides/docker-basics/", "try catch": "/howto/catch-an-error/", "max value": "/howto/largest-and-smallest/", yaml: "/howto/read-a-yaml-file/", "unique id": "/syntax/random/", "docker compose": "/guides/docker-basics/",
     "how do I delete a folder?": "/commands/rm/", "what does chmod do?": "/commands/chmod/", "cron jobs": "/guides/cron/", "what's a symlink?": "/commands/ln/", "$()": "/syntax/command-substitution/",
   };
   for (const [query, url] of Object.entries(first)) expect(searchPages(entries, query)[0]?.url, query).toBe(url);

@@ -2,7 +2,7 @@
 title: "Random number: `$RANDOM`"
 description: "Every time you read RANDOM, Bash gives another number from 0 to 32767. With % you get a range of your own."
 category: Variables and expansion
-keywords: [random number, dice, pick a random line, shuffle, random password, random string, coin, random between two numbers]
+keywords: [random number, dice, pick a random line, shuffle, random password, random string, coin, random between two numbers, uuid, guid, unique id]
 related: [commands/shuf, syntax/arithmetic, syntax/arrays, syntax/special-variables, commands/sleep]
 exercises: [guess-the-number]
 setup: |
@@ -116,6 +116,21 @@ tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 20; echo
 `tr -dc` deletes everything except these characters, and `head` stops after 20 of them. On a Mac, `tr` may
 complain about an `Illegal byte sequence`; write `LC_ALL=C tr` there. For a file name that
 nobody else uses, take [`mktemp`](/commands/mktemp/).
+
+## An id that nobody else has
+
+A UUID is a random number of 128 bits in a fixed form. It's so long that two machines never make the same one, without asking each other.
+Linux gives you a new one each time you read this file:
+
+```run
+cat /proc/sys/kernel/random/uuid
+```
+
+```output
+…-…-4…-…-…
+```
+
+On a Mac, the command is `uuidgen`. Many Linux systems have it too.
 
 ## Usual mistakes
 

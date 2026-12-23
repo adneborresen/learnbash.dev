@@ -2,7 +2,7 @@
 title: "Array: `a=(…)`"
 description: "A list in one variable. Each element stays whole, even with spaces in it, which makes arrays right for file names."
 category: Variables and expansion
-keywords: [list, list of values, loop over list, append to array, length of array, last element, number of elements, add to array, array length]
+keywords: [list, list of values, loop over list, append to array, length of array, last element, number of elements, add to array, array length, array of strings]
 related: [syntax/associative-arrays, commands/mapfile, syntax/for-loop, syntax/word-splitting, commands/declare]
 exercises: [a-list, grow-the-list, lines-into-a-list, csv-column, roman-numerals, tic-tac-toe]
 setup: |

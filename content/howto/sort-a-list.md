@@ -2,7 +2,7 @@
 title: How do I sort a list in Bash?
 description: Put the elements of a Bash array in order, by letter or by number, with or without duplicates.
 category: Text and variables
-keywords: [sort array, sort numbers in array, remove duplicates from array, unique values, reverse array, largest number, smallest number, sort associative array by value]
+keywords: [sort array, sort numbers in array, remove duplicates from array, unique values, reverse array, largest number, smallest number, sort associative array by value, reverse array]
 related: [commands/sort, commands/mapfile, syntax/arrays, syntax/process-substitution, howto/first-and-last-of-a-list]
 exercises: [lines-into-a-list, put-lines-in-order]
 ---

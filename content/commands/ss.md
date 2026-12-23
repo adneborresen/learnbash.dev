@@ -2,7 +2,7 @@
 title: ss
 description: Shows which ports programs are listening on, and which connections are open.
 category: Network
-keywords: [open ports, which program uses port, port already in use, listening ports, netstat, network connections, check open ports, which ports are open]
+keywords: [open ports, which program uses port, port already in use, listening ports, netstat, network connections, check open ports, which ports are open, list open ports]
 usage: ss [OPTION]... [FILTER]
 options:
   - flags: ["-l", "--listening"]

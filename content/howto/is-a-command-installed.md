@@ -2,7 +2,7 @@
 title: How do I check whether a command is installed?
 description: Test with command -v whether a program exists before a script needs it, for one or for several programs, and say what's missing.
 category: Inside a script
-keywords: [check if program exists, command exists, command -v, which in script, check dependencies, is jq installed, required programs, check if a program exists]
+keywords: [check if program exists, command exists, command -v, which in script, check dependencies, is jq installed, required programs, check if a program exists, check command exists]
 related: [commands/command, commands/type, errors/command-not-found, howto/compare-versions, guides/where-commands-come-from]
 exercises: [which-one-runs, only-if]
 ---

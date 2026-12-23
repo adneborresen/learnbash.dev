@@ -2,7 +2,7 @@
 title: scp
 description: Copies files between your machine and another one over SSH.
 category: Network
-keywords: [copy file to server, copy from server, upload file, download from server, transfer files, secure copy, copy files over ssh, copy file over ssh]
+keywords: [copy file to server, copy from server, upload file, download from server, transfer files, secure copy, copy files over ssh, copy file over ssh, copy files ssh]
 usage: scp [OPTION]... SOURCE... DESTINATION
 options:
   - flags: ["-r"]
