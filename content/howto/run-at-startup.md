@@ -72,8 +72,8 @@ desktop, look for "Startup Applications" or "Autostart" in the settings.
 
 ## Usual mistakes
 
-- **It works when you start it, but not at startup.** Cron has a very short `PATH` and doesn't read your `~/.bashrc`. Test it
-  under the same conditions: `env -i HOME="$HOME" PATH=/usr/bin:/bin sh -c "$HOME/start-shop.sh"`.
+- **It works when you start it, but not at startup.** Cron has a short `PATH`, without your own folders, and doesn't read your `~/.bashrc`.
+  Test it under similar conditions: `env -i HOME="$HOME" PATH=/usr/bin:/bin sh -c "$HOME/start-shop.sh"`.
 - **The network or the database isn't ready yet.** Let the script [wait for it](/howto/wait-until-a-port-answers/). `sleep 60`
   only helps on days when a minute is enough.
 - **A line in `~/.bashrc`.** That starts the program in every new terminal, and not at all until somebody opens one.

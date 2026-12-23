@@ -201,7 +201,7 @@ sudo journalctl -u ssh -f                # follow it
 sudo journalctl -u ssh --since '1 hour ago'
 sudo journalctl --since '2026-03-05 10:00' --until '2026-03-05 10:10'
 sudo journalctl -p err -b                # errors since the last start
-sudo journalctl -b -1 -e                 # the end of the time before the last start
+sudo journalctl -b -1 -e                 # the last lines before that start
 ```
 
 The last one is for a server that restarted by itself: it shows what happened just before. If the machine

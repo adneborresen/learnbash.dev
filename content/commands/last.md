@@ -120,7 +120,8 @@ root     ssh:notty    198.51.100.77    Sun Mar  2 03:14 - 03:14  (00:00)
 ```
 
 On a server that can be reached from the Internet there are thousands. Programs try common names and passwords all day. If you
-only allow [logins with a key](/guides/ssh-keys/), they can't succeed.
+only allow [logins with a key](/guides/ssh-keys/), they can't succeed. The list then only
+has names that don't exist on this machine.
 
 Here it's more serious: somebody logged in as `ada` from the same address on Friday.
 
@@ -135,9 +136,10 @@ lslogins -u        # the same and more; also where lastlog no longer exists
 
 ## Usual mistakes
 
-- **`last: command not found`** on Debian 13. `last`, `lastb` and `lastlog` were removed there, because their files can't store
-  dates after 2038. Install the packages `wtmpdb` and `libpam-wtmpdb`: they record the logins from then on, and `wtmpdb last` shows
-  them. For earlier ones, look in the log with `sudo journalctl -u ssh`. `lslogins --failed` shows each user's last failed login.
+- **`last: command not found`** on Debian 13 and Ubuntu 26.04. `last`, `lastb` and `lastlog` were removed there, because their
+  files can't store dates after 2038. Install the packages `wtmpdb` and `libpam-wtmpdb`: they record the logins from then on, and
+  `wtmpdb last` shows them. For earlier ones, look in the log with `sudo journalctl -u ssh`. `sudo lslogins --failed` shows each
+  user's last failed login.
 - **`cannot open /var/log/wtmp`**: this machine doesn't record logins. That's normal in containers.
 - **The history starts this month.** The file is replaced regularly. Look into the one before: `last -f /var/log/wtmp.1`.
 - **Taking an empty list as proof.** Commands over `ssh server command`, file copies with `scp` and `sudo` don't appear, and

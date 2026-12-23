@@ -82,7 +82,7 @@ Mem:            …
 Swap:           …
 ```
 
-A disk above 80 per cent is the most likely next trouble. `journalctl -p err -b` shows the errors
+A disk above 80 per cent is the most likely next trouble. `sudo journalctl -p err -b` shows the errors
 since the last start: some are always there, so note them now, while nothing is wrong.
 
 ### What happens by itself?
@@ -156,6 +156,14 @@ From your own computer:
 ssh-copy-id ada@203.0.113.10
 ```
 
+If it only says `Permission denied (publickey)`, this server accepts no passwords, and you got in as root with
+a key. Give the new user the same one. As root:
+
+```sh
+install -d -m 700 -o ada -g ada /home/ada/.ssh
+install -m 600 -o ada -g ada /root/.ssh/authorized_keys /home/ada/.ssh/
+```
+
 When you can log in with the key, switch off passwords and the login of root. The [guide to SSH
 keys](/guides/ssh-keys/#6-switch-passwords-off) has the exact lines. This is the one step that stops
 nearly all attacks, because nearly all of them guess passwords.
@@ -182,9 +190,10 @@ Security updates that wait for you will wait too long:
 ```sh
 sudo apt install unattended-upgrades
 sudo dpkg-reconfigure -plow unattended-upgrades
+cat /etc/apt/apt.conf.d/20auto-upgrades
 ```
 
-On Fedora and Red Hat it's `dnf-automatic`.
+Ubuntu servers often have it already. It's on when both lines of that file end in `"1";`. On Fedora and Red Hat it's `dnf-automatic`.
 
 ### 6. Name and time
 

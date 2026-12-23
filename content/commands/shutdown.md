@@ -21,7 +21,7 @@ options:
     text: Only send the warning to everybody, without switching anything off.
   - flags: ["--no-wall"]
     text: Don't tell the people who are logged in.
-related: [commands/systemctl, commands/uptime, commands/last, errors/not-booted-with-systemd, guides/how-linux-starts]
+related: [commands/systemctl, commands/uptime, howto/install-updates-automatically, commands/last, errors/not-booted-with-systemd, guides/how-linux-starts]
 exercises: []
 setup: |
   echo '*** System restart required ***' > /var/run/reboot-required
@@ -128,7 +128,8 @@ On Fedora and Red Hat, `sudo dnf needs-restarting -r` answers the question. If `
 install `dnf-plugins-core` first.
 
 Without a new kernel, it can be enough to restart the services that still use the old files. On Ubuntu servers,
-`sudo needrestart` names them, and offers to restart them.
+`sudo needrestart` names them, and offers to restart them. From Ubuntu 24.04 on, most of them are restarted by themselves after an
+update with `apt`.
 
 ## Before you restart a server
 

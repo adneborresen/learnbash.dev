@@ -3,7 +3,7 @@ title: "No route to host"
 description: The machine can't be reached. It's off, has another address, is in another network, or a firewall turns you away openly.
 category: Running commands
 keywords: ["ssh: connect to host port 22: No route to host", "Network is unreachable", "Destination Host Unreachable", "Host is unreachable", "Network unreachable", "Host is down", EHOSTUNREACH, ENETUNREACH, "OSError: [Errno 113]", firewalld, "firewall-cmd open port", "no default route"]
-related: [errors/connection-timed-out, errors/connection-refused, guides/networking-basics, commands/ip, commands/ping]
+related: [errors/connection-timed-out, errors/connection-refused, commands/firewall-cmd, guides/networking-basics, commands/ip, commands/ping]
 exercises: [did-it-answer, names-and-addresses]
 setup: |
   allow_sudo
@@ -89,7 +89,7 @@ And many guest networks keep devices apart: two laptops side by side can't reach
 
 ## The firewall on the server says no
 
-Most firewalls stay silent. `firewalld`, the one on Fedora, Red Hat, Rocky and Alma, answers, and your computer turns that
+Most firewalls stay silent. [`firewalld`](/commands/firewall-cmd/), the one on Fedora, Red Hat, Rocky and Alma, answers, and your computer turns that
 answer into `No route to host`. So the website runs, `ping` works, and only this port doesn't. Open it on the server:
 
 ```sh

@@ -151,7 +151,7 @@ When there's nothing left, the kernel kills a process. It writes that down:
 
 ```sh
 sudo dmesg -T | grep -i 'out of memory'
-journalctl -k --since yesterday | grep -i oom
+sudo journalctl -k --since yesterday | grep -i 'out of memory'
 ```
 
 A database or an application that "restarted by itself" was often its victim.
@@ -163,7 +163,7 @@ A high `wa`, or processes in the state `D`, mean waiting for the disk:
 ```sh
 ps -eo pid,stat,args | awk '$2 ~ /^D/'
 iostat -x 1 3          # package sysstat: %util close to 100 is a busy disk
-sudo iotop -o          # which program reads and writes
+sudo iotop -o          # package iotop: which program reads and writes
 ```
 
 Usual reasons: a backup running in the daytime, a database query without an index, a log that writes
@@ -199,7 +199,7 @@ line, that's what it waits for. Use it briefly: it slows the process down.
 
 Everything gets easier once you know the time. Compare with what happened then:
 
-- `last reboot`, `journalctl --since '09:50' --until '10:10'`
+- `last reboot`, `sudo journalctl --since '09:50' --until '10:10'`
 - Updates: `/var/log/apt/history.log`, `dnf history`
 - The last new version of the application
 - Jobs that start at that time: `crontab -l`, `ls /etc/cron.d`, `systemctl list-timers`

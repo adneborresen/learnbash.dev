@@ -172,6 +172,9 @@ reboot = when-needed
 With `upgrade_type = default`, you get all updates. `reboot` is `never` unless you say otherwise, and older versions of
 `dnf` 4 don't know this setting. The restart comes five minutes after the update.
 
+If Fedora seems to ignore the file, put it at `/etc/dnf/dnf5-plugins/automatic.conf` as well. Some versions looked for it
+there.
+
 ## What it doesn't update
 
 - **Programs from other sources**, such as Docker's own repository or a PPA. They have to be added to the allowed origins. In

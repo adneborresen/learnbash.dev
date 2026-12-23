@@ -37,7 +37,8 @@ Mar 02 09:14:07 web01 systemd[1]: Failed to start nginx.service - A high perform
 Look at the name after the machine's, here `web01`. The lines of `systemd` only say that it failed. Those of the program, `nginx`,
 say why, and the first of them counts. What follows is mostly a consequence.
 
-Without `sudo`, the lines of the log can be missing. If the reason isn't in this short list any more, read the whole log. `-e` jumps to its end, and from there you go up:
+Without `sudo`, the lines of the log can be missing. If the reason isn't in this short list any more, read the whole log. `-e` jumps
+to its end, and from there you go up:
 
 ```sh
 sudo journalctl -u nginx -e
@@ -90,8 +91,8 @@ the `=`, it's root. Try the same as this user:
 sudo -u shopapp cat /srv/shop/shop.conf
 ```
 
-Often the file was made with `sudo` and belongs to root. See [Permission denied](/errors/permission-denied/). On Fedora and Red Hat, SELinux
-can refuse something that looks allowed: `sudo ausearch -m avc -ts recent` shows it.
+Often the file was made with `sudo` and belongs to root. See [Permission denied](/errors/permission-denied/). On Fedora and Red Hat,
+[SELinux](/guides/selinux/) can refuse something that looks allowed: `sudo ausearch -m avc -ts recent` shows it.
 
 A full disk also stops many services. `df -h` shows it.
 
@@ -116,8 +117,8 @@ systemd-analyze verify /etc/systemd/system/shop.service
 ```
 
 For a simple service, `systemctl start` prints **nothing**, even if the program fails right after the start. So look at `systemctl status shop`
-each time. `activating (auto-restart)` is a failure too: systemd is about to try again, and `systemctl --failed` doesn't list it. [Run a
-script as a service](/guides/run-a-script-as-a-service/) goes through a unit file line by line.
+each time. `activating (auto-restart)` is a failure too: systemd is about to try again, and `systemctl --failed` doesn't list it.
+[Run a script as a service](/guides/run-a-script-as-a-service/) goes through a unit file line by line.
 
 ## Start request repeated too quickly
 

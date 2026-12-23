@@ -149,8 +149,8 @@ After a stop, `Killing process … (sleep) with signal SIGKILL` is normal here: 
 | `activating (auto-restart)` | It has failed, and systemd waits for `RestartSec` before it tries again |
 
 "It works in my terminal, but not as a service" has the same reasons as with cron. Your `.bashrc` isn't read, so
-`PATH` has only the folders of the system, without `~/bin`, and your variables are missing. The current folder is `/`. You can try the script under the same
-conditions. `env -i` starts a command with an empty environment:
+`PATH` has only the folders of the system, without `~/bin`, and your variables are missing. The current folder is `/`.
+You can try the script under similar conditions. `env -i` starts a command with an empty environment:
 
 ```run
 cd /
@@ -168,8 +168,8 @@ If it only fails at boot, perhaps the network isn't ready yet. Add two lines und
 ## Service or timer?
 
 - It has to run **all the time**: a service, as here.
-- It has to run **at certain times** and then end: a timer or cron. [The guide about cron](/guides/cron/)
-  shows both. The service of a timer has `Type=oneshot` and no `Restart`.
+- It has to run **at certain times** and then end: [a timer](/guides/systemd-timers/) or [cron](/guides/cron/).
+  The service of a timer has `Type=oneshot` and no `Restart`.
 
 A loop with `sleep 86400` in a service is a timer built by hand. It runs at a different time after every restart.
 
@@ -178,8 +178,8 @@ A loop with `sleep 86400` in a service is a timer built by hand. It runs at a di
 - **`&` or a pipe in `ExecStart`.** systemd isn't a shell: the script gets `&` or `|` as an argument. Leave out the
   `&`, and put the pipe into the script.
 - **A script with a mistake in it.** systemd starts it again and again. With `RestartSec=5` that never ends, because
-  5 starts take longer than 10 seconds, and `systemctl --failed` doesn't show it. Watch the journal after the first start. If systemd should give up after a
-  while, add `StartLimitIntervalSec=60` and `StartLimitBurst=5` under `[Unit]`: five starts in a minute, no more.
+  5 starts take longer than 10 seconds, and `systemctl --failed` doesn't show it. Watch the journal after the first
+  start. If systemd should give up after a while, add `StartLimitIntervalSec=60` and `StartLimitBurst=5` under `[Unit]`: five starts in a minute, no more.
 - **Forgotten `enable`.** The service runs, until the next reboot. If `enable` answers `The unit files have no installation
   config`, the section `[Install]` is missing.
 - **A changed unit file without `daemon-reload`.** systemd goes on with the old version, and warns about it in

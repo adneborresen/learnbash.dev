@@ -158,11 +158,12 @@ page. SSH can't help before step 5.
 | The login works, but the website doesn't | `systemctl --failed`, then the log of that service |
 
 GRUB's menu is hidden on many machines. Right after the logo appears, press Esc, or hold Shift on an old machine with a BIOS. If that
-leads to `grub>` instead, you've pressed Esc once too often: restart and try again. On a cloud server there's hardly any time for a key.
-On Ubuntu and Debian, these lines in a file such as `/etc/default/grub.d/99-menu.cfg` show the menu for five seconds from now on, after
-`sudo update-grub`:
+leads to `grub>` instead, you've pressed Esc once too often: restart and try again.
 
-```sh
+A cloud server often leaves no time for a key at all. If you want the menu there, set it up while the machine still starts. On Ubuntu
+and Debian, write these two lines into `/etc/default/grub.d/99-menu.cfg`, and run `sudo update-grub`:
+
+```
 GRUB_TIMEOUT_STYLE=menu
 GRUB_TIMEOUT=5
 ```
@@ -178,9 +179,11 @@ Give root password for maintenance
 ```
 
 The most common reason is a line in `/etc/fstab` with a mistake in it, or for a disk that's no longer there. Without the word
-`nofail` in that line, systemd waits 90 seconds for the disk, and then refuses to go on. There's no SSH in this state, so you
-need the screen or the provider's console. (Try SSH once all the same. On Ubuntu 24.04, the start often goes on behind this message, up
-to the normal login, and only the disk is missing. Then log in as usual and correct the file with `sudo`.)
+`nofail` in that line, systemd waits 90 seconds for the disk, and then refuses to go on.
+
+Try SSH first. On Ubuntu 24.04, the start often goes on behind this message, up to the normal login, and only the disk is missing.
+Then log in as usual, and correct the file with `sudo`. Otherwise there's no SSH in this state, and you need the screen or the
+provider's console:
 
 1. Log in with the password of root. (Newer versions ask `Enter root password for system maintenance`.) If root has none, Ubuntu
    says `Press Enter for maintenance` instead, and that's all it takes.

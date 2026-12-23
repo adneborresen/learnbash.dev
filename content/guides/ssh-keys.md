@@ -67,8 +67,9 @@ It asks for your password once more, and adds the key to the file `~/.ssh/author
 server. That file has one public key per line, and whoever has a matching private key gets in. The
 `ssh` that comes with Windows has no `ssh-copy-id`: use WSL, or do it by hand.
 
-If you can't log in with a password, somebody who can has to add the line for you, or you paste the
-key into the form of your hosting provider. By hand, it's this, on the server:
+`Permission denied (publickey)` means that this server accepts no passwords, as is usual in a cloud. Then somebody
+who can log in has to add the line for you, or you paste the key into the form of your hosting provider. By hand,
+it's this, on the server:
 
 ```run
 mkdir -p ~/.ssh
@@ -169,13 +170,23 @@ PermitRootLogin prohibit-password
 `prohibit-password` still lets root in with a key. Once you have a user of your own who may use
 `sudo`, write `PermitRootLogin no` instead.
 
-Check it and load it, still with the first connection open:
+Check it and load it, still with the first connection open. The second line shows what is in force now:
 
 ```sh
 sudo sshd -t && sudo systemctl reload ssh
+sudo sshd -T | grep -E '^(passwordauth|permitroot)'
 ```
 
-On Fedora and Red Hat the service is called `sshd`. Try a new login before you close the old one.
+```
+permitrootlogin without-password
+passwordauthentication no
+```
+
+`without-password` is the old name of `prohibit-password`. If it still says `passwordauthentication yes`, a file that
+comes earlier in the alphabet, or a line further up in `sshd_config`, says so: the first one counts.
+
+On Fedora and Red Hat the service is called `sshd`. Try a new login before you close the old one. A login without a
+key now ends with `Permission denied (publickey)`.
 
 ## It still asks for a password
 
@@ -195,7 +206,7 @@ Authenticated to web01 ([127.0.0.1]:22) using "publickey".
 | Your key isn't offered | It's in another file. Use `-i FILE` or `IdentityFile` |
 | `UNPROTECTED PRIVATE KEY FILE` | Others can read it: `chmod 600` |
 | It's offered and refused | The public key isn't in `authorized_keys` of *this* user, or the line was broken when it was pasted |
-| Offered, refused, and the line is there | Permissions on the server: home folder, `~/.ssh`, `authorized_keys`. The server's log says so: `journalctl -u ssh` |
+| Offered, refused, and the line is there | Permissions on the server: home folder, `~/.ssh`, `authorized_keys`. The server's log says so: `sudo journalctl -u ssh` has `bad ownership or modes for …` |
 | `Too many authentication failures` | An agent offers many keys. Set `IdentitiesOnly yes` for this host |
 
 ## Keep order

@@ -9,7 +9,7 @@ options:
     text: Do it without asking, for scripts.
   - flags: ["--dry-run"]
     text: Only show the changes as rules for the kernel, without making them.
-related: [commands/ss, commands/nc, commands/ssh, guides/first-hour-on-a-server, errors/connection-refused]
+related: [commands/firewall-cmd, commands/ss, commands/nc, commands/ssh, guides/first-hour-on-a-server, errors/connection-refused]
 exercises: []
 ---
 
@@ -145,5 +145,5 @@ Dec 23 12:43:36 web01 kernel: [UFW BLOCK] IN=v0 … SRC=192.0.2.50 DST=192.0.2.1
 - **The port is allowed, and still nobody gets through.** Many providers have a second firewall in their control
   panel. Both have to let it in.
 - **"Must specify 'tcp' or 'udp' with multiple ports"**: write `80,443/tcp`.
-- **Fedora and Red Hat** use another program:
+- **Fedora and Red Hat** use another program, [`firewall-cmd`](/commands/firewall-cmd/):
   `sudo firewall-cmd --permanent --add-service=https`, then `sudo firewall-cmd --reload`.

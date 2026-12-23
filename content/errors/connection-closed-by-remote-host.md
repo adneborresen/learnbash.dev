@@ -88,7 +88,7 @@ debug1: kex_exchange_identification: banner line 0: Not allowed at this time
 Wait. It starts with seconds and can go up to ten minutes, and every further failed login makes it longer.
 
 On Debian and Ubuntu, your address can also be in the file `/etc/hosts.deny`, perhaps written there by a program that
-guards the logins. (`fail2ban` usually blocks in the firewall instead. Then it's `Connection refused`, or no answer.)
+guards the logins. The log of the server then says `refused connect from …`. (`fail2ban` usually blocks in the firewall instead. Then it's `Connection refused`, or no answer.)
 
 To find out whether it's about your address, try it from another network, such as that of your phone. If it works
 there, you're blocked.
@@ -133,7 +133,8 @@ sudo sshd -t
 | `drop connection … past MaxStartups`, or only `Maxstartups` | [Too many at the same time](#too-many-at-the-same-time) |
 | `no hostkeys available -- exiting` | The keys of the server are missing. `sudo ssh-keygen -A` creates them |
 | `Permissions 0644 for '/etc/ssh/ssh_host_…_key' are too open` | `sudo chmod 600 /etc/ssh/ssh_host_*_key` |
-| `Missing privilege separation directory: /run/sshd` | `sudo mkdir -p /run/sshd`. Usual in containers |
+| `Missing privilege separation directory: /run/sshd` | `sudo mkdir -p /run/sshd`. Usual in containers, and from `sshd -t` while the service is stopped |
+| `Start request repeated too quickly` | It failed several times in a row. Repair the cause, wait ten seconds, and start it again |
 | `fork: Cannot allocate memory`, `No space left on device` | [Memory](/howto/what-uses-the-memory/) or [disk](/guides/disk-full/) is full |
 
 After new keys were created, everybody's computer warns that [the key has

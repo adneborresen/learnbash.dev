@@ -48,7 +48,7 @@ What you get tells you where to go on:
 |---|---|---|
 | `Could not resolve host` | The name isn't known | 2 |
 | `Connection timed out` | The machine or a firewall doesn't answer | 3 |
-| `Connection refused`, `Could not connect` | The machine is there, but nothing listens on the port | 4 |
+| `Connection refused`, `Couldn't connect to server` | The machine is there, but nothing listens on the port | 4 |
 | `SSL certificate problem` | Certificate expired or wrong | 6 |
 | 502, 503, 504 | The web server runs, the application behind it doesn't | 5 |
 | 500 | The application runs and has an error | 5 |
@@ -77,7 +77,7 @@ dig +short shop.example.com @1.1.1.1
 ```
 
 Is it the address of your server? If there's no answer at all: has the domain been paid for
-(`whois example.com`)? Was a record changed lately? A change takes as long to arrive as the TTL of
+(`whois example.com`, from the package `whois`)? Was a record changed lately? A change takes as long to arrive as the TTL of
 the old record says.
 
 ## 3. The way there
@@ -120,13 +120,13 @@ nginx. The web server itself must show `0.0.0.0:443` or `[::]:443`.
 If it isn't running, find out why before you start it:
 
 ```sh
-sudo nginx -t                          # is the configuration valid?
-journalctl -u nginx -n 50 --no-pager   # what did it say at the end?
+sudo nginx -t                               # is the configuration valid?
+sudo journalctl -u nginx -n 50 --no-pager   # what did it say at the end?
 sudo systemctl start nginx
 ```
 
 For Apache it's `apachectl configtest`. `Address already in use` means that another program has the
-port; `ss -ltnp` names it.
+port; `sudo ss -ltnp` names it.
 
 ## 5. The application
 
@@ -150,11 +150,12 @@ database not reachable
 ```
 
 Often the answer is this plain. If not, the log of the application at the time of the error has it:
-`journalctl -u shop --since '10 min ago'`. Look for the [first error](/guides/read-logs/), not the
+`sudo journalctl -u shop --since '10 min ago'`. Look for the [first error](/guides/read-logs/), not the
 last.
 
-Then go one step further. Does the database run? `systemctl status postgresql`. Can the application
-reach it?
+Then go one step further. Does the database run? `systemctl status mariadb`. For PostgreSQL on Debian
+and Ubuntu, that always says `active (exited)`; there, `pg_lsclusters` shows whether it's `online` or `down`. Can
+the application reach it?
 
 ```run
 nc -zv localhost 5432 || echo "nothing listens on port 5432"
@@ -195,7 +196,7 @@ A site that worked yesterday doesn't break by itself. Ask, and look:
 
 - A new version of the application? Go back to the previous one first, and look for the bug
   afterwards.
-- A change in the configuration? `sudo ls -lt /etc/nginx /etc/nginx/*/ | head`
+- A change in the configuration? `sudo find /etc/nginx -mtime -2 -ls` lists what was changed in the last two days.
 - An update: `/var/log/apt/history.log`, `dnf history`
 - A restart, after which something doesn't start by itself: `uptime`, `systemctl --failed`,
   `systemctl is-enabled nginx`

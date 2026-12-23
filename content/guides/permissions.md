@@ -3,7 +3,7 @@ title: Permissions explained
 description: "Who may read, change and run a file on Linux: how to read ls -l, change permissions, share a folder with a team, and find out what blocks you."
 category: Work on servers
 keywords: [file permissions, chmod explained, rwx, "755", "644", owner group others, setgid, sticky bit, umask, permission denied, "777"]
-related: [commands/chmod, commands/chown, errors/permission-denied, commands/umask, commands/sudo]
+related: [commands/chmod, commands/chown, errors/permission-denied, guides/selinux, commands/umask, commands/sudo]
 exercises: [read-the-permissions, permissions-in-numbers, a-locked-folder, the-team-folder, cannot-write-together, site-says-forbidden]
 setup: |
   allow_sudo
@@ -282,7 +282,7 @@ drwxr-xr-x learner learner learner
 ```
 
 4. **Is there more?** A `+` at the end of the letters in `ls -l` means extra rules: `getfacl FILE`
-   shows them. On Fedora and Red Hat, SELinux can say no as well: `ls -Z`, `sudo ausearch -m avc`.
+   shows them. On Fedora and Red Hat, [SELinux](/guides/selinux/) can say no as well: `ls -Z`, `sudo ausearch -m avc`.
    And a disk can be attached read-only: `mount`.
 
 ## Never 777

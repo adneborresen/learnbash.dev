@@ -3,7 +3,7 @@ title: "Permission denied"
 description: Your user may not read, write, open or run this file or folder. Find out who may, then choose the smallest change.
 category: Files and permissions
 keywords: ["bash: ./script.sh: Permission denied", "cannot open directory", "cannot create regular file", "access denied", EACCES, "126", "sudo echo permission denied"]
-related: [commands/chmod, commands/sudo, guides/permissions, errors/operation-not-permitted, commands/chown]
+related: [commands/chmod, commands/sudo, guides/permissions, guides/selinux, errors/operation-not-permitted, commands/chown]
 exercises: [permission-denied, a-locked-folder, borrowed-powers, script-wont-start]
 setup: |
   allow_sudo
@@ -152,8 +152,8 @@ for it, such as `/var/www`.
   `Permission denied`. Give them back with `sudo chown "$USER" FILE`.
 - **A new group doesn't work yet.** After you've been added to a group, log out and in again. `id` shows
   the groups that count now.
-- **The permissions look right, and it's still refused.** On Fedora and Red Hat, SELinux has rules of its
-  own: `sudo ausearch -m avc -ts recent` shows what it refused. A `+` at the end of the permissions in
+- **The permissions look right, and it's still refused.** On Fedora and Red Hat, [SELinux](/guides/selinux/)
+  has rules of its own: `sudo ausearch -m avc -ts recent` shows what it refused. A `+` at the end of the permissions in
   `ls -l` means that there are more rules, which `getfacl FILE` lists.
 - **`Permission denied, please try again.`** from `ssh` is about the password. For
   `Permission denied (publickey)`, see [its own page](/errors/permission-denied-publickey/).

@@ -24,8 +24,8 @@ ssh: connect to host web01 port 22: Connection refused
 ```
 
 The name was found and the computer is on: it answered at once, with "no". Nearly always, that means
-that no program listens on port 22 there. (Some firewalls answer the same way.) Newer versions of `curl`
-use other words:
+that no program listens on port 22 there. (Some firewalls answer the same way. So does `fail2ban` on Ubuntu, for some
+minutes, after you typed a wrong password too often.) Newer versions of `curl` use other words:
 
 ```run
 curl http://localhost/
@@ -87,7 +87,7 @@ Then the service isn't running. On most servers systemd manages them:
 ```sh
 systemctl status nginx
 sudo systemctl start nginx
-journalctl -u nginx -n 50
+sudo journalctl -u nginx -n 50
 ```
 
 If it stops again right after starting, the last lines of its log say why: often a mistake in its

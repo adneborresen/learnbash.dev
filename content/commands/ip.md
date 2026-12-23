@@ -17,7 +17,7 @@ options:
     text: Use colours.
   - flags: ["-s", "-stats"]
     text: Also show how much data was sent and received, and how many errors there were.
-related: [commands/ss, commands/ping, commands/dig, commands/hostname]
+related: [commands/ss, commands/nmcli, howto/set-a-fixed-ip-address, commands/ping, commands/dig, commands/hostname]
 exercises: []
 setup: |
   allow_sudo
@@ -116,7 +116,8 @@ lo 192.0.2.10/24
 ```
 
 `sudo ip link set eth0 down` and `up` switch a connection off and on. Permanent settings belong to the
-system's own network configuration: Netplan on Ubuntu, NetworkManager on Fedora.
+system's own network configuration: Netplan on Ubuntu, [NetworkManager](/commands/nmcli/) on Fedora. This is how to [set a fixed
+address](/howto/set-a-fixed-ip-address/).
 
 ## Usual mistakes
 

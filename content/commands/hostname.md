@@ -48,7 +48,8 @@ learnbash: backup done
 ## The full name
 
 `hostname -f` adds the domain, such as `web01.example.com`. It has to look that up, so it can fail or
-take a while when the machine's name isn't in `/etc/hosts` or in DNS.
+take a while when the machine's name isn't in `/etc/hosts` or in DNS:
+`hostname: Temporary failure in name resolution`.
 
 ## The addresses
 
@@ -76,7 +77,8 @@ sudo hostnamectl set-hostname web01
 ```
 
 Then check `/etc/hosts`. If the old name is in there, add or change it, or `sudo` complains with
-"unable to resolve host".
+"unable to resolve host". On a cloud server, that file may be written anew at every start.
+[This page](/errors/unable-to-resolve-host/) says where to change it for good.
 
 ## Usual mistakes
 

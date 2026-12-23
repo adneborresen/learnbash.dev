@@ -86,8 +86,9 @@ kill %1; sleep 1
 ## Even `kill -9` does nothing
 
 Then the state is usually `D`. The program waits inside the system for a disk that is broken, or for a network drive whose
-server doesn't answer. It ends as soon as the answer comes, so repair that. If the drive won't come back,
-`sudo umount -f -l /mnt/share` can release it. Otherwise only a restart of the machine helps.
+server doesn't answer. It ends as soon as the answer comes, so repair that. If the network drive won't come back,
+`sudo umount -f -l /mnt/share` releases it. The programs that wait for it get an error and end, even if `umount` itself
+doesn't come back for minutes. With a broken disk, often only a restart of the machine helps.
 
 With the state `Z`, the program has ended already and only its entry is left.
 

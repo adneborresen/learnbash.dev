@@ -106,11 +106,14 @@ ls backup | wc -l
 3
 ```
 
-On a server, [cron](/guides/cron/) starts it at night:
+On a server, [cron](/guides/cron/) starts it at night. This line goes into your own crontab, with `crontab -e`:
 
 ```
-0 2 * * * /usr/local/bin/backup.sh >> /var/log/backup.log 2>&1
+0 2 * * * /usr/local/bin/backup.sh >> $HOME/backup.log 2>&1
 ```
+
+A log in `/var/log` works only in the crontab of root. In yours, the shell may not write there, and then it doesn't
+start the script at all.
 
 ## With rsync: a folder that is always up to date
 
@@ -175,9 +178,12 @@ Don't copy the files of a running database: they change while you copy, and the 
 Ask the database for an export:
 
 ```sh
-mysqldump --single-transaction shop | gzip > shop-$(date +%F).sql.gz
-pg_dump -Fc shop > shop-$(date +%F).dump
+sudo mysqldump --single-transaction shop | gzip > shop-$(date +%F).sql.gz
+sudo -u postgres pg_dump -Fc shop > shop-$(date +%F).dump
 ```
+
+Without `sudo`, a database on Debian or Ubuntu doesn't let you in, as long as nobody has created a user for you:
+`Access denied for user 'ada'@'localhost'`, or `role "ada" does not exist`.
 
 Put `set -o pipefail` in the script. Otherwise a failed `mysqldump` leaves you with a tidy, empty
 `.gz` file and exit status 0.
