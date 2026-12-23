@@ -69,7 +69,8 @@ Then make a link instead of a copy. Changes to the script count at once:
 ln -s ~/shop/count-files.sh ~/bin/count-files
 ```
 
-Give the full path of the script, and make the script itself executable. If it uses files next to it, it has to
+Give the full path of the script, and make the script itself executable. If the copy is still in `~/bin`, delete it first,
+or `ln` says `File exists`. A script that uses files next to it has to
 [find its own folder](/howto/folder-of-the-script/), and follow the link.
 
 ## For all users
@@ -102,8 +103,8 @@ count-files
 - **`Permission denied`**: `chmod +x` is missing.
 - **`~` in quotes**: with `PATH="~/bin:$PATH"`, Bash still finds your commands, but other programs don't. Inside quotes,
   write `$HOME`.
-- **`:$PATH` forgotten.** Then Bash finds no other command. Open a new terminal, or type `PATH=/usr/bin:/bin`, and correct
-  the line in `~/.bashrc`.
+- **`:$PATH` forgotten.** Then Bash doesn't even find `ls`, and a new terminal has the same problem. Type
+  `PATH=/usr/bin:/bin`, correct the line in `~/.bashrc`, and open a new terminal after that.
 - **It's not found with `sudo` or in cron.** They have a `PATH` of their own. Write the full path:
   `sudo ~/bin/count-files`.
 - **It works in the wrong folder.** The script starts in the folder where you are, not where it's stored.

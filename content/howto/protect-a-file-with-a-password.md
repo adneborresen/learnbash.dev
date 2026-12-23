@@ -21,19 +21,22 @@ that you can decrypt the new file, and only then delete the original:
 gpg -d customers.csv.gpg | cmp - customers.csv && rm customers.csv
 ```
 
-`gpg` isn't on this practice machine. It's part of most Linux systems; the package is called `gnupg`. Nobody can open the
-file without the password, you neither. Choose a [long one](/howto/make-a-password/) and keep it in a password manager.
+`gpg` isn't on this practice machine. It's part of most Linux systems; the package is called `gnupg`. If you
+forget the password, nobody can open the file any more. Choose a [long one](/howto/make-a-password/) and keep it in a
+password manager.
 
 ## A folder
 
 Pack it into one file first. Here the archive goes directly to `gpg`:
 
 ```sh
+GPG_TTY=$(tty); export GPG_TTY
 tar -cz customers | gpg -c -o customers.tar.gz.gpg
 gpg -d customers.tar.gz.gpg | tar -xz
 ```
 
-If it says `Inappropriate ioctl for device`, type `export GPG_TTY=$(tty)` and try again.
+The first line tells `gpg` on which terminal to ask for the password. Without it, the second one fails on a server with
+`Inappropriate ioctl for device`, because the input comes from `tar`. The last line unpacks the folder again.
 
 ## Without `gpg`
 
@@ -44,14 +47,14 @@ openssl enc -aes-256-cbc -pbkdf2 -in customers.csv -out customers.csv.enc
 openssl enc -d -aes-256-cbc -pbkdf2 -in customers.csv.enc -out decrypted.csv
 ```
 
-Leave out neither `-pbkdf2`, which slows down guessing, nor the new name after the last `-out`: with a wrong password,
-`openssl` writes rubbish into that file.
+`-pbkdf2` slows down somebody who tries out many passwords. When you decrypt, give `-out` a new name: with a wrong
+password, `openssl` says `bad decrypt`, but has written rubbish into that file by then.
 
 ## For somebody who uses Windows
 
 Not `zip -e`. Its encryption is from the 1990s. Somebody who knows a small part of one of the files can open the archive
-without the password, however long that is, and everybody can read the names of the files. Use 7-Zip, which exists for both
-systems (the package is `7zip` or `p7zip-full`):
+without the password, however long that is, and everybody can read the names of the files. Use 7-Zip, which exists for
+both systems. On Linux, the package is `7zip`, on older versions `p7zip-full`:
 
 ```sh
 7z a -p -mhe=on customers.7z customers.csv
@@ -81,7 +84,7 @@ An administrator can still read it, and so can somebody who takes the disk out.
 - **The deleted original.** Until the disk writes something else there, its contents can be brought back. `shred -u`
   overwrites them first, but not reliably on an SSD. If a laptop may get lost, encrypt the whole disk.
 - **The history.** A password in a command, as in `7z -pSECRET` or `openssl … -pass pass:SECRET`, is stored in
-  `~/.bash_history`, and others can see it with `ps` meanwhile. Let the program ask.
+  `~/.bash_history`. While the command runs, others can see it with `ps`. Let the program ask.
 
 ## Usual mistakes
 

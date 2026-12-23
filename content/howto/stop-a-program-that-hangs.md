@@ -20,8 +20,9 @@ Try these keys one after the other, and give each a few seconds:
 | Ctrl+\\ | stops programs that ignore Ctrl+C, without tidying up |
 | Ctrl+Z | pauses the program and gives you the prompt. Then type `kill %1` |
 
-After Ctrl+Z, the program isn't gone, only paused. `jobs` shows its number, and `kill %1` ends number 1. If it's still
-there, use `kill -KILL %1`. If no key helps, stop it [from another terminal](#from-another-terminal).
+After Ctrl+Z, the program isn't gone, only paused. `jobs` shows its number, and `kill %1` ends number 1. Bash may show
+`Stopped` once more; type `jobs` again to see `Terminated`. If it says `Running` instead, use `kill -KILL %1`. If no key
+helps, stop it [from another terminal](#from-another-terminal).
 
 ## Maybe it isn't hanging
 
@@ -56,8 +57,8 @@ ps x -o pid,stat,time,args
 | `T` | is paused by Ctrl+Z. `fg` brings it back |
 | `D` | waits for a disk or a network drive |
 
-`kill` with the number from the first column asks it to stop. `$!` is the number of the program started last, so you
-don't have to type it here:
+`kill` with the number from the first column, such as `kill 4711`, asks the program to stop. In this example, `$!` stands
+for the number of the program started last, the `label-printer`:
 
 ```run
 kill $!; sleep 1; jobs
@@ -100,5 +101,5 @@ With the state `Z`, the program has ended already and only its entry is left.
 - **Closing the window.** Most programs end then, but not all, and you no longer see which. Look with `ps x`.
 - **`kill 1` instead of `kill %1`.** Without `%`, it's a process ID, and 1 belongs to the first program of the system.
 - **`kill` with the number of a paused program** has no effect until it continues: `kill -CONT` and the number.
-- **A script goes on after Ctrl+C.** Only the program inside it was stopped, and the next one started. Use Ctrl+Z and
-  `kill %1`. Bash scripts also ignore Ctrl+\\.
+- **A script goes on after Ctrl+C.** Some programs, such as `ping`, take Ctrl+C for a normal end, and the script starts
+  the next one. Use Ctrl+Z and `kill %1`. Ctrl+\\ doesn't help, because Bash scripts ignore it.

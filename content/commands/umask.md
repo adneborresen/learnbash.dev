@@ -40,6 +40,9 @@ is removed:
 
 The 0 in front adds nothing: 0022 and 022 are the same.
 
+On Debian and Ubuntu you'll probably see `0002`. Every user has a group of their own there, with nobody else in it, so the write
+permission for the group gives nothing away.
+
 ## Make new files private
 
 ```run

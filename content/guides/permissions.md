@@ -191,7 +191,8 @@ stat -c '%a %n' new.txt new
 755 new
 ```
 
-022 takes `w` from the group and the others. With `umask 077` in your `~/.bashrc`, everything you
+022 takes `w` from the group and the others. (Debian and Ubuntu use 002, which leaves the group its `w`: your group contains
+only you.) With `umask 077` in your `~/.bashrc`, everything you
 create is private. See [umask](/commands/umask/).
 
 ## Owner and group: chown

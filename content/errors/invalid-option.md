@@ -2,7 +2,7 @@
 title: "invalid option"
 description: The program doesn't know an option you gave it. Usually a typo, one dash instead of two, or a file name that starts with a dash.
 category: Running commands
-keywords: ["invalid option --", "unrecognized option", "illegal option --", "unknown option", "bad option", "file name starts with dash", "Try --help for more information", "unexpected argument"]
+keywords: ["invalid option --", "unrecognized option", "illegal option --", "unknown option", "bad option", "file name starts with dash", "Try --help for more information", "unexpected argument found"]
 related: [commands/man, commands/help, guides/get-help, commands/rm]
 exercises: [ask-for-help, names-that-bite]
 setup: |

@@ -92,11 +92,14 @@ time: `-newermt '2026-03-31 18:00'`. Everything that [`date -d`](/commands/date/
 
 ## Since a certain moment
 
-What does an installer change? Make an empty file before it, and ask afterwards for everything newer than that file:
+What does an update of the shop change? Make an empty file before it, and ask afterwards for everything newer than that
+file. This update writes a new file and copies another one that keeps its old date:
 
 ```run
 touch before
-sleep 1; echo 'port=80' > shop/.settings
+sleep 1
+echo 'port=80' > shop/.settings
+cp -p shop/terms.html shop/returns.html
 find shop -type f -newer before
 ```
 
@@ -104,13 +107,26 @@ find shop -type f -newer before
 shop/.settings
 ```
 
-For a real installation, look through the folders of the system: `sudo find /etc /usr /opt -newer before`.
+The copy is missing, because `-newer` goes by the date of the contents. `-cnewer` goes by the moment at which anything
+about the file changed here: its contents, name, owner or permissions.
+
+```run
+find shop -type f -cnewer before | sort
+```
+
+```output
+shop/.settings
+shop/returns.html
+```
+
+To see what the installation of a program changes, you need `-cnewer` too: files from a package keep their old date. Look
+through the folders of the system with `sudo find /etc /usr /opt -type f -cnewer before`.
 
 ## Usual mistakes
 
 - **`-newermt today` finds nothing.** For `find`, `today` is this very second. Write `00:00`.
-- **A new file is missing.** Moving, unpacking and `cp -p` keep the old date of the contents. `-cmin -60` also notices
-  when a file was moved, renamed or got other permissions in the last hour, and so when it arrived here.
+- **A new file is missing.** Moving, unpacking and `cp -p` keep the old date of the contents. `-cmin -60` also finds
+  what arrived here in the last 60 minutes, whatever its date.
 - **`-mmin 60`** without the minus finds only what was changed one hour ago, to the minute.
 - **Folders in the result.** A folder counts as changed when something is added to it or removed from it. `-type f`
   leaves them out.

@@ -96,6 +96,9 @@ total 120
 total 95
 ```
 
+`mv` says nothing about the file it left alone. Some versions do, such as the one in Ubuntu 24.04: `mv: not replacing 'report.txt'`, with
+exit status 1.
+
 With `--backup=numbered` the file that would be lost gets another name:
 
 ```run

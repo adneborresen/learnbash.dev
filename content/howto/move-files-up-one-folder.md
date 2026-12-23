@@ -39,7 +39,8 @@ rmdir shop-main
 rmdir: failed to remove 'shop-main': Directory not empty
 ```
 
-Two names existed here before, and `mv -n` skipped them without a word:
+Two names existed here before, and `mv -n` skipped them. This version doesn't say so; the one in Ubuntu 24.04 prints
+`mv: not replacing './css'`. Look what is still there:
 
 ```run
 ls -A shop-main .
@@ -53,7 +54,7 @@ shop-main:
 css  index.html
 ```
 
-If you're inside the folder already, the one above is called `..`: `mv -n * ..`.
+If you're inside the folder already, the one above is called `..`: `mv -n * ..`, with `dotglob` as before.
 
 ## Names that exist already
 
@@ -69,7 +70,7 @@ index.html  index.html.~1~
 ```
 
 `mv` can't merge two folders with the same name. It says `Directory not empty`, or skips them with `-n`. `rsync` puts them
-together, and `--ignore-existing` keeps the files you have:
+together, and `--ignore-existing` leaves alone the files that you have already:
 
 ```run
 rsync -a --ignore-existing --remove-source-files shop-main/ ./
@@ -81,7 +82,8 @@ ls css
 main.css  print.css
 ```
 
-`rsync` deletes only the files it has moved, not the folders. That's what the second line is for.
+`rsync` deletes only the files that it has moved. The empty folders are left for the second line. If `shop-main` still
+exists after that, it holds the files that were in both places.
 
 ## From many subfolders into one
 
@@ -118,5 +120,6 @@ folders directly in `album`. For all levels, type `shopt -s globstar` before, an
 - **Without `-n`**, `mv` replaces files with the same name and says nothing. The old contents are gone.
 - **`mv shop-main/.* .`** for the hidden files tries to move `.` and `..` too in Bash before 5.2, and complains. Use
   `dotglob`.
-- **A folder inside has the same name**, `shop-main/shop-main`. Rename the outer one first: `mv shop-main old`.
+- **`cannot overwrite './shop-main': Directory not empty`**: a folder inside has the same name, `shop-main/shop-main`.
+  Rename the outer one first: `mv shop-main old`.
 - **A program that was unpacked** needs no moving: `tar --strip-components=1 -xf shop.tar.gz` leaves out the top folder.

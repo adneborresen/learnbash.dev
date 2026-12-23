@@ -1,6 +1,6 @@
 ---
 title: How do I list files with their full paths?
-description: Show files with the complete path from / on, for one folder or for everything below it, ready to paste or to use in a script.
+description: Show files with the complete path, beginning with /, for one file, one folder or everything below it, and turn a list of names into paths.
 category: Files and folders
 keywords: [absolute path, ls full path, ls with path, list absolute paths, copy path of a file, print full file name, find absolute path, readlink -f]
 related: [commands/realpath, commands/find, commands/ls, howto/last-part-of-a-path, commands/pwd]
@@ -18,7 +18,9 @@ realpath index.html       # one file
 ```
 
 `$PWD` is the full path of the folder you're in. The shell puts it in front of every name before `ls` starts. `find`
-begins each line with the starting folder as you wrote it, so a full path there gives full paths everywhere.
+begins each line with the starting folder as you wrote it, so a full path there gives full paths everywhere. `realpath`
+works out the path of a single file. To paste it somewhere, see
+[copying to the clipboard](/howto/copy-to-the-clipboard/).
 
 ```run
 cd shop
@@ -62,7 +64,7 @@ files, add `-maxdepth 1` after `"$PWD"`.
 
 ## Another folder
 
-Write its path from `/` or `~` on. If you only have a path like `../shop`, let `realpath` work it out:
+Write its path beginning with `/` or `~`. If you only have a path like `..` or `../shop`, let `realpath` work it out:
 
 ```run
 cd photos

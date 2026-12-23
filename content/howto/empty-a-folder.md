@@ -54,8 +54,9 @@ uploads/2026
 
 ## Why not `rm -rf cache/*`?
 
-It leaves hidden files, because `*` doesn't match names that begin with a dot. And it's dangerous when the name of the
-folder comes from a variable. If the variable is empty, only `/*` is left. `echo` shows what the shell makes of it:
+It leaves hidden files, because `*` doesn't match names that begin with a dot. With very many files, it fails with
+[`Argument list too long`](/errors/argument-list-too-long/). And it's dangerous when the name of the folder comes from a
+variable. If the variable is empty, only `/*` is left. `echo` shows what the shell makes of it:
 
 ```run
 dir=""
@@ -66,8 +67,9 @@ echo rm -rf "$dir"/*
 rm -rf /bin /dev /etc /home …
 ```
 
-That would delete the whole system, as far as you're allowed to. The same happens with a spelling mistake in the
-variable's name. `find` stops with an error when the name is empty, as long as you keep the quotes:
+That would delete the whole system, as far as you're allowed to. `rm` refuses to delete `/`, but here it never sees a `/`
+alone. The same happens with a spelling mistake in the variable's name. `find` stops with an error when the name is empty,
+as long as you keep the quotes:
 
 ```run
 find "$dir" -mindepth 1 -delete
@@ -77,8 +79,8 @@ find "$dir" -mindepth 1 -delete
 find: ‘’: No such file or directory
 ```
 
-Without quotes, `find $dir` would go through the folder you're in. If you want to use `rm`, write `"${dir:?}"`. An empty
-or missing variable then ends the script before `rm` starts:
+Without quotes, `find $dir` would go through the folder you're in, and `-delete` would empty that one. If you want to use
+`rm`, write `"${dir:?}"`. An empty or missing variable then ends the script before `rm` starts:
 
 ```run
 echo rm -rf "${dir:?}"/*
@@ -96,8 +98,8 @@ cache=/srv/shop/cache
 find "$cache" -mindepth 1 -delete
 ```
 
-If a program is using the folder, stop it before, or delete only what is old: `-mindepth 1 -type f -mtime +7 -delete`
-leaves everything from the last days. That's also the right way for `/tmp`, where running programs keep files.
+If a program is using the folder, stop it before, or delete only what is old: `-type f -mtime +7 -delete` leaves every
+file that was changed in the last week. That's also the right way for `/tmp`, where running programs keep files.
 
 ## Usual mistakes
 

@@ -32,9 +32,11 @@ find . -maxdepth 1 -type f ! -name prices.csv | sort
 ./orders.csv
 ```
 
-`!` means "not". `-maxdepth 1` stays in this folder and `-type f` takes only
-files, so the folder `photos` and everything in it isn't touched. Hidden files such as `.draft` are included. If you want
-to keep them, add `! -name '.*'`.
+`!` means "not". `-maxdepth 1` stays in this folder and `-type f` takes only files, so the folder `photos` and everything
+in it isn't touched. Hidden files such as `.draft` are included. If you want to keep them, add `! -name '.*'`.
+
+If you aren't sure that nobody needs the files, only move them away: `mkdir ../old`, and then
+`-exec mv -t ../old {} +` instead of `-delete`.
 
 ## Keep several files
 
@@ -91,7 +93,9 @@ a.log  b.log
 keep.txt
 ```
 
-`!(keep.txt|*.csv)` keeps several. Compared with `find`, hidden files stay, and `rm` refuses folders with a message.
+`!(keep.txt|*.csv)` keeps several. Compared with `find`, hidden files stay, and `rm` refuses folders with a message. The
+`--` makes sure that `rm` doesn't take a file name with a dash in front for an option.
+
 `shopt -s extglob` switches these patterns on. At the prompt they often are already. In a script, put it on a line of its
 own, before the first such pattern.
 
@@ -99,8 +103,8 @@ own, before the first such pattern.
 
 - **Without `-maxdepth 1`**, `find` goes through all folders below and deletes there too.
 - **`-delete` at the beginning** deletes everything: `find` works from left to right.
-- **`-name` with a path**, as in `! -name ./prices.csv`, matches no file, so the one you want to keep is in the list as
-  well. Write only the name.
+- **`-name` with a path**, as in `! -name ./prices.csv`, matches no file, so the one you want to keep is deleted as well.
+  `find` warns that `-name` "matches against basenames only", and goes on. Write only the name.
 - **`-bash: !: event not found`**, or in a script ``syntax error near unexpected token `('``: `extglob` is off.
 - **`rm !(keep.txt)` in the wrong folder.** `pwd` shows where you are. In a script, stop when `cd` fails:
   `cd "$dir" || exit 1`.

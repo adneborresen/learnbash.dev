@@ -53,7 +53,8 @@ labels.sh: COPIES must be a number, not 'three'
 3 copies of 2 labels
 ```
 
-Put the wrong value into the message, in quotes. That makes a typing mistake or an empty text visible.
+Put the wrong value into the message, in quotes. That makes a typing mistake or an empty text visible. For negative and
+decimal numbers, see [how to test for a number](/howto/is-it-a-number/).
 
 | The argument should be | Test |
 |---|---|
@@ -94,7 +95,7 @@ cat > join.sh <<'END'
 #!/bin/bash
 (( $# > 0 )) || { echo "Usage: ${0##*/} FILE..." >&2; exit 2; }
 for file in "$@"; do
-  [[ -r $file ]] || { echo "${0##*/}: can't read '$file'" >&2; exit 2; }
+  [[ -f $file && -r $file ]] || { echo "${0##*/}: can't read '$file'" >&2; exit 2; }
 done
 cat -- "$@"
 END

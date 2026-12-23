@@ -46,8 +46,8 @@ The keys come through a pipe here, so that the example runs by itself. Start `ba
 
 ## Arrow keys
 
-They send several characters: Up is Esc, `[` and `A`. `read -n1` takes only the first, and the others would answer the
-next question. So after Esc, fetch the rest, which is there at once:
+They send several characters: Up is Esc, `[` and `A`, in some terminals with `O` instead of `[`. `read -n1` takes only the
+first, and the others would answer the next question. So after Esc, fetch the rest, which is there at once:
 
 ```run
 cat > arrows.sh <<'END'
@@ -118,6 +118,7 @@ When the script gets data through a pipe, `read` would take the first character 
 
 - **It doesn't wait.** A key pressed earlier, while the script was busy, counts too. Throw such keys away first:
   `while read -rsn1 -t 0.01; do :; done`.
-- **`read: Illegal option -n`**: the script runs with `sh`. Use `#!/bin/bash`, or ask for Enter: `read -r _`.
+- **`read: Illegal option -s`**: the script runs with `sh`, which knows neither `-s` nor `-n`. Use `#!/bin/bash`, or ask
+  for Enter: `read -r _`.
 - **On a Mac**, zsh has other options: `read -sk1`. Its Bash is version 3.2, where `-t` takes only whole seconds.
 - **"Any key" before something dangerous.** That's no question. [Ask for yes or no](/howto/ask-yes-or-no/).

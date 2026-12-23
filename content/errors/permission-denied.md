@@ -140,6 +140,10 @@ cat private/notes.txt
 old notes
 ```
 
+A folder like that is often the reason why a web server answers "403 Forbidden" for a website in your home folder. On Debian and
+Ubuntu, home folders are closed to all other users, also to the web server's. Don't open yours. Put the website into a folder that's meant
+for it, such as `/var/www`.
+
 ## Usual mistakes
 
 - **`chmod 777`.** It lets every user and every program change the file. On a web server, that's an open
