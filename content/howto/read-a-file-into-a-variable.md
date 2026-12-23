@@ -22,8 +22,8 @@ Dear customer,
   your lamp is on its way.
 ```
 
-`$(< file)` means "the content of this file". Bash reads it itself, without starting a program. `$(cat file)` gives the
-same result, also in `sh`.
+`$(< file)` means "the content of this file". Bash reads it itself, without starting a program. In a script for `sh`,
+write `$(cat file)`: it gives the same result everywhere.
 
 Use quotes when you print the variable. Without them, all lines end up in one.
 
@@ -39,6 +39,9 @@ echo "This is version $version."
 ```output
 This is version 1.4.2.
 ```
+
+If that line has no line break at its end, `read` still fills the variable, but reports a failure. That matters under
+`set -e`, where the script would stop: write `read -r version < version.txt || true` there.
 
 ## If the file may be missing
 
@@ -57,7 +60,7 @@ To do without the message, ask first: `if [[ -r note.txt ]]; then …`
 
 ## What gets lost
 
-`$( )` removes all line breaks at the end. The file above ends with two empty lines, and the variable doesn't:
+`$( )` removes all line breaks at the end. The letter ends with two empty lines, the variable with the word `way.`:
 
 ```run
 wc -c < letter.txt
@@ -65,8 +68,8 @@ echo "${#letter}"
 ```
 
 ```output
-46
-43
+45
+42
 ```
 
 That's nearly always what you want. If the copy must be exact, print one more character, and take it off again:
@@ -78,7 +81,7 @@ echo "${#letter}"
 ```
 
 ```output
-46
+45
 ```
 
 Null bytes can't be kept at all. Bash leaves them out, with the warning
@@ -97,16 +100,18 @@ echo "${#servers[@]} servers, the first is ${servers[0]}"
 3 servers, the first is web01
 ```
 
-To do something with one line after the other, you need no variable for the file. A
-[`while read` loop](/syntax/read-lines/) works on it directly, and a large file doesn't fill the memory. To look for
+To work through the lines one after the other, you need no variable for the file. A
+[`while read` loop](/syntax/read-lines/) reads it directly, and a large file doesn't fill the memory. To look for
 something, `grep` and `awk` read the file themselves.
 
 ## Usual mistakes
 
+- **The variable is empty, without any message.** The script runs with `sh`, and on many systems, such as Debian and
+  Ubuntu, `sh` doesn't know `$(< file)`. Use `$(cat file)`, or `#!/bin/bash` in the first line. `letter=< letter.txt`,
+  without `$( )`, leaves the variable empty in Bash too.
 - **`letter=letter.txt`** stores the name, not the content.
-- **`letter=< letter.txt`**, without `$( )`, leaves the variable empty.
 - **`$(letter.txt)`** without the `<` tries to run the file: `command not found`.
-- **A command gets the content as an argument**, such as `curl -d "$text"`. Above 128 KiB that ends with
-  [Argument list too long](/errors/argument-list-too-long/). Give it the file instead: `curl --data-binary @FILE`.
+- **A command gets the content as an argument**, such as `curl -d "$text"`. On Linux, that ends above 128 KiB
+  with [Argument list too long](/errors/argument-list-too-long/). Give it the file instead: `curl --data-binary @FILE`.
 - **The text looks right, but a comparison fails.** The file may come from Windows, with a hidden `\r` at the end of
   each line. See [windows line endings](/howto/windows-line-endings/).

@@ -34,8 +34,8 @@ web03
 db01
 ```
 
-Between the slashes is the line to look for: `^` is its beginning, `$` its end. `a` (append) puts the text below it. `i`
-(insert) puts it above: `sed '/^web01$/i web00'`.
+Between the slashes is the line to look for: `^` is its beginning, `$` its end. Without them, a part of the line is
+enough. `a` (append) puts the text below it. `i` (insert) puts it above: `sed '/^web01$/i web00' servers.ini`.
 
 This only shows the result. If it's right, change the file with `-i.bak`, which keeps the old one as `servers.ini.bak`:
 
@@ -49,7 +49,7 @@ diff servers.ini.bak servers.ini
 > web03
 ```
 
-When you know the number of the line, write it in place of the pattern: `sed '3a web03'`.
+When you know the number of the line, write it in place of the pattern: `sed '3a web03' servers.ini`.
 
 ## With spaces at the beginning
 
@@ -72,24 +72,20 @@ server {
 `sed` adds the line after **every** match. `awk` can count them:
 
 ```run
-awk '{ print } /listen/ && !n++ { print "    listen 443 ssl;" }' site.conf
+awk '{ print } /listen/ && !n++ { print "    listen 443 ssl;" }' \
+  site.conf | grep listen
 ```
 
 ```output
-server {
     listen 80;
     listen 443 ssl;
-    server_name shop.example;
-}
-server {
     listen 80;
-    server_name help.shop.example;
-}
 ```
 
 `{ print }` prints each line. `!n++` is true only for the first match, because `n` is no longer 0 after it. To put the
-new line above, move `{ print }` to the end. `awk` doesn't change the file: write to a new one, and then
-`mv site.new site.conf`.
+new line above, move `{ print }` to the end. `awk` doesn't change the file. Write the result to a new one with
+`> site.new`, look at it, and copy it back: `cat site.new > site.conf`. Unlike `mv`, that keeps the owner and the
+permissions.
 
 ## Several lines
 
@@ -110,26 +106,31 @@ db03
 
 For a plain word, double quotes are enough: `sed "/^web02\$/a $name" servers.ini`. The backslash keeps the `$` for `sed`.
 
-Backslashes in the value would be changed that way. `awk` can take the value as it is from the environment:
+But `sed` changes backslashes in the value and drops spaces at its beginning, and after a line break it takes the rest
+for its next command. `awk` can take any value as it is, from the environment:
 
 ```run
-new='    root /srv/shop;  # was C:\new'
-new="$new" awk '{ print } /name shop/ { print ENVIRON["new"] }' \
-  site.conf | head -n 5
+new='# logs: \\files\web'
+new="$new" awk '{ print } /^\[web\]/ { print ENVIRON["new"] }' \
+  servers.ini | head -n 3
 ```
 
 ```output
-server {
-    listen 80;
-    server_name shop.example;
-    root /srv/shop;  # was C:\new
-}
+[web]
+# logs: \\files\web
+web01
 ```
 
 ## On a Mac
 
-The `sed` there wants a backslash and a line break after `a` and `i`, and says `expects \ followed by text`. The `awk`
-lines work on both systems.
+The `sed` there wants a backslash and a line break after `a` and `i`. Otherwise it says `expects \ followed by text`.
+This form works on both systems, and so do the `awk` lines:
+
+```sh
+sed '/^web02$/a\
+web03
+' servers.ini
+```
 
 ## Usual mistakes
 
@@ -139,4 +140,4 @@ lines work on both systems.
   [How do I add a line to a file only once?](/howto/add-a-line-once/)
 - **`sed '/web02/a web03; s/web/www/'`** adds all of it as text: `a` takes the rest of the line. Give the second command
   its own `-e`.
-- **``expected \ after `a', `c' or `i'``** also appears when the variable with the new line is empty.
+- **``expected \ after `a', `c' or `i'``** means that there's no text after the letter. Often the variable is empty.

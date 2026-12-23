@@ -130,8 +130,8 @@ tail -n 1 backup.log
 checked
 ```
 
-If the message shows the name of the variable, `"$log": Bad file descriptor`, then the variable was empty. Look for a typo,
-or for a function that runs before the file is opened.
+If the message shows the name of the variable, `"$log": Bad file descriptor`, then the variable was empty. (Without the
+quotes, it's `$log: ambiguous redirect`.) Look for a typo, or for a function that runs before the file is opened.
 
 ## With sudo
 

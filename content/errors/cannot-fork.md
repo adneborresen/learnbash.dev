@@ -35,7 +35,8 @@ The end of the message gives the reason:
 
 | Message | Reason |
 |---|---|
-| `Resource temporarily unavailable` | Too many processes: yours, or those of the whole machine |
+| `Resource temporarily unavailable` | Too many processes: yours, those of the service or container, or of the whole machine |
+| `No child processes`, after `retry` | The same, in the words of older versions of Bash |
 | `Cannot allocate memory` | Usually no memory left. Continue with [free memory](#no-memory-left) |
 
 Other programs use other words for the same thing: `pthread_create failed`, or in Java

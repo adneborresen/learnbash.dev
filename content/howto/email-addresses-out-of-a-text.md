@@ -9,7 +9,7 @@ setup: |
   cat > inbox.txt <<'XSETUPX'
   Please write to ada@shop.example, not to Ada@old-shop.example.
   Ben Berg <ben.berg+lamps@mail.example> sent logo@2x.png again.
-  Photos: https://shop.example/lamps?page=2 (old: http://old.example/).
+  Photos: https://shop.example/lamps?page=2, the old ones on http://old.example/.
   Order 1042 is from ADA@shop.example, version 1.4.2 of the form.
   XSETUPX
   cat > login.log <<'XSETUPX'
@@ -41,7 +41,7 @@ Capital letters make no difference in practice, so make them small before you so
 
 ```run
 pattern='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
-grep -oE "$pattern" inbox.txt | tr 'A-Z' 'a-z' | sort -u
+grep -oE "$pattern" inbox.txt | tr '[:upper:]' '[:lower:]' | sort -u
 ```
 
 ```output
@@ -57,17 +57,18 @@ the file names.
 ## Good enough, not perfect
 
 - `logo@2x.png` is the name of a picture. Leave such names out with `| grep -vE '\.(png|jpg)$'`.
-- `müller@shop.example` and `o'neil@shop.example` are allowed, but the pattern finds only a part of them or nothing.
+- `o'neil@shop.example` can be a real address, but the pattern finds only `neil@shop.example`.
 - `ada@shop.exmaple` looks right to any pattern. Whether an address exists, only a message to it can tell.
 
 So look through the list before you use it.
 
 ## Web addresses
 
-Take everything up to a space, a quote or a bracket. The last character may not be a full stop or a comma either:
+Take everything up to a space, a quote or a closing bracket. A full stop or a comma at the end belongs to the sentence, so
+`sed` removes it:
 
 ```run
-grep -oE "https?://[^][:space:]\"'<>()]*[^][:space:]\"'<>().,;:!?]" inbox.txt
+grep -oE 'https?://[^[:space:]"<>)]+' inbox.txt | sed 's/[.,]$//'
 ```
 
 ```output
@@ -105,10 +106,14 @@ line='Ben Berg <ben.berg+lamps@mail.example>'
 ben.berg+lamps@mail.example
 ```
 
-`$pattern` stands without quotes after `=~`. This gives the first address only.
+`$pattern` is the one from above. It stands without quotes after `=~`, or Bash would look for exactly these characters.
+This gives the first address only.
 
 ## Usual mistakes
 
 - **Without `-E`**, `+` and `{2,}` are ordinary characters for `grep`, and nothing is found.
 - **`.+@.+`** takes the whole line, because a dot stands for any character, also a space.
-- **`\w+@\w+\.\w+`** makes `berg+lamps@…` and `mail.shop.example` shorter: `\w` is only letters, digits and `_`.
+- **`binary file matches`** appears instead of the addresses when the file contains something other than text, such as null
+  bytes. `-a` makes `grep` read it as text all the same: `grep -aoE`.
+- **`\w+@\w+\.\w+`** cuts pieces off, because `\w` is only letters, digits and `_`. `ben.berg+lamps@mail.example` becomes
+  `lamps@mail.example`.

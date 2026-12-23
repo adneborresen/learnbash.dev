@@ -45,8 +45,8 @@ the shop is closed
 ```
 
 `==` is an extra of Bash. In the standard, the sign for "equal" is a single `=`, and there `sh` is a small shell that knows
-only the standard: dash. The number is the line. Between the colons stands the word where dash lost track. That can be
-the value on the left, as here, or `==` itself.
+only the standard: dash. The number is the line. Between the colons stands the word where dash lost track. Here it's
+the value on the left. If that is an empty variable without quotes, it's `==` itself: `[: ==: unexpected operator`.
 
 Notice the last line. The script didn't stop. A test that fails like this counts as "no", so it took the wrong branch.
 
@@ -70,7 +70,7 @@ These are the usual ways to get `sh` without noticing:
 - the instructions say `sh install.sh`, or you're used to typing that,
 - the first line is `#!/bin/sh`, or there is none and another program than Bash starts the script,
 - a cron job: its line is run by `sh`, unless the crontab has a line `SHELL=/bin/bash`,
-- `RUN` in a Dockerfile, a `Makefile`, `os.system()` in Python, `system()` in other languages.
+- `RUN` in a Dockerfile, a `Makefile`, the scripts in the `package.json` of npm, `os.system()` in Python.
 
 ## Run it with Bash
 
@@ -103,6 +103,9 @@ bash open.sh
 the shop is open
 the shop is open
 ```
+
+The `sed` command changes only the first `==` of each line, and also one inside `(( ))`. There it has to stay, because a
+single `=` in `(( ))` sets a variable instead of comparing. So look at the script afterwards.
 
 If there is more from Bash in the script, the next message follows. `[[: not found` is one of them. Then it's less work
 to run it with Bash. A list of what `sh` doesn't have is in [Bash, sh and zsh](/guides/bash-sh-zsh/).

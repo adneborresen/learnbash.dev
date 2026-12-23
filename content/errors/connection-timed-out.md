@@ -51,7 +51,7 @@ No answer is different from "no". Compare what happens:
 | `No route to host` | The machine is off, a router can't reach it, or a firewall says no openly |
 | `Could not resolve host` | [The name isn't known](/errors/could-not-resolve-host/), so nobody was even asked |
 
-So don't look at the web server's settings first. The request never reached it.
+So don't look at the settings of the web server first. The request never reached it.
 
 ## Is it the right address?
 
@@ -73,25 +73,30 @@ network, so from home you need the VPN of the company, or a server in between: `
 
 ## Is it the whole machine, or one port?
 
-Try several ports. `-w 2` waits two seconds at most:
+Try several ports. Bash can connect by itself: `/dev/tcp/web01/22` stands for port 22 of `web01`. `timeout` ends the
+attempt after two seconds, with status 124. Here `web01` is a machine that is on, `web02` one that isn't:
 
 ```run
-for port in 22 80 443; do
-  if nc -z -w 2 web02 "$port"; then
-    echo "$port is open"
-  else
-    echo "$port: nothing"
-  fi
+for target in web01/8080 web01/22 web02/8080 web02/22; do
+  timeout 2 bash -c ": < /dev/tcp/$target" 2> /dev/null
+  case $? in
+    0) echo "$target: open" ;;
+    124) echo "$target: no answer" ;;
+    *) echo "$target: refused" ;;
+  esac
 done
 ```
 
 ```output
-22: nothing
-80: nothing
-443: nothing
+web01/8080: open
+web01/22: refused
+web02/8080: no answer
+web02/22: no answer
 ```
 
-- **One port answers, or refuses:** the machine is on. A firewall blocks the others.
+For a single port, `nc -v -z -w 2 web02 443` is shorter, if `nc` is installed.
+
+- **One port is open, or refuses:** the machine is on. If another one doesn't answer, a firewall blocks that one.
 - **None does:** the machine is off, or the address is wrong, or your way out is blocked. Try another server
   that surely works, and look at the machine in your provider's web console.
 
@@ -109,7 +114,8 @@ sudo ufw allow 443/tcp
 
 The other belongs to the provider and is set in its web console, often under the name "security group" or
 "network". Allow only what the public needs, such as 80 and 443. Give SSH or a database to certain addresses
-only. If SSH worked yesterday, your own address may have changed since the rule was written.
+only. If SSH worked yesterday, your own address may have changed since the rule was written. If it worked until you
+typed a wrong password a few times, a program such as `fail2ban` may have blocked you for some minutes.
 
 Networks of companies, hotels and trains also block ports on the way out, mostly 22. GitHub therefore
 accepts SSH on port 443 as well: `ssh -T -p 443 git@ssh.github.com`.
@@ -150,6 +156,5 @@ web02 doesn't answer, using the copy from yesterday
 ## Usual mistakes
 
 - **Restarting the web server** because of a timeout. If it were only stopped, you'd see `Connection refused`.
-- **A port in the wrong place.** `ssh web01:2222` isn't understood; write `ssh -p 2222 web01`.
 - **An SSH session that freezes** after some minutes without typing is dropped by a router in between. Put
   `ServerAliveInterval 60` into `~/.ssh/config`, and `ssh` sends a sign of life every minute.

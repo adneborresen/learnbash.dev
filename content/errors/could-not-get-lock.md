@@ -21,7 +21,8 @@ runs shortly after the machine has started. (This practice machine has no `apt`,
 
 ## Wait
 
-Usually it's done after a few minutes. `apt` waits by itself and goes on when it's its turn:
+Usually it's done after a few minutes. In a terminal, `apt` waits by itself and goes on when it's its turn. In a script,
+it gives up after two minutes:
 
 ```
 Waiting for cache lock: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process 4711 (unattended-upgr)
@@ -108,12 +109,16 @@ This isn't about another program. `sudo` is missing.
 
 ## When a server is set up by a script
 
-A new server in a cloud starts its updates at the moment when your script wants to install something. Let it finish first:
+A new server in a cloud is still setting itself up when you can log in for the first time, and may install updates at the
+moment when your script wants to install something. On most of them, `cloud-init` does the setting up. Wait until it's
+done, and for the lock as well:
 
 ```sh
 cloud-init status --wait
 sudo apt-get -o DPkg::Lock::Timeout=300 install -y nginx
 ```
+
+In Ansible, the module `apt` has `lock_timeout: 300` for this.
 
 The other package managers have the same rule. `dnf` waits and says `Waiting for process with pid … to finish`. `pacman`
 says `unable to lock database`; there, a lock file really can stay behind after a crash.

@@ -44,7 +44,8 @@ cat stock.txt
 desk 2
 ```
 
-To keep the old lines and add the new one, use `>>`. That is always allowed.
+To keep the old lines and add the new one, use `>>`. That is always allowed. So is `> /dev/null`: only ordinary files
+are protected.
 
 `&>` has no such form. To send errors to the file as well, write `>| build.log 2>&1`.
 
@@ -133,14 +134,15 @@ this problem: see [Only one copy at a time](/howto/only-one-copy-at-a-time/).
 
 ## What it doesn't protect
 
-Only the redirections of the shell ask first. These replace a file as always:
+Only the redirections of the shell refuse. These replace a file as always:
 
 | Command | How to protect the file |
 |---|---|
 | `cp`, `mv` | `-i` asks, `-n` never overwrites |
 | `tee` | Nothing. With `-a`, it adds to the file |
 | `sed -i`, `sort -o` | Nothing. Make a copy first |
-| `curl -o`, `wget -O` | `curl --no-clobber` |
+| `curl -o` | `--no-clobber` saves the new one under another name, such as `page.html.1` |
+| `wget -O` | `-nc` downloads nothing if the file exists |
 
 ## In other shells
 

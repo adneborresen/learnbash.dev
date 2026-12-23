@@ -77,7 +77,8 @@ find "$dir" -mindepth 1 -delete
 find: ‘’: No such file or directory
 ```
 
-Without quotes, `find $dir` would go through the folder you're in. If you want to use `rm`, write `"${dir:?}"`. An empty or missing variable then ends the script before `rm` starts:
+Without quotes, `find $dir` would go through the folder you're in. If you want to use `rm`, write `"${dir:?}"`. An empty
+or missing variable then ends the script before `rm` starts:
 
 ```run
 echo rm -rf "${dir:?}"/*

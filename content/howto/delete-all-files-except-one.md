@@ -12,7 +12,13 @@ setup: |
   touch cleanup/keep.txt cleanup/a.log cleanup/b.log
 ---
 
-Go into the folder and list what would be deleted. Then do the same with `-delete` at the end. There is no undo.
+```sh
+find . -maxdepth 1 -type f ! -name prices.csv
+find . -maxdepth 1 -type f ! -name prices.csv -delete
+```
+
+Go into the folder first. The first line only lists what would be deleted: all files but `prices.csv`. If the list is
+right, run it again with `-delete` at the end. There is no undo.
 
 ```run
 cd ~/export
@@ -26,7 +32,7 @@ find . -maxdepth 1 -type f ! -name prices.csv | sort
 ./orders.csv
 ```
 
-`!` means "not", so these are all files with another name. `-maxdepth 1` stays in this folder and `-type f` takes only
+`!` means "not". `-maxdepth 1` stays in this folder and `-type f` takes only
 files, so the folder `photos` and everything in it isn't touched. Hidden files such as `.draft` are included. If you want
 to keep them, add `! -name '.*'`.
 

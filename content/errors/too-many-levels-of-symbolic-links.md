@@ -104,8 +104,9 @@ Remove both with `rm`, which deletes only the links, and put the file back.
   `current` in this folder, but creates a link in `shop` that points to its neighbour of the same name: itself. Use `-r`,
   or an absolute path.
 - **The same name twice.** `ln -s config config` works if `config` doesn't exist yet. `ln` doesn't check where it leads.
-- **A script that runs twice** and creates a link where the first run had put one. `ln -sfn` with an absolute path gives
-  the same result every time.
+- **A script that runs twice.** `ln -s /srv/shop/v42 current` creates the link the first time. The second time, `current`
+  leads to a folder, so `ln` puts a link inside it: `v42/v42`, which points to its own folder. `ln -sfn` gives the same
+  result every time.
 - **A folder was moved, and links were put in both places.** `/srv/shop` points to `/data/shop`, and that one back.
 
 ## A link to a folder above
@@ -144,5 +145,6 @@ bin/tools is a link that leads nowhere: tools.sh
 
 - **`readlink -f` to look at the link.** In a circle it prints nothing at all. `readlink` without an option shows what is in
   the link.
-- **`rm -r shop/current/`** with a slash at the end, to remove the link. The slash means what is behind it. Write
-  `rm shop/current`.
+- **`rm -r shop/current/`** to remove a link. With the slash at the end, `rm` goes through the link and deletes
+  everything in the folder behind it. Then it says `Not a directory`, and the link is still there. Write
+  `rm shop/current`, without `-r` and without the slash: that can only remove the link.

@@ -11,7 +11,7 @@ exercises: []
 
 A web address with `https` promises two things: nobody can read along, and you're talking to the right server. For the
 second, the server shows a certificate, signed by an authority that your computer trusts. Here this check failed, so the
-program stopped before it sent anything.
+program stopped before it sent your request.
 
 ```
 curl: (60) SSL certificate problem: certificate has expired
@@ -25,7 +25,9 @@ fatal: unable to access 'https://git.shop.example/site.git/': SSL certificate pr
 unable to get local issuer certificate
 ```
 
-This practice machine has neither internet nor `openssl`, so the examples on this page can't be run here.
+The `git` of Debian and Ubuntu says `server certificate verification failed` instead, without a reason, and `wget`
+says `cannot verify shop.example's certificate`, with the reason in the next line. This practice machine has neither
+internet nor `openssl`, so the examples on this page can't be run here.
 
 The words after the colon say what's wrong:
 
@@ -89,8 +91,8 @@ the package `ca-certificates`.
 ## It works in the browser, but not in curl
 
 Then the server probably doesn't send the whole chain. Between its certificate and the authority that your computer knows
-there is usually another one, the intermediate certificate. Browsers find it by themselves, `curl` doesn't. See what the
-server sends:
+there is usually another one, the intermediate certificate. Browsers mostly find it by themselves, `curl` on Linux
+doesn't. See what the server sends:
 
 ```sh
 openssl s_client -connect shop.example:443 -servername shop.example \
@@ -153,4 +155,4 @@ On Alpine, it's `apk add ca-certificates`.
 - **Another name than in the certificate.** `https://192.0.2.10/` or `https://web01/` fails when the certificate is for
   `shop.example`. To test one certain server under the right name:
   `curl --resolve shop.example:443:192.0.2.10 https://shop.example/`.
-- **`http` on a port for `https`, or the other way round.** That gives another message: `wrong version number`.
+- **`https://` for a port where the server speaks only `http`.** That gives another message: `wrong version number`.

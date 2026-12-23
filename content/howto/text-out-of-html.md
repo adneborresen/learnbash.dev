@@ -41,8 +41,8 @@ address: `w3m -dump https://example.com`. On Debian and Ubuntu, `sudo apt instal
 
 ## One thing from the page
 
-`xmllint` reads the page as a program should and finds elements by their place in it. It's in the package
-`libxml2-utils`, and not on this machine either:
+`xmllint` understands how the page is built, and finds an element by its name, its place or its class. It's in the
+package `libxml2-utils`, on a Mac it's there already, and on this machine it's missing too:
 
 ```sh
 xmllint --html --xpath 'string(//title)' page.html 2> /dev/null
@@ -57,14 +57,16 @@ Lamps & more
 
 | Expression | Finds |
 |---|---|
-| `string(//title)` | the text of the first `<title>` |
+| `string(//title)` | the text of the first `<title>`, with `&` for `&amp;` |
 | `//h1` | every `<h1>`, with its tags |
-| `//li/a/text()` | the text of each link directly in a list item |
+| `//li/a/text()` | the text of each link directly in a list item, with `&amp;` as it is in the page |
 | `//span[@class="price"]` | every `<span class="price">` |
-| `//a/@href` | the addresses of all links |
+| `//a/@href` | the address of every link, in the form `href="/desk"` |
+| `string(//a/@href)` | the address of the first link, `/desk` |
 
-The messages it writes to the error output are about HTML it finds unusual, such as `Tag nav invalid`. For a page from the
-web, write `curl -s https://example.com | xmllint --html --xpath '//h1' -`.
+`2> /dev/null` hides messages about HTML that `xmllint` finds unusual, such as `Tag nav invalid`. Leave it out if you get
+no result: a wrong file name would be hidden too. For a page from the web, write
+`curl -s https://example.com | xmllint --html --xpath '//h1' -`.
 
 ## Without an extra program
 
@@ -110,21 +112,25 @@ grep -o 'href="[^"]*"' page.html | cut -d '"' -f 2
 /floor
 ```
 
+In a real page, that also finds the style sheets and icons in `<head>`, which have an `href` too.
+
 ## Python is often there already
 
-It has a parser for HTML, `html.parser`, and can translate `&amp;` and its relatives:
+It can translate `&amp;` and its relatives. Put this behind any of the `sed` lines above:
 
 ```sh
-title=$(sed -n 's|.*<title>\(.*\)</title>.*|\1|p' page.html)
-python3 -c 'import html, sys; print(html.unescape(sys.argv[1]))' "$title"
+sed -n 's|.*<title>\(.*\)</title>.*|\1|p' page.html |
+  python3 -c 'import html, sys; print(html.unescape(sys.stdin.read()), end="")'
 ```
 
-This prints `Lamps & more`. For more than one or two values, write the whole thing in
-[Python](/guides/bash-or-python/).
+This prints `Lamps & more`. Python can also read the page the way `xmllint` does, with its module `html.parser`. When you
+need more than one or two values, write the whole thing in [Python](/guides/bash-or-python/).
 
 ## Usual mistakes
 
 - **`s/<.*>//g`** removes everything from the first `<` of a line to the last `>`, with the text in between.
+- **`ZÃ¼rich` instead of `Zürich`.** The page doesn't say that it's written in UTF-8, so `xmllint` guesses wrong. Say it
+  in front: `{ echo '<meta charset="utf-8">'; cat page.html; } | xmllint --html --xpath '//h1' - 2> /dev/null`.
 - **The page is nearly empty.** `curl` gets the HTML before any JavaScript runs. Many pages load their content
   afterwards, often as JSON: the network tab of the browser's developer tools shows from where. Read that with
   [`jq`](/commands/jq/).

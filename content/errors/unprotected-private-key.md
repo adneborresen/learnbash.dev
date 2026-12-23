@@ -59,6 +59,9 @@ learnbash
 say `chmod 400`. That's fine too: then you can't change the file by accident either. What counts is that the
 last two digits are 0.
 
+If `chmod` says `Operation not permitted`, the file belongs to another user, often to root because it was copied with
+`sudo`. `sudo chown "$USER" shop.pem` makes it yours. Then try again.
+
 A good place for the key is `~/.ssh`, not the downloads folder: `mv shop.pem ~/.ssh/`.
 
 ## `chmod` has no effect

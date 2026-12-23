@@ -60,7 +60,7 @@ A package often has another name than its command:
 | `node` | `nodejs` |
 | `java` | `default-jre` |
 | `gcc`, `make` | `build-essential` |
-| `rg`, `fd` | `ripgrep`, `fd-find` |
+| `rg` | `ripgrep` |
 
 For any other command, `apt-file` finds the package that contains it:
 
@@ -93,7 +93,7 @@ sudo apt update
 ```
 
 If `add-apt-repository` isn't there, it's in the package `software-properties-common`. On Debian, programs that aren't
-free software are in `contrib` and `non-free`.
+free software are in `non-free`, and those that need one of them in `contrib`.
 
 To see from where a package would come, and in which version:
 
@@ -113,7 +113,9 @@ echo "$PRETTY_NAME"
 ```
 
 Then search for the package on [packages.ubuntu.com](https://packages.ubuntu.com/) or
-[packages.debian.org](https://packages.debian.org/). They show in which releases it exists.
+[packages.debian.org](https://packages.debian.org/). They show in which releases it exists, and for which
+processors. Some packages are missing for ARM, as in a Raspberry Pi or in Docker on a new Mac. There,
+`dpkg --print-architecture` says `arm64` or `armhf`.
 
 If your release is too old to be supported, its packages were moved away. `apt update` says that the repository
 `does not have a Release file`, or `404 Not Found`. It's time to upgrade the system. Until then, no security updates arrive
@@ -136,7 +138,8 @@ E: Package 'python' has no installation candidate
 ```
 
 Here `apt` knows the name, because other packages mention it, but there is nothing to install. The lines above this one
-often name a replacement. For `python`, that's `python3`.
+often name a replacement. For `python`, install `python3`. The package `python-is-python3` makes the command `python`
+start it.
 
 ## Usual mistakes
 

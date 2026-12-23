@@ -110,7 +110,8 @@ for f in album/*/*.jpg; do
 done
 ```
 
-`album/market/1.jpg` becomes `album/market-1.jpg`. Put `echo` in front of `mv` to see the names first.
+`album/market/1.jpg` becomes `album/market-1.jpg`. Put `echo` in front of `mv` to see the names first. This takes only the
+folders directly in `album`. For all levels, type `shopt -s globstar` before, and `album/*/**/*.jpg` in the loop.
 
 ## Usual mistakes
 

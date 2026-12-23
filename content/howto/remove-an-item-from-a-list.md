@@ -44,7 +44,8 @@ declare -a items=([0]="desk lamp" [1]="chair")
 This removes every `lamp`, and leaves `desk lamp` alone. If the value is in a variable, put it in quotes:
 `[[ $item == "$unwanted" ]]`. Otherwise a `*` in it matches anything.
 
-The condition can be any other, for example to leave out what is too short, or empty: `[[ -z $item ]]`.
+Any other test works in the same place. `[[ -z $item ]]` leaves out the empty elements, `[[ $item == *lamp* ]]`
+everything with `lamp` in it.
 
 ## Several values
 

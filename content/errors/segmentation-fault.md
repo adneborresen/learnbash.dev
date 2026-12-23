@@ -9,6 +9,7 @@ setup: |
   allow_sudo
   mkdir -p orders
   touch orders/march.csv orders/april.csv
+  (ulimit -s 256; bash -c 'f() { f; }; f') 2> /dev/null || true
 ---
 
 ## What it means
@@ -28,7 +29,7 @@ exit status: 139
 ```
 
 139 is 128 plus 11, the number of the signal SEGV. Docker and build servers often show only this number: "exit code
-139". In a script, the message also names the line and the command:
+139". A Mac writes `Segmentation fault: 11`. In a script, the message also names the line and the command:
 
 ```run
 cat > export.sh <<'END'
@@ -57,20 +58,19 @@ It has a bug, and your command or your data happened to meet it. Whatever you ty
 4. **Switch off its extensions**, plugins and caches. They run inside the program and can bring it down.
 5. **Report it**, with the version, the command, and the smallest file that causes it.
 
-The kernel's log says in which part it happened:
+The kernel's log says in which part it happened. On this machine, a Bash crashed shortly before you came:
 
 ```run
-sudo dmesg | grep segfault | tail -n 1
+sudo dmesg | grep segfault
 ```
 
-If nothing is printed, as here, the kernel hasn't seen a crash: the signal above was only sent by hand. For a
-real one, there is a line like this:
-
-```
-[ 9120.4471] thumbnail[2071]: segfault at 0 ip 00007f3a1c0b2e10 sp 00007ffd5e1f0a58 error 4 in libpng16.so.16.43.0[7f3a1c0a5000+27000]
+```output
+[…] bash[…]: segfault at … ip … sp … error … in …
 ```
 
-After `in` comes the file with the faulty code. Here it isn't the program `thumbnail` itself but a library that it uses.
+In front is the name of the program with its process ID. After `in` comes the file with the faulty code. That's often not
+the program itself but a library that it uses: `libpng16.so.16`, for example, reads PNG pictures. Then update that one.
+The signal that was sent by hand isn't in the list, because no program did anything wrong there.
 
 ## What "core dumped" means
 
@@ -124,8 +124,9 @@ bash report.sh
 march.csv  april.csv
 ```
 
-If you don't see where it goes round, let Bash stop early and say so: `FUNCNEST=100 bash report.sh` allows at most
-100 calls inside each other, and names the line.
+If you don't see where it goes round, let Bash stop early and say so. `FUNCNEST=100 bash report.sh` allows at most
+100 calls inside each other. The first version then ends with `report.sh: line 3: ls: maximum function nesting level
+exceeded (100)`.
 
 If your terminal closes as soon as you type `cd`, look for such a function in `~/.bashrc`. There, it has to be
 `builtin cd "$@"`.

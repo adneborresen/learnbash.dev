@@ -69,7 +69,8 @@ The same happens with many other commands:
 | `kubectl apply -f "$yaml"` | `kubectl apply -f - <<< "$yaml"` |
 | `curl -d "@$json"` | `curl -d "$json"`, without the `@` |
 
-If the text is short, you see `No such file or directory` instead. It's the same mistake.
+`curl` only says `Failed to open`, followed by the text. And if the text is short, you see `No such file or directory`
+instead. It's the same mistake.
 
 A test says nothing at all. `[ -f "$order" ]` is false, as if the file didn't exist.
 
@@ -131,8 +132,9 @@ It also helps to have the project near the top of the disk, in `C:\code` instead
 ## It only fails in one place
 
 Some disks and folders allow less. In a home folder that an older Ubuntu encrypted with eCryptfs, the limit is 143.
-`getconf NAME_MAX FOLDER` shows what is possible there. To see which of your names are longer before you copy them:
+`getconf NAME_MAX FOLDER` shows what is possible there. To see which of your names are longer before you copy them
+(`LC_ALL=C` makes `awk` count bytes, not characters):
 
 ```sh
-find photos -printf '%f\n' | awk 'length($0) > 143'
+find photos -printf '%f\n' | LC_ALL=C awk 'length($0) > 143'
 ```

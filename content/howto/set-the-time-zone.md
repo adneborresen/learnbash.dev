@@ -1,0 +1,91 @@
+---
+title: How do I set the time zone?
+description: "Change the time zone of a Linux machine with timedatectl, use another one for a single command, and know what it means for cron."
+category: Programs and the machine
+keywords: [change timezone linux, timedatectl set-timezone, TZ variable, /etc/localtime, tzdata, UTC server, wrong time, clock one hour off, summer time, timezone docker container, CRON_TZ]
+related: [commands/date, guides/dates-and-times, guides/cron, howto/set-a-variable-for-good]
+exercises: [what-time-is-it]
+setup: |
+  allow_sudo
+---
+
+```sh
+timedatectl list-timezones | grep -i oslo
+sudo timedatectl set-timezone Europe/Oslo
+```
+
+The first line finds the name, which is a continent and a large city. The second one sets it, at once and for good.
+`timedatectl` alone shows the result. (It belongs to systemd, which this practice machine doesn't have.)
+
+```
+               Local time: Thu 2026-07-02 14:00:00 CEST
+           Universal time: Thu 2026-07-02 12:00:00 UTC
+                 RTC time: Thu 2026-07-02 12:00:00
+                Time zone: Europe/Oslo (CEST, +0200)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+```
+
+The clock of the machine isn't touched: Linux always counts in UTC. The zone only says how to show it. A city knows its
+summer time, so you never change anything in spring or autumn.
+
+## Only for one command, or only for you
+
+The variable `TZ` goes before the setting of the machine:
+
+```run
+TZ=Asia/Tokyo date -d '2026-07-02 12:00 UTC'
+date -d '2026-07-02 12:00 UTC'
+```
+
+```output
+Thu Jul  2 21:00:00 JST 2026
+Thu Jul  2 12:00:00 UTC 2026
+```
+
+With `export TZ=Europe/Oslo` in your `~/.bashrc`, `date`, `ls -l` and `journalctl` show you your own time, and the server
+stays as it is.
+
+## Without systemd, and in a container
+
+The setting is a link, `/etc/localtime`, that leads to the file of the zone. You can set it yourself:
+
+```run
+sudo ln -sf /usr/share/zoneinfo/Europe/Oslo /etc/localtime
+date -d '2026-07-02 12:00 UTC'
+readlink /etc/localtime
+```
+
+```output
+Thu Jul  2 14:00:00 CEST 2026
+/usr/share/zoneinfo/Europe/Oslo
+```
+
+`ln -s` doesn't check whether the file exists. In small containers the whole folder is often missing: install the package
+`tzdata`. A container doesn't take over the zone of the machine around it. `docker run -e TZ=Europe/Oslo …` sets it, and
+that needs `tzdata` as well.
+
+## Should a server be on UTC?
+
+Many are, and it saves trouble. When summer time ends, an hour happens twice, and the lines in a log jump back. When it
+begins, one is missing. UTC has neither, and you can compare the logs of servers in different countries. Whatever you
+choose, choose the same for all of them.
+
+`cron` follows the zone of the machine. On a server on UTC, `0 3 * * *` runs at 4:00 in Oslo in winter, and at 5:00 in
+summer. If it has to be 3:00 there:
+
+- On Fedora, Red Hat and Arch, put `CRON_TZ=Europe/Oslo` above the line in the crontab. The `cron` of Debian and Ubuntu
+  doesn't know it.
+- A systemd timer takes the zone at the end: `OnCalendar=*-*-* 03:00 Europe/Oslo`.
+
+After changing the zone, restart cron, for example with `sudo systemctl restart cron`, and other services that write
+times. Some only read the zone when they start.
+
+## Usual mistakes
+
+- **A typing error in `TZ`** gives no error message. You get UTC. On most systems the first part of the name then stands
+  in place of the zone: `Thu Jul  2 12:00:00 Europe 2026`.
+- **`TZ=UTC+1`** is one hour *behind* UTC. The sign is the other way round here. Use the name of a city.
+- **The minutes are wrong, too.** Then it's the clock and not the zone. `sudo timedatectl set-ntp true` sets it from the
+  internet.

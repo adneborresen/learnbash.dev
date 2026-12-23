@@ -48,8 +48,9 @@ State     Recv-Q    Send-Q       Local Address:Port        Peer Address:Port    
 LISTEN    0         0                127.0.0.1:8080             0.0.0.0:*        users:(("busybox-extras",pid=…,fd=3))
 ```
 
-The last column names the program and its process ID. More ways to look, also for a Mac, are in [What uses this
-port?](/howto/what-uses-this-port/) What to do depends on what you find there.
+The last column names the program and its process ID. Without `sudo`, it stays empty for the programs of other
+users. A Mac has no `ss`; there, use `sudo lsof -nP -iTCP:8080 -sTCP:LISTEN`. More about both is in [What uses
+this port?](/howto/what-uses-this-port/) What to do next depends on the program you find.
 
 ## It's an earlier copy of the same program
 
@@ -91,7 +92,8 @@ ss -Hltn 'sport = :9000' | wc -l
 ```
 
 A program that was started in another terminal isn't in this list. End it with <kbd>Ctrl</kbd>+<kbd>C</kbd> there,
-or with `kill` and the process ID.
+or with `kill` and the process ID. If it was paused there, type `fg` first: a paused program doesn't react to
+`kill PID` until it goes on.
 
 ## It's a service
 
@@ -103,7 +105,11 @@ sudo systemctl restart nginx
 ```
 
 To use the port for something else, stop it with `sudo systemctl stop nginx`. If you only end its process, the
-system may start it again a moment later.
+system may start it again a moment later. Two web servers, such as `nginx` and `apache2`, can't both have port 80.
+`sudo systemctl disable --now apache2` stops the one you don't need, and keeps it from starting with the machine.
+
+If the name is `docker-proxy`, the port belongs to a container. `docker ps` shows which one, `docker stop NAME` ends
+it.
 
 ## It's a program that should stay
 
@@ -114,13 +120,13 @@ With `ssh -L 8080:localhost:80 web01`, the port on **your** computer is taken, t
 `bind [127.0.0.1]:8080: Address already in use` and may log in all the same, but the tunnel is missing.
 Choose another first number: `ssh -L 8081:localhost:80 web01`.
 
-## Nothing is in the list
+## The port isn't in the list
 
 - **Right after a restart**, old connections count for one more minute. `ss -tan state time-wait` shows them.
   Most servers aren't bothered by that. If you wrote yours yourself, set the option `SO_REUSEADDR` before it
   takes the port.
 - **It's a UDP port.** `ss -lunp` lists those. TCP and UDP ports with the same number are independent.
-- **Only the address differs.** A program that wants `0.0.0.0:53` wants port 53 on all addresses. One that
+- **It's there with another address.** A program that wants `0.0.0.0:53` wants port 53 on all addresses. One that
   listens on `127.0.0.53:53`, as on Ubuntu, is enough to get in its way.
 
 ## Usual mistakes
