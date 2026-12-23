@@ -89,6 +89,29 @@ test("the terminal can be left, or skipped, with the keyboard", async ({ page })
   await expect(page.getByLabel("Name of the file")).toBeFocused();
 });
 
+test("Ctrl+W in the terminal doesn't close the page without asking", async ({ page }) => {
+  await page.goto("/playground/");
+  await ready(page);
+  await page.locator("#term").click();
+  const asked = page.waitForEvent("dialog");
+  await page.keyboard.down("Control"); // The browser keeps the W to itself.
+  await page.close({ runBeforeUnload: true });
+  const dialog = await asked;
+  expect(dialog.type()).toBe("beforeunload");
+  await dialog.dismiss();
+  await page.keyboard.up("Control");
+});
+
+test("documents: examples can be copied", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium", "only Chromium lets a test read the clipboard");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/commands/grep/");
+  const example = page.locator(".example", { has: page.locator(".run") }).first();
+  await example.getByRole("button", { name: "Copy" }).click();
+  await expect(example.locator(".copy")).toHaveText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await example.locator(".run").getAttribute("data-run"));
+});
+
 test("documents: Run types the example into a terminal on the page", async ({ page }) => {
   await page.goto("/commands/grep/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("grep");

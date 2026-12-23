@@ -27,6 +27,14 @@
 .example { position: relative; }
 .example pre { margin-bottom: 0; padding-right: 74px; }
 .example .run { position: absolute; top: 6px; right: 6px; min-height: 32px; padding: 3px 14px; font-size: 0.88rem; }
+.example .copy { position: absolute; top: 6px; right: 6px; min-height: 32px; padding: 3px 12px; font-size: 0.88rem; }
+.example .run + .copy { right: 72px; }
+.example:has(.run + .copy) pre { padding-right: 142px; }
+@media (max-width: 560px) {
+  /* Too narrow for both. */
+  .example .run + .copy { display: none; }
+  .example:has(.run + .copy) pre { padding-right: 74px; }
+}
 .output { margin-top: 0; border-radius: 0 0 6px 6px; background: var(--term-bg); color: #e6e6e6; }
 .example:has(+ .output) pre { border-radius: 6px 6px 0 0; }
 .example + :not(.output) { margin-top: 1em; }
@@ -50,3 +58,14 @@
 .drawer #term { height: min(40vh, 420px); }
 .drawer .keys { margin-top: 6px; }
 .drawer-open { padding-bottom: calc(min(40vh, 420px) + 80px); }
+
+@media print {
+  .doc-page { display: block; max-width: none; }
+  .doc { padding: 0; }
+  .try, .crumbs, .toc, .drawer, .more { display: none !important; }
+  .doc h2 { margin: 16pt 0 6pt; font-size: 13pt; }
+  .doc table { font-size: 9.5pt; }
+  .doc th, .doc td { padding: 3pt 6pt; }
+  .doc .example pre { padding-right: 12px; }
+  .doc .output { background: none; color: inherit; border: 1px solid var(--border); }
+}

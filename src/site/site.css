@@ -25,7 +25,7 @@
   --radius: 8px;
   --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: #121417;
@@ -49,27 +49,29 @@
     --t-operator: #ffb492;
   }
 }
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #121417;
-  --surface: #1a1d22;
-  --text: #e8e8e6;
-  --muted: #9ba1a8;
-  --border: #2e333a;
-  --accent: #6d9bff;
-  --accent-text: #0b0d10;
-  --ok: #6fdc8c;
-  --ok-bg: #16281d;
-  --bad: #ffa27a;
-  --bad-bg: #2d1c14;
-  --code-bg: #23272e;
-  --t-comment: #93a0a8;
-  --t-string: #8fdc9f;
-  --t-variable: #e0a6f5;
-  --t-keyword: #ff9d94;
-  --t-command: #8fb4ff;
-  --t-option: #e8c07a;
-  --t-operator: #ffb492;
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #121417;
+    --surface: #1a1d22;
+    --text: #e8e8e6;
+    --muted: #9ba1a8;
+    --border: #2e333a;
+    --accent: #6d9bff;
+    --accent-text: #0b0d10;
+    --ok: #6fdc8c;
+    --ok-bg: #16281d;
+    --bad: #ffa27a;
+    --bad-bg: #2d1c14;
+    --code-bg: #23272e;
+    --t-comment: #93a0a8;
+    --t-string: #8fdc9f;
+    --t-variable: #e0a6f5;
+    --t-keyword: #ff9d94;
+    --t-command: #8fb4ff;
+    --t-option: #e8c07a;
+    --t-operator: #ffb492;
+  }
 }
 
 /* Always dark, like the terminal. */
@@ -131,6 +133,15 @@ pre { background: var(--code-bg); padding: 10px 12px; border-radius: 6px; overfl
   .site-nav { order: 3; width: calc(100% + 16px); margin: 0 -8px; gap: 0; justify-content: space-between; }
   .site-nav a { padding: 8px 6px; }
   .search-button kbd { display: none; }
+}
+
+/* On paper: only the text, in the light colours. */
+@media print {
+  body { background: none; font-size: 10.5pt; }
+  .site-header, .site-footer, .skip-link, .page-bar, button { display: none !important; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre, tr, .example { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
 }
 
 /* Below the header: where you are, and the way to the next page. */

@@ -80,6 +80,35 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("button.run"))
   });
 }
 
+// Copy buttons: on every example, and on blocks that can't be run here.
+const status = document.createElement("p");
+status.className = "visually-hidden";
+status.setAttribute("role", "status");
+$("main").append(status);
+for (const pre of navigator.clipboard ? document.querySelectorAll<HTMLElement>(".doc pre:not(.output, .usage)") : []) {
+  let box = pre.closest<HTMLElement>(".example");
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "example";
+    pre.replaceWith(box);
+    box.append(pre);
+  }
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy";
+  button.textContent = "Copy";
+  button.addEventListener("click", async () => {
+    const done = await navigator.clipboard.writeText(pre.textContent!.trimEnd()).then(() => true, () => false);
+    button.textContent = done ? "Copied" : "Failed";
+    status.textContent = done ? "Copied" : "The browser didn't allow copying.";
+    setTimeout(() => {
+      button.textContent = "Copy";
+      status.textContent = "";
+    }, 1500);
+  });
+  box.append(button);
+}
+
 $("open-terminal").addEventListener("click", () => void openTerminal().then((m) => m?.view.focus()));
 $("drawer-close").addEventListener("click", () => {
   drawer.hidden = true;

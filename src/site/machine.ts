@@ -19,6 +19,7 @@ export class Machine {
     this.view.renderKeyBar($("keys"));
     $("retry").addEventListener("click", () => location.reload());
     this.setUpScreenReader($<HTMLButtonElement>("screen-reader"));
+    this.guardCtrlW();
   }
 
   /**
@@ -51,6 +52,21 @@ export class Machine {
       $("retry").hidden = false;
       return undefined;
     }
+  }
+
+  /**
+   * Ctrl+W deletes a word in Bash and closes the tab in a browser, which
+   * doesn't let a page take it over. Leaving while Ctrl is held down in the
+   * terminal is therefore probably a mistake: the browser asks first.
+   */
+  private guardCtrlW() {
+    let ctrl = false;
+    const input = this.view.term.textarea!;
+    for (const type of ["keydown", "keyup"] as const) input.addEventListener(type, (e) => (ctrl = e.ctrlKey));
+    input.addEventListener("blur", () => (ctrl = false));
+    addEventListener("beforeunload", (e) => {
+      if (ctrl) e.preventDefault();
+    });
   }
 
   /** xterm.js reads its output to screen readers only when asked: it costs speed. Remembered. */
