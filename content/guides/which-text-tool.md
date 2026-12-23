@@ -158,3 +158,9 @@ time. In a script that somebody has to read next year, take the version that's e
   as somebody formats the file differently. Use `jq` for JSON and a real parser for the others.
 - **The program gets longer than about ten lines.** `awk` can do it, but then a language such as Python is easier
   to read and test. See [Bash or Python](/guides/bash-or-python/).
+
+## Learn one from the beginning
+
+Each of these guides takes one small file and goes from the first line to a useful one:
+[regular expressions](/guides/regular-expressions/), [`sed`](/guides/sed-step-by-step/), [`awk`](/guides/awk-step-by-step/),
+[`jq`](/guides/jq-step-by-step/), and [`find`](/guides/find-step-by-step/) for whole folders.

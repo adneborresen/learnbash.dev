@@ -10,7 +10,7 @@ questions:
     explain: |
       A dot stands for exactly one character, whichever it is. `ct` has nothing between the `c` and the `t`, so it
       doesn't fit. `-c` counts the lines that do.
-    more: /guides/wildcards-and-regular-expressions/
+    more: /guides/regular-expressions/
   - id: star-means-zero-too
     question: How many of the two lines does grep find?
     code: |
@@ -22,7 +22,7 @@ questions:
     explain: |
       `b*` means "any number of b", and none at all is a number, too. So the pattern fits everywhere. For "at least one b",
       search for `b`.
-    more: /guides/wildcards-and-regular-expressions/
+    more: /guides/regular-expressions/
   - id: plus-needs-e
     code: |
       echo aaa | grep -c 'a+'
@@ -47,7 +47,7 @@ questions:
     explain: |
       `[^0-9]` is one character that isn't a digit, and one is enough: `a1` has an `a`. For lines without any digit, turn the search
       round: `grep -v '[0-9]'`.
-    more: /guides/wildcards-and-regular-expressions/
+    more: /guides/regular-expressions/
   - id: greedy-star
     question: How many pieces does grep print?
     code: |
@@ -83,7 +83,7 @@ questions:
     explain: |
       The `|` divides the whole pattern: "begins with cat" or "ends with dog". For lines that are exactly one of the two, put the choice in
       parentheses: `'^(cat|dog)$'`.
-    more: /guides/wildcards-and-regular-expressions/
+    more: /guides/regular-expressions/
   - id: same-character-again
     code: |
       printf '%s\n' noon moon | grep -E '^(.).*\1$'
@@ -96,7 +96,7 @@ questions:
     explain: |
       `\1` means "the same text as in the first parentheses". So the last character must be the same as the first one, and that's only true
       for `noon`.
-    more: /guides/wildcards-and-regular-expressions/
+    more: /guides/regular-expressions/
   - id: four-digits-of-five
     code: |
       echo 12345 | grep -cE '[0-9]{4}'

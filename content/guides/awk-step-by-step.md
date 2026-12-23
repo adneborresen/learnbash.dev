@@ -3,7 +3,7 @@ title: awk, step by step
 description: "Learn awk on one small table: columns, conditions, sums, totals per name, tidy reports, text functions, and a program in a file of its own."
 category: Understand the shell
 keywords: [awk tutorial, learn awk, awk for beginners, awk examples, awk script, BEGIN and END, awk arrays, awk printf, sum by group, column report, awk -f]
-related: [commands/awk, guides/which-text-tool, guides/read-csv-and-json, howto/sum-a-column, guides/bash-or-python]
+related: [commands/awk, guides/jq-step-by-step, guides/sed-step-by-step, guides/which-text-tool, guides/read-csv-and-json, howto/sum-a-column, guides/bash-or-python]
 exercises: [rows-that-match, add-it-up, totals-per-name, a-tidy-report]
 setup: |
   cat > hours.csv <<'XSETUPX'

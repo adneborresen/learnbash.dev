@@ -3,7 +3,7 @@ title: How do I try a command again when it fails?
 description: Repeat a command until it works, with a limit, a pause that grows, and a function that does it for any command.
 category: Inside a script
 keywords: [retry, retry loop, repeat until success, exponential backoff, try 5 times, until loop, network error, attempts]
-related: [howto/wait-until-a-port-answers, syntax/while-loop, commands/timeout, commands/sleep, commands/curl]
+related: [howto/wait-until-a-port-answers, guides/use-a-web-api, syntax/while-loop, commands/timeout, commands/sleep, commands/curl]
 exercises: [until-it-works, retry]
 setup: |
   cat > import.sh <<'EOS'

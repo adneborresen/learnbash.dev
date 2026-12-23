@@ -44,7 +44,7 @@ options:
     text: Don't use colours.
   - flags: ["-f", "--from-file"]
     text: Read the filter from a file instead of the command line.
-related: [commands/curl, guides/read-csv-and-json, commands/awk, commands/column]
+related: [commands/curl, guides/jq-step-by-step, guides/read-csv-and-json, commands/awk, commands/column]
 exercises: [read-the-json, pick-from-the-json, cheapest-per-category, orders-from-json]
 setup: |
   printf '%s' '{"id":1007,"customer":{"name":"Ada Olsen","city":"Bergen"},' \

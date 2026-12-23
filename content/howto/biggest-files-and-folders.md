@@ -3,7 +3,7 @@ title: How do I find the biggest files and folders?
 description: See which folders and which single files take the most space, with du and find, the largest first.
 category: Files and folders
 keywords: [largest files, largest directories, what takes up space, disk usage by folder, find large files, folder sizes sorted, du sort]
-related: [commands/du, guides/disk-full, commands/find, commands/sort, howto/delete-old-files]
+related: [commands/du, guides/find-step-by-step, guides/disk-full, commands/find, commands/sort, howto/delete-old-files]
 exercises: [what-takes-the-space, the-big-ones]
 setup: |
   mkdir -p shop/photos 'shop/old exports' shop/.cache

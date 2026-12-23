@@ -1,6 +1,6 @@
 ---
 title: jq, step by step
-description: "Learn jq on one small file: paths, lists, select, missing values, new objects, sums per group, dates, changing a file, and a report of its own."
+description: "Learn jq on one small file: paths, lists, select, missing values, new objects, sums per group, dates, changing a file, and a program in a file."
 category: Understand the shell
 keywords: [jq tutorial, learn jq, jq for beginners, jq examples, jq select, jq group_by, jq map, jq loop bash, json command line, edit json file, jq null, jq script]
 related: [commands/jq, guides/use-a-web-api, guides/read-csv-and-json, errors/cannot-iterate-over-null, guides/awk-step-by-step]
@@ -28,7 +28,7 @@ setup: |
 
 `jq` reads JSON, takes out what you ask for, and can turn it into something else. The [jq page](/commands/jq/) is for
 looking things up. This guide starts at the beginning and ends with a finished report, always on the same file: four
-orders, as the server of a shop sends them.
+orders, as the server of a shop sends them. (On Debian and Ubuntu, `sudo apt install jq` adds `jq` where it's missing.)
 
 ```run
 cat orders.json
@@ -211,7 +211,7 @@ expression](/guides/wildcards-and-regular-expressions/), and `"i"` ignores upper
 | `.paid \| not` | orders that aren't paid |
 | `.customer.city == null` | orders without a city |
 | `any(.items[]; .sku == "lamp")` | orders with a lamp among the items |
-| `(.customer.name \| test("^A")) and .paid` | with a pipe in it, a condition needs parentheses |
+| `(.customer.name \| test("^A")) and .paid` | paid orders of customers whose name begins with A; the part with the pipe needs its parentheses |
 
 `==` compares, one `=` changes. `select(.id = 1042)` lets every order through.
 
@@ -275,6 +275,16 @@ jq -r '.orders[] | "\(.id) \(.customer.name): \(.items | length)"' \
 1042 Ben Dahl: 1
 1043 Cleo "CJ" Berg: 0
 1044 Dev Rao: 1
+```
+
+`join` makes one text of a list, with something in between:
+
+```run
+jq -r '.orders[0] | "\(.id): \([.items[].sku] | join(", "))"' orders.json
+```
+
+```output
+1041: lamp, desk
 ```
 
 For a table, put the values into a list, and hand it to `@csv` or `@tsv`:
@@ -343,7 +353,8 @@ null
 ```
 
 Two traps in one go. `"4"` is a text, and a text times 45 is that text 45 times. An empty list has no sum, so there
-`add` gives `null`. `tonumber` makes a number of the text and leaves numbers alone, and `// 0` is for the empty list:
+`add` gives `null`. `tonumber` makes a number of the text and leaves numbers alone (`tostring` goes the other way), and
+`// 0` is for the empty list:
 
 ```run
 jq '.orders[] | .items | map((.qty | tonumber) * .price) | add // 0' \
@@ -370,10 +381,12 @@ echo '{"id": 1234567890123456789}' | jq '.id, .id + 1'
 1234567890123456800
 ```
 
-Pick such ids out, but don't calculate with them. Versions before 1.7, as on Ubuntu 22.04, round even the first one. If
-the server also offers the id as a text, take that.
+Pick such ids out, but don't calculate with them. Versions before 1.7, as on Ubuntu 22.04, round even the first one, and
+take two neighbouring ids for the same. If the server also offers the id as a text, take that.
 
 ## 10. Sort, and the first or last
+
+The two latest orders, the order with the fewest items, and every article once:
 
 ```run
 jq -c '.orders | sort_by(.at) | reverse | .[:2] | map(.id)' orders.json
@@ -391,7 +404,7 @@ jq -c '[.orders[].items[].sku] | unique' orders.json
 from small to large, and `sort_by(-.id)` turns that round. `.[:2]` is the list of the first two entries. `min_by` and
 `max_by` take the smallest and the largest one, and `unique_by` keeps one entry for each value.
 
-`null` comes before `false`, `true`, numbers and texts, in this order.
+If the values are of different kinds, `null` comes first, then `false`, `true`, numbers and texts.
 
 ## 11. A total for each city
 
@@ -454,11 +467,13 @@ jq --argjson id "$id" '.orders[] | select(.id == $id) | .paid' orders.json
 false
 ```
 
-Only the second line found the order. The first one said nothing at all.
+Only the second line found the order. The first one said nothing at all. If the value isn't a number, or other JSON,
+`jq` stops with `invalid JSON text passed to --argjson`.
 
 ## 13. Dates
 
-JSON has no dates, only texts. Written like here, with the year first, they can be compared and cut as they are:
+JSON has no dates, only texts. Written like here, with the year first and all in the same time zone (`Z` is UTC), they
+can be compared and cut as they are:
 
 ```run
 jq '.orders[] | select(.at >= "2026-06-02") | .id' orders.json
@@ -488,7 +503,8 @@ jq -r '.orders[0].at | fromdate | strftime("%d.%m.%Y %H:%M")' orders.json
 ```
 
 `fromdate` knows only this one way of writing, with a `Z` at the end. Cut off fractions of a second first:
-`sub("\\.[0-9]+"; "") | fromdate`. `strftime` prints UTC, `strflocaltime` the time of your own time zone.
+`sub("\\.[0-9]+"; "") | fromdate`. For times that end in `+02:00`, take [`date -d`](/guides/dates-and-times/).
+`strftime` prints UTC, `strflocaltime` the time of your own time zone.
 
 ## 14. In a script
 
@@ -567,12 +583,13 @@ jq -c 'keys, (.orders[] | [.id, .paid, .items[].qty])' orders.new
 [1044,true,2]
 ```
 
-The parentheses around `.orders[] | select(…)` matter. Without them, the result would be a single order instead of the
-document.
+The parentheses around `.orders[] | select(…)` matter. Without them, the first `|` takes the orders out of the document,
+and only the orders are left in the result, without the list and everything around it.
 
 `jq` has no `-i` like `sed`. Write to a new file as above, look at it, and then replace the old one with
 `mv orders.new orders.json`. In a script, put `&&` between the two, so that a failure leaves the old file alone:
-`jq '…' orders.json > orders.new && mv orders.new orders.json`.
+`jq '…' orders.json > orders.new && mv orders.new orders.json`. If only you may read the old file, run
+[`umask 077`](/commands/umask/) before that. Otherwise everybody can usually read the new one.
 
 Never write `jq '…' orders.json > orders.json`. The shell empties the file before `jq` reads it.
 
@@ -683,9 +700,13 @@ one will get.
 
 - **It prints nothing.** A `select` never fits: a text compared with a number, a spelling mistake, or one step too far
   down. Take away the filters from the end, one by one, until something appears.
-- **`Cannot index array with string "id"`**: it's a list. Write `.orders[].id`.
-- **`Ada/0 is not defined`**: a text needs double quotes, as in `.name == "Ada"`.
-- **`syntax error`**: often the single quotes around the filter are missing, and the shell has changed it. Or there's an
-  apostrophe in it, which ends them. In a file, as in step 17, apostrophes do no harm.
-- **Results are there twice.** There are two `[]` in one object: `{id, sku: .items[].sku}` gives one object for every
-  item. Collect them: `{id, skus: [.items[].sku]}`.
+- **`Cannot index array with string`**, and the name behind it: it's a list. Write `.orders[].id`, not `.orders.id`.
+- **`Ada/0 is not defined`**: a text needs double quotes, as in `.name == "Ada"`. After `.first-name`, it's `name/0`: `jq`
+  takes the dash for a minus. Write `."first-name"`.
+- **`syntax error, unexpected end of file`**: a parenthesis or a bracket isn't closed.
+- **`command not found`**, or ``syntax error near unexpected token `('``: that's Bash, not `jq`. The single quotes around the
+  filter are missing.
+- **Only a `>` appears.** There's an apostrophe in the filter. It ends the single quotes, and the shell waits for the next
+  one. Press Ctrl+C. In a file, as in step 17, apostrophes do no harm.
+- **An order is there twice.** There's a `[]` inside the braces: `{id, sku: .items[].sku}` gives one object for every
+  item, and none for an order without items. Collect them: `{id, skus: [.items[].sku]}`.

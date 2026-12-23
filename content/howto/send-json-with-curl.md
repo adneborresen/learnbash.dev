@@ -3,7 +3,7 @@ title: How do I send JSON with curl?
 description: Send JSON to an API with curl, build it safely from variables with jq, read the answer, and see the error message of the server.
 category: Network
 keywords: [post json, curl json data, api request bash, application/json, variables in json, curl -d, jq --arg, rest api, webhook, escape quotes json]
-related: [commands/curl, commands/jq, guides/read-csv-and-json, howto/keep-passwords-out-of-scripts, howto/send-a-message-when-it-fails]
+related: [commands/curl, guides/use-a-web-api, commands/jq, guides/read-csv-and-json, howto/keep-passwords-out-of-scripts, howto/send-a-message-when-it-fails]
 exercises: [ask-the-server, read-the-json]
 setup: |
   host_names api.example

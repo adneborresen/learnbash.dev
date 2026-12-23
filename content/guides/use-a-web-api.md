@@ -103,7 +103,8 @@ setup: |
 
 An API is a web address that answers with data instead of a page: the orders of a shop, the weather, the state of a
 server. [`curl`](/commands/curl/) asks, [`jq`](/commands/jq/) reads the answer. That's one line, until the server says
-no, doesn't answer, or sends only the first page. This guide goes through all of that and ends with a script to copy.
+no, doesn't answer, or sends only the first page. This guide goes through all of that and ends with
+[a script to copy](#a-script-that-does-all-this).
 
 The address here is a small server on this practice machine, which has no internet. A real one begins with `https://`.
 Without the `s`, everybody on the way could read your token.
@@ -172,7 +173,7 @@ missing or wrong token
 |---|---|---|
 | 200, 201 | done; created | go on |
 | 204 | done, and there's nothing to say | go on, but don't expect JSON |
-| 301, 302, 308 | the address has moved | use the new one, from `curl -sSI` |
+| 301, 302, 308 | the address has moved | use the new one: `curl -sSI` shows it behind `Location:` |
 | 400, 415, 422 | something is wrong with what you sent | stop, show the text |
 | 401, 403 | the token is missing or wrong; not allowed | stop |
 | 404 | there's no such thing | stop, or go on if that can happen |
@@ -187,6 +188,7 @@ long as `curl` runs, everybody on the machine can read it with `ps`. Put the who
 read, and write `-H @` and its name:
 
 ```sh
+mkdir -p ~/.config/shop
 install -m 600 /dev/null ~/.config/shop/header   # empty; replaces an old one
 nano ~/.config/shop/header                       # Authorization: Bearer …
 ```
@@ -323,7 +325,9 @@ curl: (22) The requested URL returned error: 429
 ```
 
 `--retry 3` allows three more tries. It waits 1 second, then 2, then 4. If the server names the pause in a header called
-`Retry-After`, `curl` keeps to it. `--max-time` counts for each try, `--retry-max-time` for all of them.
+`Retry-After`, `curl` keeps to it, even if that's an hour. `--max-time` counts for each try. `--retry-max-time 60` ends the
+trying after a minute, or at once if the server asks for a longer pause. Check the status code yourself then, as the script
+below does: `curl` 8.14 ends with exit status 0 in the second case, even with `-f`.
 
 `curl` tries again after a timeout, after 408 and 429, and after 500, 502, 503 and 504. It doesn't after 400, 401 or
 404, and that's right: the same request would get the same answer, and some servers lock out those who keep asking with
@@ -346,7 +350,8 @@ curl -sS --retry 3 "$api/stock" | jq -c .
 {"lamp":17,"desk":3}
 ```
 
-With `-o FILE`, only the last one is left in the file. That's how the script below does it.
+The same happens with `--fail-with-body`. With `-o FILE`, only the last one is left in the file. That's how the script below
+does it.
 
 ## All pages of a list
 
@@ -413,6 +418,7 @@ set -euo pipefail
 
 url=${SHOP_API:-http://api.example/cgi-bin/v1}
 key=${SHOP_KEY:-$HOME/.config/shop/header}
+if [[ ! -r $key ]]; then echo "can't read the token in $key" >&2; exit 1; fi
 body=$(mktemp)
 trap 'rm -f "$body"' EXIT
 
@@ -423,10 +429,12 @@ api() {
   shift 2
   local options=(-sS --connect-timeout 5 --max-time 30 -H @"$key")
   # The others could do something twice.
-  case $method in GET | PUT | DELETE) options+=(--retry 3) ;; esac
+  case $method in
+    GET | PUT | DELETE) options+=(--retry 3 --retry-max-time 60) ;;
+  esac
 
   if ! status=$(curl "${options[@]}" -X "$method" "$@" \
-      -o "$body" -w '%{http_code}' "$url$path"); then
+      -o "$body" -w '%{http_code}' "$url/$path"); then
     echo "$method $path: no answer from $url" >&2
     return 1
   fi
@@ -442,12 +450,12 @@ api() {
 
 # all_orders: prints the orders of all pages, one on each line
 all_orders() {
-  local next=/orders page
+  local next=orders page
   while [[ -n $next ]]; do
     page=$(api GET "$next") || return 1
-    jq -c '.orders[]' <<< "$page"
-    next=$(jq -r '.next // empty' <<< "$page")
-    next=${next#"$url"}
+    jq -c '.orders[]' <<< "$page" || return 1
+    next=$(jq -r '.next // empty' <<< "$page") || return 1
+    next=${next#"$url/"}
   done
 }
 
@@ -477,9 +485,9 @@ SHOP_API=http://api.example/v1 bash open-orders; echo "exit status: $?"
 
 ```output
 curl: (7) Failed to connect to api.example port 81 after … ms: Could not connect to server
-GET /orders: no answer from http://api.example:81
-GET /orders: status 401, missing or wrong token
-GET /orders: status 404, <HTML><HEAD><TITLE>404 Not Found</TITLE></HEAD>
+GET orders: no answer from http://api.example:81
+GET orders: status 401, missing or wrong token
+GET orders: status 404, <HTML><HEAD><TITLE>404 Not Found</TITLE></HEAD>
 <BODY><H1>404 Not Found</H1>
 The requested URL was not found
 </BODY></HTML>
@@ -488,12 +496,13 @@ exit status: 1
 
 - `-o "$body"` and `-w` keep the text and the code apart. The text of a refusal goes into the message, and never to the
   output, where `jq` would take it for data.
-- `api POST /orders --json "$order"` creates an order: all further arguments are options for `curl`.
+- `api POST orders --json "$order"` creates an order: all further arguments are options for `curl`.
 - `orders=$(all_orders)` fetches everything before the first line is printed. If page 3 fails, the script stops and
   doesn't show half a list as if it were the whole one.
-- `${next#"$url"}` cuts the base address off, so that `api` gets a path. An address of another server doesn't fit then,
-  and your token never goes there.
-- `|| return 1` is necessary. Inside `$( )`, [`set -e` doesn't work](/guides/strict-mode/) by itself.
+- `${next#"$url/"}` cuts the base address off, so that `api` gets a path. Should `next` ever name another server, the
+  request still goes to yours, which doesn't know such an address. Nobody else gets the token.
+- `|| return 1` is necessary behind every step. Inside `$( )`, [`set -e` doesn't work](/guides/strict-mode/) by itself, and
+  an answer without orders in it would end as `0 open, 0 euros`.
 - The two variables with `:-` let you try the script with a test server.
 
 ## Work with a saved answer

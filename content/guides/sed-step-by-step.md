@@ -3,7 +3,7 @@ title: sed, step by step
 description: "Learn sed on one small file: print, pick lines, delete, replace, groups, several commands, editing in place, and a script in a file of its own."
 category: Understand the shell
 keywords: [sed tutorial, learn sed, sed for beginners, sed examples, sed script, sed address, sed range, sed groups, sed multiple commands, sed -n p, sed hold space, sed -f]
-related: [commands/sed, guides/awk-step-by-step, guides/which-text-tool, guides/wildcards-and-regular-expressions, howto/variable-in-sed-or-awk]
+related: [commands/sed, guides/regular-expressions, guides/awk-step-by-step, guides/which-text-tool, guides/wildcards-and-regular-expressions, howto/variable-in-sed-or-awk]
 exercises: [correct-the-label, only-some-lines, rearrange, edit-the-file-itself]
 setup: |
   cat > prices.txt <<'XSETUPX'

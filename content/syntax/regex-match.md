@@ -3,7 +3,7 @@ title: "Regular expressions: `[[ $text =~ pattern ]]`"
 description: Check a text against a regular expression in Bash, and take out the parts that matched.
 category: Tests and decisions
 keywords: [regex, "=~", BASH_REMATCH, validate input, pattern match, extract number, check if number, capture group]
-related: [syntax/compare-strings, syntax/case, commands/grep, guides/wildcards-and-regular-expressions, syntax/parameter-expansion]
+related: [syntax/compare-strings, guides/regular-expressions, syntax/case, commands/grep, guides/wildcards-and-regular-expressions, syntax/parameter-expansion]
 exercises: [any-digit, how-many-times, temperature, password-check]
 ---
 
@@ -108,7 +108,8 @@ That's useful for a part that should be taken literally: `[[ $line =~ ^"$start" 
 - **Quotes around the pattern.** `[[ $order =~ "^[A-Z]" ]]` looks for these very characters.
 - **A wildcard instead of a regular expression.** `[[ $file =~ *.csv ]]` is always false, because `*.csv` isn't a
   valid pattern. `*` means "the thing before it, any number of times", so "anything" is `.*`.
-- **`\d` for a digit** comes from other languages. `[[ $order =~ \d ]]` looks for the letter `d`. Write `[0-9]` or
+- **`\d` for a digit** comes from other languages. `[[ $order =~ \d ]]` looks for the letter `d`. With the pattern in a
+  variable, it depends on the system: on this machine it finds digits, on Ubuntu the letter. Write `[0-9]` or
   `[[:digit:]]`.
 - **`[ $a =~ $b ]`** gives `binary operator expected`. Only `[[ ]]` knows `=~`.
 - **Upper and lower case** count. After `shopt -s nocasematch`, they don't, also for `==` and `case`.

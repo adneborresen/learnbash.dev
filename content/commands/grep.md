@@ -42,7 +42,7 @@ options:
   - flags: ["--include"]
     arg: GLOB
     text: With -r, only search files whose name matches, such as '*.log'.
-related: []
+related: [guides/which-text-tool, guides/regular-expressions, commands/find]
 exercises: [which-log-broke, how-many-errors, save-the-evidence, emails-in-a-mess, find-the-setting, no-blank-lines, no-comments]
 setup: |
   mkdir -p site/css

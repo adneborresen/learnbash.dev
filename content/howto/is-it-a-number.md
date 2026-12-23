@@ -3,7 +3,7 @@ title: How can I tell whether a text is a number?
 description: Check in Bash that an input is a whole number, a negative one or a decimal one, before you calculate with it.
 category: Text and variables
 keywords: [check if number, is numeric, isdigit, validate input, only digits, check integer, is a string an integer, validate number, positive number]
-related: [syntax/regex-match, syntax/compare-numbers, errors/integer-expression-expected, howto/numbers-out-of-a-text, howto/calculate-with-decimals]
+related: [syntax/regex-match, guides/regular-expressions, syntax/compare-numbers, errors/integer-expression-expected, howto/numbers-out-of-a-text, howto/calculate-with-decimals]
 exercises: [any-digit, how-many-times, temperature]
 ---
 

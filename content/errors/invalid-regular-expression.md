@@ -3,7 +3,7 @@ title: "grep: Unmatched [, [^, [:, [., or [="
 description: "A pattern for grep, sed or awk is incomplete: a [ or ( without its partner. For plain text use grep -F, otherwise put a backslash in front."
 category: Running commands
 keywords: ["grep: Invalid regular expression", "Unmatched ( or \\(", "Unmatched ) or \\)", "Invalid range end", "Trailing backslash", "Invalid back reference", "character class syntax is", "Invalid character class name", "brackets ([ ]) not balanced", "parentheses not balanced", "repetition-operator operand invalid", "grep square bracket"]
-related: [commands/grep, guides/wildcards-and-regular-expressions, commands/sed, errors/sed-unknown-option, syntax/regex-match]
+related: [commands/grep, guides/regular-expressions, guides/wildcards-and-regular-expressions, commands/sed, errors/sed-unknown-option, syntax/regex-match]
 exercises: [any-digit, match-one-character]
 setup: |
   printf '%s\n' 'shelf[12] lamps' 'shelf[7] chairs (old)' 'path C:\shop\' > stock.txt

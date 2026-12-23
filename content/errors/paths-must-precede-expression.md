@@ -3,7 +3,7 @@ title: "paths must precede expression"
 description: The shell replaced your *.txt with the names of files before find saw it. Put the pattern in quotes.
 category: Running commands
 keywords: ["find: paths must precede expression", "possible unquoted pattern after predicate", "find: missing argument to `-exec'", "find: missing argument to", "find: unknown predicate", "find: Unknown argument to -type", "unknown primary or operator", "find wildcard not working", "find name pattern quotes", "find -name *.txt error"]
-related: [commands/find, syntax/glob, syntax/quoting, errors/no-matches-found, guides/wildcards-and-regular-expressions]
+related: [commands/find, guides/find-step-by-step, syntax/glob, syntax/quoting, errors/no-matches-found, guides/wildcards-and-regular-expressions]
 exercises: [lost-spreadsheet, do-it-to-each]
 setup: |
   mkdir -p notes/old

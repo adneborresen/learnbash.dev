@@ -3,7 +3,7 @@ title: How do I delete files older than 30 days?
 description: Delete old backups or logs with find, look at the list first, or keep the newest five however old they are.
 category: Files and folders
 keywords: [delete files older than, remove old backups, clean up old logs, find mtime delete, keep last n files, rotate backups, purge old files]
-related: [commands/find, guides/backups, guides/cron, commands/rm, howto/newest-file]
+related: [commands/find, guides/find-step-by-step, guides/backups, guides/cron, commands/rm, howto/newest-file]
 exercises: [clear-out-the-old, changed-lately, big-and-old]
 setup: |
   mkdir -p backups
