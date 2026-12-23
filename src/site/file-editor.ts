@@ -183,7 +183,9 @@ export class FileEditor {
     }
     if (this.editor.value !== file.text) this.editor.value = file.text;
     this.editor.label = `Text of ${file.name}`;
-    this.editor.textarea.placeholder = file.saved === undefined ? `# ${file.name} doesn't exist yet. Type here to create it.` : "";
+    // Until the machine is ready, nobody knows whether the file is there.
+    const missing = !this.editor.textarea.disabled && file.saved === undefined;
+    this.editor.textarea.placeholder = missing ? `# ${file.name} doesn't exist yet. Type here to create it.` : "";
     if (!this.isDirty(file)) this.status.textContent = file.saved === undefined ? "" : "Saved";
     this.showProblem();
   }
