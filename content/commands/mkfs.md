@@ -25,7 +25,7 @@ exercises: []
 ---
 
 This is what other systems call formatting. **Whatever is on the partition is lost**, and there's no
-undo. This practice machine has neither disks nor `mkfs`, so the examples show another one, where
+undo. This practice machine has neither disks nor `mkfs`. The output comes from an Ubuntu server, where
 `/dev/sdb1` is a new partition.
 
 ## Look first
@@ -35,12 +35,13 @@ lsblk -f
 ```
 
 ```
-NAME   FSTYPE FSVER LABEL UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
-sda
-├─sda1 ext4   1.0         0b1f6c52-6a0f-4a3e-8f0e-3f1f1f0f7c11  712.4M    20% /boot
-└─sda2 ext4   1.0         c1d6fb0a-93a7-4d0b-9f53-7d2c8e5b1a40   21.3G    40% /
+NAME    FSTYPE FSVER LABEL           UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
 sdb
 └─sdb1
+vda
+├─vda1  ext4   1.0   cloudimg-rootfs 49f4dbbd-3903-43fd-a853-f3182dc12f52   10.7G    15% /
+…
+└─vda16 ext4   1.0   BOOT            57ca1e72-7b1f-4185-ac6f-14411cb96695  755.4M     7% /boot
 ```
 
 An empty FSTYPE and no folder in the last column: nothing on `sdb1` is known or in use. If there's a
@@ -56,16 +57,16 @@ sudo mkfs.ext4 -L data /dev/sdb1
 ```
 
 ```
-mke2fs 1.47.2 (1-Jan-2025)
-Creating filesystem with 26213888 4k blocks and 6553600 inodes
-Filesystem UUID: 5a1d7c0e-3f52-4c0e-9a51-0d6f2b7a9e11
+mke2fs 1.47.0 (5-Feb-2023)
+Creating filesystem with 5242368 4k blocks and 1310720 inodes
+Filesystem UUID: 6b19796c-27d0-425a-a986-2e0185e7e783
 Superblock backups stored on blocks:
         32768, 98304, 163840, 229376, 294912, 819200, 884736, 1605632, 2654208,
-        4096000, 7962624, 11239424, 20480000, 23887872
+        4096000
 
 Allocating group tables: done
 Writing inode tables: done
-Creating journal (131072 blocks): done
+Creating journal (32768 blocks): done
 Writing superblocks and filesystem accounting information: done
 ```
 
@@ -104,18 +105,19 @@ divided with `fdisk`, the partition has the wrong [type](/commands/fdisk/#the-le
 
 ```
 /dev/sdb1 contains a ext4 file system labelled 'data'
-        created on Mon Mar  2 09:37:26 2026
+        created on Wed Dec 23 11:53:52 2026
 Proceed anyway? (y,N)
 ```
 
 Take this seriously: press Enter and look at the partition again.
 
 **In a script it doesn't ask either.** Without a terminal, `mkfs.ext4` goes ahead and overwrites the old file
-system. So check it yourself. `blkid` fails if it finds nothing it knows:
+system. So check it yourself. `blkid` prints the type it finds, and nothing for an empty partition:
 
 ```sh
-if sudo blkid /dev/sdb1; then
-  echo "there is something on it already" >&2
+type=$(sudo blkid -s TYPE -o value /dev/sdb1)
+if [[ $type ]]; then
+  echo "there is something on it already: $type" >&2
   exit 1
 fi
 sudo mkfs.ext4 -L data /dev/sdb1

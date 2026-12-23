@@ -3,7 +3,7 @@ title: "Add a disk: partition, format and mount it"
 description: "Put a new disk into use on Linux: find it with lsblk, partition it, create a file system, mount it, and add it to /etc/fstab so it survives a restart."
 category: Work on servers
 keywords: [mount new disk linux, format disk linux, fstab uuid, nofail, mkfs.ext4, add volume to server, attach storage, new hard drive, extend disk, resize partition, umount target is busy]
-related: [commands/lsblk, commands/mount, commands/df, guides/disk-full, errors/device-or-resource-busy]
+related: [guides/fstab, howto/use-a-bigger-disk, guides/lvm, errors/wrong-fs-type, errors/device-or-resource-busy]
 exercises: [how-full-is-it, who-has-the-file]
 ---
 
@@ -19,8 +19,8 @@ steps are the same. There are five, and only two of them can destroy anything.
 | 5. Mount it at every start | `/etc/fstab` | no, but a mistake can keep the machine from starting |
 
 This practice machine has no disks, so none of this can be run here. The output below comes from a server with
-Ubuntu. Your names and sizes will be different, and that's what matters most: **`sdb` here may be the disk
-with your data on your machine.** Never copy steps 2 and 3 without checking the name.
+Ubuntu and a new disk of 20 GB. Your names and sizes will be different, and that's what matters most: **`sdb` here
+may be the disk with your data on your machine.** Never copy steps 2 and 3 without checking the name.
 
 If the disk already has files on it that you want to keep, leave out steps 2 and 3.
 
@@ -31,24 +31,27 @@ lsblk -f
 ```
 
 ```
-NAME   FSTYPE FSVER LABEL UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
-sda
-├─sda1 vfat   FAT32       7C31-0F4A                             504.8M     1% /boot/efi
-└─sda2 ext4   1.0         0e9f2d1b-86a4-4d6b-b7a5-51c2f3b6a0c7  183.2G    15% /
+NAME    FSTYPE FSVER LABEL           UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
 sdb
+vda
+├─vda1  ext4   1.0   cloudimg-rootfs 49f4dbbd-3903-43fd-a853-f3182dc12f52   10.7G    15% /
+├─vda14
+├─vda15 vfat   FAT32 UEFI            5FA9-57B3                              98.2M     6% /boot/efi
+└─vda16 ext4   1.0   BOOT            57ca1e72-7b1f-4185-ac6f-14411cb96695  755.4M     7% /boot
 ```
 
-`sda` holds the system: one of its partitions is mounted at `/`. `sdb` is new. It has no partitions, no file
-system, and isn't mounted. Check that the size and the model fit what you bought:
+`vda` holds the system: one of its partitions is mounted at `/`. `sdb` is new. It has no partitions, no file
+system, and isn't mounted. Check that the size and the model fit what you bought. On a virtual server, the model only
+names the software behind it:
 
 ```sh
 lsblk -d -o NAME,SIZE,MODEL
 ```
 
 ```
-NAME   SIZE MODEL
-sda  232.9G Samsung SSD 870 EVO 250GB
-sdb  465.8G WDC WD5000LPCX-24VHAT0
+NAME SIZE MODEL
+sdb   20G QEMU HARDDISK
+vda   14G
 ```
 
 Is there something on it after all? `wipefs` without options only shows what it finds:
@@ -79,16 +82,16 @@ accept what it offers. `p` shows the plan:
 
 ```
 Command (m for help): p
-Disk /dev/sdb: 465.76 GiB, 500107862016 bytes, 976773168 sectors
-Disk model: WDC WD5000LPCX-2
+Disk /dev/sdb: 20 GiB, 21474836480 bytes, 41943040 sectors
+Disk model: QEMU HARDDISK
 Units: sectors of 1 * 512 = 512 bytes
-Sector size (logical/physical): 512 bytes / 4096 bytes
-I/O size (minimum/optimal): 4096 bytes / 4096 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
 Disklabel type: gpt
-Disk identifier: D3685629-E6BB-416A-A047-1DC7DD03F910
+Disk identifier: 5DA6FF6C-538B-4571-B574-D05104C0B2A0
 
-Device     Start       End   Sectors   Size Type
-/dev/sdb1   2048 976773119 976771072 465.8G Linux filesystem
+Device     Start      End  Sectors Size Type
+/dev/sdb1   2048 41940991 41938944  20G Linux filesystem
 ```
 
 Is it the right disk, with the right size? This is the last moment to say no. Then type `w`. `g` and `w`
@@ -106,8 +109,8 @@ sudo mkfs.ext4 -L data /dev/sdb1
 
 ```
 mke2fs 1.47.0 (5-Feb-2023)
-Creating filesystem with 122096384 4k blocks and 30531584 inodes
-Filesystem UUID: 5a1d7c0e-3f52-4c0e-9a51-0d6f2b7a9e11
+Creating filesystem with 5242368 4k blocks and 1310720 inodes
+Filesystem UUID: 6b19796c-27d0-425a-a986-2e0185e7e783
 ...
 Writing superblocks and filesystem accounting information: done
 ```
@@ -116,8 +119,8 @@ Writing superblocks and filesystem accounting information: done
 it refuses if the partition is mounted, and asks if it finds an old file system:
 
 ```
-/dev/sdb1 contains a ext4 file system labelled 'photos'
-	last mounted on /mnt/usb on Sat Mar  7 18:20:11 2026
+/dev/sdb1 contains a ext4 file system labelled 'data'
+	last mounted on /srv/data on Wed Dec 23 11:38:57 2026
 Proceed anyway? (y,N)
 ```
 
@@ -139,11 +142,11 @@ df -h /srv/data
 
 ```
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/sdb1       458G   28K  434G   1% /srv/data
+/dev/sdb1        20G   24K   19G   1% /srv/data
 ```
 
 The folder should be empty: files that were in it before are hidden as long as the disk is mounted. The missing
-24 GB are kept back for root, so that a full disk doesn't stop the system.
+gigabyte is kept back for root, so that a full disk doesn't stop the system.
 
 A new file system belongs to root. If you or a program should write there, change the owner of the folder **after**
 mounting:
@@ -164,7 +167,7 @@ sudo blkid /dev/sdb1
 ```
 
 ```
-/dev/sdb1: LABEL="data" UUID="5a1d7c0e-3f52-4c0e-9a51-0d6f2b7a9e11" BLOCK_SIZE="4096" TYPE="ext4" PARTUUID="…"
+/dev/sdb1: LABEL="data" UUID="6b19796c-27d0-425a-a986-2e0185e7e783" BLOCK_SIZE="4096" TYPE="ext4" PARTUUID="…"
 ```
 
 Make a copy of the file, then open it:
@@ -177,7 +180,7 @@ sudo nano /etc/fstab
 Add one line at the end:
 
 ```
-UUID=5a1d7c0e-3f52-4c0e-9a51-0d6f2b7a9e11  /srv/data  ext4  defaults,nofail  0  2
+UUID=6b19796c-27d0-425a-a986-2e0185e7e783  /srv/data  ext4  defaults,nofail  0  2
 ```
 
 | Field | Here | Means |
@@ -189,8 +192,8 @@ UUID=5a1d7c0e-3f52-4c0e-9a51-0d6f2b7a9e11  /srv/data  ext4  defaults,nofail  0  
 | 5 | `0` | for an old backup program. Always `0` |
 | 6 | `2` | check it at the start, after the main disk. `0` for never, and for `xfs` |
 
-**`nofail` is important.** Without it, a server whose second disk is missing or broken waits, and then stops in
-*emergency mode*, where nobody can log in over the network. With it, the server starts, and only the disk is missing.
+**`nofail` is important.** Without it, a server whose second disk is missing or broken waits for 90 seconds, and then
+stops in *emergency mode*, where nobody can log in over the network. With it, the server starts, and only the disk is missing.
 Leave `nofail` out only if the machine is useless without that disk.
 
 ## Test it before you restart
@@ -220,7 +223,7 @@ is harmless.
 
 ```
 /srv/data
-   [E] unreachable on boot required source: UUID=5a1d7c0e-3f52-4c0e-9a51-0d6f2b7a9e12
+   [E] unreachable on boot required source: UUID=6b19796c-27d0-425a-a986-2e0185e7e784
 
 0 parse errors, 1 error, 0 warnings
 ```
