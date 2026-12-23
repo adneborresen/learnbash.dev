@@ -13,6 +13,13 @@ import { renderMarkdown } from "./markdown.ts";
 
 export const QUIZ_DIR = path.join(CONTENT_DIR, "quiz");
 
+/** The files in the order in which a beginner meets their questions. */
+const ORDER = [
+  "variables", "quoting", "files-and-permissions", "file-names", "input-and-output", "text-tools", "did-it-work", "decisions", "loops",
+  "numbers", "functions", "parameter-expansion", "finding-files", "processes", "archives-and-copies", "users-and-ssh", "regular-expressions",
+  "sed-and-awk", "arrays", "dates-and-times", "json-and-csv", "safe-scripts",
+];
+
 const questionSchema = z
   .object({
     /** Never changes: saved answers use it. */
@@ -39,8 +46,10 @@ export function loadQuiz(dir = QUIZ_DIR): { questions: LoadedQuestion[]; errors:
   const errors: string[] = [];
   const questions: LoadedQuestion[] = [];
   const ids = new Set<string>();
-  for (const name of fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".yaml")).sort() : []) {
+  const place = (file: string) => ORDER.indexOf(file.replace(/\.yaml$/, ""));
+  for (const name of fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".yaml")).sort((a, b) => place(a) - place(b)) : []) {
     const where = `content/quiz/${name}`;
+    if (place(name) < 0) errors.push(`${where}: add it to ORDER in scripts/lib/quiz.ts`);
     let parsed;
     try {
       parsed = fileSchema.safeParse(parseYaml(fs.readFileSync(path.join(dir, name), "utf8")));

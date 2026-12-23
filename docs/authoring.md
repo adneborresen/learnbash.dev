@@ -336,6 +336,33 @@ ERROR disk full
 - `related`, `exercises` and links to other documents are checked. The option texts also feed the
   command explainer, so write them to make sense on their own.
 
+## Quiz questions
+
+One file for each topic in `content/quiz/`. Its place in the quiz is in `ORDER` in `scripts/lib/quiz.ts`: a visitor gets new questions in that
+order. A question is about one thing that people get wrong, in a few lines that they could have written themselves.
+
+```yaml
+topic: Tools for text
+questions:
+  - id: uniq-needs-sort      # never changes: saved answers use it
+    question: How many lines are left?      # may be left out: "What does this print?"
+    code: |
+      printf 'a\nb\na\n' | uniq | wc -l
+    options:                 # the right one first, the page shuffles them; the others are what people really think
+      - "3"
+      - "2"
+    explain: |
+      Why, and what to write instead.
+    more: /commands/uniq/
+```
+
+The test runs `code` in the machine, in an empty folder as an ordinary user, and compares what it prints with the first option. If the answer is
+a sentence, or the code needs a server, `prove:` has a script that prints the first option when it's true.
+
+```sh
+npx vitest run tests/docs.test.ts -t 'quiz: Tools for text'
+```
+
 ## Style
 
 - Talk to one person: "you". Short sentences, everyday words, no jargon before it's explained.
