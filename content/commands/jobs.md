@@ -2,7 +2,7 @@
 title: jobs
 description: Lists what this shell runs in the background or has paused. fg and bg make it go on.
 category: Shell built-ins
-keywords: [fg, bg, Ctrl+Z, background, suspended program, stopped job, resume, disown, foreground, job control]
+keywords: [fg, bg, Ctrl+Z, background, suspended program, stopped job, resume, disown, foreground, job control, "cannot set terminal process group", "There are stopped jobs"]
 usage: jobs [OPTION]... [%NUM]
 options:
   - flags: ["-l"]
@@ -124,4 +124,8 @@ If you know beforehand, start it with [`nohup`](/commands/nohup/), or in [`tmux`
   `./export.sh > export.log 2>&1 &`.
 - **A background job is `Stopped` right after the start**: it wants to read from the keyboard, perhaps to ask
   something. `jobs -l` then says `Stopped (tty input)`. Bring it to the front with `fg` and answer.
+- **`There are stopped jobs.`** You typed `exit` while something is paused. Look with `jobs`, then `fg` and end it. A second `exit` leaves all the same, and
+  the paused programs are ended.
 - **`fg: no job control`**: jobs only exist at the prompt, not in scripts.
+- **`cannot set terminal process group`, `no job control in this shell`**: this Bash has no terminal of its own, as in `docker run -i` without `-t`, or
+  after `ssh web01 bash -i`. Commands work, but Ctrl+Z, `fg` and `bg` don't. Use `docker run -it` and `ssh -t`.

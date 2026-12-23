@@ -2,7 +2,7 @@
 title: crontab
 description: Shows and edits the list of commands that cron runs for you at fixed times.
 category: Processes
-keywords: [cron, schedule a job, run every day, run every 5 minutes, scheduled task, automatic backup, at night]
+keywords: [cron, schedule a job, run every day, run every 5 minutes, scheduled task, automatic backup, at night, "bad minute errors in crontab file, can't install"]
 usage: crontab [-l | -e | -r] [FILE]
 options:
   - flags: ["-l"]
@@ -146,6 +146,8 @@ says whether cron started it at all: `sudo journalctl -u cron` on Debian and Ubu
 - **The time zone.** Servers often run on UTC. `date` shows the time cron goes by.
 - **Two runs at once.** If a job can take longer than the time between two runs, use
   [`flock`](/commands/flock/).
+- **`bad minute`, `bad day-of-week`, then `errors in crontab file, can't install`**: a value is too big or a field is missing. `"c":0` before it is the
+  file and the line, counted from 0. The old list stays as it was. [Check the line here](/cron/).
 - **`missing newline before EOF`**: a list from a file must end with a line break. Press Enter after the last line.
 - **`sudo crontab -e`** edits root's list, not yours. The jobs then run as root, and their files belong to
   root.

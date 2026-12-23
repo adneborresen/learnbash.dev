@@ -2,7 +2,7 @@
 title: "Git explained: commits, branches, conflicts and remotes"
 description: "What a commit, the staging area, a branch, HEAD and a remote are, shown with one small script. Merge, solve a conflict, and push when it's rejected."
 category: Write better scripts
-keywords: [git tutorial, learn git, git for beginners, what is a commit, git branch, git merge, resolve merge conflict, staging area, what is HEAD, git remote origin, git push rejected, github ssh key]
+keywords: [git tutorial, learn git, git for beginners, what is a commit, git branch, git merge, resolve merge conflict, staging area, what is HEAD, git remote origin, github ssh key]
 related: [commands/git, guides/ssh-keys, commands/diff, guides/test-your-scripts, guides/scripts-in-containers-and-ci, howto/keep-passwords-out-of-scripts, errors/permission-denied-publickey]
 exercises: [spot-the-change, your-own-key]
 ---
@@ -215,6 +215,8 @@ To /home/ada/server.git
 error: failed to push some refs to '/home/ada/server.git'
 …
 ```
+
+The same last line has [other reasons too](/errors/failed-to-push-some-refs/). `(fetch first)` is the one meant here.
 
 The history has split in two, as with two branches. The usual way out is to put your commit after his:
 

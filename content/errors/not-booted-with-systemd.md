@@ -2,7 +2,7 @@
 title: "System has not been booted with systemd as init system"
 description: "systemctl has nobody to talk to: you're in a container, in WSL or on a Linux without systemd. How to start a service there."
 category: Running commands
-keywords: ["Failed to connect to bus: Host is down", "Failed to connect to system scope bus", "systemctl: command not found", "systemctl in docker container", "systemctl in wsl", "enable systemd wsl", "ubuntu wsl systemctl not working", "Failed to connect to bus: No medium found", "XDG_RUNTIME_DIR not defined", "Running in chroot, ignoring command", "start service without systemd", "alpine systemctl"]
+keywords: ["Failed to connect to bus: Host is down", "systemctl: command not found", "systemctl in docker container", "systemctl in wsl", "enable systemd wsl", "ubuntu wsl systemctl not working", "Failed to connect to bus: No medium found", "XDG_RUNTIME_DIR not defined", "Running in chroot, ignoring command", "start service without systemd", "alpine systemctl", "Failed to connect to bus: No such file or directory"]
 related: [commands/systemctl, guides/scripts-in-containers-and-ci, guides/run-a-script-as-a-service, errors/service-failed, commands/ps]
 exercises: []
 ---

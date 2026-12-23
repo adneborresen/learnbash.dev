@@ -2,7 +2,7 @@
 title: su
 description: Switches to another user, or to root, in the same terminal, with that user's password.
 category: Permissions and users
-keywords: [switch user, change user, become another user, become root, log in as, substitute user]
+keywords: [switch user, change user, become another user, become root, log in as, substitute user, "su: Authentication failure"]
 usage: su [OPTION]... [-] [USER]
 options:
   - flags: ["-", "-l"]

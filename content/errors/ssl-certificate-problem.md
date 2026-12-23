@@ -2,7 +2,7 @@
 title: "SSL certificate problem"
 description: "curl or Git can't verify the server's certificate: it has expired, is incomplete, or comes from an authority your computer doesn't know."
 category: Running commands
-keywords: ["curl: (60) SSL certificate problem", "unable to get local issuer certificate", "certificate has expired", "self-signed certificate in certificate chain", "certificate is not yet valid", "certificate verify failed", "cannot verify certificate, issued by", "no alternative certificate subject name matches target host name", "server certificate verification failed", "curl ignore ssl", "git ssl error"]
+keywords: ["curl: (60) SSL certificate problem", "unable to get local issuer certificate", "certificate has expired", "self-signed certificate in certificate chain", "certificate is not yet valid", "certificate verify failed", "cannot verify certificate, issued by", "no alternative certificate subject name matches target host name", "server certificate verification failed", "curl ignore ssl", "git ssl error", "curl: (35) wrong version number"]
 related: [commands/curl, commands/openssl, commands/wget, guides/website-is-down, errors/connection-refused, howto/use-a-proxy]
 exercises: []
 ---

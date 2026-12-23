@@ -2,7 +2,7 @@
 title: "Strict mode: `set -euo pipefail`"
 description: Make a script stop at the first error, at misspelt variables and at failures inside a pipeline.
 category: Script options
-keywords: ["set -e", "set -u", pipefail, errexit, nounset, stop script on error, exit on error, fail fast]
+keywords: ["set -e", "set -u", pipefail, errexit, nounset, stop script on error, exit on error, fail fast, "Illegal option -o pipefail"]
 related: [commands/set, guides/strict-mode, syntax/trap, syntax/exit-status, errors/unbound-variable]
 exercises: [stop-at-the-first-error, a-name-that-isnt-set, failure-in-the-middle, it-carried-on]
 setup: |

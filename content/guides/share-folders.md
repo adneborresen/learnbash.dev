@@ -2,7 +2,7 @@
 title: Share a folder in the network
 description: "A folder that several computers use at home or in the office: Samba for Windows, Mac and Linux, NFS between Linux machines, sshfs for yourself."
 category: Work on servers
-keywords: [samba, smb.conf, nfs, network share, file server, cifs mount, mount windows share linux, smbpasswd, NT_STATUS_LOGON_FAILURE, NT_STATUS_ACCESS_DENIED, "mount.nfs: access denied by server", stale file handle]
+keywords: [samba, smb.conf, nfs, network share, cifs mount, mount windows share linux, smbpasswd, NT_STATUS_LOGON_FAILURE, NT_STATUS_ACCESS_DENIED, "mount.nfs: access denied by server", stale file handle, "Transport endpoint is not connected"]
 related: [guides/permissions, guides/fstab, commands/mount, commands/rsync, commands/ufw, commands/setfacl, errors/wrong-fs-type, guides/wireguard]
 exercises: [the-team-folder, cannot-write-together]
 ---
@@ -220,6 +220,7 @@ It works over the internet too, because it's SSH. Only you see the files there: 
 | `NT_STATUS_BAD_NETWORK_NAME` | There's no share with this name. `smbclient -L nas -U ada` lists them |
 | `NT_STATUS_IO_TIMEOUT` | The firewall lets nothing through, or the machine is off |
 | `mount error(13): Permission denied` | `mount -t cifs`, and the name or password is wrong, or the user isn't in `valid users` |
+| `Transport endpoint is not connected` | The connection of `sshfs` is gone. `fusermount3 -u ~/photos`, then mount it again |
 | `mount.nfs: access denied by server …` | Your address isn't in `/etc/exports`, or `sudo exportfs -ra` was forgotten |
 | The same, or `reason given by server: No such file or directory` | The path is mistyped, or this folder isn't in `/etc/exports` |
 | `Read-only file system` in an NFS folder | There's no `rw` for your network, or a space before the bracket |

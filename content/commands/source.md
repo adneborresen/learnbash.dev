@@ -2,7 +2,7 @@
 title: source
 description: Runs the commands of a file in the current shell, so its variables, functions and cd stay.
 category: Shell built-ins
-keywords: [dot command, reload bashrc, include file, load variables, import functions, ". file", run a script in the current shell, source vs execute, include another script]
+keywords: [dot command, reload bashrc, include file, load variables, import functions, ". file", run a script in the current shell, source vs execute, include another script, "source: not found"]
 usage: source FILE [ARGUMENT]...
 options: []
 related: [guides/startup-files, commands/export, syntax/subshell, guides/test-your-scripts]

@@ -209,7 +209,7 @@ run `flatpak update`.
 
 Python, Node and others have their own: `pip`, `npm`, `cargo`. Use them for your projects, inside the
 project's folder or a virtual environment. `sudo pip install` changes files that belong to the system's
-packages; current Debian and Ubuntu refuse it with `externally-managed-environment`. For a command-line
+packages; current Debian and Ubuntu refuse it with [`externally-managed-environment`](/errors/externally-managed-environment/). For a command-line
 tool written in Python, use `pipx install`. If you need [a newer version than the distribution has](/howto/newer-version-of-a-program/), there are
 tools for that as well.
 

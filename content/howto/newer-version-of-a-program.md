@@ -2,7 +2,7 @@
 title: How do I get a newer version than apt has?
 description: "Newer Node.js, Python or any other program on Ubuntu and Debian: nvm, uv, the project's own packages, a container. And why the old version is often fine."
 category: Programs and the machine
-keywords: [install node on ubuntu, install nodejs linux, update node, nvm, "nvm: command not found", install newer python, uv python install, apt package too old, latest version ubuntu, install go on linux, upgrade node version]
+keywords: [install node on ubuntu, install nodejs linux, update node, nvm, "nvm: command not found", install newer python, uv python install, apt package too old, latest version ubuntu, install go on linux, upgrade node version, "npm EACCES permission denied"]
 related: [guides/package-managers, commands/apt, guides/build-from-source, howto/hold-or-downgrade-a-package, errors/unable-to-locate-package, guides/docker-basics, howto/is-a-command-installed]
 exercises: []
 ---

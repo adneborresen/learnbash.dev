@@ -2,7 +2,7 @@
 title: ln
 description: Creates links, so that one file or folder can be reached under another name.
 category: Files and folders
-keywords: [symbolic link, symlink, soft link, hard link, shortcut, create link, alias for a file, create a symbolic link, delete a symbolic link, overwrite a symbolic link]
+keywords: [symbolic link, symlink, soft link, hard link, shortcut, create link, alias for a file, create a symbolic link, delete a symbolic link, overwrite a symbolic link, "Invalid cross-device link"]
 usage: ln [OPTION]... TARGET LINK_NAME
 options:
   - flags: ["-s", "--symbolic"]
@@ -139,6 +139,7 @@ everything in that folder, although it ends with an error message.
 
 - **`failed to create symbolic link 'current': File exists`.** The name is taken. If it's an old link, use
   `ln -sfn`. Often the two names are in the wrong order.
+- **`Invalid cross-device link`.** Hard links work only within one file system. Between two disks, use `ln -s`.
 - **`hard link not allowed for directory`.** The `-s` is missing.
 - **`No such file or directory` for a link that `ls` shows.** The link is broken: its path is wrong as seen from
   the link's folder, or the target was moved or deleted. Look at the path with `readlink`, then create the link
