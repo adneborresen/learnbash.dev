@@ -20,6 +20,7 @@ import {
   QUIZ_URL,
   REFERENCE_URL,
   SITE_ORIGIN,
+  START_URL,
 } from "../src/site/routes.ts";
 import { loadAllExercises } from "./lib/challenges.ts";
 import { loadDocs } from "./lib/docs.ts";
@@ -36,6 +37,7 @@ const PAGE_URLS = [
   REFERENCE_URL,
   GUIDES_URL,
   QUIZ_URL,
+  START_URL,
   EXPLAIN_URL,
   PLAYGROUND_URL,
   LICENSES_URL,

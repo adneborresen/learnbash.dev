@@ -73,6 +73,7 @@ export function docPage(template: string, doc: LoadedDoc, site: Site): string {
       ["<!--body-->", content],
       ["<!--more-->", more],
       ["<!--toc-->", toc],
+      ["<!--doc-->", `${doc.kind}/${doc.slug}`],
       ["<!--setup-->", escapeHtml(docSetup(doc) ?? "")],
     ]),
     doc.url,

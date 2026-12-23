@@ -67,5 +67,14 @@
   .doc table { font-size: 9.5pt; }
   .doc th, .doc td { padding: 3pt 6pt; }
   .doc .example pre { padding-right: 12px; }
+  /* The cheat sheet fits on one sheet of paper, both sides. */
+  [data-doc="guides/cheat-sheet"] .doc { columns: 2; column-gap: 8mm; font-size: 8pt; }
+  [data-doc="guides/cheat-sheet"] :is(h1, .lead) { column-span: all; }
+  [data-doc="guides/cheat-sheet"] h1 { font-size: 16pt; margin: 0; }
+  [data-doc="guides/cheat-sheet"] .lead { font-size: 9pt; margin: 0 0 6pt; }
+  [data-doc="guides/cheat-sheet"] h2 { font-size: 10pt; margin: 8pt 0 3pt; }
+  [data-doc="guides/cheat-sheet"] table { font-size: 7.5pt; }
+  [data-doc="guides/cheat-sheet"] :is(th, td) { padding: 1.5pt 4pt; }
+  [data-doc="guides/cheat-sheet"] .table-wrap { margin: 4pt 0; }
   .doc .output { background: none; color: inherit; border: 1px solid var(--border); }
 }

@@ -3,7 +3,7 @@
 import type { Plugin } from "vite";
 import type { SearchEntry, SearchKind } from "../src/site/search-rank.ts";
 import {
-  challengeUrl, EXPLAIN_URL, GUIDES_URL, HOME_URL, PLAYGROUND_URL, PRACTICE_URL, practiceUrl, PROGRESS_URL, QUIZ_URL, REFERENCE_URL,
+  challengeUrl, EXPLAIN_URL, GUIDES_URL, HOME_URL, PLAYGROUND_URL, PRACTICE_URL, practiceUrl, PROGRESS_URL, QUIZ_URL, REFERENCE_URL, START_URL,
   type DocKind,
 } from "../src/site/routes.ts";
 import { PARTS } from "../src/content/parts.ts";
@@ -47,6 +47,7 @@ export function searchEntries(): SearchEntry[] {
       }),
     ),
     page("The course", HOME_URL, "All parts, from the first command to complete tools", "start beginner lessons tutorial"),
+    page("Where should I start?", START_URL, "Up to 16 questions that find the right part of the course for you", "level test placement assessment beginner advanced skills"),
     page("Practice", PRACTICE_URL, "Drills, scripts to write and broken machines to fix", "exercises"),
     page("Playground", PLAYGROUND_URL, "An empty Linux machine with an editor, to try anything", "terminal sandbox editor online shell share script"),
     page("Reference", REFERENCE_URL, "Commands, Bash syntax and error messages with examples you can run", "cheat sheet commands list"),
