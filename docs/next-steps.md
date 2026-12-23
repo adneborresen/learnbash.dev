@@ -72,9 +72,10 @@ or real hardware). Small examples were also tried in containers of Ubuntu 26.04,
 - **Machines that don't start** (`howto/forgotten-password`, `commands/chroot`, `commands/fsck`): tried on an emulated Ubuntu server with BIOS. Missing: a
   real live USB stick or a provider's rescue system, `grub-install` with UEFI, `rd.break` on Fedora and Red Hat, Debian.
 - **Disks and networks** (`howto/is-the-disk-failing`, `howto/how-fast-is-the-network`): a disk that really fails, the values of `iw` with real
-  Wi-Fi, and `nmcli` in `howto/change-the-dns-server`.
+  Wi-Fi. `howto/change-the-dns-server`: a real Debian server, and Fedora.
 - **A new version**: `howto/upgrade-to-a-new-ubuntu` was done once from 24.04 to 26.04, not with a desktop, and Debian's lines not at all.
-- **Temperature**: `sensors` in `howto/what-hardware-is-this`, on a real computer and on a Raspberry Pi.
+- **Temperature and battery** in `howto/what-hardware-is-this`: on a real laptop, and `sensors` on a Raspberry Pi.
+- **Old devices** (`errors/no-matching-host-key-type`): tried with old settings of a new SSH server, not with a real old router or switch.
 - **Mail**: `howto/send-an-email`.
 - **GitHub and GitLab**: the names in their menus and what `ssh -T` answers, in `guides/git-basics`. They change often.
 - **WireGuard with real devices** (`guides/wireguard`): the app on a phone, port forwarding in a router at home, and a server that also runs Docker.
