@@ -33,7 +33,7 @@ options:
     text: With list, show only packages that are installed.
   - flags: ["-q", "--quiet"]
     text: Show only the result, without messages about what it is doing.
-related: [guides/package-managers, commands/apt, commands/apk, commands/sudo, guides/first-hour-on-a-server]
+related: [guides/package-managers, howto/install-updates-automatically, commands/apt, commands/apk, commands/sudo, guides/first-hour-on-a-server]
 exercises: []
 ---
 

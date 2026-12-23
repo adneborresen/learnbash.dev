@@ -21,7 +21,7 @@ Debian that you can log in to with SSH. If the server is new, spend [the first h
 on it before anybody else can reach it.
 
 The example is `shop.example.com` on the server `web01`. This practice machine has no nginx. The output comes from an
-Ubuntu server, unless there's a Run button.
+Ubuntu server, unless there's a Run button. Only the addresses in step 1 are invented.
 
 ## 1. Point the name to the server
 
@@ -85,9 +85,11 @@ Now copy the files, from **your own computer**. First only look, with `-n`:
 rsync -avn --delete --exclude=.git --chmod=D755,F644 site/ ada@shop.example.com:/var/www/shop.example.com/
 ```
 
-If the list is right, run it without the `n`. As long as the name isn't there yet, write the address: `ada@203.0.113.10:`. The slash after `site` is important: without it, you get a folder `site` in the
-folder. `--delete` removes what you've deleted at home. `--exclude` leaves out what isn't for visitors, such as
-`.git` or a file with passwords.
+If the list is right, run it without the `n`. As long as the name doesn't lead to the server yet, write the address
+instead: `ada@203.0.113.10:/var/www/…`.
+
+The slash after `site` is important: without it, you get a folder `site` in the folder. `--delete` removes what you've
+deleted at home. `--exclude` leaves out what isn't for visitors, such as `.git` or a file with passwords.
 
 `--chmod` sets the permissions of the copy. Without it, `rsync -a` takes them along from home, and visitors get "403
 Forbidden" for a file that's private there. You can try it here, with a folder instead of a server:
@@ -276,8 +278,8 @@ This warning comes from `nginx -t`, which still says that the test is successful
 ```
 
 Two files have the same `server_name`, and nginx uses only the first. Find them with
-`grep server_name /etc/nginx/sites-enabled/*`. (`grep -r` passes over links, and finds nothing there.) Often one is a backup copy: nginx reads **every** file in that folder,
-whatever it's called.
+`grep server_name /etc/nginx/sites-enabled/*`. (`grep -r` passes over links, and finds
+nothing there.) Often one is a backup copy: nginx reads **every** file in that folder, whatever it's called.
 
 ## A second site
 
@@ -325,8 +327,8 @@ If uploads fail with 413, nginx refuses everything above 1 MB. Add `client_max_b
 
 - **`Job for nginx.service failed`** after `reload`. There's a mistake in the settings. The site goes on with the old ones, until the
   next restart: then nginx doesn't start. `sudo nginx -t` names the file and the line.
-- **Edited, but nothing changes.** Is `sites-enabled` really a link, or a copy? `ls -l` shows it. And the browser keeps old pages:
-  `curl` doesn't.
+- **Edited, but nothing changes.** Is the file in `sites-enabled` really a link, or a copy? `ls -l` shows it. And the browser
+  keeps old pages: `curl` doesn't.
 - **`failed (2: No such file or directory)` for a file in `sites-enabled`.** The link leads nowhere. Use the full path
   with `ln -s`.
 - **nginx doesn't start, `Address already in use`.** [Another web server](/errors/address-already-in-use/) has the port, mostly
@@ -334,4 +336,5 @@ If uploads fail with 413, nginx refuses everything above 1 MB. Add `client_max_b
 - **A site that is there twice**, with `www` and without. Create a record for each, put both into `server_name`, and give both to
   certbot: `-d shop.example.com -d www.shop.example.com`.
 - **On Fedora and Red Hat** there are no `sites-available` and `sites-enabled`. The file goes into `/etc/nginx/conf.d/`, and its name
-  has to end in `.conf`. Start nginx yourself: `sudo systemctl enable --now nginx`. [SELinux](/guides/selinux/) may refuse what the permissions allow.
+  has to end in `.conf`. nginx has to be switched on: `sudo systemctl enable --now nginx`. [SELinux](/guides/selinux/) may refuse
+  what the permissions allow.

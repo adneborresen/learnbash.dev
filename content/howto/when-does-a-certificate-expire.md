@@ -3,7 +3,7 @@ title: How do I see when a certificate expires?
 description: "Show the expiry date of a website's TLS certificate or of a certificate file with openssl, and check a list of servers with a script."
 category: Network
 keywords: [ssl certificate expiry date, check certificate expiration, tls certificate, openssl enddate, checkend, certificate has expired, days until certificate expires, https certificate check, let's encrypt renew]
-related: [commands/openssl, errors/ssl-certificate-problem, howto/is-the-website-up, guides/cron, howto/send-a-message-when-it-fails]
+related: [commands/openssl, guides/host-a-website, errors/ssl-certificate-problem, howto/is-the-website-up, guides/cron, howto/send-a-message-when-it-fails]
 exercises: []
 ---
 

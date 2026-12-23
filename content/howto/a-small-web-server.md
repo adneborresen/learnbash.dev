@@ -3,7 +3,7 @@ title: How do I start a small web server?
 description: "Serve the files of a folder in the browser with one command, with Python or BusyBox, open them on your phone, and stop it again."
 category: Network
 keywords: [simple http server, python http.server, SimpleHTTPServer, serve folder, local web server, localhost 8000, busybox httpd, test website locally, open on phone, share files in network]
-related: [howto/what-uses-this-port, howto/my-ip-address, commands/curl, errors/address-already-in-use, guides/networking-basics]
+related: [howto/what-uses-this-port, guides/host-a-website, howto/my-ip-address, commands/curl, errors/address-already-in-use, guides/networking-basics]
 exercises: [ask-the-server]
 setup: |
   mkdir -p site
@@ -79,7 +79,7 @@ As long as you're logged in, `http://localhost:8000` on your computer shows the 
 ## Never for the internet
 
 These servers hand out **every** file in the folder, also `.env` with the passwords and `.git` with the whole history.
-There's no password, no encryption and no protection against attacks. For a real site, use nginx or Caddy. To send
+There's no password, no encryption and no protection against attacks. For a real site, [use nginx](/guides/host-a-website/) or Caddy. To send
 somebody a file, use [`scp`](/commands/scp/).
 
 ## Usual mistakes

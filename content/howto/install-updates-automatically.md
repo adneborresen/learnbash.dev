@@ -2,7 +2,7 @@
 title: How do I install security updates automatically?
 description: "Switch on unattended-upgrades on Ubuntu and Debian or dnf-automatic on Fedora and Red Hat, test it, restart at night if needed, and know what it leaves out."
 category: Programs and the machine
-keywords: [unattended-upgrades, automatic updates, security updates, 20auto-upgrades, 50unattended-upgrades, dnf-automatic, dnf5-automatic.timer, automatic reboot, auto update server, apt automatic upgrade, patch server]
+keywords: [unattended-upgrades, automatic updates, security updates, 20auto-upgrades, 50unattended-upgrades, dnf-automatic, dnf5-automatic.timer, automatic reboot, auto update server, disable unattended upgrades, apt automatic upgrade, patch server]
 related: [commands/apt, commands/dnf, commands/shutdown, guides/systemd-timers, guides/first-hour-on-a-server]
 exercises: []
 setup: |
@@ -52,6 +52,8 @@ APT::Periodic::Unattended-Upgrade "1";
 
 The first line fetches the lists of packages every day, the second installs the updates. `"0"` means switched off. If it's
 still there after you've said "Yes", somebody has edited the file by hand. Correct it by hand too.
+
+To switch it off, run `dpkg-reconfigure` again and answer "No".
 
 This practice machine has neither `apt` nor systemd. The output comes from an Ubuntu server, unless there's a Run button.
 

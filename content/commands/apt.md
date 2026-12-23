@@ -23,7 +23,7 @@ options:
     text: With list, show only packages that are installed.
   - flags: ["--upgradable"]
     text: With list, show only packages that have a newer version.
-related: [commands/dpkg, errors/failed-to-fetch, errors/unmet-dependencies, errors/command-not-found, guides/first-hour-on-a-server]
+related: [commands/dpkg, howto/install-updates-automatically, errors/failed-to-fetch, errors/unmet-dependencies, errors/command-not-found, guides/first-hour-on-a-server]
 exercises: []
 ---
 

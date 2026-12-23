@@ -64,7 +64,8 @@ env -i -C / PATH=/usr/local/bin:/usr/bin:/bin /usr/local/bin/shop-backup
 wrote /var/backups/shop/….tar.gz
 ```
 
-`env -i` starts it with an empty environment, `-C /` in that folder. What fails here would fail at night too.
+`env -i` starts it with an empty environment, `-C /` in that folder. What isn't found here won't be found at night
+either. Only the permissions are different: the service runs as root.
 
 ## 2. The two files
 
@@ -236,8 +237,10 @@ curl -fsS -m 10 --retry 3 -o /dev/null https://ntfy.example.com/web01 \
   --data-raw "$1 failed on $HOSTNAME: $(journalctl -u "$1" -n 10 -o cat)"
 ```
 
-The last five lines or so are from systemd and only say that it failed. Ten also hold what the script said. Make the file executable, run `sudo systemctl daemon-reload`, and let the job fail once on purpose. Rename the folder that it packs, for
-example, and start the service. The message has to arrive.
+The last four or five lines are from systemd and only say that it failed. Ten lines also hold what the script said.
+
+Make the file executable, run `sudo systemctl daemon-reload`, and let the job fail once on purpose. Rename the folder
+that it packs, for example, and start the service. The message has to arrive.
 
 ## Timers of your own
 
