@@ -17,6 +17,9 @@ for i in "${!want[@]}"; do
 done
 [ "${#got[@]}" = 5 ] || fail "With 4 photos missing there should be 5 lines. There are ${#got[@]}, and the last one is: ${got[-1]}"
 full=${full%$'\n'}
-[ "$full" = "Photos missing: 0" ] ||
-  fail "If every product has a photo, the only line should be: Photos missing: 0  The script printed: ${full//$'\n'/ | }"
+if [ "$full" != "Photos missing: 0" ]; then
+  title=${full%%$'\n'*} rest=${full#*$'\n'}
+  [ "$title" = "Photos missing: 0" ] || fail "If every product has a photo, the only line should be: Photos missing: 0  It is: ${title:-empty}"
+  fail "If every product has a photo, the only line should be: Photos missing: 0  After it came: ${rest:-an empty line}"
+fi
 pass "The number first, then the names. Ioana sees at a glance what's waiting."

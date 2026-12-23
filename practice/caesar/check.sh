@@ -19,9 +19,12 @@ gives() { # gives CASE ARGUMENTS EXPECTED: compares line by line
   load "$1"
   [ -n "$out" ] || fail "./caesar.sh $2 printed nothing.${err:+  On the error output: ${err%%$'\n'*}}"
   mapfile -t want <<<"$3"
-  mapfile -t got <<<"$out"
+  mapfile -t got < "$sandbox/.$1.out"
   for ((i = 0; i < ${#want[@]}; i++)); do
-    ((i < ${#got[@]})) || fail "./caesar.sh $2 should print ${#want[@]} lines, as many as it got. It printed ${#got[@]}. This one is missing: ${want[i]:-(empty)}"
+    ((i < ${#got[@]})) || {
+      ((i < ${#want[@]} - 1)) || fail "./caesar.sh $2 loses the last line of the text. It is a line without a newline at its end."
+      fail "./caesar.sh $2 should print ${#want[@]} lines, as many as it got. It printed ${#got[@]}. This one is missing: ${want[i]:-(empty)}"
+    }
     [ "${got[i]}" = "${want[i]}" ] || fail "With ./caesar.sh $2, line $((i + 1)) should be: ${want[i]:-(empty)}  It is: ${got[i]:-(empty)}"
   done
   ((${#got[@]} == ${#want[@]})) || fail "./caesar.sh $2 should print ${#want[@]} lines, as many as it got. It printed ${#got[@]}."

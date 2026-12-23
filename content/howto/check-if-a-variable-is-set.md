@@ -3,7 +3,7 @@ title: How do I check whether a variable is set?
 description: Test in Bash whether a variable has a value, is empty or was never set, also in scripts that use set -u.
 category: Text and variables
 keywords: [variable is empty, variable exists, is variable defined, unset variable, "-z", "-n", "-v", "${var+x}", null or not set, required environment variable]
-related: [syntax/default-values, syntax/compare-strings, errors/unbound-variable, syntax/environment-variables, howto/is-it-in-the-list]
+related: [syntax/default-values, syntax/compare-strings, errors/unbound-variable, syntax/environment-variables, howto/read-a-settings-file]
 exercises: [a-name-that-isnt-set, a-sensible-default]
 ---
 
@@ -65,12 +65,12 @@ phone isn't set
 
 - **Arguments of a script**: `$#` is their number, so `(( $# == 0 ))` means that none were given.
 - **A list**: `(( ${#items[@]} == 0 ))` is true if it has no elements. `[[ -v items ]]` only asks about element 0.
-- **An entry of an associative array**: `[[ -v price[lamp] ]]`.
+- **An entry of an [associative array](/syntax/associative-arrays/)**: `[[ -v price[lamp] ]]`, from Bash 4.3 on.
 
 ## Usual mistakes
 
-- **`[ -n $API_KEY ]` without quotes is always true.** With an empty variable, only `[ -n ]` is left, and that's
-  the text `-n`, which isn't empty. Write `[ -n "$API_KEY" ]` or use `[[ ]]`.
+- **`[ -n $API_KEY ]` without quotes is always true.** With an empty variable, only `[ -n ]` is left. That
+  asks whether the text `-n` is empty, and it isn't. Write `[ -n "$API_KEY" ]` or use `[[ ]]`.
 - **`[[ -v $API_KEY ]]`** asks for a variable that is called like the *value*. No `$` after `-v`.
 - **It's set in the terminal, but missing in the script.** Programs you start only see
   [exported](/syntax/environment-variables/) variables: `export API_KEY=k42`.

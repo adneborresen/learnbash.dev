@@ -1,10 +1,10 @@
 ---
 title: How do I check whether a text contains a word?
-description: "Find out in Bash whether a string contains another one: exactly, in any spelling, as a whole word, or one of several."
+description: "Find out in Bash whether a string contains another one: exactly, in capital or small letters, as a whole word, or one of several."
 category: Text and variables
 keywords: [string contains substring, check if string contains, substring in string, text in variable, contains word, find in string, position of substring, includes]
 related: [syntax/compare-strings, syntax/case, syntax/regex-match, commands/grep, howto/is-it-in-the-list]
-exercises: [compare-words, choose-a-path]
+exercises: [whole-words, choose-a-path]
 ---
 
 ```sh
@@ -30,15 +30,20 @@ For "doesn't contain", write `!=` instead of `==`.
 
 ## Ignore upper and lower case
 
-Compare in small letters. `${address,,}` needs Bash 4, so it doesn't work with the old one on a Mac:
+Compare both in small letters:
 
 ```run
-[[ ${address,,} == *"oslo"* ]] && echo "found"
+typed=OSLO
+[[ $address == *"$typed"* ]] || echo "not found"
+[[ ${address,,} == *"${typed,,}"* ]] && echo "found"
 ```
 
 ```output
+not found
 found
 ```
+
+`${address,,}` is the text in small letters. It needs Bash 4, so the old one on a Mac doesn't know it.
 
 ## One of several words
 
@@ -70,6 +75,9 @@ contains box
 but not as a word
 ```
 
+With the word in a variable, write `grep -qwF -- "$word"`. `-F` takes it letter by letter, and after `--` it may begin
+with a dash.
+
 ## Where is it?
 
 Cut off everything from the word on. The length of the rest is the position, counted from 0:
@@ -83,11 +91,13 @@ echo "${#before}"
 19
 ```
 
+If the word isn't there, nothing is cut off, and you get the length of the whole text. So ask first whether it's there.
+
 ## Usual mistakes
 
 - **`[[ $text == "*$word*" ]]`**: in quotes, a star is only a star.
 - **`[ "$text" == *lamp* ]`** with single brackets doesn't know such patterns. It compares with the names of files, or
   with the stars themselves.
 - **An empty word is always found.** Check first that `$word` [has a value](/howto/check-if-a-variable-is-set/).
-- **A loop over the lines of a file** with this test is slow. `grep -F "$word" FILE` does it in one go, and
-  `if grep -qF "$word" FILE` only asks.
+- **A loop over the lines of a file** with this test is slow. `grep -F -- "$word" FILE` does it in one go,
+  and `if grep -qF -- "$word" FILE` only asks.

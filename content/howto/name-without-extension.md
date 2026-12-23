@@ -4,7 +4,7 @@ description: Remove the ending of a file name in Bash, get the ending itself, or
 category: Text and variables
 keywords: [strip extension, remove file extension, filename without extension, get file extension, change file extension, basename without suffix, .tar.gz]
 related: [syntax/string-operations, commands/basename, howto/last-part-of-a-path, howto/rename-many-files, commands/dirname]
-exercises: [parts-of-a-path, rename-them-all]
+exercises: [rename-them-all, count-by-extension, parts-of-a-path]
 ---
 
 ```sh
@@ -77,12 +77,12 @@ photo.JPG: [jpg]
 README: []
 ```
 
-`${ext,,}` is the ending in small letters, which makes it easier to compare.
+`${ext,,}` is the ending in small letters, which makes it easier to compare. It needs Bash 4.
 
 ## Usual mistakes
 
-- **Hidden files.** In `.bashrc` the only dot is the first character: `${name%.*}` is empty. If such files can come
-  up, skip them with `[[ $name == .* ]]`.
+- **Hidden files.** In `.bashrc` the only dot is the first character, so `${name%.*}` is empty, and the ending would be
+  `bashrc`. If such names can come up, ask for them first: `[[ $name == .* ]]`.
 - **`${name%*.}`** with the star on the wrong side only removes a dot at the very end. For the end of a text, the
   dot comes first: `%.*`.
 - **Expecting the variable to change.** `${name%.*}` only gives the shorter text. Store it with `name=${name%.*}`.

@@ -14,8 +14,8 @@ if ! command -v jq > /dev/null; then
 fi
 ```
 
-`command -v` prints where a command is, and succeeds if there is one. Here only the success counts, so the path goes to
-`/dev/null`. Put the check at the top: then the script stops before it has done half of its work.
+`command -v` prints where a command is, and succeeds if there is one. Here only the success counts, so the path
+goes to `/dev/null`. Put the check at the top: then the script stops before it has done half of its work.
 
 ## Several commands
 
@@ -79,17 +79,17 @@ curl is /usr/bin/curl
 -bash: type: git: not found
 ```
 
-If it's missing, the package often has the name of the command, but not always: `dig` is in `dnsutils` on Debian and
-Ubuntu. `apt-file search bin/dig` or a web search for "dig command package" finds it.
+If it's missing, the package often has the name of the command, but not always: `dig` is in `dnsutils` on Debian
+and Ubuntu. `apt-file search bin/dig` or a web search for "dig command package" finds it.
 
 ## Usual mistakes
 
 - **`which`** is a program of its own. Some systems don't have it, and some versions don't report a failure.
   `command -v` is part of every shell.
 - **`if [ command -v jq ]`** is an error. `command` is the command that `if` runs; no brackets.
-- **It's installed, but cron doesn't find it.** cron has a shorter `PATH`. Set `PATH` at the top of the script, before
-  the check.
-- **It's there, but too old.** Then the check says yes. [Compare the version](/howto/compare-versions/) too, if it
-  matters.
-- **Installing it without asking.** A script that runs `sudo apt install` by itself surprises people. Say what's missing
-  and leave the decision to them.
+- **It's installed, but cron doesn't find it.** cron has a shorter `PATH`. Set `PATH` at the top of the script,
+  before the check.
+- **It's there, but too old.** Then the check says yes. [Compare the version](/howto/compare-versions/) too, if
+  it matters.
+- **Installing it without asking.** A script that runs `sudo apt install` by itself surprises people. Say what's
+  missing and leave the decision to them.

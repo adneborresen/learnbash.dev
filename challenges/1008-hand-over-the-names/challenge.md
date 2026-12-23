@@ -74,8 +74,8 @@ Before `xargs` does anything that can't be undone, try it with `echo`: `xargs ec
 the command instead of running it.
 
 Two things to watch out for. `xargs` separates words at spaces, so a file name with a space in it falls
-apart. The next exercise is about that. And with an empty list, `xargs` still runs the command once,
-without any names. If you don't want that, use `xargs -r`.
+apart. The next exercise is about that. And with an empty list, `xargs` on Linux still runs the command
+once, without any names. If you don't want that, use `xargs -r`.
 
 `cat $(cat route.txt)` would have worked here as well. But there is a limit to how long a command line
 can be. With tens of thousands of names, Bash says `Argument list too long`, while `xargs` quietly

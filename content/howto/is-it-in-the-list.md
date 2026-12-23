@@ -55,7 +55,11 @@ An [associative array](/syntax/associative-arrays/) finds a key directly, withou
 declare -A known
 for item in "${items[@]}"; do known[$item]=1; done
 for order in rug chair; do
-  if [[ -v known[$order] ]]; then echo "$order: yes"; else echo "$order: no"; fi
+  if [[ -v known[$order] ]]; then
+    echo "$order: yes"
+  else
+    echo "$order: no"
+  fi
 done
 ```
 

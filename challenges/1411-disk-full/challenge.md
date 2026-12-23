@@ -19,7 +19,8 @@ everything.
 
 Make room on `/srv/shop`, so that Rohan can go on scanning. In the end:
 
-- At least 1 MB of `/srv/shop` is free. (Its size is 2.7 MB. On this practice machine, that is a disk.)
+- At least 600 KB of `/srv/shop` are free. (The whole disk has 1.5 MB. Everything is a bit smaller on this
+  practice machine.)
 - Every scan and every order can still be opened under the path it has now, with the same contents. The
   bookkeeping program looks for them there.
 - The folder `/srv/shop/scans/2026` stays on this disk. The scanner writes into it.
@@ -33,7 +34,7 @@ space? And which of that may be deleted, which may move, and which has to stay?
 
 ## Hint 2
 
-What may be deleted isn't enough for 1 MB. The largest folder has to be kept, but not on this disk, and
+What may be deleted isn't enough for 600 KB. The largest folder has to be kept, but not on this disk, and
 Selam has solved the same problem before. Look closely at what is in `/srv/shop/scans` now.
 
 Before you delete an original, make sure that the copy is complete. There is a list to compare with.
@@ -50,7 +51,7 @@ The way through it, from the question to the result:
 
 ```sh
 df -h                                           # /srv/shop is full, /srv/archive isn't
-du -h /srv/shop | sort -h                       # scans/2025 is the largest folder
+du -h /srv/shop | sort -h                       # most of it is in scans/2025
 cat /srv/shop/README.txt
 ls -l /srv/shop/scans                           # 2024 is a link to /srv/archive/scans/2024
 
@@ -65,19 +66,19 @@ df -h /srv/shop
 folder that takes the most space is often the one that somebody needs. Here the law wants it kept.
 
 **Copy, compare, delete, link.** In this order there is a complete copy at every moment. `mv` does it in one
-step and is fine, too. But between two disks it isn't the quick renaming you know: it copies everything and
-then deletes the original. If the second disk gets full half-way, you have to sort out what is where.
+step and is fine, too. But between two disks it isn't the quick renaming you know: it copies everything, then
+deletes the original, without comparing the two.
 
 **The link keeps the old path alive.** The bookkeeping program opens
-`/srv/shop/scans/2025/0001-invoice.txt` and notices nothing. It has to be a symbolic link: a hard link can
-neither lead to a folder nor to another disk. And the path in it should be a full one, or correct as seen
-from `/srv/shop/scans`.
+`/srv/shop/scans/2025/0001-delivery-note.txt` and notices nothing. It has to be a symbolic link: a hard
+link can neither lead to a folder nor to another disk. And the path in it should be a full one, or
+correct as seen from `/srv/shop/scans`.
 
 What doesn't work here:
 
-- **Only deleting `thumbnails`.** That is allowed, and gives you half of what is needed.
-- **Compressing the scans.** The program finds `0001-invoice.txt.gz` and doesn't know what to do with it. On a
-  completely full disk, `gzip` doesn't even start well: it needs room for the small file before it can
+- **Only deleting `thumbnails`.** That is allowed, but it gives you no more than 380 KB.
+- **Compressing the scans.** The program finds `0001-delivery-note.txt.gz` and doesn't know what to do
+  with it. On a completely full disk, `gzip` even fails: it needs room for the small file before it can
   delete the large one.
 - **Moving everything without a link.** All scans are safe, and the bookkeeping says they are missing.
 

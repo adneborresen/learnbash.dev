@@ -31,7 +31,7 @@ elif [ -n "$old" ]; then
   fail "Everything new is there. But ~/$copy still has something that isn't in ~/help-pages any more: $old"
 fi
 
-dates() { (cd "$1" && find . -type f -printf '%TY-%Tm-%Td %TH:%TM %P\n' | sort -k 3); }
-wrong=$(comm -13 <(dates "$EXPECTED/help-pages" | sort) <(dates "$copy" | sort) | head -n 1)
+dates() { (cd "$1" && find . -type f -printf '%TY-%Tm-%Td %TH:%TM %P\n' | sort); }
+wrong=$(comm -13 <(dates "$EXPECTED/help-pages") <(dates "$copy") | head -n 1)
 [ -z "$wrong" ] || fail "The contents are right, but the dates aren't: ${wrong#* * } has got a new one. Next time, every file would look changed."
 pass "The website has the help pages of today, all of them and nothing else."

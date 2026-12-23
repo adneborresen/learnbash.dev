@@ -53,16 +53,14 @@ site/shop.conf
 
 ## Only certain files, or not that folder
 
-`--include` chooses files by name, `--exclude-dir` leaves out a whole folder. Both can be given several times:
+`--include` chooses files by name, such as `--include='*.html'`. `--exclude-dir` leaves out a whole folder. Both can be
+given several times:
 
 ```run
-grep -rlF --include='*.html' '555.0100' site | sort
 grep -rlF --exclude-dir=node_modules '555.0100' site | sort
 ```
 
 ```output
-site/index.html
-site/pages/about us.html
 site/index.html
 site/pages/about us.html
 site/shop.conf

@@ -5,6 +5,7 @@ need_script save-applications.sh executable
 
 # A day the script has never seen, two mails, and a plain-text.sh that also notes the
 # permissions of the file it is writing to.
+# shellcheck disable=SC2016 # expanded in the copy
 prepare='rm -rf applications mailbox/*; umask 022
 printf "From: a\n\nI am Anh Tran.\n" > "mailbox/anh tran.eml"
 printf "From: b\n\nI am Biko.\n" > mailbox/biko.eml

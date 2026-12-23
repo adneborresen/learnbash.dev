@@ -100,6 +100,9 @@ if [[ ! $square =~ ^[1-9]$ || ${board[square]} != . ]]; then
 really a digit. Otherwise a word like `abc` would count as the name of an empty variable, and that
 is square 0.
 
+The loop begins with `while read -r square || [ -n "$square" ]`. If the last line of a file doesn't
+end with a newline, `read` reports failure although it has read the move. The second part saves it.
+
 With `players=(O X)`, the turn follows from the number of moves: `player=${players[moves % 2]}` for
 the move with that number, counted from 1. There is nothing to swap, and nothing that can get out of
 step.

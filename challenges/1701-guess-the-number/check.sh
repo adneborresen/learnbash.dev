@@ -8,7 +8,7 @@ need_script guess.sh executable
 prepare='play() { # play GAME NUMBER GUESS...
     local game=$1; echo "$2" > marbles.txt; shift 2
     printf "%s\n" "$@" > .in
-    (ulimit -f 16; ./guess.sh < .in) > .$game.out 2>&1; echo $? > .$game.status
+    (ulimit -f 8; ./guess.sh < .in) > .$game.out 2>&1; echo $? > .$game.status
   }
   play first 37 60 9 "" lots 08 7.5 -5 "3 7" 37 99
   play lost 100 1 two 2 3 4 5 6 7 100
@@ -17,15 +17,20 @@ prepare='play() { # play GAME NUMBER GUESS...
 printf '%s\n' "$out" "$err" > "$sandbox/.seventh.out"
 echo "$status" > "$sandbox/.seventh.status"
 
-answers='too low|too high|please type a whole number|correct!( guesses: *[0-9]*)?|out of guesses\. there are *[0-9]* marbles\.?'
+answers='(too low|too high|please type a whole number|correct!( guesses: *[0-9]*)?|out of guesses\. there are *[0-9]* marbles\.?)(.*)$'
+shopt -s nocasematch
 
 # game NAME NUMBER GUESS=ANSWER...: compares the answers in that game, one by one.
 game() {
-  local number=$2 file=$sandbox/.$1 pair guess want got i=0 replies problem
+  local number=$2 pair guess want got i=0 line lines replies=() problem=""
+  mapfile -t lines < "$sandbox/.$1.out"
   shift 2
-  mapfile -t replies < <(grep -aoiE "$answers" "$file.out")
-  problem=$(grep -aom 1 'line [0-9]*: .*' "$file.out")
-  problem=${problem:+  Bash says: ${problem}}
+  for line in "${lines[@]:0:100}"; do
+    [[ -n $problem || ! $line =~ line\ [0-9]+:\ .* ]] || problem="  Bash says: ${BASH_REMATCH[0]}"
+    while [[ $line =~ $answers ]]; do # a question may stand on the same line
+      replies+=("${BASH_REMATCH[1]}") line=${BASH_REMATCH[3]}
+    done
+  done
   for pair in "$@"; do
     guess=${pair%%=*} want=${pair#*=} got=${replies[i]-}
     i=$((i + 1))
@@ -39,7 +44,8 @@ game() {
     esac
     fail "There are $number marbles. Line $i of the input is $guess. The answer should be: $want  It was: ${got:-nothing}$problem"
   done
-  [ -z "${replies[i]-}" ] || fail "There are $number marbles, and the game is over after $i lines. But the script goes on: ${replies[i]}"
+  [ "${#lines[@]}" -lt 100 ] || fail "Somebody guesses once and walks away. There is no more input, but the script goes on asking, without end. What does read do when there is nothing left to read?"
+  [ -z "${replies[i]-}" ] || fail "There are $number marbles, and the input has $i lines. After the last answer, the script goes on: ${replies[i]}"
 }
 ends() { # ends NAME STATUS WHEN
   local got
@@ -55,8 +61,6 @@ ends lost 1 "After seven wrong guesses"
 game seventh 1 64="Too high" 32="Too high" 16="Too high" 8="Too high" 4="Too high" 2="Too high" 1="Correct! Guesses: 7"
 ends seventh 0 "After a correct seventh guess"
 
-[ "$(wc -l < "$sandbox/.left.out")" -lt 50 ] || fail "Somebody guesses once and walks away. There is no more input, but the script goes on asking, without end. What does read do when there is nothing left to read?"
-grep -qi "too low" "$sandbox/.left.out" || fail "There are 80 marbles and somebody guesses 50. The answer should be: Too low  It was: $(head -n 1 "$sandbox/.left.out")"
-! grep -qi "correct!" "$sandbox/.left.out" || fail "There are 80 marbles. Somebody guesses 50 and walks away, and the script says: Correct!"
+game left 80 50="Too low"
 ends left 1 "If the input ends before the game is won"
 pass "The game understands every guess, and everything that isn't one."

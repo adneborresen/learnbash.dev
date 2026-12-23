@@ -10,8 +10,8 @@ check: state
 
 ## Story
 
-The shop's website shows 14 pictures. In `~/website/pictures` there are only links, named after the
-place on the page, such as `front-1.jpg`. They lead to the real pictures in `~/studio`.
+Apart from the logo, `~/website/pictures` has no pictures in it, only 14 links. They are named after
+the place on the page, such as `front-1.jpg`, and lead to the real pictures in `~/studio`.
 
 Yesterday Noor tidied up the studio and moved some pictures to better folders. Since then there are
 three empty frames on the website.

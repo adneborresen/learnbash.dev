@@ -23,7 +23,7 @@ for list in too-big ready; do
       '') fail "~/$list.txt has a line that isn't the path of a scan in ~/receipts: $file" ;;
       "$list") ;;
       *)
-        [ $list = ready ] && relation=more || relation=less
+        [ $list = ready ] && relation="more" || relation="less"
         fail "$file is in ~/$list.txt, but it has $(stat -c %s "receipts/$file") bytes. That is $relation than 1 MiB." ;;
     esac
     [ -z "${seen[$file]-}" ] || fail "~/$list.txt has more than one line for $file. Each file should be there once."

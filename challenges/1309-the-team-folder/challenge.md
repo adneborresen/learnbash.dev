@@ -64,7 +64,8 @@ and the `s` too, so it goes on like that all the way down.
 | in a folder with `g+s` | `mina` | `drivers` |
 
 As a number, setgid is a 2 in front of the other three digits. `chmod 2770 /srv/routes` sets everything
-about such a folder at once.
+about such a folder at once. To take the `s` away again, use `chmod g-s`: a plain `chmod 770` leaves it
+on a folder.
 
 What it doesn't do:
 
@@ -73,7 +74,7 @@ What it doesn't do:
   `sudo find /srv/routes -type d -exec chmod g+s {} +` catches them all.
 - **It doesn't change the permissions of new files.** These still come from the `umask` of the person
   who writes. With 022 or 027, the group may only read a new file. If the drivers want to change each
-  other's notes, all of them need `umask 007`.
+  other's notes, all of them need a `umask` like 007, which leaves the group its `w`.
 - **`mv` brings the old group along.** It moves the file that exists. `cp` creates a new one, which gets
   the folder's group.
 

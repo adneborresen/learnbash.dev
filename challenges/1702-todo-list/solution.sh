@@ -32,7 +32,7 @@ case ${1-} in
     [ $# -eq 2 ] || usage
     count=0
     [ ! -f "$file" ] || count=$(wc -l < "$file")
-    if ! [[ $2 =~ ^[0-9]+$ ]] || (( 10#$2 < 1 || 10#$2 > count )); then
+    if ! [[ $2 =~ ^[1-9][0-9]*$ ]] || (( $2 > count )); then
       echo "There is no task number $2." >&2
       exit 1
     fi

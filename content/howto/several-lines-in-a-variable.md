@@ -40,7 +40,7 @@ A [here-document](/syntax/here-document/) takes everything as it is, up to the l
 ```run
 template=$(cat <<'END'
 Dear customer,
-"it's on its way" costs $0.
+the "desk lamp" is $5 cheaper today.
 END
 )
 echo "$template"
@@ -48,17 +48,18 @@ echo "$template"
 
 ```output
 Dear customer,
-"it's on its way" costs $0.
+the "desk lamp" is $5 cheaper today.
 ```
 
 With `<<END`, without the quotes, variables are filled in.
 
-## On one line of the script
+## On one line of the script, or added later
 
 `$'…'` understands `\n` as a line break. Ordinary quotes don't:
 
 ```run
 servers=$'web01\nweb02'
+servers+=$'\ndb01'
 echo "$servers"
 echo "web01\nweb02"
 ```
@@ -66,20 +67,8 @@ echo "web01\nweb02"
 ```output
 web01
 web02
-web01\nweb02
-```
-
-## Add a line
-
-```run
-servers+=$'\ndb01'
-echo "$servers"
-```
-
-```output
-web01
-web02
 db01
+web01\nweb02
 ```
 
 ## Go through the lines

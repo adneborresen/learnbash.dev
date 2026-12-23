@@ -17,5 +17,5 @@ case $name in
   farida) fail "Farida has the most files, but they are all small." ;;
   videos | raw | cut | for-the-fair) fail "$name is a part of one person's folder. Enter the name of the person." ;;
 esac
-[ -n "$name" ] && [ -d "/srv/team/$name" ] || fail "There is no folder with the name $name in /srv/team."
+[[ -n $name && -d /srv/team/$name ]] || fail "There is no folder with the name $name in /srv/team."
 fail "Others use much more than ${name^}. Let du add up every folder, and put the sizes in order."

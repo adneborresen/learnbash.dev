@@ -68,7 +68,7 @@ you:
 Or leave the unit out everywhere: `du -s /srv/team/* | sort -n` prints plain KiB, which is safe to compare.
 
 Oskar has the largest single file of all, and Farida the most files. Neither says much about the
-whole folder. Mei's videos are in three different folders, and only the sum shows how much they are.
+whole folder. Mei's files are spread over three folders, and only the sum shows how much they are.
 
 To find out what it is, go down one level and ask again, until you know the place:
 
@@ -82,5 +82,5 @@ du -h --max-depth=1 /srv/team/mei | sort -h
 - `du` adds up files: which folder is it? On a large disk that can take minutes.
 
 Two things that surprise people. The `*` leaves out names that begin with a dot, so a large hidden folder
-doesn't show up; `du -h --max-depth=1 /srv/team` includes it (and ends with the sum of everything). And folders you may not read are skipped,
-with `Permission denied`. On a real server, put `sudo` in front.
+doesn't show up; `du -h --max-depth=1 /srv/team` includes it, and ends with the sum of everything. And
+folders you may not read are skipped, with `Permission denied`. On a real server, put `sudo` in front.

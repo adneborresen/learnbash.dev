@@ -6,7 +6,6 @@ keywords: [filename from path, name of current directory, parent folder name, ba
 related: [commands/basename, commands/dirname, syntax/string-operations, howto/name-without-extension, commands/realpath]
 exercises: [parts-of-a-path]
 setup: |
-  printf '/srv/shop/index.html\n/srv/shop/photos/lamp.png\n' > changed.txt
   mkdir -p projects/webshop
 ---
 
@@ -28,6 +27,8 @@ lamp.png
 ```
 
 The second line is the other half: `%/*` removes the last slash and what follows, and leaves the folder.
+
+For a file full of paths, `sed 's|.*/||' FILE` does the same as `##*/` with every line.
 
 ## The path may end with a slash
 
@@ -78,33 +79,20 @@ photos
 
 ```run
 url="https://shop.example/files/prices.csv?month=5"
-file=${url##*/}
-echo "${file%%\?*}"
+address=${url%%\?*}
+echo "${address##*/}"
 ```
 
 ```output
 prices.csv
 ```
 
-The second step removes the question mark and everything after it. The backslash is needed, because `?` alone
-means "any character".
-
-## A whole list of paths
-
-`sed` changes every line of a file. `|` separates the parts here, so that the slash needs no backslash:
-
-```run
-sed 's|.*/||' changed.txt
-```
-
-```output
-index.html
-lamp.png
-```
+The first step removes the question mark and everything after it, because there could be a slash in that part too. The
+backslash is needed: `?` alone means "any character".
 
 ## Usual mistakes
 
 - **`${path##/*}`** removes everything, because the slash and the star are the wrong way round.
 - **`${path#*/}`** with one `#` stops at the *first* slash: `srv/shop/photos/lamp.png`.
-- **`${path%/*}` when there's no slash** is the file name, not a folder. `dirname lamp.png` gives `.`, which is
-  right.
+- **`${path%/*}` for the folder** goes wrong at both ends: `lamp.png` stays `lamp.png`, and `/etc` becomes an empty
+  text. [`dirname`](/commands/dirname/) gives `.` and `/`, which is right.

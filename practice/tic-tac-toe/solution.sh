@@ -16,7 +16,7 @@ has_won() { # has_won PLAYER
 player=X
 moves=0
 result="Not finished"
-while read -r square; do
+while read -r square || [ -n "$square" ]; do
   if [[ ! $square =~ ^[1-9]$ || ${board[square]} != . ]]; then
     echo "Not possible: $square" >&2
     continue

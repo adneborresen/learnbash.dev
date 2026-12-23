@@ -12,12 +12,13 @@ expected_answer: "delay.txt"
 
 ## Story
 
-Deeqa writes the shop's new reply to complaints in `~/desk/reply.txt`. Ivan made five templates from
-it, in `~/templates`. Since then, something strange happens: whenever Deeqa changes her draft, one of
-the templates changes too, although it is in another folder and nobody has opened it.
+Deeqa is working on the shop's reply to complaints, `~/desk/reply.txt`. This morning Ivan prepared five
+templates from it, in `~/templates`. An hour later, a customer got a mail that ended in the middle of a
+sentence: one of the templates changes whenever Deeqa changes her draft, although it is in another
+folder and nobody opens it.
 
-At the moment all six have the same text. Before Deeqa writes another word, she wants to know which
-template it is.
+She has put the text back as it was, so all six are the same again. Before she writes another word, she
+wants to know which template it is.
 
 ## Goal
 
@@ -62,9 +63,9 @@ permissions and the date. The name isn't part of it. A folder is a list of names
 4712  /home/learner/templates/complaint.txt  another file with the same text
 ```
 
-A second name is called a **hard link**. `ln` without `-s` makes one. Neither name is the original: after
-that, both are equal, and a change through one is seen through the other. That's how `delay.txt` got every
-word that Deeqa typed.
+A second name is called a **hard link**. `ln` without `-s` makes one. After that, both names are equal.
+Neither is the original, and a change through one is seen through the other. That's how `delay.txt` got
+every word that Deeqa typed.
 
 | | Makes | If the first name is deleted |
 |---|---|---|
@@ -72,8 +73,9 @@ word that Deeqa typed.
 | `ln a b` | a second name for the same file | the file stays, under the name `b` |
 | `ln -s a b` | a small file with the path `a` in it | the link is broken |
 
-That also explains what `rm` does: it removes a **name**. The contents only go when the last name is gone, and
-no program has the file open any more.
+That also explains what `rm` does: it removes a **name**. The contents only go when the last name is gone
+and no program has the file open any more.
+
 `ls -l` shows the number of names after the permissions. Most files have `1`, and `return.txt` and
 `exchange.txt` had `2` as well, because they are two names for yet another file. The `2` tells you that
 there is a second name somewhere, but not where. For that, compare the inode numbers, or let `find`

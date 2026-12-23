@@ -1,0 +1,1 @@
+cat ~/label-print.conf

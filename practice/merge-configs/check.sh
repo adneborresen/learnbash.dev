@@ -15,6 +15,7 @@ url=http://localhost/?lang=en&page=1
 
 path=C:\old\new
 root=/srv/www
+root_cache=no
 title=Shop
 motto='
 second='# only for the test machine
@@ -56,6 +57,7 @@ url=http://test/?lang=de&page=2
 
 path=D:\temp\n & more/things
 root=/srv/www
+root_cache=no
 title=
 motto=tea = life
 debug=off

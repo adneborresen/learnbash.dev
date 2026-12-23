@@ -6,7 +6,7 @@ case $n in [1-9] | 1[0-9] | 2[0-5]) ;; *) echo "Usage: ./caesar.sh [-d] NUMBER" 
 a=abcdefghijklmnopqrstuvwxyz
 [ -n "$decode" ] && n=$((26 - n))
 b=${a:n}${a:0:n}
-while read line; do
+while read line || [ -n "$line" ]; do
   echo "$line" | tr "$a${a^^}" "$b${b^^}"
 done
 EOF

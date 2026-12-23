@@ -4,7 +4,7 @@ title: Squeeze the logs
 module: storage
 concept: "Compressing single files, and reading them while they are compressed"
 introduces: ["gzip"]
-reuses: ["du", "ls -l", "grep", "*", ">"]
+reuses: ["ls -l", "grep", "*", ">"]
 check: state
 ---
 

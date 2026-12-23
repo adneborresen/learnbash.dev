@@ -48,26 +48,27 @@ mapfile -t jobs < <(crontab -u learner -l 2> /dev/null | grep -vE '^[[:space:]]*
 read -r minute hour day month weekday command <<<"${jobs[0]}"
 [ -n "$command" ] || fail "A line in the crontab needs five fields for the time, then the command. This one is too short: ${jobs[0]}"
 
-# minutes FIELD: the minutes that the first field stands for, one per line.
-minutes() {
+# values FIELD LOWEST HIGHEST: what a field for the time stands for, one number per line.
+values() {
   local part step from to parts
   IFS=, read -r -a parts <<<"$1"
   for part in "${parts[@]}"; do
     step=1
     [[ $part != */* ]] || { step=${part#*/} part=${part%%/*}; }
     case $part in
-      '*') from=0 to=59 ;;
+      '*') from=$2 to=$3 ;;
       *-*) from=${part%-*} to=${part#*-} ;;
       *) from=$part to=$part ;;
     esac
-    [[ $step$from$to =~ ^[0-9]+$ ]] && ((10#$step > 0)) || return
+    [[ "$step $from $to" =~ ^[0-9]+\ [0-9]+\ [0-9]+$ ]] && ((10#$step > 0)) || return
     for ((m = 10#$from; m <= 10#$to; m += 10#$step)); do echo "$m"; done
   done | sort -nu
 }
-mapfile -t at < <(minutes "$minute")
+always() { [ "$1" = '*' ] || [ "$(values "$@" | wc -l)" -gt $(($3 - $2)) ]; }
+mapfile -t at < <(values "$minute" 0 59)
 regular=no
 if [ ${#at[@]} = 4 ] && ((at[1] - at[0] == 15 && at[2] - at[1] == 15 && at[3] - at[2] == 15)); then regular=yes; fi
-if [ "$hour $day $month $weekday" != "* * * *" ] || [ $regular = no ]; then
+if [ $regular = no ] || ! always "$hour" 0 23 || ! always "$day" 1 31 || ! always "$month" 1 12 || ! always "$weekday" 0 6; then
   fail "This line in your crontab doesn't run the script every 15 minutes, day and night: ${jobs[0]}"
 fi
 # As cron would run it: from the home folder, with hardly any variables.

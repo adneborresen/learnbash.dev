@@ -4,7 +4,7 @@ title: A to-do list
 module: projects
 concept: "Project: one command with several jobs, and honest exit statuses"
 introduces: []
-reuses: ["$1", "$@, $#", case, functions, "usage message", ">&2", exit, "[ ]", "[[ ]]", "(( ))", while read, wc, "sed addresses", ">>", quoted variables]
+reuses: ["$1", "$#", case, functions, "usage message", ">&2", exit, "[ ]", "[[ ]]", "(( ))", while read, wc, "sed addresses", ">>", quoted variables]
 check: state
 edit: [todo.sh]
 other_ways:
@@ -84,7 +84,7 @@ the job, and `case` leads to the lines that do it.
 The interesting part is `done`:
 
 ```sh
-if ! [[ $2 =~ ^[0-9]+$ ]] || (( 10#$2 < 1 || 10#$2 > $(wc -l < "$file") )); then
+if ! [[ $2 =~ ^[1-9][0-9]*$ ]] || (( $2 > count )); then
   echo "There is no task number $2." >&2
   exit 1
 fi
@@ -92,7 +92,8 @@ task=$(sed -n "${2}p" "$file")
 sed -i "${2}d" "$file"
 ```
 
-(`=~` compares with a pattern as `grep -E` knows it. A `case` with `*[!0-9]*` does the same job.)
+`=~` compares with a pattern as `grep -E` knows it: a digit from 1 to 9, then any number of digits. A `case` or
+`grep -q` would do as well. `count` is the number of lines in the file, or 0 if there is no file.
 
 Without the questions at the beginning, `sed` gets whatever somebody typed, and it takes it for a command:
 
@@ -110,7 +111,8 @@ Three more places where such a list goes wrong quietly:
 
 - **Looking for the text instead of the number.** `grep -v "$task"` deletes every task with that text in it. If
   "Order tape" is on the list twice, both are gone.
-- **`echo $2` without quotes.** Several spaces become one, and a `*` turns into the names of your files.
+- **`echo $2` without quotes.** Several spaces become one, and a `*` turns into the names of your files. Even with
+  quotes, `echo` keeps a task called `-n` to itself. `printf '%s\n' "$2"` prints everything.
 - **`read` without `-r`** eats the backslashes of `C:\labels`.
 
 The two statuses for failure tell a script that uses yours what went wrong: 1 means "I understood you, but it

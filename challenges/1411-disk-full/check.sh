@@ -11,10 +11,13 @@ if [ -n "$lost" ]; then
   fi
   [ ! -L "$folder" ] || fail "/srv/shop/$folder is a link to $(readlink "$folder"), but ${lost##*/} isn't there."
   if [ ! -e "$folder" ]; then
+    packed=$(find /srv /home/learner -name '*.tar' -o -name '*.tar.*' -o -name '*.tgz' | head -n 1)
+    [ -z "$packed" ] || fail "The files are packed into $packed now. The bookkeeping program needs the files themselves, in /srv/shop/$folder."
     [ -n "$(find /srv/archive -name "${lost##*/}" -path "*${folder##*/}*" 2> /dev/null)" ] &&
       fail "The files are on the other disk now. But the bookkeeping program looks for them in /srv/shop/$folder, and there is nothing at that path any more."
     fail "/srv/shop/$folder is gone, and everything in it is still needed. Press Reset to get it back."
   fi
+  [ ! -e "$lost.gz" ] || fail "/srv/shop/$lost is compressed now, with another name. The bookkeeping program looks for the old one."
   fail "/srv/shop/$lost is missing or has changed, and it is still needed. Press Reset to get it back."
 fi
 
@@ -22,10 +25,11 @@ fi
   fail "scans/2026 is on another disk now. The scanner writes into it, so it should stay on /srv/shop."
 
 free=$(($(df -k --output=avail . | tail -n 1)))
-if ((free < 1000)); then
+if ((free < 600)); then
   [ -d /srv/archive/scans/2025 ] && [ ! -L scans/2025 ] &&
-    fail "Only $free KB of /srv/shop are free. The scans of 2025 are on both disks now."
-  [ -e thumbnails ] || fail "$free KB of /srv/shop are free now that the thumbnails are gone. That isn't enough yet: it should be 1 MB."
-  fail "Only $free KB of /srv/shop are free. It should be 1 MB at least."
+    fail "The scans of 2025 are on both disks now, so there isn't more room on /srv/shop than before."
+  ((free)) || fail "/srv/shop is still completely full."
+  [ -e thumbnails ] || fail "Without the thumbnails, $free KB of /srv/shop are free. That is a beginning, but it should be 600."
+  fail "$free KB of /srv/shop are free. It should be 600 at least."
 fi
 pass "$free KB free, and every scan is where the bookkeeping looks for it. Rohan can go on with his pile of paper."

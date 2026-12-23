@@ -3,13 +3,13 @@
 need_script tictactoe.sh executable
 
 # One run for all games: one per line in $stdin. Game N leaves its output in .N.out and .N.err.
-games=('1 2 5 3 9 4 6' '1 3 2 6 4 9 5' '1 2 3 5 4 7 6 9 8' '1 2 3 4 5 6 8 9 7' '5 5 1 abc 10 3 0 1 9 7 2' '7 1 8' '' '5 1 4 2 6 3')
+games=('1 2 5 3 9 4 6' '1 3 2 6 4 9 5' '1 2 3 5 4 7 6 9 8' '1 2 3 4 5 6 8 9 7' '1 1 5 abc 10 4 0 4 9 7 2' '7 1 8' '1 7 2 8 5 9' '5 1 4 2 6 3')
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 stdin=$(printf '%s\n' "${games[@]}" end) prepare='n=0
   mapfile -t games
   for game in "${games[@]:0:7}"; do
     n=$((n + 1))
-for move in $game; do echo "$move"; done | ./tictactoe.sh > ".$n.out" 2> ".$n.err"
+    printf "%s\n" $game | ./tictactoe.sh > ".$n.out" 2> ".$n.err"
   done
   printf "%s\n" 5 1 4 2 6 3 > .last; exec < .last' seconds=20 run_script tictactoe.sh
 printf '%s\n' "$out" > "$sandbox/.8.out"; printf '%s\n' "$err" > "$sandbox/.8.err"
@@ -17,7 +17,6 @@ printf '%s\n' "$out" > "$sandbox/.8.out"; printf '%s\n' "$err" > "$sandbox/.8.er
 ends() { # ends N RESULT ROW ROW ROW [REFUSED...]
   local result=$2 i lines last move row
   local how="With the moves ${games[$1 - 1]}"
-  [ -n "${games[$1 - 1]}" ] || how="Without any moves"
   out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err")
   shift 2
   [ -n "$out" ] || fail "$how, the script prints nothing.${err:+  On the error output: ${err%%$'\n'*}}"
@@ -40,8 +39,8 @@ ends 1 'X wins' 'X O O' '. X .' '. . X'
 ends 2 'O wins' 'X X O' 'X . O' '. . O'
 ends 3 Draw 'X O X' 'X O X' 'O X O'
 ends 4 'X wins' 'X O X' 'O X O' 'X X O'
-ends 5 'X wins' 'O . X' '. X .' 'X . O' 5 abc 10 0 1
+ends 5 'X wins' 'X . .' 'X O .' 'X . O' 1 abc 10 0 4
 ends 6 'Not finished' 'O . .' '. . .' 'X X .'
-ends 7 'Not finished' '. . .' '. . .' '. . .'
+ends 7 'O wins' 'X X .' '. X .' 'O O O'
 ends 8 'X wins' 'O O .' 'X X X' '. . .'
 pass "Eight games, eight correct results. Nobody argues with this referee."

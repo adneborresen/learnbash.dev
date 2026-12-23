@@ -93,6 +93,6 @@ getent passwd ilse      # the line of one user
 getent group            # all groups, and who is in them (from /etc/group)
 ```
 
-In larger companies that's more than a convenience. The accounts are often on a central server there, and
-not in `/etc/passwd` at all. On a machine that is set up for it, `getent passwd ilse` asks that server as
-well, while `grep ilse /etc/passwd` finds nothing.
+In larger companies that's more than a convenience. The accounts are often on a central server there,
+and not in `/etc/passwd` at all. On a machine that is set up for it, `getent passwd ilse` asks that
+server as well, while `grep ilse /etc/passwd` finds nothing.

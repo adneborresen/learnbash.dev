@@ -11,24 +11,11 @@ setup: |
 ---
 
 ```sh
-files=(photos/*.jpg)
-n=0
-for file in "${files[@]}"; do
-  n=$(( n + 1 ))
-  printf '\r%d of %d' "$n" "${#files[@]}" >&2
-  gzip -k "$file"
-done
-echo >&2
+printf '\r%d of %d' "$n" "$total" >&2
 ```
 
-`\r` sends the cursor back to the start of the line, so each number is written over the one before. The `echo` at the end
-moves on to a new line. Progress goes to the error output (`>&2`): then it's visible while the result of the script goes
-into a file or a pipe.
-
-## Only when somebody is watching
-
-In a log or in cron, the same line a thousand times is noise. `[[ -t 2 ]]` tells whether the error output is a
-terminal:
+`\r` sends the cursor back to the start of the line, so each number is written over the one before. Progress
+goes to the error output (`>&2`): then you see it while the result of the script goes into a file or a pipe.
 
 ```run
 cat > pack.sh <<'END'
@@ -47,20 +34,21 @@ done
 if [[ -t 2 ]]; then echo >&2; fi
 echo "packed $n photos"
 END
-bash pack.sh 2> errors.log
 bash pack.sh
+bash pack.sh 2> errors.log
 ```
 
 ```output
-packed 5 photos
 …5 of 5
+packed 5 photos
 packed 5 photos
 ```
 
-The first run has no terminal for its error output, and shows nothing.
+In a log or in cron, the same line a thousand times is only noise. `[[ -t 2 ]]` is true when the error output is
+a terminal, so the second run shows no progress. The `echo` after the loop moves on to a new line.
 
-If the text gets shorter from one step to the next, for example because it contains the file name, the end of the old one
-stays. `'\r\e[K'` instead of `'\r'` clears the line first.
+If the text gets shorter from one step to the next, for example because it contains the file name, the end of
+the old one stays. `'\r\e[K'` instead of `'\r'` clears the line first.
 
 ## A bar
 
@@ -81,9 +69,9 @@ for n in {1..8}; do progress "$n" 8; sleep 0.2; done; echo
 
 ## One command that takes long
 
-If a single command does all the work, a script can't know how far it is. Look for an option first: `rsync
---info=progress2`, `dd status=progress`, `curl -#`. `pv` (often to be installed first) shows how much goes through a pipe:
-`pv big.sql | gzip > big.sql.gz`.
+If a single command does all the work, a script can't know how far it is. Look for an option first:
+`rsync --info=progress2`, `dd status=progress`, `curl -#`. `pv` (often to be installed first) shows how much
+goes through a pipe: `pv big.sql | gzip > big.sql.gz`.
 
 Otherwise, give a sign of life while the command runs in the background:
 
@@ -109,12 +97,12 @@ bash wait-for.sh
 finished
 ```
 
-`sleep 3` stands for the long command. `kill -0` sends nothing; it only asks whether the process still exists. `wait` at
-the end takes over the exit status, so that a failure of the command stops the script.
+`sleep 3` stands for the long command. `kill -0` sends nothing; it only asks whether the process still exists.
+`wait` at the end takes over the exit status, so that a failure of the command stops the script.
 
 ## Usual mistakes
 
 - **`echo -n "\r…"`** prints `\r` as text. Use `printf`.
 - **The progress is in the result file.** It went to the normal output. Add `>&2`.
-- **Showing it too often.** For a hundred thousand lines, the output takes longer than the work. Show every hundredth:
-  `if (( n % 100 == 0 )); then …; fi`.
+- **Showing it too often.** For a hundred thousand lines, the output takes longer than the work. Show every
+  hundredth: `if (( n % 100 == 0 )); then …; fi`.

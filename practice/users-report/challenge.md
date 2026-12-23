@@ -18,7 +18,7 @@ line of such a file is one account, with seven fields between colons:
 name:password:id:group:comment:home:shell
 ```
 
-An account belongs to a person who can log in if both of this is true:
+An account belongs to a person who can log in if both of these are true:
 
 - Its **id is 1000 or more**. The lower ones belong to the system.
 - Its **shell lets people in**. Every shell does, except programs called `nologin` or `false`, in

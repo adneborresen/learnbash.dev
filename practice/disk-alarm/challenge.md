@@ -59,7 +59,7 @@ fi
 is attached. `tr -dc 0-9` deletes everything that is not a digit: the spaces, the percent sign, the
 end of the line.
 
-`[[ $used > $limit ]]` would look right and be wrong. It compares text: `92` comes after `100`, so
+`[[ $used > $limit ]]` would look right and be wrong. It compares text: `91` comes after `100`, so
 there is an alarm at a limit of 100, and `36` comes before `9`, so there is none at a limit of 9.
 Use `((used > limit))` or `[ "$used" -gt "$limit" ]`.
 

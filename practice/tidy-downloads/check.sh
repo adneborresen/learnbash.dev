@@ -32,7 +32,7 @@ at() { # at CASE PLACE NUMBER WHAT: the file with that number is at that place
 }
 load 1
 grep -qxF "./pictures/a b.jpg:1" "$sandbox/.1.files" || {
-  [ ! -d "$sandbox/pictures" ] || fail "The subfolders belong into the folder that is being sorted. The script makes them in the folder where you start it."
+  [ ! -d "$sandbox/pictures" ] || fail "The subfolders belong in the folder that is being sorted. The script makes them in the folder where you start it."
   [ -z "$err" ] || [ -d "$sandbox/my files/pictures" ] || fail "For a folder called \"my files\", the script says: ${err%%$'\n'*}"
 }
 at 1 "pictures/a b.jpg" 1 "\"a b.jpg\""

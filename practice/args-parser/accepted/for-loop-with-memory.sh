@@ -11,7 +11,7 @@ for arg in "$@"; do
   elif [[ $arg == -* ]]; then echo "I don't know $arg" >&2; exit 2
   else list+=("$arg"); fi
 done
-[ -z "$expect" ] || { echo "Where to? -o needs a name" >&2; exit 2; }
+[ -z "$expect" ] || { echo "Where to? The name of the output file is missing" >&2; exit 2; }
 [ "${#list[@]}" -gt 0 ] || { echo "Nothing to do" >&2; exit 2; }
 for f in "${list[@]}"; do [ -f "$f" ] || { echo "$f: not found" >&2; exit 2; }; done
 {

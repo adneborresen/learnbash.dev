@@ -34,9 +34,9 @@ import: no connection
 imported 12 orders
 ```
 
-`until` runs the command and repeats the loop as long as it fails. The pause gives the other side time to recover, and the
-limit makes sure that the loop ends. In a script, write `exit 1` instead of `break`: otherwise it goes on as if
-nothing had happened.
+`until` runs the command and repeats the loop as long as it fails. The pause gives the other side time to
+recover, and the limit makes sure that the loop ends. In a script, write `exit 1` instead of `break`: otherwise
+it goes on as if nothing had happened.
 
 ## For any command: a function
 
@@ -77,8 +77,8 @@ gave up after 2 tries: ls /mnt/backup
 exit status: 1
 ```
 
-`"$@"` is the command with its arguments, each one whole. The pause doubles each time: a short disturbance is over soon,
-and a server that is overloaded isn't asked every second.
+`"$@"` is the command with its arguments, each one whole. The pause doubles each time: a short disturbance is
+over soon, and a server that is overloaded isn't asked every second.
 
 When it finally fails, the function returns 1, and `set -e` stops the script.
 
@@ -94,17 +94,19 @@ It repeats after a timeout and after answers such as 503, not after a 404, which
 
 ## Before you repeat something
 
-- **Can it do harm twice?** Reading or copying is safe to repeat. An order or a payment may have arrived although the
-  answer got lost. Then the second try orders again.
+- **Can it do harm twice?** Reading or copying is safe to repeat. An order or a payment may have arrived
+  although the answer got lost. Then the second try orders again.
 - **Can it hang?** A command that never ends never fails either. Give it a limit:
   `retry 5 timeout 30 ./import.sh`.
-- **Is it a temporary problem?** A wrong password or a missing file stays wrong. Repeating only delays the message, and
-  some servers lock you out after a few wrong passwords.
+- **Is it a temporary problem?** A wrong password or a missing file stays wrong. Repeating only delays the
+  message, and some servers lock you out after a few wrong passwords.
 
 ## Usual mistakes
 
-- **No limit.** `until ./import.sh; do :; done` never ends when the server is gone, and keeps the processor busy.
-- **A pipe or a redirection** isn't part of the command. `retry 5 mysqldump shop | gzip` repeats only `mysqldump`, and the
-  output of all tries ends up in `gzip`. Put the pipeline into a function and give `retry` its name.
-- **`set -e` is off inside** a function that's called this way. Say in it what must work: `cd /srv/shop || return 1`.
-  The guide to [strict mode](/guides/strict-mode/) explains why.
+- **No limit.** `until ./import.sh; do :; done` never ends when the server is gone, and keeps the processor
+  busy.
+- **A pipe or a redirection** isn't part of the command. `retry 5 mysqldump shop | gzip` repeats only
+  `mysqldump`, and the output of all tries ends up in `gzip`. Put the pipeline into a function and give `retry`
+  its name.
+- **`set -e` is off inside** a function that's called this way. Say in it what must work:
+  `cd /srv/shop || return 1`. The guide to [strict mode](/guides/strict-mode/) explains why.

@@ -17,11 +17,11 @@ echo "${green}all right${off}"
 echo "${bold}${red}the disk is full${off}"
 ```
 
-A terminal changes colour when a program prints certain characters. `tput setaf 2` prints the ones for green, and
-`tput sgr0` those that switch everything back. Kept in variables, they can be put into any text.
+A terminal changes colour when a program prints certain characters. `tput setaf 2` prints the ones for green,
+and `tput sgr0` those that switch everything back. Kept in variables, they can be put into any text.
 
-`[[ -t 1 ]]` is true when the output goes to a terminal. In a file or a pipe, the variables stay empty, and so do they
-when the terminal has no colours, or when there's none, as in cron.
+`[[ -t 1 ]]` is true when the output goes to a terminal. In a file or a pipe, the variables stay empty, and so
+do they when the terminal has no colours, or when there's none, as in cron.
 
 ```run
 cat > check.sh <<'END'
@@ -47,7 +47,8 @@ website  all right
 backup   missing
 ```
 
-The first two lines are coloured. `cat -v` makes invisible characters visible, and shows that there are none in the file.
+The first two lines are coloured. `cat -v` makes invisible characters visible, and shows that there are none in
+the file.
 
 ## Which colours are there?
 
@@ -64,8 +65,8 @@ background. So use colour in addition to words, not instead of them.
 
 ## Without tput
 
-Some containers don't have `tput`. The characters are the same in practically every terminal, so you can write them
-yourself:
+Some containers don't have `tput`. The characters are the same in practically every terminal, so you can write
+them yourself:
 
 ```run
 printf '\e[31m%s\e[0m\n' "the disk is full"
@@ -85,7 +86,8 @@ They go to the error output, so ask about that one: `[[ -t 2 ]]` instead of `[[ 
 
 ## Usual mistakes
 
-- **Everything stays red** after the script. The `off` at the end is missing. `tput sgr0` in the terminal repairs it.
+- **Everything stays red** after the script. The `off` at the end is missing. `tput sgr0` in the terminal
+  repairs it.
 - **`\e[31m` appears as text.** `echo` doesn't translate it. Use `printf`, or put the code in a variable with
   `red=$'\e[31m'`.
 - **`^[[31m` in the log.** The script didn't check whether it writes to a terminal.

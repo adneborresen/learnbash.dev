@@ -29,7 +29,7 @@ prints the most common words of one or more files, with how often each occurs:
 - A **word** is an unbroken row of letters from A to Z. Capital and small letters are the same, and
   the output has small ones. So `Milk-tea, 2 cups` has the three words `milk`, `tea` and `cups`.
 - The most common word comes first. Words that occur equally often are in alphabetical order.
-- Several files are counted together, as one text.
+- Several files are counted together. A word never goes on from the end of one file into the next.
 - Without a file, the script reads its standard input: `./top-words.sh 5 < about-us.txt` prints the
   same.
 - If NUMBER isn't a whole number from 1 up, or a file can't be read, there is a message on the error

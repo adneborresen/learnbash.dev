@@ -79,7 +79,7 @@ What makes the script safe to run twice?
 - `[ -f "$file" ]` skips the subfolders from the first run, and an empty folder too: there, `*`
   finds nothing and stays as it is, and a file called `*` doesn't exist.
 - `[ -e "$target/$file" ]` protects what is there. Without it, a second `map.pdf` would silently
-  replace the first, and `mv` never asks in a script.
+  replace the first.
 
 `mv -n` also refuses to overwrite, and is a good second line of defence. But depending on its
 version, it doesn't say anything and may even report success, so you would never hear of the file

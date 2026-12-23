@@ -35,7 +35,10 @@ done < <(find . -printf '%m|%M|%g|%P\n')
 # 4. The notes: Nadia begins one, Tomasz adds to it.
 note=/srv/fair/notes/.check.txt
 rm -f "$note"
-leave_note() { timeout 5 su -s /bin/bash "$1" -c 'umask 022; cd / && exec /srv/fair/new-note.sh .check "$1"' -- bash "$2" 2>&1 > /dev/null; }
+leave_note() {
+  # shellcheck disable=SC2016 # expanded by the inner shell
+  { timeout 5 su -s /bin/bash "$1" -c 'umask 022; cd / && exec /srv/fair/new-note.sh .check "$1"' -- bash "$2" > /dev/null; } 2>&1
+}
 problem=$(leave_note nadia "hello  there")
 text=$(cat "$note" 2> /dev/null)
 if [ "$text" != "nadia: hello  there" ]; then

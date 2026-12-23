@@ -84,8 +84,8 @@ lost the third.
 For jobs like this, the way you work matters as much as the commands:
 
 1. **Look.** Print the files you have chosen, and count them.
-2. **Rehearse.** Put `echo` in front of `mv` and read what would happen. (A rehearsal doesn't show
-   clashes, because nothing is in its new place yet.)
+2. **Rehearse.** Put `echo` in front of `mv` and read what would happen. (That shows only the clashes with
+   photos that are already in the archive, because none of the new ones arrives there yet.)
 3. **Do it.**
 4. **Count again.** 4 photos were in the archive and 27 came in, so there must be 31. If the numbers
    don't add up, you want to know now and not at the party.

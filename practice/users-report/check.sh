@@ -6,7 +6,7 @@ need_script users.sh executable
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='mkdir -p "from servers"
   printf "%s\n" root:x:0:0:root:/root:/bin/bash daemon:x:1:1::/usr/sbin:/usr/sbin/nologin \
-    robot:x:999:999:Backup:/var/backups:/bin/bash zoe:x:10001:100:Zoe:/home/zoe:/bin/zsh \
+    robot:x:999:999:Backup:/var/backups:/bin/bash zoe:x:10001:100:Zoe:/home/zoe:/opt/nologin-tools/zsh \
     ada:x:1002:100:"Ada Lovelace,,,":/home/ada:/bin/bash min:x:1000:100::/home/min: \
     www:x:1500:1500:Website:/srv/www:/usr/sbin/nologin old:x:2000:2000::/opt/old:/bin/false gone:x:2001:2001::/home/gone:/sbin/nologin \
     nologin-fan:x:1010:100:Test:/home/fan:/bin/bash ben:x:1011:100:"shell was /bin/false before":/home/ben:/usr/bin/fish \
@@ -23,6 +23,7 @@ people=("min 1000 /home/min" "ada 1002 /home/ada" "nologin-fan 1010 /home/fan" "
 declare -A why=(
   [min]="An empty last field means the standard shell."
   [nologin-fan]="The word nologin is only part of the name."
+  [zoe]="The program is called zsh. Only its folder has nologin in the name."
   [ben]="Only the shell counts, not the comment."
   [noor]="It is the last line of the file, and it doesn't end with a newline."
   [root]="The id is below 1000."

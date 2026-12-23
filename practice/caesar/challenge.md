@@ -64,7 +64,8 @@ tr "$alphabet${alphabet^^}" "$moved${moved^^}"
 
 `tr` reads standard input all by itself, so there is no loop. Digits, spaces and line ends aren't in
 the first list and pass through untouched. A loop with `read` could do it as well, but it would need
-`IFS=` and `-r` to leave the text alone, and it would be much slower.
+`IFS=` and `-r` to leave the text alone, it would lose a last line that doesn't end with a newline,
+and it would be much slower.
 
 To decode, the lists change places: `tr "$moved" "$alphabet"`. Moving back by 3 is also the same as
 moving on by 23, because 26 places are once around the alphabet. So one line is enough:

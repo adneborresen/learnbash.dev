@@ -37,8 +37,6 @@ EOF
 chmod 755 /opt/shop/*
 # Nobody writes into this pipe. Waiting for it costs neither processor time nor a process.
 mkfifo -m 666 /run/quiet
-# A paused page would look like a hanging processor to Linux, which then complains in the terminal.
-echo 0 > /proc/sys/kernel/watchdog
 
 # service PID COMMAND...: runs a program of the learner without a terminal, with this process ID.
 service() {

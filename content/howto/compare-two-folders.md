@@ -102,5 +102,5 @@ The backup differs.
 ## Usual mistakes
 
 - **A long list from a folder that doesn't matter.** Leave it out with `-x`: `diff -rq -x node_modules -x .git a b`.
-- **Permissions and owners aren't compared.** `rsync -ani --delete site/ backup/` shows those differences too.
+- **Permissions and dates aren't compared.** `rsync -ani --delete site/ backup/` shows those differences too.
 - **`-n` forgotten.** Then `rsync --delete` changes the second folder. Type the `n` first.

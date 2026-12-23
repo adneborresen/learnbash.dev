@@ -21,7 +21,7 @@ while IFS= read -r file; do
   if [ -f "$file" ]; then old=$((old + 1)) example=$file; fi
 done < "$EXPECTED/old"
 
-((recent + old > 0)) || fail "All the pictures are gone, also those from this month. Press Reset to get them back."
+((recent + old > 0)) || fail "All the pictures are gone, also the newer ones. Press Reset to get them back."
 ((recent == all)) || fail "$((all - recent)) of the $all newer pictures are gone too. Press Reset to get them back, and look at the dates in the list before you delete."
 ((old < 10)) || fail "All 10 pictures that are older than 30 days are still there."
 ((old == 0)) || fail "$((10 - old)) of the 10 old pictures are deleted. Still there, for example: $example"

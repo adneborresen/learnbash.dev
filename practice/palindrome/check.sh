@@ -5,7 +5,7 @@ need_script palindrome.sh executable
 # One run for all texts. Text N leaves its output in .N.out, .N.err and .N.status.
 yes1="Was it a car or a cat I saw?"
 yes2="Madam, I'm Adam"
-yes3="12.02.2021"
+yes3="* 12.02.2021 *"
 no1="Madam, I am Adam"
 no2="Level 42"
 no3="?!"

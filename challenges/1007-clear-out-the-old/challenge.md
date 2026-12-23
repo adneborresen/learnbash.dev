@@ -65,8 +65,8 @@ A few more things to know:
 
 - If you leave out `-name '*.jpg'`, the settings and the notes go too. They are older than any picture.
 - `-mtime +30` counts full days, so a picture is deleted once it is at least 31 days old.
-- `-delete` also removes folders if they pass the tests, but only empty ones. `find ~/camera -type d
-  -empty -delete` clears those away.
+- `-delete` also removes folders if they pass the tests, but only empty ones. To clear those away, use
+  `find ~/camera -type d -empty -delete`.
 - `-exec rm {} +` does the same for files.
 
 Hamid can now put this one line into a script and let the computer run it every night. Part 16 shows how.

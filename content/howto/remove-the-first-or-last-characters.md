@@ -14,8 +14,8 @@ rest=${text:3}       # without the first 3 characters
 rest=${text:0:-3}    # without the last 3 characters
 ```
 
-After the first `:` stands how many characters to leave out at the beginning, after the second how many to take.
-A negative number there means "up to this many before the end".
+The first number says how many characters to leave out at the beginning, the second how many to take. If the second
+is negative, it means "up to this many before the end".
 
 ```run
 invoice=INV-2026-0042
@@ -30,8 +30,8 @@ INV-2026
 
 The variable itself doesn't change. To shorten it, assign the result: `invoice=${invoice:4}`.
 
-`${invoice:0:-5}` needs Bash 4.2, so it fails with the old one on a Mac. `${invoice%?????}` works in every shell: it
-removes five characters, one for each question mark. For a single one, `${text%?}` is short enough anyway.
+`${invoice:0:-5}` needs Bash 4.2, so it fails with the old one on a Mac. `${invoice%?????}` works there and in `sh`:
+it removes five characters, one for each question mark. For a single one, `${text%?}` is the shortest way anyway.
 
 ## Only if it's a certain character
 
@@ -65,7 +65,8 @@ INV
 0042
 ```
 
-The space before the minus is needed. Without it, `:-` means a [default value](/syntax/default-values/).
+The space before the minus is needed. Without it, `:-` means a [default value](/syntax/default-values/). If the text is
+shorter than 4 characters, `${invoice: -4}` is empty.
 
 ## Every line of a file
 
@@ -82,7 +83,7 @@ INV-2026
 ```
 
 A dot is any character, and the number in curly brackets says how many of them. `cut -c 5-` also leaves out the
-first four, but GNU `cut` counts bytes, and an `é` has two.
+first four, but many versions of `cut` count bytes, and an `é` has two.
 
 ## Usual mistakes
 

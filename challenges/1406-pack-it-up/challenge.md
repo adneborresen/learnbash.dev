@@ -68,7 +68,7 @@ person who gets the archive:
 | `tar -czf … ~/catalogue` | `home/learner/catalogue/…` | your folders `home` and `learner` around it |
 | `tar -czf … *`, inside the folder | `pages/…` | loose files, all over the folder they are in |
 
-In the second case you see a message, `Removing leading '/' from member names`. It isn't an error, but a
+In the second case you see a message, ``Removing leading `/' from member names``. It isn't an error, but a
 sign that you have typed a full path.
 
 The third case has another problem: `*` leaves out names that begin with a dot, here `.print-settings`.

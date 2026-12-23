@@ -12,8 +12,8 @@ setup: |
 joined=$(IFS=,; echo "${items[*]}")
 ```
 
-`"${items[*]}"`, with a star and in quotes, makes one text of all elements. Between them stands the first
-character of `IFS`. Inside `$( )` the change of `IFS` has no effect on the rest of the script.
+`"${items[*]}"`, with a star and in quotes, makes one text of all elements. The first character of `IFS`
+goes between them. Inside `$( )` the change of `IFS` has no effect on the rest of the script.
 
 ```run
 items=(lamp "desk lamp" rug)
@@ -70,6 +70,7 @@ The `-` at the end stands for the output of the pipe. A Mac insists on it, GNU `
 ## Usual mistakes
 
 - **`IFS=', '`** still gives commas without a space. Only the first character counts.
+- **`paste -sd ', '`** takes the characters in turns, first a comma, then a space: `Oslo,Leeds San José`.
 - **`"${items[@]}"`**, with `@`, keeps the elements apart, and `echo` puts spaces between them.
 - **An empty list** with `printf` gives one lonely separator, because the format is used at least once. The `%, `
   removes it here, but not what you put around the element. Check `(( ${#items[@]} ))` first.

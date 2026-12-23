@@ -4,7 +4,7 @@
 need_script password-check.sh executable
 
 # One run for all passwords: one per line in $stdin. Number N leaves its output in .N.out, .N.err and .N.status.
-passwords=('Correct7Horse' 'abc' '0123456789' 'Te4\*$HOME' 'My PassWord 2026' ' Abcdefgh12' '')
+passwords=('Correct7Horse' 'abcdefghi' '0123456789' 'Te4\*$HOME' 'My PassWord 2026' ' Abcdefgh12' '')
 stdin=$(printf '%s\n' "${passwords[@]}" x) prepare='n=0
   mapfile -t lines
   for line in "${lines[@]:0:7}"; do

@@ -29,15 +29,15 @@ The space inside stays. `-r` keeps backslashes as they are.
 
 ## A text with several lines
 
-`read` stops after the first line. This function removes everything that counts as empty at both ends, also line
-breaks and the `\r` of files from Windows:
+`read` stops after the first line. This function removes spaces, tabs and line breaks at both ends, also the
+`\r` of files from Windows:
 
 ```run
 trim() {
   local text=$1
   text=${text#"${text%%[![:space:]]*}"}
   text=${text%"${text##*[![:space:]]}"}
-  echo "$text"
+  printf '%s\n' "$text"
 }
 message=$'\n  Hello Ada,\nthank you. \n\n'
 echo "[$(trim "$message")]"
@@ -50,7 +50,7 @@ thank you.]
 
 `[![:space:]]` is one character that isn't a space. In the first line, the inner `${text%%…}` cuts away everything
 from the first such character on, so only the spaces at the beginning are left. The outer `${text#…}` removes
-exactly those. The second line does the same from the other end.
+exactly those. The second line does the same from the other end. If you only want one end, leave out the other line.
 
 ## Every line of a file
 
@@ -83,6 +83,6 @@ Ada Holm, Oslo
 
 - **`${name// /}`** removes *all* spaces, so `Ada Holm` becomes `AdaHolm`.
 - **`name=$(echo $name)`** without quotes also changes the inside, and replaces a `*` with the names of files.
-- **`echo "$name" | xargs`** works until somebody is called O'Neill: `xargs` treats quotes as something special and
-  stops with an error.
+- **`echo "$name" | xargs`** works until somebody is called O'Neill. `xargs` gives quotes a meaning of their own, and
+  stops with `unmatched single quote`.
 - **`echo "$name" | read -r name`** changes nothing, because `read` runs in a copy of the shell there. Use `<<<`.

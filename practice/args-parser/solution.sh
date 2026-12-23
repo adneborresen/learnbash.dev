@@ -34,7 +34,7 @@ done
 # ... then check it ...
 ((${#files[@]} > 0)) || die "No files to join"
 for file in "${files[@]}"; do
-  [ -r "$file" ] || die "Can't read $file"
+  [ -r "$file" ] && [ ! -d "$file" ] || die "Can't read $file"
 done
 
 # ... and only then do it.

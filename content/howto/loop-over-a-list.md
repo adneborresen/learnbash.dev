@@ -4,7 +4,7 @@ description: Run a command for each element of a Bash array, with its number, to
 category: Text and variables
 keywords: [loop over array, iterate array, foreach, loop with index, for each element, loop through comma separated string, two arrays at once, enumerate]
 related: [syntax/arrays, syntax/for-loop, syntax/break-continue, howto/split-text-at-a-comma, guides/safe-loops-over-files]
-exercises: [once-for-each, a-list]
+exercises: [once-for-each, a-list, skip-and-stop]
 ---
 
 ```run

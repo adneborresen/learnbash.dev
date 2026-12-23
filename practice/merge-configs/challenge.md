@@ -85,7 +85,7 @@ while IFS= read -r line || [ -n "$line" ]; do
 done < "$1"
 
 for name in "${order[@]}"; do
-  [[ -v value[$name] ]] && printf '%s\n' "$name=${value[$name]}"
+  if [[ -v value[$name] ]]; then printf '%s\n' "$name=${value[$name]}"; fi
 done
 ```
 

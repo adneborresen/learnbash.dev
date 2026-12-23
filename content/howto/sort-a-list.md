@@ -90,4 +90,6 @@ done | sort -rn
   `(( ${#items[@]} ))` is true.
 - **`sorted=($(… | sort))`** cuts `desk lamp` into two elements.
 - **`… | sort | mapfile -t sorted`** leaves `sorted` empty: the last part of a pipe runs in a copy of the shell.
+- **`mapfile: command not found`**: the old Bash on a Mac doesn't have it. See [`mapfile`](/commands/mapfile/).
+- **An element with a line break in it** becomes two, because `sort` works with lines.
 - **Capitals first, or not?** That depends on the language settings. `LC_ALL=C sort` gives the same order everywhere.

@@ -38,7 +38,7 @@ ls
 ```
 
 ```output
-2025  'img_desk lamp.jpg'  img_shelf.jpg  img_tray.jpg
+ 2025  'img_desk lamp.jpg'   img_shelf.jpg   img_tray.jpg
 ```
 
 ## Other new names
@@ -54,15 +54,7 @@ Only the last part of the line changes. Always try it with `echo` first.
 | Dashes instead of all spaces | `"${f// /-}"` |
 | Everything in lower case | `"${f,,}"` |
 
-```run
-for f in *.jpg; do mv -n -- "$f" "${f// /-}"; done
-for f in *.jpg; do mv -n -- "$f" "${f#img_}"; done
-ls
-```
-
-```output
-2025  desk-lamp.jpg  shelf.jpg  tray.jpg
-```
+[Parameter expansion](/syntax/parameter-expansion/) explains these forms.
 
 ## Number the files
 
@@ -78,9 +70,9 @@ done
 ```
 
 ```output
-mv -n -- desk-lamp.jpg photo-001.jpg
-mv -n -- shelf.jpg photo-002.jpg
-mv -n -- tray.jpg photo-003.jpg
+mv -n -- img_desk lamp.jpg photo-001.jpg
+mv -n -- img_shelf.jpg photo-002.jpg
+mv -n -- img_tray.jpg photo-003.jpg
 ```
 
 ## In all folders below

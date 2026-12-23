@@ -59,7 +59,7 @@ cp -- "$1" "$copy" && echo "$copy"
 
 The date goes at the end, so the folder in front of the name needs no attention:
 `plans/winter sale.txt` plus `.2026-12-24` is still in `plans`. With the date in front,
-`2026-12-24-plans/winter sale.txt` would be a folder that doesn't exist.
+`2026-12-24-plans/winter sale.txt` would belong in a folder that doesn't exist.
 
 Year, month, day is the best order for dates in file names. Sorted by name, the copies are also
 sorted by age.

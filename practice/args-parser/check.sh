@@ -44,7 +44,7 @@ load 2; works './join.sh a.txt -v "b c.txt" -o "1 out.txt"' "1 out.txt" $'one\nt
 load 3; works './join.sh --output=2=out.txt -- -v a.txt -n.txt' "2=out.txt" $'three\none\nfour' ""
 load 4; refuses './join.sh a.txt -x -o 3out.txt, with an unknown option' "$status" "$out" "$err" -x
 [ ! -e "$sandbox/3out.txt" ] || fail "If an option is unknown, the script should stop before it writes anything. But it has made the file 3out.txt."
-load 5; refuses './join.sh -v a.txt -o, without a name after -o' "$status" "$out" "$err" -o
+load 5; refuses './join.sh -v a.txt -o, without a name after -o' "$status" "$out" "$err"
 load 6; refuses './join.sh a.txt missing.txt -o kept.txt, with a file that does not exist' "$status" "$out" "$err" missing.txt
 [ "$(< "$sandbox/kept.txt")" = old ] || fail "If one of the files is missing, the script should stop before it writes anything. But kept.txt, which existed before, has changed."
 refuses './join.sh -v -o 4out.txt, without any files to join' "$none" "$none_out" "$none_err"

@@ -86,8 +86,9 @@ sudo find /srv/fair -type d -exec chmod 2770 {} +
 sudo find /srv/fair -type f -exec chmod 660 {} +
 ```
 
-`chmod -R 770` in one go would make every note a "program". It wouldn't stop anybody from working, but
-it's untidy, and some day somebody runs `budget.txt`.
+The script is the one file that needs its `x` back afterwards: `chmod 770`. With `chmod -R 770` in one
+go, every note would become a "program". That wouldn't stop anybody from working, but it's untidy, and
+some day somebody runs `budget.txt`.
 
 It was worth testing as Nadia and as Tomasz. Root can do everything, so a test with plain `sudo` always
 looks good. And you, as `learner`, are the outsider here: for you, "Permission denied" is the right

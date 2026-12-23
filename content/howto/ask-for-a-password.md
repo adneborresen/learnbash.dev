@@ -13,9 +13,9 @@ echo >&2
 ```
 
 `-s` hides what's typed, `-p` shows the question. Afterwards the password is in `$password`. With the empty
-`IFS` and `-r`, spaces at the ends and backslashes stay part of it. The `echo` ends the line, because the Enter of
-the person isn't shown either. It writes to the error output, where `read` writes its question too, so nothing of this
-gets into the script's result.
+`IFS` and `-r`, spaces at the ends and backslashes stay part of it. The `echo` ends the line, because the Enter
+of the person isn't shown either. It writes to the error output, where `read` writes its question too, so
+nothing of this gets into the script's result.
 
 ```run
 cat > unlock.sh <<'END'
@@ -37,8 +37,8 @@ bash unlock.sh <<< 'correct horse'
 Thank you, that's 13 characters.
 ```
 
-The password comes from `<<<` here, so that the example runs by itself. Start `bash unlock.sh` without it to type one.
-There are no stars: `read` has no option for them, and `sudo` and `ssh` show nothing either.
+The password comes from `<<<` here, so that the example runs by itself. Start `bash unlock.sh` without it to
+type one. There are no stars: `read` has no option for them, and `sudo` and `ssh` show nothing either.
 
 ## Choose a new password: ask twice
 
@@ -68,8 +68,8 @@ The loop also ends when there's nobody to answer: `read` fails, and `set -e` sto
 
 ## Pass it on
 
-Give the password to a program through its input, never as an argument, which everybody on the machine can see with
-`ps`:
+Give the password to a program through its input, never as an argument, which everybody on the machine can see
+with `ps`:
 
 ```sh
 printf '%s' "$password" | docker login --username ada --password-stdin
@@ -82,7 +82,8 @@ Many programs ask by themselves, hidden and safely: `sudo`, `ssh`, `mysql -p`. L
 
 ## When the script gets its input from a pipe
 
-In `cat orders.csv | ./import.sh`, `read` would take the first order for the password. Read from the terminal itself:
+In `cat orders.csv | ./import.sh`, `read` would take the first order for the password. Read from the terminal
+itself:
 
 ```sh
 IFS= read -r -s -p "Password: " password < /dev/tty
@@ -90,8 +91,8 @@ IFS= read -r -s -p "Password: " password < /dev/tty
 
 ## Usual mistakes
 
-- **A script for cron** has nobody to ask. [Keep the password in a file](/howto/keep-passwords-out-of-scripts/) that
-  only you can read.
+- **A script for cron** has nobody to ask. [Keep the password in a file](/howto/keep-passwords-out-of-scripts/)
+  that only you can read.
 - **`read -s` in `sh`** gives `Illegal option -s` on Debian and Ubuntu. Use `#!/bin/bash`.
 - **`echo "$password"`** for testing puts it on the screen and into the logs. Print the length, as above.
 - **`set -x`** shows every value, passwords too. Switch it off with `set +x` before the question.

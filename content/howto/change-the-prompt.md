@@ -1,0 +1,74 @@
+---
+title: How do I change the Bash prompt?
+description: "Set PS1 to choose what the Bash prompt shows: only the folder, colours, the time, the exit status or the Git branch."
+category: Programs and the machine
+keywords: [PS1, customise prompt, shorten prompt, prompt colour, show git branch, bash prompt too long, prompt escape codes, PROMPT_COMMAND]
+related: [guides/startup-files, howto/print-in-colour, howto/set-a-variable-for-good, syntax/special-variables]
+exercises: [a-shorter-name, desk-setup]
+---
+
+```run
+PS1='\u@\h:\W\$ '
+```
+
+The variable `PS1` is the prompt. This one looks as usual but shows only the last part of the folder, not the whole path. Go
+to a deep folder and see:
+
+```run
+cd /usr/share/man
+cd
+```
+
+To keep it, add the line to `~/.bashrc`. To get the old prompt back, open a new terminal.
+
+## What you can put in
+
+| Write | Shows |
+|---|---|
+| `\w`, `\W` | the current folder: the whole path, only its last part |
+| `\u`, `\h` | your user name, the name of the machine |
+| `\$` | `$`, or `#` for root |
+| `\t`, `\A` | the time with seconds, without |
+| `\n` | a new line |
+| `$?` | the exit status of the last command |
+
+With `@P`, Bash shows what a prompt would look like, so you can try one first:
+
+```run
+try='\u in \w \$ '
+echo "${try@P}"
+```
+
+```output
+learner in ~ $
+```
+
+If only long paths bother you, keep `\w` and set `PROMPT_DIRTRIM=2`. Bash then shows the last two folders.
+
+## Colours
+
+```sh
+PS1='\[\e[1;32m\]\u@\h\[\e[0m\]:\w\$ '
+```
+
+`\e[1;32m` switches to bold green and `\e[0m` back. 31 is red, 33 yellow, 34 blue. Every one of them must be between `\[` and
+`\]`, so that Bash doesn't count these characters when it works out where the line ends.
+
+A red prompt on the important server is worth the two minutes: you'll look twice before you delete something there.
+
+## The Git branch
+
+```sh
+branch() { git branch --show-current 2> /dev/null; }
+PS1='\W $(branch) \$ '
+```
+
+In single quotes, `$( )` is stored as it is and runs again for each prompt. In double quotes, it would run once, and the
+prompt would always show the branch of that moment.
+
+## Usual mistakes
+
+- **Long commands write over their own beginning.** There's a colour without `\[` and `\]` around it.
+- **`$?` is always 0.** It's in double quotes, or something else runs before it, such as `$(branch)`. Put it first.
+- **The prompt isn't there after `sudo -i` or `su`.** Root has a `~/.bashrc` of its own.
+- **It has no effect in zsh.** There it's `PROMPT='%1~ %# '`, in `~/.zshrc`.

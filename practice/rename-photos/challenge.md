@@ -22,12 +22,12 @@ new.jpg -> 2026-07-15_001.jpg
 
 - The photos are the files directly in FOLDER whose name ends in `.jpg`, in capital or small
   letters. Everything else stays as it is.
-- Within a day, the oldest photo gets the lowest number.
+- Within a day, the photos are numbered in the order of their time, the oldest first.
 - The script prints a line `OLD -> NEW` for each photo, as above, without the folder.
 - With **`-n`** in front of the folder, it prints exactly the same lines but renames nothing.
-- **No photo may be lost.** One that already has such a name keeps it and isn't mentioned. New
-  photos of that day get the next numbers that are still free. So it is safe to run the script
-  again.
+- **No photo may be lost.** One that already has a name of this form keeps it and isn't mentioned.
+  The others get the lowest numbers of their day that are still free. So it is safe to run the
+  script again.
 - If FOLDER isn't a folder, there is a message on the error output, exit status 1, and nothing else.
 
 `~/photos` is there for trying it out. Begin with `-n`.
@@ -75,7 +75,7 @@ something else than what happens.
 
 `mv` overwrites without asking, so the loop asks `[ -e "$new" ]` before it settles on a name. This
 is what makes the second run safe: the photos of yesterday have their names, and one that arrives
-later gets the next number. A script that simply starts at 001 again would replace the first photo
+later gets the next free number. A script that simply starts at 001 again would replace the first photo
 of the day with another one.
 
 The array is there for the dry run. With `-n`, no file is renamed, so the folder alone would say

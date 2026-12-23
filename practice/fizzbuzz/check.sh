@@ -7,7 +7,7 @@ need_script fizzbuzz.sh executable
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='n=0
   try() { n=$((n + 1)); ./fizzbuzz.sh "$@" > ".$n.out" 2> ".$n.err"; echo $? > ".$n.status"; }
-  try 7; try 31; try ten' seconds=20 run_script fizzbuzz.sh
+  try 7; try 31; try ten; try 3.5' seconds=20 run_script fizzbuzz.sh
 none=$status none_out=$out none_err=$err
 load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }
 
@@ -35,5 +35,6 @@ refuses() { # refuses HOW STATUS OUT ERR
 load 1; counts_to 7
 load 2; counts_to 31
 load 3; refuses "With ./fizzbuzz.sh ten" "$status" "$out" "$err"
+load 4; refuses "With ./fizzbuzz.sh 3.5" "$status" "$out" "$err"
 refuses "Without an argument" "$none" "$none_out" "$none_err"
 pass "Fizz, buzz and every number in between. You'd have got the job."

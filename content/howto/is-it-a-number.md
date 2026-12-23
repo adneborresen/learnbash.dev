@@ -4,7 +4,7 @@ description: Check in Bash that an input is a whole number, a negative one or a 
 category: Text and variables
 keywords: [check if number, is numeric, isdigit, validate input, only digits, check integer, is a string an integer, validate number, positive number]
 related: [syntax/regex-match, syntax/compare-numbers, errors/integer-expression-expected, howto/numbers-out-of-a-text, howto/calculate-with-decimals]
-exercises: [any-digit, how-many-times, compare-numbers]
+exercises: [any-digit, how-many-times, temperature]
 ---
 
 ```sh
@@ -18,7 +18,11 @@ before or after them.
 
 ```run
 for text in 42 007 -3 4.5 "12 pieces" ""; do
-  if [[ $text =~ ^[0-9]+$ ]]; then echo "[$text] yes"; else echo "[$text] no"; fi
+  if [[ $text =~ ^[0-9]+$ ]]; then
+    echo "[$text] yes"
+  else
+    echo "[$text] no"
+  fi
 done
 ```
 
@@ -39,7 +43,7 @@ done
 | `^-?[0-9]+$` | `42`, `-3` |
 | `^-?[0-9]+([.][0-9]+)?$` | `42`, `-3`, `4.5` |
 
-The longest one is easier to read in a variable. It must stand without quotes after `=~`:
+None of them accepts `+3`, `.5` or `1,000`. The longest one is easier to read in a variable. It must stand without quotes after `=~`:
 
 ```run
 number='^-?[0-9]+([.][0-9]+)?$'
@@ -71,7 +75,8 @@ fi
 fine: 85
 ```
 
-`10#` is there because of the zero in front. Without it, Bash would read `085` as an octal number and complain.
+`10#` is there because of the zero in front. Without it, Bash would read `085` as an
+[octal number](/errors/value-too-great-for-base/) and complain.
 
 ## In `sh`
 
@@ -95,5 +100,5 @@ The first pattern is an empty text, the second anything that contains a characte
   and no error. A text from a stranger can even contain a command that Bash then runs. Check with `=~` before.
 - **No `^` and `$`.** `[[ "12 pieces" =~ [0-9]+ ]]` is true, because there are digits *somewhere*.
 - **Quotes around the pattern.** `=~ "^[0-9]+$"` looks for exactly these characters.
-- **Very long numbers.** Bash calculates with numbers up to 9223372036854775807, and is wrong beyond that without
-  saying so.
+- **Very long numbers.** Bash calculates with numbers up to 9223372036854775807. Beyond that it's wrong without saying
+  so, and a long enough number passes the test for 100 above. `^[0-9]{1,9}$` limits the length as well.

@@ -4,16 +4,16 @@ need_script kinds.sh executable
 
 # One run for all cases, with folders of its own. Case N leaves its output in .N.out, .N.err and .N.status.
 # shellcheck disable=SC2016 # runs in the copy of the home folder
-prepare='rm -rf sorted.out "to sort"; mkdir -p sorted.out/drafts.txt "to sort/empty"
-  (cd sorted.out && touch 1.txt 2.TXT 3.txt 4.txt 5.Txt "6 .txt" 7.txt 8.txt 9.txt 10.txt a.pdf b.b.pdf c.c.c.csv "d d.csv" LICENSE Makefile .hidden.pdf .profile x.tar.gz drafts.txt/no.txt)
+prepare='rm -rf "new files.out" "to sort"; mkdir -p "new files.out/drafts.txt" "to sort/empty"
+  (cd "new files.out" && touch 1.txt 2.TXT 3.txt 4.txt 5.Txt "6 .txt" 7.txt 8.txt 9.txt 10.txt a.pdf b.b.pdf c.c.c.csv "d d.csv" LICENSE Makefile .hidden.pdf .profile x.tar.gz drafts.txt/no.txt)
   n=0
   try() { n=$((n + 1)); ./kinds.sh "$@" > ".$n.out" 2> ".$n.err"; echo $? > ".$n.status"; }
-  try sorted.out; try "to sort/empty"; try kinds.sh' seconds=20 run_script kinds.sh
+  try "new files.out"; try "to sort/empty"; try kinds.sh' seconds=20 run_script kinds.sh
 none=$status none_out=$out none_err=$err
 load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }
 
 load 1
-[ -n "$out" ] || fail "For a folder with files in it, the script prints nothing.${err:+  On the error output: ${err%%$'\n'*}}"
+[ -n "$out" ] || fail "For a folder called \"new files.out\", with 17 files in it, the script prints nothing.${err:+  On the error output: ${err%%$'\n'*}}"
 [ "$out" = "${out,,}" ] || fail "Capital and small letters should be the same kind, and be shown as small ones. The script lists: $(grep -m 1 '[A-Z]' <<<"$out")"
 mapfile -t lines <<<"$out"
 declare -A want=([txt]=10 [csv]=2 [none]=2 [pdf]=2 [gz]=1) seen=()
@@ -25,7 +25,7 @@ for line in "${lines[@]}"; do
     tar.gz) fail "x.tar.gz should count as gz, what comes after the last dot. The script says: $line" ;;
     b.pdf | c.c.csv) fail "In a name with several dots, only what comes after the last one counts. The script says: $line" ;;
   esac
-  [ -n "${want[$kind]-}" ] || fail "The test folder has a kind \"$kind\", says the script. There are only txt, csv, none, pdf and gz in it (the folder is called sorted.out)."
+  [ -n "${want[$kind]-}" ] || fail "The test folder has a kind \"$kind\", says the script. There are only txt, csv, none, pdf and gz in it (the folder is called \"new files.out\")."
   [ -z "${seen[$kind]-}" ] || fail "The ending $kind has more than one line."
   seen[$kind]=1
   if [ "$number" != "${want[$kind]}" ]; then
