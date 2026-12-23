@@ -7,7 +7,7 @@ lost=$(md5sum -c /run/learnbash/needed.md5 2> /dev/null | grep -m 1 -v ': OK$')
 # free: KB left on the disk of the shop.
 free=$(df -k --output=avail /srv/shop | tail -n 1)
 if ! as_learner bin/orders status > /dev/null; then
-  [ "$free" -gt 500 ] && fail "There is room on /srv/shop again, but the orders service isn't running yet."
+  [ "$free" -gt 300 ] && fail "There is room on /srv/shop again, but the orders service isn't running yet."
   fail "The orders service isn't running, and it can't: only $((free)) KB of /srv/shop are free."
 fi
 [ -f journal ] || fail "The orders service is running, but its file /srv/shop/journal is gone. Stop it and start it again."

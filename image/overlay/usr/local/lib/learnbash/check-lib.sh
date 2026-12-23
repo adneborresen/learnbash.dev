@@ -20,21 +20,29 @@ learner_cwd() {
 }
 
 # Prints the command that is running in the learner's terminal (for a script
-# started with "bash NAME", the script's name); fails when the shell itself is
-# waiting at its prompt.
+# started with "bash NAME", the script's name); fails when a shell is waiting
+# at its prompt.
 running_command() {
   local shell own front name word words
   shell=$(pgrep -t ttyS0 -x bash -o) || return 1
   read -r own front < <(ps -o pgid=,tpgid= -p "$shell") || return 1
   [ "$own" != "$front" ] || return 1
   name=$(ps -o comm= -p "$front") || return 1
-  if [[ $name == @(bash|sh|-bash) ]]; then
+  if [[ $name == @(bash|sh) ]]; then
     mapfile -d '' -t words 2>/dev/null < "/proc/$front/cmdline"
+    # "-bash" is a copy of the login shell, which runs a script without a #! line.
+    # Without the name of a script or a command, it's a shell inside the shell.
+    [ "${words[0]-}" = -bash ] || name=
     for word in "${words[@]:1}"; do
-      [[ $word == -* ]] || { name=${word##*/}; break; }
+      case $word in
+        --*) ;;
+        -*c) name=${words[0]##*[-/]}; break ;;
+        -*) ;;
+        *) name=${word##*/}; break ;;
+      esac
     done
   fi
-  printf '%s\n' "$name"
+  [ -n "$name" ] && printf '%s\n' "$name"
 }
 
 # ------------------------------------------------------------- answer box

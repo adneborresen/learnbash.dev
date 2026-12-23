@@ -87,6 +87,19 @@ describe("VmSession", () => {
     await startChallenge(node);
   });
 
+  test("a reset doesn't wait for what the old machine still has to answer", async () => {
+    await startChallenge(node);
+    const stuck = [node.session.check("sleep 25"), node.session.readFile("hello.txt")].map((p) => p.catch((e: Error) => e.message));
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const reset = node.session.start();
+    const before = Date.now();
+    expect(await Promise.all(stuck)).toEqual(["the VM was reset", "the VM was reset"]);
+    expect(Date.now() - before).toBeLessThan(20_000);
+    await reset;
+    expect((await sh("echo $((6 * 7))")).output).toContain("42");
+    await startChallenge(node);
+  });
+
   test("resize tells the learner's shell the terminal size", async () => {
     await startChallenge(node, { rows: 30, cols: 100 });
     expect((await sh("stty size")).output).toContain("30 100\r\n");

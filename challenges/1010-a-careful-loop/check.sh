@@ -4,7 +4,7 @@ need_script fix-endings.sh executable
 
 # The letters for the check: each name is awkward in its own way.
 # shellcheck disable=SC2016,SC1003 # runs in the copy of the home folder
-seconds=10 prepare='rm -rf "new mail"; mkdir -p "new mail/from abroad"; cd "new mail"
+prepare='rm -rf "new mail"; mkdir -p "new mail/from abroad"; cd "new mail"
   echo 1 > plain.TXT; echo 2 > "two  big spaces.TXT"; echo 3 > "from abroad/C:\temp\new.TXT"
   echo 4 > "from abroad/"$'\''line\nbreak.TXT'\''; echo 5 > "from abroad/50% off *.TXT"
   echo 6 > list.txt; echo 7 > "old list.TXT.bak"; cd ..' run_script fix-endings.sh "new mail"

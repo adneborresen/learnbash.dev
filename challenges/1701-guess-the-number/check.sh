@@ -45,6 +45,7 @@ game() {
     fail "There are $number marbles. Line $i of the input is $guess. The answer should be: $want  It was: ${got:-nothing}$problem"
   done
   [ "${#lines[@]}" -lt 100 ] || fail "Somebody guesses once and walks away. There is no more input, but the script goes on asking, without end. What does read do when there is nothing left to read?"
+  [ -z "${replies[i]-}" ] || [ "$i" != 1 ] || fail "Somebody guesses once and walks away. There is no more input, but before the script ends, it still says: ${replies[i]}"
   [ -z "${replies[i]-}" ] || fail "There are $number marbles, and the input has $i lines. After the last answer, the script goes on: ${replies[i]}"
 }
 ends() { # ends NAME STATUS WHEN

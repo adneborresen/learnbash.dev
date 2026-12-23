@@ -30,6 +30,6 @@ for (const r of query(
    WHERE kind != 'rating' ORDER BY id DESC LIMIT ${limit}`,
 )) {
   console.log(`\n${r.created_at}  ${r.challenge}  ${r.kind}${r.rating ? ` (${r.rating})` : ""}  ${r.device ?? ""}  hints: ${r.hints ?? "?"}`);
-  if (r.last_check) console.log(`  last check: ${plain(r.last_check)}`);
+  if (r.last_check) console.log(`  last check: ${plain(r.last_check).replace(/\n/g, "\n  ")}`);
   console.log(`  ${plain(r.comment).replace(/\n/g, "\n  ")}`);
 }

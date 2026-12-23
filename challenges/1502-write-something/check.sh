@@ -8,6 +8,7 @@ if cmp -s "$file" "$old"; then
   pgrep -x vi > /dev/null && fail "~/cold-room.txt on the disk is still the old one. What you have typed so far exists only in vi: it isn't saved yet."
   fail "~/cold-room.txt hasn't changed. If you have written your entry in vi, it wasn't saved."
 fi
+damaged=$(grep -vxFf "$file" "$old" | head -n 1)
 number=0
 while IFS= read -r line; do
   number=$((number + 1))
@@ -15,7 +16,7 @@ while IFS= read -r line; do
     fail "Line $number of ~/cold-room.txt contains \"${BASH_REMATCH[1]}\". That was meant as a command, but vi was still writing text. Take it out again."
   fi
   if ((${#line} > 9)) && [ "$line" != "$new" ] && [[ $new == *"$line" ]]; then
-    grep -vxFf "$file" "$old" > /dev/null || fail "Only the end of your entry is in the log: \"$line\". It should be: $new"
+    [ -n "$damaged" ] || fail "Only the end of your entry is in the log: \"$line\". It should be: $new"
     fail "Only the end of your entry is in the log: \"$line\". vi wasn't in insert mode yet, so it took the letters before that for commands. Press Reset to get the log back."
   fi
 done < "$file"
@@ -23,8 +24,7 @@ first=$(head -n 1 "$file")
 if [ "$first" = "$new$(head -n 1 "$old")" ]; then
   fail "Your entry and the one of 12 January are on the same line now. Each entry needs its own line."
 fi
-line=$(grep -vxFf "$file" "$old" | head -n 1)
-[ -z "$line" ] || fail "An older entry has changed or is missing: $line"
+[ -z "$damaged" ] || fail "An older entry has changed or is missing: $damaged"
 if ! grep -qxF -- "$new" "$file"; then
   [ -n "$first" ] || fail "The first line of ~/cold-room.txt is empty. Your entry belongs there."
   line=$(grep -vxFf "$old" "$file" | grep -m 1 .) || fail "~/cold-room.txt has been saved, but without a new entry."

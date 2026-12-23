@@ -21,7 +21,7 @@ Sales of 2026-11-05
 A colleague writes:
 
 > I used to start it by hand every morning, and that always worked. Since I left it to cron, there
-> has been no report at all. When I come in and run it myself, it works at once!
+> has been no report at all. If I run it myself, it works at once!
 
 Repair it, so that the report is written when cron starts the job. It should still run once a night,
 at 02:30. Change the script, the crontab or both.
@@ -31,9 +31,9 @@ does.
 
 ## Hint 1
 
-`crontab -l` shows what cron runs, and where its messages go. Read them: there are two problems. Cron
-starts the script in another folder than your colleague does, and with a much shorter list of folders
-to look for commands in.
+`crontab -l` shows what cron runs, and where its messages go. Read them: there are two different
+problems. For each one, ask what is different when your colleague starts the script in a terminal: which
+folder are they in, and what does the terminal know that cron doesn't?
 
 ## Hint 2
 

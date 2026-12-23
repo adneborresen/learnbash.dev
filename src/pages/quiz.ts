@@ -11,8 +11,11 @@ const topic = $<HTMLSelectElement>("quiz-topic");
 for (const t of new Set(questions.map((q) => q.topic))) topic.append(new Option(t, t));
 
 let data: QuizData = {};
+/** The last answer couldn't be saved: what is in memory is newer than what's stored. */
+let unsaved = false;
 /** Reads the answers again before each change: another tab may have added some. */
 function reload() {
+  if (unsaved) return;
   try {
     data = parseQuiz(localStorage.getItem(QUIZ_KEY));
   } catch {
@@ -44,8 +47,9 @@ function ask(focus: boolean) {
       data = answered(data, q.id, right);
       try {
         localStorage.setItem(QUIZ_KEY, JSON.stringify(data));
+        unsaved = false;
       } catch {
-        // Kept for this visit only.
+        unsaved = true; // kept for this visit only
       }
       showProgress();
       const next = el("button", "primary");

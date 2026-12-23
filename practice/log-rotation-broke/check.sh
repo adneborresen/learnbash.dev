@@ -39,7 +39,7 @@ bin/orders status > /dev/null || { echo "the orders service is not running any m
 [ -f "$log" ] || sleep 1
 [ -f "$log" ] || { echo "there is no orders.log at all."; exit; }
 sleep 0.5       # a line that arrived during the rotation itself does not count
-if grows "$log"; then echo fine; else echo "no new line arrives in orders.log."; fi'
+if grows "$log"; then echo fine; else echo "no new line arrives in orders.log.${said:+ The script said: $said}"; fi'
 # shellcheck disable=SC2016
 problem=$(busybox unshare -m -p -f --mount-proc /bin/sh -c '
   mount -t tmpfs log /var/log/shop && mount -t tmpfs run /run/shop && chown learner:learner /var/log/shop /run/shop || exit

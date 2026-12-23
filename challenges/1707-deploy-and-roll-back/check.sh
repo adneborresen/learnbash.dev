@@ -9,7 +9,9 @@ need_script deploy.sh executable
 prepare='cat > .check <<"END"
 #!/bin/bash
 (cd -P ~/site/current && pwd) > ~/.asked 2> /dev/null
-[ -d "$1" ] && [ ! -e "$1/bad.txt" ]
+[ -d "$1" ] && [ ! -e "$1/bad.txt" ] && exit
+echo "This version is bad." >&2
+exit 1
 END
   chmod 755 .check; mv -f .check check-site.sh
   shopt -s nullglob
@@ -17,7 +19,7 @@ END
   try() {
     ./deploy.sh "$@" > .$n.out 2> .$n.err; echo $? > .$n.status
     if [ ! -L site/current ]; then [ ! -e site/current ] || echo "no link"
-    else (cd -P site/current 2> /dev/null && pwd) || readlink -f site/current; fi > .$n.link
+    else (cd -P site/current 2> /dev/null && pwd) || echo "broken $(readlink site/current)"; fi > .$n.link
     list=(site/releases/*); echo "${list[*]##*/}" > .$n.list; n=$((n + 1))
   }
   mkdir -p "new version/pictures" broken locked
@@ -47,6 +49,7 @@ leads_to() {
   [ "$link" != "site/releases/$1" ] || return 0
   [ -n "$link" ] || fail "$2: ~/site/current should be a link to release $1, but it doesn't exist.$complaint"
   [ "$link" != "no link" ] || fail "$2: ~/site/current should be a symbolic link to release $1. It is a real file or folder."
+  [[ $link != "broken "* ]] || fail "$2: ~/site/current is a link to \"${link#broken }\", but it leads nowhere. If the path in a link doesn't begin with a /, it is followed from the folder that the link is in."
   fail "$2: ~/site/current should lead to ~/site/releases/$1. It leads to ~/$link$complaint"
 }
 # says NUMBER SITUATION

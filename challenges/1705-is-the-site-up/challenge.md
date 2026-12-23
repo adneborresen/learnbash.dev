@@ -104,7 +104,8 @@ status=$(curl -s -m 5 -o /dev/null -w '%{http_code}' "$url") || status="no answe
 
 - `curl` alone is happy with a 503. A page came back, even if it only says "Service Unavailable". So the script
   looks at the number.
-- If nothing answers, `curl` fails and `%{http_code}` is `000`. The part after `||` puts words in its place.
+- If nothing answers, `curl` fails and `%{http_code}` is `000`. The part after `||` puts words in its place. It stands
+  outside of `$( … )`: with `|| echo "no answer"` inside, both would be in the variable, as `000no answer`.
 - Without `-m 5`, `curl` can wait for minutes, or for ever. `cron` starts the next run all the same, and the next.
   In the morning, there are hundreds of them, all waiting. `--connect-timeout` isn't enough: a server that has too
   much to do often still takes the call, and then says nothing.
@@ -120,9 +121,9 @@ says "all is well" every minute teaches people to ignore it. This would be the l
 * * * * * /home/learner/watch-site.sh https://shop.example/
 ```
 
-One question is left, and it has no perfect answer: what should come first, the message or the note? If the message
-fails to go out after the note is written, nobody is ever told. In this order, the message first, the worst that
-can happen is that somebody is told twice.
+One question is left, and it has no perfect answer: what should come first, the message or the note? If the note is
+written and then the message can't go out, nobody is ever told. So the message comes first, and the `&&` lets the note
+follow only if it went out. The worst that can happen now is that somebody is told twice.
 
 And who watches the watchman? If this machine goes down together with the website, the night is perfectly quiet.
 That's why such a script belongs on another machine than the site.

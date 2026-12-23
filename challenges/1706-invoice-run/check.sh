@@ -7,7 +7,7 @@ orders='customer;product;pieces;price
 Smith & Sons;Tea towel;3;8.35
 Bar 7/8;Wine glass;120;4.25
 Smith & Sons;Candles * "XL";10;1.20
-Atelier Aalto;Bowl;1;0.45
+Bar 7;Bowl;1;0.45
 Bar 7/8;Tray \ round;2;31.50'
 template='   {CUSTOMER}, for {CUSTOMER}
 No. {NUMBER}  * \new\ & old *
@@ -27,7 +27,7 @@ No. 999  * \new\ & old *
  120 x Wine glass                  510.00
    2 x Tray \ round                 63.00
 573.00 EUR for 999'
-invoice[third]='   Atelier Aalto, for Atelier Aalto
+invoice[third]='   Bar 7, for Bar 7
 No. 1000  * \new\ & old *
 
    1 x Bowl                          0.45
@@ -67,7 +67,7 @@ shopt -s nullglob dotglob
 files=("$sandbox"/.good/*)
 names=("${files[@]##*/}")
 [ "${#files[@]}" != 0 ] || fail "With ./invoices.sh 998 and orders from 3 customers, there should be 3 files in ~/invoices. There are none.$complaint"
-want=(first:"998 Smith & Sons.txt" second:"999 Bar 7-8.txt" third:"1000 Atelier Aalto.txt")
+want=(first:"998 Smith & Sons.txt" second:"999 Bar 7-8.txt" third:"1000 Bar 7.txt")
 for entry in "${want[@]}"; do
   name=${entry#*:}
   if [ ! -f "$sandbox/.good/$name" ]; then

@@ -55,6 +55,12 @@ async function findVm(key) {
   }
 }
 
+/** The pages to use offline: of the version that's here as a whole, if there is one. */
+async function offlinePages() {
+  const saved = await caches.match("/offline.json", { cacheName: SAVED });
+  return saved ? `learnbash-pages-${(await saved.json()).build}` : PAGES;
+}
+
 async function fromCache(event, cacheName) {
   const saved = await find(event.request, cacheName);
   if (saved) return saved;
@@ -71,7 +77,7 @@ async function fromNetwork(event) {
     save(event, PAGES, key, response);
     return response;
   } catch (error) {
-    const saved = await (key.url.endsWith("/vm.json") ? findVm(key) : find(key, PAGES));
+    const saved = await (key.url.endsWith("/vm.json") ? findVm(key) : find(key, await offlinePages()));
     if (saved) return saved;
     if (event.request.mode !== "navigate") throw error;
     return new Response(

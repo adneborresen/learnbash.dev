@@ -42,9 +42,9 @@ ls -l /srv/catalogue
 ```
 
 ```
--rw-rw-r-- 1 noor noor 37 … desk lamp.txt
--rw-rw-r-- 1 kim  kim  28 … mugs.txt
-drwxr-xr-x 2 kim  kim  80 … pictures
+-rw-rw-r-- 1 noor noor 37 … 'desk lamp.txt'
+-rw-rw-r-- 1 kim  kim  28 …  mugs.txt
+drwxr-xr-x 2 kim  kim  80 …  pictures
 ```
 
 The group of each file may write, but it's the wrong group: each user has one of their own, with

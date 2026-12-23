@@ -13,7 +13,7 @@ The shop's data has a small disk of its own, at `/srv/shop`. A colleague writes:
 
 > No orders since eight o'clock! The orders service has stopped, and `~/bin/orders start` only gives
 > me an error. I've looked through `/srv/shop`, but there is hardly anything in it. The orders and
-> the pictures together aren't even 1 MB, and we need every one of them.
+> the pictures together aren't even half a MB, and we need every one of them.
 
 Repair it. In the end:
 
@@ -39,9 +39,9 @@ look at what it is and when it was last used. Then start the service.
 
 ```sh
 ~/bin/orders start                              # No space left on device
-df -h /srv/shop                                 # 3.0M  3.0M  0  100%
-du -sh /srv/shop/*                              # orders and pictures: not even 1 MB together
-du -ah /srv/shop | sort -rh | head -n 5         # 2.2M  /srv/shop/.import/debug.log
+df -h /srv/shop                                 # 1.8M  1.8M  0  100%
+du -sh /srv/shop/*                              # orders and pictures: not even half a MB together
+du -ah /srv/shop | sort -rh | head -n 5         # 1.4M  /srv/shop/.import/debug.log
 ```
 
 **`df`** asks the file system how full it is. **`du`** adds up the files it finds. When `df` says far

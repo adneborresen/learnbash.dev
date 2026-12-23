@@ -15,9 +15,8 @@ The shop sells olive oil from a cooperative in Crete. Its price list is on a sma
 server has no screen, no browser and no mouse. But the price list has to get here, today and every
 Monday from now on.
 
-Last Monday, somebody tried the address from an old mail. The file that arrived looked fine in the list
-of files. It was even larger than usual. Half an hour later, all oils on the website had the price
-`404`.
+Last Monday, somebody tried the address from an old mail. There was no error message, and a file with
+the right name arrived. Half an hour later, all oils on the website had the price `404`.
 
 ## Goal
 

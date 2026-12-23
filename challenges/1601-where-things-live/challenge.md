@@ -44,8 +44,8 @@ number in the settings.
 
 ## Hint 3
 
-Run `tail /var/log/label-print.log`. The line with `ERROR` at the end says which printer it was. Then
-`cat /etc/label-print.conf` shows the name for that number.
+Run `tail /var/log/label-print.log`. Among the lines of last night there is one with `ERROR`, and it says
+which printer it was. Then `cat /etc/label-print.conf` shows the name for that number.
 
 ## Explanation
 

@@ -1,12 +1,12 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
-mkdir -p backups disk2 shop/data/orders shop/data/settings
+mkdir -p backups disk2 shop/data/orders
 printf 'Ada Lovelace,London\nTomasz Nowak,Oslo\nPriya Nair,Lisbon\n' > shop/data/customers.csv
 printf '4650,Ada,39.00\n4651,Tomasz,12.50\n' > shop/data/orders/2026-10.csv
 printf '4702,Priya,45.00\n4703,Ada,6.00\n' > shop/data/orders/2026-11.csv
 printf '4650,too small\n' > "shop/data/orders/sent back.csv"
-printf 'currency=EUR\nshipping=4.90\n' > shop/data/settings/.shop.conf
+printf 'currency=EUR\nshipping=4.90\n' > shop/data/.shop.conf
 
 # pack N,N,N FILE...: packs the files into the archives of N days ago. One is made, the others are copies.
 pack() {
@@ -18,7 +18,7 @@ pack() {
   tar -C shop --mtime='2026-11-01' -czf "$first" "${@:2}"
   tee "${copies[@]}" < "$first" > /dev/null
 }
-pack 6,5,4 data/customers.csv data/orders data/settings
+pack 6,5,4 data/customers.csv data/orders data/.shop.conf
 printf '4711,Nikos,39.00\n4712,Ada,4.00\n' > shop/data/orders/2026-12.csv
 mkdir -p "$EXPECTED"
 cp -a shop/data "$EXPECTED/data"

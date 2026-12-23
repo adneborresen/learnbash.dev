@@ -32,11 +32,12 @@ case $problem in
   *) fail "The archive has all files, but not all of them are as they are in ~/shop/data." ;;
 esac
 [ "$status" = 0 ] || fail "./backup.sh packs everything, but ends with exit status $status as if it had failed."
+[[ $out == *"Backup finished: "* ]] || fail "./backup.sh packs everything, but doesn't say so any more. It should print: Backup finished: …"
 
 # When there is nothing to pack, it says so.
 nothing_there() {
   [ "$status" != 0 ] || fail "When $1, ./backup.sh still reports success (exit status 0)."
-  [ -n "$err" ] || fail "When $1, ./backup.sh fails silently. An error message on standard error should say why."
+  [ -n "$err" ] || fail "When $1, ./backup.sh prints nothing on standard error. A message there should say what is wrong."
   [[ $out != *"Backup finished"* ]] || fail "When $1, ./backup.sh fails, but still prints: Backup finished"
   [ ! -e "$sandbox/backups/$name" ] || fail "When $1, ./backup.sh reports the problem, but leaves an archive behind that looks like a backup."
 }

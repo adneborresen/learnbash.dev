@@ -65,7 +65,8 @@ public, and a name that you want to lead somewhere else for a while.
 127.0.0.41   till.test till
 ```
 
-The address comes first, then all names for it. If a name is in the file twice, the first line counts.
+The address comes first, then all names for it. If a name is in the file twice, programs begin with the
+first line.
 What follows a `#` is a comment.
 
 | Command | Asks |

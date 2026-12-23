@@ -19,7 +19,7 @@ prepare='shopt -s nullglob dotglob
   try menus 5
   : > backups/keep.tar.gz
   : | tee backups/"wine list-2024-12-30.tar.gz" backups/"wine list-2025-02-"{09,10}.tar.gz backups/"wine list-2024-02-28.tar.gz" \
-    backups/"wine list-old-2024-01-01.tar.gz" backups/"wine list-from-rosa.tar.gz" backups/"my wine list-2024-01-01.tar.gz" \
+    backups/"wine list-old-2024-01-01.tar.gz" backups/"wine list-sent-by-me.tar.gz" backups/"my wine list-2024-01-01.tar.gz" \
     backups/"wine list-2024-01-01.txt"
   touch -d "2025-03-01 12:00" backups/*
   try "shop/wine list/" 3
@@ -52,7 +52,7 @@ call='./rotate.sh "shop/wine list/" 3'
 archive="wine list-$today.tar.gz"
 [ "$status" = 0 ] || fail "$call ends with status $status. It should be 0.$complaint"
 has 1 "$archive" || fail "After $call there should be ~/backups/$archive. It isn't there.$complaint"
-for name in "wine list-old-2024-01-01.tar.gz" "wine list-from-rosa.tar.gz" "my wine list-2024-01-01.tar.gz" "wine list-2024-01-01.txt" keep.tar.gz "menus-$today.tar.gz"; do
+for name in "wine list-old-2024-01-01.tar.gz" "wine list-sent-by-me.tar.gz" "my wine list-2024-01-01.tar.gz" "wine list-2024-01-01.txt" keep.tar.gz "menus-$today.tar.gz"; do
   has 1 "$name" || fail "$call has deleted ~/backups/$name. That isn't a backup of the folder \"wine list\"."
 done
 for name in "wine list-2025-02-10.tar.gz" "wine list-2025-02-09.tar.gz"; do
@@ -63,7 +63,7 @@ for name in "wine list-2024-12-30.tar.gz" "wine list-2024-02-28.tar.gz"; do
 done
 [ "${#names[@]}" = 9 ] || fail "After $call, there is something else in ~/backups. It holds: ${names[*]}"
 
-list=$(packed "$sandbox/backups/$archive")
+list=$(packed "$sandbox/.good") # the copy from before the backup that fails
 want=$'wine list\nwine list/.order\nwine list/red\nwine list/red/rioja.txt'
 [ -n "$list" ] || fail "~/backups/$archive isn't an archive that tar -tzf can read."
 [ "$list" = "$want" ] || fail "The archive of \"shop/wine list/\" should hold the folder \"wine list\" and all that is in it, also the hidden file. It holds: ${list//$'\n'/, }"
@@ -79,9 +79,7 @@ for name in "wine list-2025-02-10.tar.gz" "$archive"; do
   has 3 "$name" || fail "One file in the folder can't be read, so there is no new backup. But the script has deleted an older one: $name"
 done
 [ "$(<"$sandbox/.3.list")" = "$(<"$sandbox/.2.list")" ] || fail "One file in the folder can't be read, so there is no new backup. ~/backups should be as before. Now it holds: ${names[*]}"
-
 cmp -s "$sandbox/.good" "$sandbox/backups/$archive" || fail "One file in the folder can't be read. The script has replaced today's earlier backup, which was complete, with one that isn't."
-
 
 # refused N CALL WHY
 refused() {

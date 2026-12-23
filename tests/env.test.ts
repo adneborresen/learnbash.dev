@@ -213,6 +213,36 @@ printf '%s|%s|%s' "$status" "$out" "$err"`);
     await node.session.agent.run("rm /home/learner/s.sh");
   }, 120_000);
 
+  test("running_command: the name of what is running, and nothing at a prompt", async () => {
+    await node.session.agent.run("cd /home/learner; printf 'read -r x\\n' > plain.sh; { echo '#!/bin/bash'; cat plain.sh; } > with.sh; chmod 755 plain.sh with.sh");
+    const running = async (command: string, leave: string) => {
+      node.session.typeLines(command);
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const name = await node.session.runningCommand();
+      node.session.sendInput(leave);
+      await expect.poll(() => node.session.runningCommand(), { timeout: 15_000 }).toBeUndefined();
+      return name;
+    };
+    const ctrlC = String.fromCharCode(3);
+    expect(await node.session.runningCommand()).toBeUndefined();
+    expect(await running("bash with.sh", ctrlC)).toBe("with.sh");
+    expect(await running("bash -x ./plain.sh", ctrlC)).toBe("plain.sh");
+    expect(await running("./with.sh", ctrlC)).toBe("with.sh");
+    expect(await running("./plain.sh", ctrlC)).toBe("bash");
+    expect(await running("bash -c 'read -r x; echo'", ctrlC)).toBe("bash");
+    expect(await running("sleep 30 | cat", ctrlC)).toBe("sleep");
+    // A shell in the shell waits at its prompt, too.
+    expect(await running("bash", "exit\n")).toBeUndefined();
+    expect(await running("bash --norc", "exit\n")).toBeUndefined();
+    await node.session.agent.run("rm /home/learner/plain.sh /home/learner/with.sh");
+  }, 120_000);
+
+  test("Run takes the place of what is half typed", async () => {
+    node.session.sendInput("ls -l");
+    node.session.typeLines("echo $((40 + 2)) > half.txt");
+    await expect.poll(async () => (await node.session.agent.run("cat /home/learner/half.txt; rm /home/learner/half.txt")).out.trim(), { timeout: 20_000 }).toBe("42");
+  }, 60_000);
+
   test("kills scripts that run longer than 30 seconds", async () => {
     const r = await node.session.agent.run("sleep 50");
     expect(r.code).toBe(124); // exit code of `timeout`

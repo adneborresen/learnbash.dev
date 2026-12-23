@@ -82,7 +82,7 @@ time.
 
 You will need `ss` for two questions above all. "Is it running at all?" If the port isn't in the list,
 nobody is listening, and visitors get `Connection refused`. And "who has taken my port?" Only one
-program can listen on a port, and the next one fails with `Address already in use`.
+program can listen on the same address and port, and the next one fails with `Address already in use`.
 
 Many instructions use the older `netstat -tlnp`, which prints nearly the same. macOS has no `ss`; there,
 `lsof -nP -iTCP -sTCP:LISTEN` does it, and that works on Linux as well.

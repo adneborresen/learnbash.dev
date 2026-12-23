@@ -34,7 +34,7 @@ RUN apk add --no-cache \
 RUN adduser -D -s /bin/bash -h /home/learner learner \
  && passwd -d learner >/dev/null \
  && echo learnbash > /etc/hostname \
- && printf '%s\n' 'This is a new shell: the last one has ended (exit or Ctrl+D). Your files are still here.' > /etc/motd
+ && : > /etc/motd
 COPY overlay/ /
 # New users (useradd -m) get the same start files as the learner.
 RUN mkdir -p /etc/skel && cp /home/learner/.bash* /etc/skel/ && chown -R learner:learner /home/learner

@@ -38,6 +38,8 @@ export class CodeEditor {
     this.textarea.addEventListener("scroll", () => this.syncScroll());
     this.textarea.addEventListener("keydown", (e) => this.onKey(e));
     this.textarea.addEventListener("blur", () => (this.leaving = false));
+    // A scrollbar can come and go with the size of the window.
+    new ResizeObserver(() => this.syncScroll()).observe(this.textarea);
     this.draw();
   }
 
@@ -91,10 +93,10 @@ export class CodeEditor {
   private syncScroll(): void {
     // Scrollbars that take up space make the text area's view smaller. The colours and
     // numbers need the same size, or they can't be scrolled as far.
-    const bar = (size: number) => `${Math.max(0, size)}px`;
-    this.colours.style.height = `calc(100% - ${bar(this.textarea.offsetHeight - this.textarea.clientHeight)})`;
-    this.colours.style.width = `calc(100% - ${bar(this.textarea.offsetWidth - this.textarea.clientWidth)})`;
-    this.numbers.style.marginBottom = bar(this.textarea.offsetHeight - this.textarea.clientHeight);
+    const { offsetWidth, offsetHeight, clientWidth, clientHeight } = this.textarea;
+    this.colours.style.width = `calc(100% - ${offsetWidth - clientWidth}px)`;
+    this.colours.style.height = `calc(100% - ${offsetHeight - clientHeight}px)`;
+    this.numbers.style.marginBottom = `${offsetHeight - clientHeight}px`;
     this.colours.scrollTop = this.textarea.scrollTop;
     this.colours.scrollLeft = this.textarea.scrollLeft;
     this.numbers.scrollTop = this.textarea.scrollTop;

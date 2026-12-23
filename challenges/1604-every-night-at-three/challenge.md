@@ -90,9 +90,12 @@ Two mistakes are so common that it's worth looking at each new line twice:
 | `crontab FILE` | **replaces** the list with the contents of the file |
 | `crontab -r` | deletes the whole list, without asking |
 
-On the keyboard, `r` is next to `e`. So keep a copy: `crontab -l > my-jobs.txt`. If you want to add a
-line without an editor, put the old list and the new line together and hand both over. `-` stands for
-the input:
+On the keyboard, `r` is next to `e`. So keep a copy: `crontab -l > my-jobs.txt`. The `crontab` of this
+machine saves the previous list by itself and says where, but you can't count on that elsewhere. Which
+editor `crontab -e` opens is different from machine to machine, too. On many servers it is vi.
+
+If you want to add a line without an editor, put the old list and the new line together and hand both
+over. `-` stands for the input:
 
 ```sh
 { crontab -l; echo '0 3 * * * /home/learner/backup.sh'; } | crontab -

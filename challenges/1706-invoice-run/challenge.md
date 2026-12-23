@@ -127,6 +127,7 @@ give you each name once as well, but in alphabetical order, and all the numbers 
 - `\`, if `read` has no `-r`.
 - Spaces at the beginning of a line, if there is no `IFS=` before `read`.
 - `/`, in the name of a file.
+- One name inside another. `grep "Bar"` also finds the orders of `Bar/Cafe Luna`, `$1 == customer` doesn't.
 
 **Money.** `awk` calculates with decimals, and `%.2f` rounds the result to cents. That's fine for an invoice like
 this one. Large accounts are kept in whole cents, because decimals such as 0.1 can't be stored exactly in a

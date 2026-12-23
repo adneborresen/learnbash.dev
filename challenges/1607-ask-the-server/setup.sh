@@ -1,6 +1,8 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/setup-lib.sh
 host_names oil.test
+# No answer from the DNS here. Without this, a misspelt name takes ten seconds.
+echo 'options timeout:1 attempts:1' > /etc/resolv.conf
 mkdir -p /srv/oil/lists/2026 /srv/oil/lists/2027 "$EXPECTED"
 cat > /srv/oil/index.html <<'EOF'
 <!doctype html>

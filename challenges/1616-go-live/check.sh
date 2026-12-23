@@ -6,12 +6,13 @@ diff -rq "$EXPECTED/new-site" "$LEARNER_HOME/new-site" > /dev/null 2>&1 || fail 
 unchanged pages.txt || fail "~/pages.txt has changed. Press Reset to get it back."
 
 # 1. The same files on the server. Lines from diff: "Only in FOLDER: NAME" and "Files A and B differ".
+# Each becomes a path inside the website, such as pictures/candle.jpg.
 [ ! -e "$www/new-site" ] || fail "The new version is one folder too deep, in www/new-site on web01. Visitors still see the old one."
 old="" missing="" changed=""
 while read -r line; do
   case $line in
-    "Only in $www"*) old=${old:-${line#*: }} ;;
-    "Only in"*) missing=${missing:-${line#*: }} ;;
+    "Only in $www"*) line=${line#"Only in $www"} line=${line/: //} old=${old:-${line#/}} ;;
+    "Only in"*) line=${line#"Only in $EXPECTED/new-site"} line=${line/: //} missing=${missing:-${line#/}} ;;
     *) line=${line% differ} changed=${changed:-${line##* and "$www/"}} ;;
   esac
 done < <(diff -rq "$EXPECTED/new-site" "$www" 2>&1)

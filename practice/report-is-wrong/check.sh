@@ -18,7 +18,7 @@ try() {
     name=${line%%:*}
     grep -qxF -- "$line" <<<"$out" && continue
     grep -q "^$name:" <<<"$out" || fail "$tried has no line for the shop $name."
-    fail "$tried says \"$(grep -m 1 "^$name:" <<<"$out")\". The orders of $name add up to something else."
+    fail "$tried says \"$(grep -m 1 "^$name:" <<<"$out")\". That isn't right for the orders of $name."
   done < /run/learnbash/right.txt
   while IFS= read -r line; do
     grep -qxF -- "$line" /run/learnbash/right.txt || fail "$tried has a line that isn't about a shop: $line"

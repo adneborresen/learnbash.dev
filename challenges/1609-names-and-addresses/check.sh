@@ -5,7 +5,7 @@
 # For each name its address before and now, as the system reads them: the first line with the name counts.
 declare -A before now
 while read -r name was is; do before[$name]=$was now[$name]=$is; done < <(awk '
-  { file = FILENAME == "/etc/hosts" ? "now" : "before"; sub(/#.*/, "") }
+  { file = FILENAME == "/etc/hosts" ? "now" : "before"; sub(/#.*/, ""); $0 = tolower($0) }
   { for (i = 2; i <= NF; i++) if (!((file, $i) in address)) address[file, $i] = $1 }
   END {
     n = split("stock.test localhost learnbash till.test till labels.test old-stock.test", name, " ")

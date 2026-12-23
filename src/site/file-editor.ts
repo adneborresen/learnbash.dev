@@ -10,9 +10,11 @@ const SAVE_AFTER = 700;
 
 interface OpenFile {
   name: string;
-  /** The text on the machine (with \n at the end of lines, also when `crlf`); undefined: there is no such file. */
+  /** What is on the machine; undefined: there is no such file. */
+  contents: string | undefined;
+  /** The same with \n at the end of every line, as in the text area. */
   saved: string | undefined;
-  /** The file has Windows line endings. A text area can't hold them, so they are put back when it's saved. */
+  /** All lines have Windows line endings. A text area can't hold them, so they are put back when it's saved. */
   crlf: boolean;
   /** The text in the editor. */
   text: string;
@@ -85,7 +87,7 @@ export class FileEditor {
       tab.setAttribute("role", "tab");
       tab.textContent = name;
       const drafts = options.draftKey ? new Drafts(`${options.draftKey}:${name}`, draftStorage()) : undefined;
-      const file: OpenFile = { name, saved: undefined, crlf: false, text: "", tab, drafts, earlier: [] };
+      const file: OpenFile = { name, contents: undefined, saved: undefined, crlf: false, text: "", tab, drafts, earlier: [] };
       tab.addEventListener("click", () => this.show(file));
       tabs.append(tab);
       return file;
@@ -131,7 +133,8 @@ export class FileEditor {
 
   /** The file as it is on the machine. */
   private take(file: OpenFile, contents: string | undefined): void {
-    file.crlf = contents?.includes("\r\n") ?? false;
+    file.contents = contents;
+    file.crlf = contents !== undefined && contents.includes("\r\n") && !/(^|[^\r])\n/.test(contents);
     file.saved = contents?.replaceAll("\r\n", "\n");
     file.text = file.saved ?? "";
     file.problem = undefined;
@@ -172,10 +175,12 @@ export class FileEditor {
       const text = withFinalNewline(file.text);
       this.status.textContent = "Saving…";
       try {
-        const { problem } = await this.session.writeFile(file.name, file.crlf ? text.replaceAll("\n", "\r\n") : text);
+        const contents = file.crlf ? text.replaceAll("\n", "\r\n") : text;
+        const { problem } = await this.session.writeFile(file.name, contents);
+        file.contents = contents;
         file.saved = text;
         file.problem = problem && `Bash can't read this script yet: ${problem}`;
-        this.status.textContent = this.isDirty(file) ? "" : this.savedNote(file);
+        this.status.textContent = this.isDirty(file) ? "" : "Saved";
       } catch (e) {
         console.error(e);
         file.problem = `${file.name} couldn't be saved: ${(e as Error).message}`;
@@ -196,7 +201,7 @@ export class FileEditor {
     await this.saving;
     for (const file of this.files) {
       if (this.isDirty(file)) continue;
-      const before = file.crlf ? file.saved?.replaceAll("\n", "\r\n") : file.saved;
+      const before = file.contents;
       const now = await this.session.readFile(file.name).catch(() => before);
       if (now === before || this.isDirty(file)) continue;
       this.take(file, now);
@@ -217,14 +222,9 @@ export class FileEditor {
     // Until the machine is ready, nobody knows whether the file is there.
     const missing = !this.editor.textarea.disabled && file.saved === undefined;
     this.editor.textarea.placeholder = missing ? `# ${file.name} doesn't exist yet. Type here to create it.` : "";
-    if (!this.isDirty(file)) this.status.textContent = file.saved === undefined ? "" : this.savedNote(file);
+    if (!this.isDirty(file)) this.status.textContent = file.saved === undefined ? "" : "Saved";
     this.showProblem();
     this.offerEarlier();
-  }
-
-  /** Like other editors, this one shows when a file has Windows line endings. */
-  private savedNote(file: OpenFile): string {
-    return file.crlf ? "Saved · CRLF" : "Saved";
   }
 
   private showProblem(): void {

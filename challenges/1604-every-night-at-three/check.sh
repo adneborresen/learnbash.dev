@@ -7,6 +7,7 @@ list=$(crontab -u learner -l 2> /dev/null) || fail "Your list of jobs is empty n
 mapfile -t jobs < <(awk '
   # How many values from lo to hi does the field allow? The last one is left in "value".
   function count(field, lo, hi,   part, n, i, step, from, to, range, hit, found) {
+    if (tolower(field) ~ /^(jan-dec|mon-sun|sun-sat)$/) field = "*"
     n = split(field, part, ",")
     for (i = 1; i <= n; i++) {
       if (part[i] !~ /^(\*|[0-9]+(-[0-9]+)?)(\/[0-9]+)?$/) return -1
@@ -29,6 +30,7 @@ mapfile -t jobs < <(awk '
     hours = count($2, 0, 23); hour = value
     days = count($3, 1, 31) == 31 && count($4, 1, 12) == 12 && count($5, 0, 7) == 7
     if (minutes == 1 && hours == 1 && minute == 0 && hour == 3) when = days ? "good" : "at 3:00, but not every night. The last three fields, for the days, all need a *."
+    else if (minutes == 1 && hours == 1 && minute == 0 && hour == 15) when = "at 15:00, in the afternoon. The hours go from 0 to 23."
     else if (minutes == 1 && hours == 1) when = sprintf("at %d:%02d. The minute comes first, then the hour.", hour, minute)
     else if (hours == 1 && hour == 3) when = minutes " times each night, between 3:00 and 3:59. Which minute do you want?"
     else when = "more than once a night. Both the minute and the hour need a number."

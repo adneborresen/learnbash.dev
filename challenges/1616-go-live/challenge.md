@@ -81,10 +81,10 @@ while IFS= read -r page; do
 done < ~/pages.txt
 ```
 
-`contact.html` didn't answer with 200. On Duc's computer the file had the permissions `-rw-------`, and
+`blankets.html` didn't answer with 200. On Duc's computer the file had the permissions `-rw-------`, and
 `rsync -a` carries those over faithfully. The user `shop` could read it, but the web server runs as
 another user. (This one answers with 404 in such a case, others with 403, "Forbidden".)
-`ssh shop@web01 chmod 644 www/contact.html` repairs it on the server. It is even better to do it in
+`ssh shop@web01 chmod 644 www/blankets.html` repairs it on the server. It is even better to do it in
 `~/new-site` and copy again, because otherwise the next version brings the problem back.
 
 What went wrong in other shops on evenings like this:

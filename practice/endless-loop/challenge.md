@@ -81,7 +81,8 @@ Usual mistakes:
 
 - **`break` instead of `continue`.** The script ends, but at the first cancelled order, and all later
   ones get no label.
-- **Removing the test.** Then cancelled orders get a label without a name.
+- **Removing the test.** Then a cancelled order gets a label with the address of the order before it:
+  its file can't be read, so `name` and `street` keep their old values.
 - **Repairing the file while the old process still runs.** It doesn't end because of that. Processes
   have to be stopped.
 

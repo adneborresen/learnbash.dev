@@ -7,22 +7,46 @@ need_script run-tests.sh executable
 prepare='mkdir -p .t; cat > "stock tests.sh" <<"END"
 test_price=5
 # test_not_written_yet() {
-prepare_test_data() { echo mug; }
+prepare_test_data() {
+  echo mug
+}
 here=$PWD
-test_first_gives_up() { echo "No stock file" >&2; exit 4; }
-test_changes_everything() { test_price=99; PATH=/nowhere; echo "price is $test_price"; echo "careful" >&2; cd /; }
-test_price_is_still_5() { echo "price $test_price in $PWD"; [ "$test_price" = 5 ] && [ "$PWD" = "$here" ]; }
+test_first_gives_up() {
+  echo "No stock file" >&2
+  exit 4
+}
+test_changes_everything() {
+  test_price=99
+  PATH=/nowhere
+  echo "price is $test_price"
+  echo "careful" >&2
+  cd /
+}
+test_price_is_still_5() {
+  echo "price $test_price in $PWD"
+  [ "$test_price" = 5 ] && [ "$PWD" = "$here" ]
+}
 test_is_wrong() {
   echo "expected   0"
   echo "but got 3"
   return 3
 }
-test_reads_its_input() { local line; read -r line; [ -z "$line" ]; }
-test_last_one() { [ "$(prepare_test_data)" = mug ]; }
+test_reads_its_input() {
+  local line
+  read -r line
+  [ -z "$line" ]
+}
+test_last_one() {
+  [ "$(prepare_test_data)" = mug ]
+}
 END
   cat > prices.sh <<"END"
-test_a() { true; }
-test_b2() { [ 1 = 1 ]; }
+test_a() {
+  true
+}
+test_b2() {
+  [ 1 = 1 ]
+}
 END
   echo "helper() { true; }" > no-tests.sh
   n=0

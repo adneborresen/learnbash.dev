@@ -11,6 +11,8 @@ const progress = new ProgressStore();
 const parts = [...document.querySelectorAll<HTMLDetailsElement>("details.part")];
 const nextOne = () => challenges.find((c) => !progress.isSolved(c.id));
 
+const summary = document.getElementById("summary")!;
+
 keepShowing(progress, () => {
   markSolved(progress);
   for (const part of parts) {
@@ -20,8 +22,13 @@ keepShowing(progress, () => {
     part.classList.toggle("complete", solved === inPart.length);
   }
   const done = progress.solvedCount(challenges.map((c) => c.id));
-  if (done === 0) return;
-  document.getElementById("summary")!.textContent = `You've solved ${done} of ${challenges.length}.`;
+  if (done === 0) {
+    // Deleted in another tab. A fresh page has the texts for someone who starts.
+    if (summary.dataset.solved) location.reload();
+    return;
+  }
+  summary.dataset.solved = String(done);
+  summary.textContent = `You've solved ${done} of ${challenges.length}.`;
   const start = document.getElementById("start") as HTMLAnchorElement;
   const next = nextOne();
   if (next) {

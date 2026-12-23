@@ -4,6 +4,7 @@
 import "../site/common.ts";
 import "./doc.css";
 import { showLoadError } from "../site/load-error.ts";
+import { stillRunning } from "../site/still-running.ts";
 import type { Machine } from "../site/machine.ts";
 import { setUpReport } from "./feedback-form.ts";
 
@@ -38,6 +39,7 @@ async function startMachine(): Promise<Machine | undefined> {
     say("");
     try {
       await m.start(setup);
+      say(""); // what was running then has failed now, and said so
     } catch (e) {
       console.error(e);
       say("Linux didn't start properly. Press Start over to try again.");
@@ -60,7 +62,7 @@ async function run(command: string, button: HTMLButtonElement) {
     if (!m?.session) return;
     const busy = await m.session.runningCommand();
     if (busy) {
-      say(`“${busy}” is still running. Stop it first with ${["less", "man", "more"].includes(busy) ? "q" : "Ctrl+C"}.`);
+      say(stillRunning(busy));
       m.view.focus();
       return;
     }
@@ -119,7 +121,12 @@ for (const pre of navigator.clipboard ? document.querySelectorAll<HTMLElement>("
   box.append(button);
 }
 
-$("open-terminal").addEventListener("click", () => void openTerminal().then((m) => m?.view.focus()));
+$("open-terminal").addEventListener("click", (event) => {
+  void openTerminal().then((m) => {
+    // Loading takes a while: not away from what the learner has gone to since then.
+    if ([event.currentTarget, document.body, null].includes(document.activeElement)) m?.view.focus();
+  });
+});
 $("drawer-close").addEventListener("click", () => {
   drawer.hidden = true;
   document.body.classList.remove("drawer-open");

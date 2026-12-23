@@ -3,6 +3,7 @@
 script=$LEARNER_HOME/low-stock.sh
 unchanged stock.csv || fail "~/stock.csv has changed. Press Reset to get it back: only the script needs a repair."
 [ -f "$script" ] || fail "There is no ~/low-stock.sh any more. Press Reset to get it back."
+[ -s "$script" ] || fail "~/low-stock.sh is empty now. Press Reset to get it back."
 as_learner test -x "$script" || fail "./low-stock.sh can't be started yet: it still says \"Permission denied\"."
 
 # try LIMIT [ARGUMENT]: runs the script and compares.

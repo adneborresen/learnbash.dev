@@ -1,9 +1,10 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/check-lib.sh
-# settings NAME: what ssh would use for this name, without connecting. (Only the first key file counts.)
+# settings NAME: what ssh would use for this name, without connecting. Of the keys, all are tried.
 settings() {
   as_learner ssh -G "$1" 2>&1 | awk '
-    $1 ~ /^(user|hostname|port|identityfile)$/ && !seen[$1]++ { value[$1] = $2; next }
+    $1 == "identityfile" { value[$1] = value[$1] (seen[$1]++ ? " " : "") $2; next }
+    $1 ~ /^(user|hostname|port)$/ { value[$1] = $2; next }
     /Bad (owner|config)|bad configuration|line [0-9]+:/ && !problem { problem = $0 }
     END { print value["user"]; print value["hostname"]; print value["port"]; print value["identityfile"]; print problem }'
 }
@@ -11,7 +12,7 @@ settings() {
 [ -z "$problem" ] || fail "ssh can't use ~/.ssh/config as it is now: ${problem#*/.ssh/config: }"
 
 # What it was at the beginning, or what it is now.
-{ read -r web_user; read -r web_machine; read -r web_port; } < <(settings web01)
+{ read -r web_user; read -r web_machine; read -r web_port; read -r web_key; } < <(settings web01)
 [ "$web_user $web_machine $web_port" = "shop web01.shop.test 22" ] && web01=same || web01="$web_machine, port $web_port, as $web_user"
 
 case $machine in
@@ -28,11 +29,12 @@ esac
 [ "$port" = 2222 ] || fail "ssh nas goes to the right machine, but to port $port. This one listens on 2222."
 
 [ "$web01" = same ] || fail "ssh nas is fine now, but ssh web01 has changed: it goes to $web01."
+[[ "$web_key " == */id_ed25519\ * ]] || fail "ssh nas is fine now, but ssh web01 is no longer let in: it only tries the key ${web_key//$LEARNER_HOME/\~}. Do the new lines count for all servers?"
 
 out=$(as_learner timeout 20 ssh -o BatchMode=yes nas 'whoami' 2> /run/learnbash/ssh.err)
 if [ "$out" != backup ]; then
   err=$(< /run/learnbash/ssh.err)
-  [[ $err == *"are too open"* ]] && fail "ssh doesn't use the key ${key/#$LEARNER_HOME/\~}, because others may read it."
+  [[ $err == *"are too open"* ]] && fail "ssh doesn't use the key ${key//$LEARNER_HOME/\~}, because others may read it."
   [[ $err == *"Permission denied"* ]] && fail "ssh nas goes to the right place, but the server refuses. Which key does it get? It only accepts ~/.ssh/storage_key."
   fail "ssh nas has the right settings, but doesn't get in${err:+: ${err##*$'\n'}}"
 fi

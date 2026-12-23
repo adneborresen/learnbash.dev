@@ -56,7 +56,6 @@ cat > /usr/local/bin/close-terminal <<'EOF'
 kill -HUP "$(pgrep -o -t ttyS0 -x bash)"
 EOF
 chmod 755 /usr/local/bin/close-terminal
-echo "This is a new terminal." > /etc/motd
 
 # service PID QUEUE COMMAND...: runs a program of the learner without a terminal, with this process ID,
 # and waits until it works.

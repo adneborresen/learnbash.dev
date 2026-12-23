@@ -99,7 +99,7 @@ export class Machine {
     await this.session!.start({ setup, rows: this.view.rows, cols: this.view.cols });
     $("loading").hidden = true;
     // Not away from something else the learner has gone to in the meantime.
-    if (focus && hasFinePointer && (document.activeElement ?? document.body) === document.body) this.view.focus();
+    if (focus && hasFinePointer && nothingFocused()) this.view.focus();
   }
 }
 
@@ -123,6 +123,10 @@ export function confirmClick(button: HTMLButtonElement, action: () => void): voi
   });
 }
 
+/** The learner isn't in the middle of something: no field or button has the keyboard. */
+export const nothingFocused = (): boolean =>
+  !document.activeElement || document.activeElement === document.body || document.activeElement.matches(":disabled");
+
 /**
  * Buttons that can't be used for a moment. A button loses the keyboard focus
  * when it's disabled; whoever used it with the keyboard gets it back.
@@ -133,7 +137,7 @@ export function disableWhile(buttons: Array<HTMLButtonElement | HTMLSelectElemen
     if (busy) focused = buttons.find((b) => b === document.activeElement) ?? focused;
     for (const b of buttons) b.disabled = busy;
     if (busy) return;
-    if ((document.activeElement ?? document.body) === document.body) focused?.focus({ preventScroll: true });
+    if (nothingFocused()) focused?.focus({ preventScroll: true });
     focused = undefined;
   };
 }

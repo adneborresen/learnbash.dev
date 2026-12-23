@@ -44,7 +44,7 @@ ps -eo user,args | grep '[t]cpsvd'             # the server runs as www-data
 namei -l ~/site/sale/winter/index.html
 ```
 
-`namei -l` shows the permissions of every part of a path:
+`namei -l` shows the permissions of every part of a path. These are the last four:
 
 ```
 drwxr-xr-x learner learner site

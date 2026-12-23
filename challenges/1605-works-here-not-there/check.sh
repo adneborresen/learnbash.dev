@@ -30,7 +30,7 @@ job=${job//$'\1'/%}
 as_cron='cat > .as-cron.sh <<"END"
 job=$1; shift
 cd
-exec env -i HOME=/home/learner LOGNAME=learner USER=learner PATH=/bin:/usr/bin:/sbin:/usr/sbin SHELL=/bin/sh "$@" /bin/sh -c "$job"
+exec env -i HOME=/home/learner LOGNAME=learner USER=learner PATH=/bin:/usr/bin:/sbin:/usr/sbin SHELL=/bin/sh "$@" /bin/sh -c '\''exec "$SHELL" -c "$1"'\'' sh "$job"
 END'
 
 # A good morning, with new prices.
@@ -50,5 +50,8 @@ problem=$(printf '%s\n%s\n%s\n' "${log#a line of yesterday}" "$err" "$out" | gre
 # A bad morning.
 prepare="$as_cron
 rm -f shelf/prices.csv shelf/job.log" seconds=10 run_script .as-cron.sh "$job" "${settings[@]}"
-[ -z "$err" ] || fail "On a morning without prices.csv, this error message isn't in ~/shelf/job.log, and nobody would see it: ${err%%$'\n'*}"
+log=$(cat "$sandbox/shelf/job.log" 2> /dev/null)
+# (What tee shows as well as writing it to the log is fine.)
+lost=$(printf '%s\n%s\n' "$err" "$out" | grep -v '^$' | grep -m 1 -vxFf <(printf '%s\n' "$log"))
+[ -z "$lost" ] || fail "On a morning without prices.csv, this message isn't in ~/shelf/job.log, and nobody would see it: $lost"
 pass "Tomorrow at six, the list will be ready. And if not, the log knows why."

@@ -40,7 +40,7 @@ Correct! Guesses: 3
 - **Seven guesses at most.** If the seventh is wrong as well, `Too low` or `Too high` is followed by
   `Out of guesses. There are 62 marbles.` with the real number, and the game is over.
 - **If somebody walks away:** when there is no more input, because someone presses
-  <kbd>Ctrl</kbd>+<kbd>D</kbd>, the script ends too.
+  <kbd>Ctrl</kbd>+<kbd>D</kbd>, the script ends too, without another answer.
 - **The exit status** is 0 after a correct guess, and 1 however else the game ends.
 
 The check plays several games, with other numbers and other guesses.

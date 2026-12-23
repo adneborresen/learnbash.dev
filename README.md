@@ -90,10 +90,12 @@ tables when the first data arrives. What learners are told about this is on the 
 
 | Table | Filled by | What's in it |
 |---|---|---|
-| `feedback` | `POST /api/feedback`: a 👍/👎 after solving (with an optional comment), "Something wrong or confusing?", and reports from reference pages (`commands/grep` instead of a challenge) | One row per message: time, challenge, kind (`rating`, `comment` or `problem`), rating, text, hints opened, last Check result, phone/computer, and a daily-changing hash of IP and date used only for the limit of 30 messages per sender per day |
+| `feedback` | `POST /api/feedback`: a 👍/👎 after solving (with an optional comment), "Something wrong or confusing?", and reports from reference pages (`commands/grep` instead of a challenge) | One row per message: time, challenge, kind (`rating`, `comment` or `problem`), rating, text, hints opened, last Check result, phone/computer. Nothing about the sender (the column `sender`, from an earlier version, is empty) |
+| `senders` | `POST /api/feedback` | Per day, a hash of the date and the IP address (of IPv6 its /64) with a count, for the limit of 30 messages per sender per day. Deleted with the first message of a later day |
 | `usage` | `POST /api/usage`: `opened`, `downloaded`, `started`, `load-failed`, `start-failed`, `checked`, `solved` (first time in a browser), `hint-1`…`hint-3`, `reset` | Only counts per day, challenge, event and device (`phone`, `computer`, or `bot` for crawlers). No row is about a person |
 
-Both endpoints only accept requests from the site's own pages (the `Origin` header).
+Both endpoints only accept requests from the site's own pages (the `Origin` header), and only
+names of pages that exist.
 
 To read them, wrangler must be logged in to the Cloudflare account that has the database:
 run `npx wrangler login` once per computer (the commands say so when it's missing).

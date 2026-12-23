@@ -48,5 +48,6 @@ start_ssh_server
 start_web_server /home/shop/www 80
 fix_owner
 chmod 700 .ssh
-# The private key must be private. The contact page shouldn't be.
-chmod 600 .ssh/id_ed25519 new-site/contact.html
+# The private key must be private. The page about blankets shouldn't be. (It is a new page: scp keeps the
+# permissions of a file that is there already.)
+chmod 600 .ssh/id_ed25519 new-site/blankets.html

@@ -105,7 +105,7 @@ together. `date +%F` is short for `date +%Y-%m-%d`.
 | Pattern | Also fits |
 |---|---|
 | `"$name"-*.tar.gz` | `pictures-from-rosa.tar.gz`, `pictures-old-2025-03-17.tar.gz` |
-| `"$name"-????-??-??.tar.gz` | `pictures-from-me-ok.tar.gz`: a `?` can be anything |
+| `"$name"-????-??-??.tar.gz` | `pictures-sent-by-me.tar.gz`: a `?` can be any character |
 | `"$name"-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].tar.gz` | only names with digits in these places |
 
 The `$name` stands in quotes, because it is text. The brackets stand outside, because they are a pattern.

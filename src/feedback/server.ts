@@ -3,7 +3,7 @@
 // - POST /api/feedback saves learner feedback. Nothing in it identifies the
 //   sender. To limit how much one sender can send per day, a hash of the date and
 //   the IP address is counted in a table of its own. A hash like that can be
-//   turned back by trying all addresses, so those rows go when the day is over.
+//   turned back by trying all addresses, so those rows go with the first message of a later day.
 // - POST /api/usage adds 1 to an anonymous counter (see usage.ts). Crawlers
 //   are counted apart from learners.
 import { FEEDBACK_LIMITS, parseFeedback } from "./feedback.ts";

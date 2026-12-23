@@ -125,8 +125,8 @@ Where such reports go wrong:
 - **The share of what is shown.** If you add up the errors after `head`, three parts always make 100%, and the
   report hides that there are more.
 - **Dividing by zero.** On a good day there are no errors. Here no part comes through the pipeline then, so
-  nothing is divided. A script that calculates the shares in `END` has to ask first, or `awk` stops with
-  `fatal: division by zero attempted`.
+  nothing is divided. A script that calculates `100 / errors` once for all parts has to ask first, or `awk`
+  stops with `fatal: division by zero attempted`.
 - **A message in the report.** If the file is missing, the complaint must not end up in the table that Tendai
   forwards to everybody.
 

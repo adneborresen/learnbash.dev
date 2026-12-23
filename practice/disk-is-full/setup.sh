@@ -2,10 +2,11 @@
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
 mkdir -p bin /srv/shop
-mount -t tmpfs -o size=3M,mode=755 shop-disk /srv/shop
+# Small enough that the log below also fits into the home folder, for those who move it there.
+mount -t tmpfs -o size=1800K,mode=755 shop-disk /srv/shop
 mkdir -p /srv/shop/orders /srv/shop/pictures /srv/shop/.import
 
-# What the shop needs: not even 1 MB of orders and pictures. One awk makes it all, and most of the
+# What the shop needs: not even half a MB of orders and pictures. One awk makes it all, and most of the
 # text for the log below. (LC_ALL=C: long strings are much faster when awk needn't count characters.)
 debug=$(LC_ALL=C awk 'BEGIN {
   srand(20)
@@ -18,7 +19,7 @@ debug=$(LC_ALL=C awk 'BEGIN {
   split("blue mug,lamp,tea towels,vase", picture, ",")
   for (i in picture) {
     dots = "picture of: " picture[i] "\n"
-    while (length(dots) < 150000) dots = dots dots
+    while (length(dots) < 75000) dots = dots dots
     printf "%s", dots > "/srv/shop/pictures/" picture[i] ".jpg"
   }
   for (i = 0; i < 60; i++)
@@ -51,8 +52,8 @@ case ${1-} in
     tail -n 3 "$log" >&2
     exit 1 ;;
   run)
-    # 500 KB are set aside first, so that no order is lost when the disk gets full.
-    if ! head -c 500000 /dev/zero > "$data/journal"; then
+    # 300 KB are set aside first, so that no order is lost when the disk gets full.
+    if ! head -c 300000 /dev/zero > "$data/journal"; then
       rm -f "$data/journal"
       echo "orders: can't write $data/journal, giving up"
       exit 1

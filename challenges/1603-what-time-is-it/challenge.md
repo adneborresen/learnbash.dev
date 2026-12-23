@@ -95,8 +95,9 @@ cp orders.csv "orders-$(date +%F).csv"
 **The zone of the text.** Without `UTC` inside the quotes, `date` believes that you mean 21:30 in the
 zone it is working in. `TZ=Asia/Tokyo date -d "2027-03-04 21:30"` calmly answers 21:30.
 
-**Zones** have names like `Continent/City`; the list is in `/usr/share/zoneinfo`. If you misspell one,
-there is no error either: you get UTC. So look twice.
+**Zones** have names like `Continent/City`. `ls /usr/share/zoneinfo` shows them; this practice machine
+only has some of the larger cities. If you misspell a name, there is no error either: you get the time
+in UTC. So look twice.
 
 `-d` understands words too, such as `yesterday`, `"next friday"` or `"2 hours ago"`. It belongs to the
 `date` of Linux. The one on a Mac has other options for this.

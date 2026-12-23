@@ -10,9 +10,9 @@ check: state
 
 ## Story
 
-Every return is checked by hand, and most of them are paid back the same day. Only when a return is
-worth **more than 100 euros**, Giulia has to approve it. The returns of this week are in
-`~/returns.json`: a list with 16 entries, each with the customer, the product, its value and the reason.
+Every return is checked by hand, and most of them are paid back the same day. Giulia only has to approve
+those that are worth **more than 100 euros**. The returns of this week are in `~/returns.json`: a list
+with 16 entries, each with the customer, the product, its value and the reason.
 
 Last week somebody picked them out by eye. He overlooked one, and asked Giulia about a teapot for 95
 euros.
@@ -69,7 +69,7 @@ one. `select` looks at an entry as a whole, no matter how it is spread over the 
 | `.value > 100`, `>=`, `<`, `<=` | numbers |
 | `.reason == "damaged"` | exactly this text |
 | `.reason != "damaged"` | everything else |
-| `.value > 100 and .paid` | both; there is also `or` |
+| `.value > 100 and .reason == "damaged"` | both; there is also `or` |
 | `.product \| test("lamp")` | texts that match a pattern |
 
 Three things go wrong again and again:

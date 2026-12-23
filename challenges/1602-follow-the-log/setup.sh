@@ -23,18 +23,19 @@ awk '
     if (!on) print strftime("%F %T", end) " gate 4 switched on, battery 100%"
   }' > "$log"
 
-# The scanners at work: a line every half second or so, and one of gate 4 every six to eight seconds.
+# The scanners at work: two or three lines a second, and one of gate 4 every eight seconds or so. A tail
+# that ends at once shows it only now and then.
 cat > /usr/local/bin/scanners <<'EOF'
 #!/bin/bash
 # Writes a line to the log for every parcel that goes through a gate.
 log=/var/log/scanners.log
 parcel=48600
 gates=(2 5 1 6 3 1 2 6 5 3 2 1 6)
-pauses=(0.6 0.9 0.4 0.7 0.5)
+pauses=(0.5 0.3 0.6 0.4 0.2)
 write() { printf '%(%F %T)T gate %s\n' -1 "$1" >> "$log"; }
 for ((i = 1; ; i++)); do
   read -r -t "${pauses[i % 5]}" <> /run/quiet    # nobody writes into this pipe: it is a pause
-  if ((i % 11 == 6)); then
+  if ((i % 20 == 12)); then
     write "4 ERROR E17 no light from the laser"
   elif ((i % 47 == 0)); then
     write "5 ERROR E08 no label on the parcel"

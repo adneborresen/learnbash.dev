@@ -45,6 +45,7 @@ There are two problems, and `web01` has both of them.
 ```
 @         WARNING: UNPROTECTED PRIVATE KEY FILE!          @
 Permissions 0644 for '/home/learner/.ssh/shop_key' are too open.
+It is required that your private key files are NOT accessible by others.
 This private key will be ignored.
 ```
 

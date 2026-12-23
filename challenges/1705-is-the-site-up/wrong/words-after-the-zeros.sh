@@ -11,19 +11,17 @@ url=$1
 mkdir -p ~/.sites-down
 down=~/.sites-down/${url//\//_}
 
-status=$(curl -s -o /dev/null -w '%{http_code}' "$url") || status="no answer"
+status=$(curl -s -m 5 -o /dev/null -w '%{http_code}' "$url" || echo "no answer")
 
 if [ "$status" = 200 ]; then
   if [ -f "$down" ]; then
-    ~/send-text.sh "UP: $url"
-    rm "$down"
+    ~/send-text.sh "UP: $url" && rm "$down"
   fi
   exit 0
 fi
 
 if [ ! -f "$down" ]; then
-  ~/send-text.sh "DOWN: $url ($status)"
-  echo "$status" > "$down"
+  ~/send-text.sh "DOWN: $url ($status)" && echo "$status" > "$down"
 fi
 exit 1
 EOF

@@ -149,7 +149,22 @@ test("documents have their text and links without JavaScript", async ({ browser 
   await context.close();
 });
 
+/** The page's clipboard, readable for the test in every browser. "Blocked": copying fails. */
+async function fakeClipboard(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { copied: string; clipboardBlocked?: boolean };
+    w.copied = "";
+    const writeText = async (text: string) => {
+      if (w.clipboardBlocked) throw new Error("blocked");
+      w.copied = text;
+    };
+    Object.defineProperty(navigator, "clipboard", { value: { writeText } });
+  });
+  return { copied: () => page.evaluate(() => (window as unknown as { copied: string }).copied) };
+}
+
 test("playground: run a script, share it as a link, open that link", async ({ page, browser }) => {
+  const clipboard = await fakeClipboard(page);
   await page.goto("/playground/");
   await ready(page);
   const editor = page.getByLabel("Text of script.sh");
@@ -158,11 +173,13 @@ test("playground: run a script, share it as a link, open that link", async ({ pa
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect.poll(() => screenText(page)).toContain("the answer is 42");
   await page.getByRole("button", { name: "Copy link to this script" }).click();
-  await expect(page).toHaveURL(/#script=[\w-]+$/);
+  await expect.poll(clipboard.copied).toMatch(/\/playground\/#script=[\w-]+$/);
+  // Not in the address bar: a reload would show this text instead of what's written after it.
+  await expect(page).toHaveURL(/\/playground\/$/);
 
   const other = await browser.newContext();
   const page2 = await other.newPage();
-  await page2.goto(page.url());
+  await page2.goto(await clipboard.copied());
   await expect(page2.locator("#shared")).toBeVisible({ timeout: 90_000 });
   await expect(page2.getByLabel("Text of script.sh")).toHaveValue('echo "the answer is $((6 * 7))"\n');
   expect(await page2.locator("#term .xterm-rows").textContent()).not.toContain("42"); // only when asked
@@ -172,6 +189,93 @@ test("playground: run a script, share it as a link, open that link", async ({ pa
   await expect(editor).toHaveValue(/sort -rn/);
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect.poll(() => screenText(page)).toMatch(/\d+ 10\.0\.\d\.\d+/);
+});
+
+test("playground: the learner's own script survives examples, links and reloads", async ({ page }) => {
+  await fakeClipboard(page);
+  await page.goto("/playground/");
+  await ready(page);
+  const editor = page.getByLabel("Text of script.sh");
+  const putBack = page.getByRole("button", { name: "Put it back" });
+  await expect(editor).toHaveValue(/Hello/);
+  await editor.fill('echo "my own script"\n');
+
+  await page.locator("#example").selectOption({ label: "Busiest visitors in a log" });
+  await expect(editor).toHaveValue(/sort -rn/);
+  await putBack.click();
+  await expect(editor).toHaveValue('echo "my own script"\n');
+
+  // Where copying is blocked, the link is in the address bar, until the text changes.
+  await page.evaluate(() => void ((window as unknown as { clipboardBlocked: boolean }).clipboardBlocked = true));
+  await page.getByRole("button", { name: "Copy link to this script" }).click();
+  await expect(page).toHaveURL(/#script=[\w-]+$/);
+  const link = page.url();
+  await editor.press("Control+End");
+  await editor.pressSequentially("echo more");
+  await expect(page).toHaveURL(/\/playground\/$/);
+
+  // A shared script takes its place, and it can be put back.
+  await page.goto("about:blank");
+  await page.goto(link);
+  await expect(page.locator("#shared")).toBeVisible({ timeout: 90_000 });
+  await expect(editor).toHaveValue('echo "my own script"\n');
+  await putBack.click();
+  await expect(editor).toHaveValue('echo "my own script"\necho more');
+});
+
+test("playground: Run doesn't type into a script that is still running", async ({ page }) => {
+  await page.goto("/playground/");
+  await ready(page);
+  const editor = page.getByLabel("Text of script.sh");
+  await expect(editor).toHaveValue(/Hello/);
+  await editor.fill('read -r -p "Your name: " name\necho "Hello, $name."\n');
+  await page.locator("#term").click();
+  await page.keyboard.type("echo half typed"); // Run takes its place
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect.poll(() => screenText(page)).toMatch(/bash script\.sh\s*Your name:/);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator("#playground-status")).toContainText("script.sh");
+  await page.locator("#term").click();
+  await page.keyboard.type("Ada\n");
+  await expect.poll(() => screenText(page)).toContain("Hello, Ada.");
+});
+
+test("the terminal gets the keyboard once the editor's text is on the machine", async ({ page }) => {
+  await page.goto("/challenges/greet-by-name/");
+  await ready(page);
+  const editor = page.getByLabel("Text of welcome.sh");
+  await expect(editor).toHaveValue(/#!\/bin\/bash/);
+  for (const word of ["first", "second"]) {
+    await editor.fill(`#!/bin/bash\necho "${word} version"\n`);
+    await page.locator("#term").click();
+    await page.keyboard.type("bash welcome.sh\n");
+    await expect.poll(() => screenText(page)).toContain(`${word} version`);
+  }
+  expect((await screenText(page)).match(/first version/g)).toHaveLength(1);
+});
+
+test("the editor keeps Windows line endings", async ({ page }) => {
+  await page.goto("/practice/script-wont-start/");
+  await ready(page);
+  const editor = page.getByLabel("Text of low-stock.sh");
+  await expect(editor).toHaveValue(/#!\/bin\/bash/);
+  const count = "clear; echo \"lines $(wc -l < low-stock.sh), CR $(grep -c $'\\r' low-stock.sh)\"\n";
+  await editor.press("Control+End");
+  await editor.pressSequentially("# a note");
+  await expect(page.locator(".file-status")).toHaveText("Saved");
+  await page.locator("#term").click();
+  await page.keyboard.type(count);
+  await expect.poll(() => screenText(page)).toMatch(/lines (\d+), CR \1\D/);
+
+  // Repaired in one line only: the editor doesn't undo that.
+  await page.keyboard.type("sed -i '1s/\\r$//' low-stock.sh\n");
+  await page.waitForTimeout(1500);
+  await editor.press("Control+End");
+  await editor.pressSequentially("# and another");
+  await expect(page.locator(".file-status")).toHaveText("Saved");
+  await page.locator("#term").click();
+  await page.keyboard.type("clear; head -n 1 low-stock.sh | od -c | head -n 1\n");
+  await expect.poll(() => screenText(page)).toMatch(/b\s+a\s+s\s+h\s+\\n/);
 });
 
 test("search: opened with /, finds pages, Enter goes there", async ({ page }) => {

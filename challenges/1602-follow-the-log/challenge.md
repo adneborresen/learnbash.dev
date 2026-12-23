@@ -69,9 +69,10 @@ It goes on watching the old one, where nothing happens any more, and you believe
 `tail -F` notices that there is a new file under the name and changes over. For anything longer than a
 few minutes, use the capital letter.
 
-If nothing appears at all, that can have three reasons: nothing happens, you are watching the wrong
-file, or the program collects its lines and writes them in larger portions. Press <kbd>Enter</kbd> a few
-times to put empty lines on the screen: that makes it easier to see what is new.
+Before you try something out, press <kbd>Enter</kbd> a few times. That puts empty lines on the screen, and
+what comes below them is new. If nothing appears at all, there are three possible reasons: nothing
+happens, you are watching the wrong file, or the program collects its lines and writes them in larger
+portions.
 
 In `less` you can do the same: <kbd>Shift</kbd>+<kbd>F</kbd> waits for new lines, and after
 <kbd>Ctrl</kbd>+<kbd>C</kbd> you can scroll and search as usual. And on systems that keep their logs in

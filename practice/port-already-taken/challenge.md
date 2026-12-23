@@ -44,9 +44,9 @@ ss -ltnp                 # 127.0.0.1:8080 … users:(("httpd",pid=447,fd=3))
 pgrep -a httpd           # 447 httpd -p 127.0.0.1:8080 -h /home/learner/shop/november
 ```
 
-**"Address already in use"** means that some process already listens on that port. Here it is an old
-copy of the web server, which somebody started by hand in November and forgot. It answers visitors
-with November's pages. `shop stop` can't stop it, because that command looks up the process number it
+**"Address in use"**, or "Address already in use" on most systems, means that some process listens on
+that port already. Here it is an old copy of the web server, which somebody started by hand in
+November and forgot. It answers visitors with November's pages. `shop stop` can't stop it, because that command looks up the process number it
 noted when it started the shop, and it never started this one.
 
 ```sh
@@ -64,5 +64,5 @@ Usual mistakes:
 - **Starting the new server by hand.** It works today, and leaves the next person with the same
   puzzle: a server that the shop command doesn't know about.
 
-When the port of a service is taken and you don't see a process in `ss -ltnp`, it belongs to another
-user. Only `sudo ss -ltnp` shows those.
+When `ss -ltnp` lists a port without a process behind it, the process belongs to another user. Only
+`sudo ss -ltnp` shows those.

@@ -18,7 +18,5 @@ cat > /usr/local/bin/close-terminal <<'EOF'
 kill -HUP "$(pgrep -o -t ttyS0 -x bash)"
 EOF
 chmod 755 /usr/local/bin/close-terminal
-# Printed when the next terminal opens.
-echo "This is a new terminal." > /etc/motd
 keep upload-photos.sh
 fix_owner

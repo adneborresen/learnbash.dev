@@ -22,11 +22,12 @@ prepare='add() { local i; for ((i = 0; i < $1; i++)); do echo "$2"; done; } # ad
   n=0
   try() { ./log-report.sh "$@" > .$n.out 2> .$n.err; echo $? > .$n.status; n=$((n + 1)); }
   try "till and web.log"; try -n 10 "till and web.log"; try -d 2027-03-02 -n 4 "till and web.log"
-  try -n 2 -d 2027-03-03 "till and web.log"; try february.log; try -n two "till and web.log"; try -x "till and web.log"' \
+  try -n 2 -d 2027-03-03 "till and web.log"; try february.log; try -n two "till and web.log"; try -n 0 "till and web.log"
+  try -x "till and web.log"' \
   seconds=25 run_script log-report.sh
-printf '%s' "$out" > "$sandbox/.7.out"
-printf '%s' "$err" > "$sandbox/.7.err"
-echo "$status" > "$sandbox/.7.status"
+printf '%s' "$out" > "$sandbox/.8.out"
+printf '%s' "$err" > "$sandbox/.8.err"
+echo "$status" > "$sandbox/.8.status"
 
 load() { # load N: the results of that call
   out=$(<"$sandbox/.$1.out") err=$(<"$sandbox/.$1.err") status=$(<"$sandbox/.$1.status")
@@ -75,6 +76,7 @@ refuses() {
 }
 refuses 4 "./log-report.sh february.log" 1 "There is no file february.log"
 refuses 5 './log-report.sh -n two "till and web.log"' 2 "\"two\" isn't a whole number"
-refuses 6 './log-report.sh -x "till and web.log"' 2 "There is no option -x"
-refuses 7 "./log-report.sh" 2 "Without a file there is nothing to report on"
+refuses 6 './log-report.sh -n 0 "till and web.log"' 2 "The number of parts is 1 or more"
+refuses 7 './log-report.sh -x "till and web.log"' 2 "There is no option -x"
+refuses 8 "./log-report.sh" 2 "Without a file there is nothing to report on"
 pass "Numbers instead of the loudest voice: Tendai knows where to start."

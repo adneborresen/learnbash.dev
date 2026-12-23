@@ -78,8 +78,9 @@ and `rsync -a nas:orders/ orders/` work now, and so would Git or an editor that 
 (With `scp`, you would even have to remember that the port is a capital `-P` there.) When the server
 moves, you change one line.
 
-**The order matters.** For each setting, `ssh` takes the first value it finds, from top to bottom. So
-what is special comes first, and what is meant for all servers goes to the end, under `Host *`:
+**The order matters.** For each setting, `ssh` takes the first value it finds, from top to bottom. (Only
+keys add up: it tries all that it finds.) So what is special comes first, and what is meant for all
+servers goes to the end, under `Host *`:
 
 ```
 Host nas
@@ -101,4 +102,5 @@ The usual mistakes:
 
 If something is odd, `ssh -G nas` prints all settings that would be used, without connecting.
 
-The file is private: nobody else may be able to change it, or `ssh` refuses to read it.
+Nobody else may be able to change the file, or `ssh` refuses to work and complains about
+`Bad owner or permissions`.

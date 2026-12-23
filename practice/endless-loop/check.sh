@@ -1,13 +1,14 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/check-lib.sh
-pgrep -u learner -f print-queue.sh > /dev/null || fail "~/print-queue.sh isn't running any more, so nothing gets printed. It wasn't the problem. Press Reset to get it back."
+# (Only a shell that runs the script counts, not an editor with the file open.)
+pgrep -u learner -f '^[^ ]*sh .*print-queue\.sh' > /dev/null || fail "~/print-queue.sh isn't running any more, so nothing gets printed. It wasn't the problem. Press Reset to get it back."
 # It has the lowest priority, so a process that was just told to stop may still be waiting for the
 # turn in which it ends: then a signal is pending.
 runaway=
-for pid in $(pgrep -u learner -f make-labels.sh); do
+for pid in $(pgrep -u learner -f '^[^ ]*sh .*make-labels\.sh'); do
   grep -q '^S[hi][dg]Pnd:.*[1-9a-f]' "/proc/$pid/status" 2> /dev/null || [ ! -d "/proc/$pid" ] || runaway=$pid
 done
-[ -z "$runaway" ] || fail "~/make-labels.sh is still running, as process $runaway."
+[ -z "$runaway" ] || fail "The old ~/make-labels.sh is still there, as process $runaway."
 
 need_script make-labels.sh executable
 # same FILE FILE: same text, whether or not the last line ends properly. (There are many labels, and

@@ -15,15 +15,13 @@ status=$(curl -s -m 5 -o /dev/null -w '%{http_code}' "$url") || status="no answe
 
 if [ "$status" = 200 ]; then
   if [ -f "$down" ]; then
-    ~/send-text.sh "UP: $url"
-    rm "$down"
+    ~/send-text.sh "UP: $url" && rm "$down"
   fi
   exit 0
 fi
 
 if [ ! -f "$down" ]; then
-  ~/send-text.sh "DOWN: $url ($status)"
-  echo "$status" > "$down"
+  ~/send-text.sh "DOWN: $url ($status)" && echo "$status" > "$down"
 fi
 exit 1
 EOF

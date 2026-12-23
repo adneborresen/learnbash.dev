@@ -3,6 +3,7 @@ import "../site/common.ts";
 import "./playground.css";
 import { PLAYGROUND_EXAMPLES, PLAYGROUND_FILE, PLAYGROUND_SETUP } from "../content/playground.ts";
 import { FileEditor } from "../site/file-editor.ts";
+import { stillRunning } from "../site/still-running.ts";
 import { confirmClick, disableWhile, Machine } from "../site/machine.ts";
 import { fromFragment, toFragment } from "../site/share-link.ts";
 
@@ -30,12 +31,15 @@ const starting = disableWhile([run, $<HTMLButtonElement>("share"), $<HTMLButtonE
 // Reset stays available while the script is saved: it's the way out when the machine hangs.
 const running = disableWhile([run]);
 starting(true);
+let attempt = 0;
 
 async function start() {
+  attempt++;
   starting(true);
   say("");
   try {
     await machine.start(PLAYGROUND_SETUP, false);
+    say("");
     await editor.reload();
   } catch (e) {
     console.error(e);
@@ -64,10 +68,11 @@ if (session) {
 
   run.addEventListener("click", async () => {
     running(true);
+    const started = attempt;
     try {
       await editor.flush();
       const busy = await session.runningCommand();
-      if (busy) say(`“${busy}” is still running in the terminal. Stop it with Ctrl+C first.`);
+      if (busy) say(stillRunning(busy));
       else {
         say("");
         session.typeLines(`bash ${PLAYGROUND_FILE}`);
@@ -75,10 +80,11 @@ if (session) {
         machine.view.focus();
       }
     } catch (e) {
+      if (started !== attempt) return; // Reset was pressed in the meantime
       console.error(e);
       say("That didn't work. Press Reset to start over.");
     }
-    running(false);
+    if (started === attempt) running(false);
   });
 
   $("share").addEventListener("click", async () => {
