@@ -31,11 +31,11 @@ How to write one: [authoring.md](authoring.md#documents). The models are `conten
 | Permissions and users | chmod chown chgrp sudo su id whoami groups useradd usermod userdel groupadd passwd last w chage visudo chattr getent |
 | Archives and copies | tar gzip xz zip rsync dd sha256sum base64 patch bzip2 zstd md5sum openssl gpg |
 | Disk and system | df du mount free uptime uname date cal env hostname who dmesg systemctl journalctl apt man lsblk apk dnf fdisk mkfs vmstat nproc logger git make shutdown dpkg ldd |
-| Network | curl wget ssh scp sftp ssh-keygen ping nc ss ip dig traceroute ssh-copy-id ssh-agent ifconfig netstat ufw nslookup nmap tcpdump |
+| Network | curl wget ssh scp sftp ssh-keygen ping nc ss ip dig traceroute ssh-copy-id ssh-agent ifconfig netstat ufw firewall-cmd nmcli nslookup nmap tcpdump |
 | Data and calculation | jq bc seq expr factor numfmt |
 
 `zip`, `file`, `systemctl`, `journalctl`, `apt`, `lsblk`, `dig`, `apk`, `dnf`, `fdisk`, `mkfs`, `strace`, `at`, `zstd`,
-`openssl`, `gpg`, `git`, `make`, `ufw`, `locate`, `dpkg`, `nmap`, `tcpdump` and `pv` aren't on this machine: their examples are `sh`
+`openssl`, `gpg`, `git`, `make`, `ufw`, `firewall-cmd`, `nmcli`, `shutdown`, `locate`, `dpkg`, `nmap`, `tcpdump` and `pv` aren't on this machine: their examples are `sh`
 blocks with the output in a plain block, and the page says so in one sentence. `pushd` also covers `popd` and `dirs`,
 `jobs` covers `fg` and `bg`, `declare` covers `local` and `readonly`, `gzip` covers `gunzip` and `zcat`, `true` covers
 `false` and `:`, `killall` covers `pidof`, `truncate` covers `fallocate`, `nproc` covers `lscpu`, `complete` covers `compgen`.
@@ -69,10 +69,10 @@ The title is the message as people see it, without the changing parts.
 
 | Category | Pages |
 |---|---|
-| Start here | open-a-terminal first-ten-commands get-help keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary learning-plan from-windows for-teachers what-is-linux |
+| Start here | open-a-terminal first-ten-commands get-help keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary learning-plan from-windows for-teachers what-is-linux linux-certifications |
 | Understand the shell | how-bash-reads-a-line quoting filenames-with-spaces wildcards-and-regular-expressions output-errors-and-pipes where-commands-come-from startup-files bash-sh-zsh which-text-tool awk-step-by-step sed-step-by-step linux-and-macos dotfiles ubuntu-26-04 |
 | Write better scripts | script-template strict-mode debug-a-script pitfalls safe-loops-over-files command-line-options read-csv-and-json dates-and-times parallel test-your-scripts one-liners bash-or-python scripts-in-containers-and-ci bigger-scripts secure-scripts faster-scripts tab-completion bash-versions |
-| Work on servers | permissions ssh-keys cron read-logs processes-and-signals disk-full server-is-slow website-is-down backups first-hour-on-a-server run-a-script-as-a-service interview-questions package-managers networking-basics add-a-disk vim-basics how-linux-starts |
+| Work on servers | permissions ssh-keys cron read-logs processes-and-signals disk-full server-is-slow website-is-down backups first-hour-on-a-server run-a-script-as-a-service interview-questions package-managers networking-basics add-a-disk fstab lvm selinux systemd-timers host-a-website vim-basics how-linux-starts |
 
 ## How do I …?: `content/howto/`
 
@@ -93,5 +93,5 @@ Short answers to one question each. The models are `folder-of-the-script.md` and
 | Files and folders | find-files-with-a-text rename-many-files replace-text-in-many-files delete-old-files count-files biggest-files-and-folders compare-two-folders find-duplicate-files show-line-number-n delete-lines remove-duplicate-lines add-a-line-at-the-top add-a-line-once change-a-setting-in-a-file windows-line-endings is-the-folder-empty file-of-a-certain-size copy-without-some-files newest-file unpack-any-archive list-only-folders delete-a-file-with-a-strange-name recover-a-deleted-file count-how-often write-a-file-with-sudo files-changed-recently list-files-with-full-paths delete-all-files-except-one empty-a-folder move-files-up-one-folder protect-a-file-with-a-password |
 | Inside a script | folder-of-the-script ask-yes-or-no ask-for-a-password is-a-command-installed am-i-root print-in-colour show-progress try-again-when-it-fails write-a-log only-one-copy-at-a-time screen-and-file-at-once read-a-settings-file keep-passwords-out-of-scripts a-command-in-a-variable loop-up-to-a-variable measure-the-time repeat-every-few-seconds run-on-several-servers send-a-message-when-it-fails run-a-script-from-anywhere press-any-key check-the-arguments |
 | Numbers and dates | calculate-with-decimals round-a-number sum-a-column compare-versions make-a-password yesterdays-date days-between-two-dates date-in-a-file-name timestamp-to-date hexadecimal-and-binary calculate-a-percentage seconds-to-hours-and-minutes weekday-of-a-date last-day-of-the-month |
-| Programs and the machine | leave-vim which-linux-is-this which-shell-am-i-using terminal-shows-garbage copy-to-the-clipboard set-a-variable-for-good change-the-prompt is-a-program-running stop-a-program-by-name keep-running-after-logout run-at-startup check-disk-space-in-a-script pick-a-column stop-a-program-that-hangs list-all-users add-swap set-the-time-zone what-hardware-is-this what-uses-the-memory list-installed-packages |
-| Network | my-ip-address what-uses-this-port is-the-website-up wait-until-a-port-answers send-json-with-curl download-many-files a-small-web-server when-does-a-certificate-expire send-an-email shortcuts-for-ssh |
+| Programs and the machine | leave-vim which-linux-is-this which-shell-am-i-using terminal-shows-garbage copy-to-the-clipboard set-a-variable-for-good change-the-prompt is-a-program-running stop-a-program-by-name keep-running-after-logout run-at-startup check-disk-space-in-a-script pick-a-column stop-a-program-that-hangs list-all-users add-swap use-a-bigger-disk install-updates-automatically set-the-time-zone what-hardware-is-this what-uses-the-memory list-installed-packages |
+| Network | my-ip-address set-a-fixed-ip-address what-uses-this-port is-the-website-up wait-until-a-port-answers send-json-with-curl download-many-files a-small-web-server when-does-a-certificate-expire send-an-email shortcuts-for-ssh |
