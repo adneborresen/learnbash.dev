@@ -118,8 +118,8 @@ declare: usage: declare [-afFirtx] [-p] [name[=value] ...]
 **An empty list with `set -u`.** Before Bash 4.4, `"${files[@]}"` stops the script with `files[@]: unbound variable`
 if there's nothing in it. `${files[@]+"${files[@]}"}` works in every version.
 
-If your script needs a newer Bash, let it say so. The guide about [Bash, sh and zsh](/guides/bash-sh-zsh/#versions-of-bash)
-has the lines for it, and also what zsh does differently.
+If your script needs a newer Bash, let it [say so at the start](/guides/bash-versions/#say-what-your-script-needs).
+What zsh does differently is in the guide about [Bash, sh and zsh](/guides/bash-sh-zsh/#what-zsh-does-differently).
 
 ## What isn't there
 

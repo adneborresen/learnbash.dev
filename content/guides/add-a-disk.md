@@ -112,8 +112,8 @@ Filesystem UUID: 5a1d7c0e-3f52-4c0e-9a51-0d6f2b7a9e11
 Writing superblocks and filesystem accounting information: done
 ```
 
-**This replaces whatever was there, and there's no way back.** [`mkfs`](/commands/mkfs/) protects you only a little: it refuses
-if the partition is mounted, and asks if it finds an old file system:
+**This replaces whatever was there, and there's no way back.** [`mkfs`](/commands/mkfs/) protects you only a little:
+it refuses if the partition is mounted, and asks if it finds an old file system:
 
 ```
 /dev/sdb1 contains a ext4 file system labelled 'photos'
@@ -264,9 +264,9 @@ sudo resize2fs /dev/vda1         # the file system, for ext4
 sudo xfs_growfs /                # ... for xfs, with the folder instead
 ```
 
-Without a partition, the second step is enough, with the disk's name. `growpart` is in the package `cloud-guest-utils` on Debian and Ubuntu, `cloud-utils-growpart` on Fedora. If `lsblk`
-shows `lvm` in the column TYPE, your system has another layer in between, and these commands aren't enough. Look for
-`lvextend` then.
+Without a partition, the second step is enough, with the name of the disk. `growpart` is in the package
+`cloud-guest-utils` on Debian and Ubuntu, `cloud-utils-growpart` on Fedora. If `lsblk` shows `lvm` in the column TYPE,
+your system has another layer in between, and these commands aren't enough. Look for `lvextend` then.
 
 ## Usual mistakes
 

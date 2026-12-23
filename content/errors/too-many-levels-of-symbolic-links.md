@@ -49,7 +49,7 @@ drwxr-xr-x 4 learner learner … releases
 On a long path, `namei` goes through it step by step. The first link that comes twice is the one:
 
 ```run
-namei shop/current/index.html | head -n 4
+namei shop/current/index.html 2> /dev/null | head -n 4
 ```
 
 ```output

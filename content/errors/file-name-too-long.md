@@ -90,11 +90,11 @@ Cut it before you add the ending. `${title:0:60}` is the first 60 characters:
 
 ```run
 touch "${title:0:60}.txt"
-ls
+ls -1 Desk*
 ```
 
 ```output
-'Desk lamp, height adjustable, in green, blue or white, heigh.txt'   order.json   title.txt
+'Desk lamp, height adjustable, in green, blue or white, heigh.txt'
 ```
 
 Leave plenty of room. The limit is in bytes, and only plain letters and digits need one each: `ä` or `é` takes two, most
@@ -130,13 +130,9 @@ It also helps to have the project near the top of the disk, in `C:\code` instead
 
 ## It only fails in one place
 
-Some disks and folders allow less. In a home folder that Ubuntu encrypted with eCryptfs, the limit is 143. When you copy
-files there, `getconf NAME_MAX FOLDER` shows what is possible. This finds the names that are longer:
+Some disks and folders allow less. In a home folder that an older Ubuntu encrypted with eCryptfs, the limit is 143.
+`getconf NAME_MAX FOLDER` shows what is possible there. To see which of your names are longer before you copy them:
 
-```run
-find . -name '*' -printf '%f\n' | awk 'length($0) > 50'
-```
-
-```output
-Desk lamp, height adjustable, in green, blue or white, heigh.txt
+```sh
+find photos -printf '%f\n' | awk 'length($0) > 143'
 ```

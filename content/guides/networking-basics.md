@@ -47,8 +47,8 @@ lo 192.168.1.20/24
 ```
 
 `lo` is the machine's connection to itself. A normal machine shows its own address next to `eth0`,
-`enp3s0` or `wlan0`; here it had to go on `lo` as well. A machine normally gets its address when it connects: the router hands one
-out (DHCP). Servers often have a fixed one in their settings.
+`enp3s0` or `wlan0`; here it had to go on `lo` as well. A machine normally gets its address when it connects: the router hands
+one out (DHCP). Servers often have a fixed one in their settings.
 
 The number after the slash says how large the network is. `/24` means that the first three numbers are the
 same for all neighbours: `192.168.1.1` to `192.168.1.254` can talk to each other directly. For

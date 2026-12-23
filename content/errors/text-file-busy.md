@@ -88,7 +88,7 @@ lsof httpd
 
 ```output
 COMMAND PID    USER  FD   TYPE DEVICE SIZE/OFF NODE NAME
-httpd   …   learner txt    REG    …            httpd
+httpd   … learner txt    REG    … httpd
 ```
 
 Put `sudo` in front if nothing appears: it may be another user's program.
