@@ -383,9 +383,9 @@ From here on the page's own editor is available (`edit:`), next to `nano`.
 
 ### Part 15: Survive in vi (`vi`)
 
-BusyBox `vi` on this machine; only teach what also works in vim. The harness can't type into an
-editor: solutions edit without vi, and `tests/course-interactions.test.ts` proves the keys
-themselves.
+BusyBox `vi` on this machine; only teach what also works in vim. The harness can't press
+keys one by one: solutions send them to vi through a pipe or edit with sed, and
+`tests/course-interactions.test.ts` proves the keys that a learner types.
 
 | # | id: title | The one new idea | introduces | Check | Wrong results to reject |
 |---|---|---|---|---|---|

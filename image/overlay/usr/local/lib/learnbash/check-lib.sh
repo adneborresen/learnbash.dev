@@ -127,14 +127,14 @@ need_script() {
 #   stdin=TEXT    text the script can read (default: nothing)
 #   prepare=CODE  Bash code run in the copy before the script (as the learner)
 #   folder=DIR    folder to start in, relative to home (default: home)
-#   seconds=N     time limit (default 6; the whole check has 30)
+#   seconds=N     time limit (default 12; the whole check has 30)
 run_script() {
   local again=""
   [ "$1" = --again ] && { again=1; shift; }
   local file=$1
   shift
   if [ -z "$again" ] || [ -z "${sandbox-}" ]; then
-    [ -z "${sandbox-}" ] || rm -rf "$sandbox"
+    rm -rf /run/learnbash/home.* # also those of earlier checks
     sandbox=$(mktemp -d /run/learnbash/home.XXXXXX)
     cp -a "$LEARNER_HOME/." "$sandbox"
     chown learner:learner "$sandbox"
@@ -142,16 +142,17 @@ run_script() {
   fi
   # The script prints into named pipes. Files would refuse a script that writes
   # to /dev/stderr (they are root's), or it would empty them. `end` gets a line
-  # when nobody can write to one of the two any more.
+  # when nobody can write to one of the two any more. Only the first megabyte is
+  # kept, or an endless loop that prints would fill the machine's memory.
   local run=/run/learnbash/run
   rm -f "$run".*
   mkfifo -m 622 "$run.out" "$run.err" "$run.end"
   # shellcheck disable=SC2094 # they are pipes
   exec 5<>"$run.end" 8<>"$run.out" 9<>"$run.err" 6<"$run.out" 7<"$run.err"
-  { cat <&6 > "$run.out.txt"; echo >&5; } 7<&- 8>&- 9>&- &
-  { cat <&7 > "$run.err.txt"; echo >&5; } 6<&- 8>&- 9>&- &
+  { head -c 1000000 <&6 > "$run.out.txt"; read -r -N 1 -u 6 && cat <&6 > /dev/null; echo >&5; } 7<&- 8>&- 9>&- &
+  { head -c 1000000 <&7 > "$run.err.txt"; read -r -N 1 -u 7 && cat <&7 > /dev/null; echo >&5; } 6<&- 8>&- 9>&- &
   # shellcheck disable=SC2016 # expanded by the inner shells
-  printf '%s' "${stdin-}" | timeout -k 1 "${seconds:-6}" /bin/busybox unshare -m /bin/sh -c '
+  printf '%s' "${stdin-}" | timeout -k 1 "${seconds:-12}" /bin/busybox unshare -m /bin/sh -c '
     mount --bind "$1" /home/learner && shift && exec su -s /bin/bash learner -c '\''
       code=$1 dir=$2 file=$3; shift 3
       cd "/home/learner/$dir" || exit 125
@@ -162,12 +163,12 @@ run_script() {
   status=$?
   exec 6<&- 7<&- 8>&- 9>&-
   if [ "$status" = 124 ] || [ "$status" = 137 ]; then
-    fail "~/$file was still running after ${seconds:-6} seconds. Does a loop never end, or does it wait for input?"
+    fail "~/$file was still running after ${seconds:-12} seconds. Does a loop never end, or does it wait for input?"
   fi
   # If something is still running in the background, the pipes stay open. What it
   # prints within a second still counts.
   read -r -t 1 -u 5 && read -r -t 1 -u 5
   exec 5>&-
   # shellcheck disable=SC2034 # used by the checkers
-  out=$(< "$run.out.txt") err=$(< "$run.err.txt")
+  { out=$(< "$run.out.txt") err=$(< "$run.err.txt"); } 2>/dev/null # Bash warns about zero bytes
 }

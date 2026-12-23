@@ -169,3 +169,36 @@ test("vi: moving, deleting and undoing", async () => {
   await running("vi", false);
   expect(await check()).toMatchObject({ passed: true });
 }, 120_000);
+
+test("vi: searching, and replacing in the whole file", async () => {
+  const { check } = await interactive("find-and-replace");
+  await vi("vi ~/website/delivery.txt");
+  keys("/Comet\rnn");
+  keys(":%s/Comet/Lark/g\r"); // the street too
+  keys("u"); // so back with it
+  expect((await check()).message).toContain("isn't saved yet");
+  keys(":%s/Comet Parcels/Lark Parcels/g\r");
+  keys(":wq\r");
+  await running("vi", false);
+  expect(await check()).toMatchObject({ passed: true });
+}, 120_000);
+
+test("vi: a file that belongs to root", async () => {
+  const { check } = await interactive("fix-the-config");
+  await vi("vi /etc/shop/shop.conf");
+  keys("ggdd");
+  const refused = node.terminal.waitFor("is read only", 20_000);
+  keys(":w\r");
+  await refused;
+  await pause(1500); // the message stays for a moment
+  keys(":q!\r");
+  await running("vi", false);
+  await vi("sudo vi /etc/shop/shop.conf");
+  keys(":%s/db1.internal/db2.internal/g\r");
+  keys("gg/debug = on\rdd");
+  keys("/300\r$x"); // the first 300 is the timeout of the database
+  keys("ggO# 2027-02-08 Minh: the database is on db2 now");
+  await escape(":wq\r");
+  await running("sudo", false); // vi itself has a terminal of its own then
+  expect(await check()).toMatchObject({ passed: true });
+}, 120_000);

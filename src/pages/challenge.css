@@ -33,7 +33,8 @@
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
 }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-.feedback { margin: 10px 0 0; min-height: 1.5em; }
+/* pre-wrap: some messages show lines whose spaces matter. */
+.feedback { margin: 10px 0 0; min-height: 1.5em; white-space: pre-wrap; }
 .feedback:empty { display: none; }
 .feedback.pass, .feedback.fail { padding: 8px 12px; border-radius: var(--radius); }
 .feedback.pass { color: var(--ok); background: var(--ok-bg); }

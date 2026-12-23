@@ -207,6 +207,8 @@ printf '%s|%s|%s' "$status" "$out" "$err"`);
     expect(await run("sleep 25 & echo started")).toBe("0|started|");
     expect(await run('while read -r l; do echo "<$l>"; done', "stdin=$'x\\ny' run_script s.sh; run_script --again s.sh")).toBe("0||");
     expect((await run("seq 16000")).length).toBe("0||".length + 84893); // more than fits into a pipe
+    expect((await run("head -c 2000000 /dev/zero | tr '\\0' x")).length).toBe("0||".length + 1_000_000);
+    for (let i = 0; i < 2; i++) expect(await run("yes 'still working'", "seconds=4 run_script s.sh")).toMatch(/still running after 4 seconds/);
     expect(await run("while :; do :; done", "seconds=2 run_script s.sh")).toMatch(/still running after 2 seconds/);
     await node.session.agent.run("rm /home/learner/s.sh");
   }, 120_000);
