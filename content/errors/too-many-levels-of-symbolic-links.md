@@ -62,13 +62,13 @@ f: shop/current/index.html
 And this lists all links in a folder that lead nowhere, whether in a circle or to something that doesn't exist:
 
 ```run
-find . -xtype l
+find . -xtype l | sort
 ```
 
 ```output
-./shop/current
 ./bin/tools
 ./bin/tools.sh
+./shop/current
 ```
 
 ## Point it to the right place

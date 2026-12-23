@@ -44,7 +44,7 @@ exercises: [that-command-again]
 Bash reads the line you type with a library called readline. Its settings are in the file `~/.inputrc`. These four are worth having:
 
 ```run
-cat > ~/.inputrc <<'END'
+cat >> ~/.inputrc <<'END'
 $include /etc/inputrc
 "\e[A": history-search-backward
 "\e[B": history-search-forward
@@ -63,12 +63,12 @@ bind -f ~/.inputrc
 
 Type `cat` and press ↑: only earlier `cat` commands appear. On an empty line, ↑ works as before.
 
-New terminals read the file by themselves. `bind -f` loads it into the one that is open, and so does Ctrl+X, then Ctrl+R. If you have an `~/.inputrc` already, add the lines
-to it instead of replacing it.
+`>>` creates the file, or adds the lines to the one you have. New terminals read it by themselves. `bind -f` loads it into the
+one that is open, and so does Ctrl+X, then Ctrl+R.
 
 ## What does this key do?
 
-`bind -p` lists everything. Search in it for the action or for the key:
+`bind -q` shows the keys of an action. For the other way round, search for the key in the list of `bind -p`:
 
 ```run
 bind -q history-search-backward
@@ -121,7 +121,18 @@ bind -s
 With `-x`, the key runs a command, and what you've typed so far stays on the line. `-x` only works with `bind`, so put such a line into
 `~/.bashrc`, not into `~/.inputrc`.
 
-Ctrl+X followed by a letter is a good choice, because only a few of these are taken. `bind -p | grep 'C-x'` shows which.
+Ctrl+X followed by a small letter is a good choice, because only a few of these are taken:
+
+```run
+bind -p | grep '"\\C-x[a-z]"'
+```
+
+```output
+"\C-xe": call-last-kbd-macro
+"\C-xg": glob-list-expansions
+"\C-xs": spell-correct-word
+```
+
 `bind -r '\C-xf'` removes yours again.
 
 ## Which code does my key send?
@@ -138,7 +149,10 @@ on Windows, run `cat -v`, press the key, and leave with Ctrl+C.
 ## Usual mistakes
 
 - **The quotes.** Two pairs are needed: single quotes around everything for Bash, double quotes around the keys for readline.
-  `bind "\e[A": history-search-backward` fails.
+  `bind "\e[A": history-search-backward` says `no key sequence terminator`, and the backslash key stops working. Open a new terminal
+  to get it back.
+- **The key does nothing at all.** The action may be misspelt: `bind` and `~/.inputrc` accept any name without a message. `bind -q NAME`
+  says `unknown function name` if it doesn't exist.
 - **`bind` lines in `~/.inputrc`.** That file contains only what comes after `bind`, without the outer quotes.
 - **Some keys stopped working**, such as Home or Ctrl+←, after you created `~/.inputrc`. The line `$include /etc/inputrc` is missing.
 - **It works in Bash, but `psql` and `python3` changed as well.** They use the same library and read the same file. Lines between

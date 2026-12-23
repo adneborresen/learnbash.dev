@@ -86,6 +86,8 @@ lisbon.conf
 In double quotes, the list would be made once and stay the same. There's a second reason for the single quotes: `-W` expands its words
 like a line of Bash, so a file called `$(reboot).conf` would run a command. In this form, the names are only text.
 
+`-W` cuts the list at every space, so a file name with a space becomes two suggestions. For files, the next form is better.
+
 ## Only certain files
 
 `-f` offers files, and `-X '!*.csv'` leaves out all that don't end in `.csv`. `-o plusdirs` adds the folders, so that you can get to
@@ -104,8 +106,9 @@ complete -o plusdirs -f -X '!*.csv' import-orders
 
 ## With a function
 
-When the second word depends on the first, Bash can ask a function. It gets the word before the cursor as `$2`. `COMP_CWORD` says which
-word that is, counted from 0 for the command. The function puts the suggestions into the array `COMPREPLY`:
+When the first word after the command needs other suggestions than the second, let Bash ask a function. It gets what you've typed of the
+current word as `$2`. `COMP_CWORD` is the number of that word, counted from 0 for the command. The function puts the suggestions into the
+array `COMPREPLY`:
 
 ```run
 cat > deploy-completion.bash <<'END'

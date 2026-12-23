@@ -35,7 +35,7 @@ exercises: []
 setup: |
   cat > logins.txt <<'EOF'
   ada      pts/2        203.0.113.25     Sun Mar  2 09:30   still logged in
-  ben      pts/1        web02.example.co Sun Mar  2 09:12 - 09:48  (00:35)
+  ben      pts/1        web02.example.co Sun Mar  2 09:12 - 09:48  (00:36)
   ada      pts/0        203.0.113.25     Sun Mar  2 08:51   still logged in
   ben      pts/0        web02.example.co Sat Mar  1 07:55 - 08:02  (00:07)
   ada      pts/0        198.51.100.77    Fri Feb 28 14:03 - 15:40  (01:37)
@@ -55,7 +55,7 @@ last
 
 ```
 ada      pts/2        203.0.113.25     Sun Mar  2 09:30   still logged in
-ben      pts/1        web02.example.co Sun Mar  2 09:12 - 09:48  (00:35)
+ben      pts/1        web02.example.co Sun Mar  2 09:12 - 09:48  (00:36)
 ada      pts/0        203.0.113.25     Sun Mar  2 08:51   still logged in
 ben      pts/0        web02.example.co Sat Mar  1 07:55 - 08:02  (00:07)
 ada      pts/0        198.51.100.77    Fri Feb 28 14:03 - 15:40  (01:37)
@@ -96,7 +96,7 @@ last -x -n 4 reboot shutdown
 
 ```
 reboot   system boot  6.8.0-52-generic Fri Feb  7 08:29   still running
-shutdown system down  6.8.0-51-generic Fri Feb  7 08:27 - 08:29  (00:01)
+shutdown system down  6.8.0-51-generic Fri Feb  7 08:27 - 08:29  (00:02)
 reboot   system boot  6.8.0-51-generic Thu Feb  6 17:21 - 08:27  (15:06)
 reboot   system boot  6.8.0-51-generic Sun Jan 12 06:10 - 08:27 (26+02:17)
 ```
@@ -135,9 +135,10 @@ lslogins -u        # the same and more; also where lastlog no longer exists
 
 ## Usual mistakes
 
-- **`last: command not found`** on Debian 13. It was removed there, because its file can't store dates after 2038. The
-  packages `wtmpdb` and `libpam-wtmpdb` record logins from then on, and `wtmpdb last` shows them. For earlier ones, look in the
-  log: `journalctl -u ssh`.
+- **`last: command not found`** on Debian 13. `last`, `lastb` and `lastlog` were removed there, because their files can't store
+  dates after 2038. Install the packages `wtmpdb` and `libpam-wtmpdb`: they record the logins from then on, and `wtmpdb last` shows
+  them. For earlier ones, look in the log with `sudo journalctl -u ssh`. `lslogins --failed` shows each user's last failed login.
+- **`cannot open /var/log/wtmp`**: this machine doesn't record logins. That's normal in containers.
 - **The history starts this month.** The file is replaced regularly. Look into the one before: `last -f /var/log/wtmp.1`.
 - **Taking an empty list as proof.** Commands over `ssh server command`, file copies with `scp` and `sudo` don't appear, and
   somebody with root rights can delete the file. `journalctl` and a copy of the logs on another machine tell more.

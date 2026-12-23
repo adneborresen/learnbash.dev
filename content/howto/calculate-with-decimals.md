@@ -2,7 +2,7 @@
 title: How do I calculate with decimals in Bash?
 description: "Multiply, divide and compare numbers such as 24.95 in Bash, with bc or awk, and round the result to two decimals."
 category: Numbers and dates
-keywords: [floating point, float, decimal numbers, division with decimals, bash division returns 0, percentage, bc, invalid arithmetic operator]
+keywords: [floating point, float, decimal numbers, division with decimals, bash division returns 0, percentage, bc, invalid arithmetic operator, pi]
 related: [commands/bc, howto/round-a-number, syntax/arithmetic, commands/awk]
 exercises: [beyond-whole-numbers, temperature]
 ---

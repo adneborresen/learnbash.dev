@@ -2,7 +2,7 @@
 title: grep
 description: Prints the lines of files that match a pattern.
 category: Searching
-keywords: [search in files, find text, filter lines, regular expression, egrep]
+keywords: [search in files, find text, filter lines, regular expression, egrep, exclude directory, find file by content, only errors in log]
 usage: grep [OPTION]... PATTERN [FILE]...
 options:
   - flags: ["-i", "--ignore-case"]

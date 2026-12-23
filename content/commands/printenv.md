@@ -46,7 +46,22 @@ learner
 C.UTF-8
 ```
 
-Without a name, `printenv` lists all variables, exactly like [`env`](/commands/env/).
+Without a name, `printenv` lists all variables, like [`env`](/commands/env/).
+
+`PATH` is easier to read with one folder on each line. `tr` turns the colons into line breaks:
+
+```run
+printenv PATH | tr ':' '\n'
+```
+
+```output
+/usr/local/sbin
+/usr/local/bin
+/usr/sbin
+/usr/bin
+/sbin
+/bin
+```
 
 ## Do my programs get this variable?
 
@@ -78,13 +93,14 @@ The variables aren't the same everywhere. Put the command where the question is:
 | `ssh web01 printenv PATH` | a command on the other machine gets it |
 | `docker exec shop printenv DB_HOST` | a command in the container `shop` gets it |
 
-For cron, let a job write the list to a file, and compare it with yours:
+For cron, let a job write the list to a file. This is the line for `crontab -e`:
 
 ```sh
 * * * * * printenv | sort > "$HOME/cron-env.txt"
 ```
 
-Delete the job and the file afterwards. Such a list often contains passwords.
+After a minute, compare it with yours: `diff ~/cron-env.txt <(printenv | sort)`. Then delete the job and the file. Such
+a list often contains passwords.
 
 ## In scripts
 

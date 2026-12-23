@@ -44,7 +44,7 @@ export.sh: line 2: … Segmentation fault      bash -c 'kill -SEGV $$'
 the script goes on
 ```
 
-The script goes on, probably with half a result. `cmd || exit 1` or `set -e` stops it there.
+The script goes on, probably with half a result. `COMMAND || exit 1` or `set -e` stops it there.
 
 ## It's a program that somebody else wrote
 

@@ -52,7 +52,7 @@ tray,2
 For a week, that's a good script. Then somebody wants boxes of 12, somebody else has a second list, and the first
 order is wrong because nobody could tell what `+ 9` was for.
 
-## 1. Give each thought a name
+## 1. Functions: give each thought a name
 
 A function is a piece of the script with a name. Two kinds are worth having:
 
@@ -64,6 +64,11 @@ cat > reorder <<'END'
 #!/usr/bin/env bash
 # reorder: lists what the warehouse has to order, as "item,boxes"
 set -euo pipefail
+
+# is_count TEXT: succeeds if TEXT is a whole number, without a 0 in front
+is_count() {
+  [[ $1 =~ ^(0|[1-9][0-9]{0,8})$ ]]
+}
 
 # is_low PIECES MINIMUM: succeeds if there are too few
 is_low() {
@@ -81,6 +86,10 @@ boxes_for() {
 order_list() {
   local file=$1 size=$2 item pieces minimum missing
   while IFS=, read -r item pieces minimum; do
+    if ! is_count "$pieces" || ! is_count "$minimum"; then
+      echo "$file: wrong number for $item" >&2
+      return 1
+    fi
     if is_low "$pieces" "$minimum"; then
       missing=$(( minimum * 2 - pieces ))
       echo "$item,$(boxes_for "$missing" "$size")"
@@ -114,6 +123,10 @@ how boxes are counted. Some rules keep it that way:
 
 If you can't find a name for a function, or the name has an "and" in it, it does two things.
 
+`is_count` closes a hole. With a line such as `shelf,08,10` in the list, the first version printed an error message and
+went on without the shelf: Bash can't [calculate with `08`](/errors/value-too-great-for-base/), and a calculation that
+fails is a "no" for `if`. Now `order_list` returns 1, and `set -e` ends the script.
+
 ## 2. Settings at the top, changeable from outside
 
 `stock.csv` and `10` are still hidden in the middle. Settings belong at the top, with a value that is right most of
@@ -141,11 +154,11 @@ REORDER_BOX_SIZE=12 ./reorder
 What a user changes at every call is an [option](/guides/command-line-options/) instead. If there are more than about
 five settings, a [settings file](/howto/read-a-settings-file/) is easier to handle.
 
-## 3. A second file
+## 3. A second file, loaded with source
 
-When the script no longer fits on two or three screens, or a second script needs `boxes_for` too, move the functions
-into a file of their own. In your editor, that's cutting and pasting; here `sed` takes the lines 5 to 26 out of the
-version above:
+When a second script needs `boxes_for` too, or the file has grown to several hundred lines, move the functions into a
+file of their own. In your editor, that's cutting and pasting; here `sed` takes the lines 5 to 35 out of the version
+above:
 
 ```run
 mkdir -p lib
@@ -153,12 +166,15 @@ mkdir -p lib
   echo '# shellcheck shell=bash'
   echo '# Functions for stock lists. Read this file with source.'
   echo
-  sed -n '5,26p' reorder
+  sed -n '5,35p' reorder
 } > lib/stock.sh
 grep -B 1 '^[a-z_]*()' lib/stock.sh
 ```
 
 ```output
+# is_count TEXT: succeeds if TEXT is a whole number, without a 0 in front
+is_count() {
+--
 # is_low PIECES MINIMUM: succeeds if there are too few
 is_low() {
 --
@@ -171,7 +187,7 @@ order_list() {
 
 Such a file only contains functions. It changes nothing when it's read: no output, no `cd`, no `set -e`. Those are
 decisions of the script. It needs neither a `#!` line nor `chmod +x`; the first comment tells ShellCheck which
-language it is.
+language it is. `shellcheck -x reorder` will then check both files together.
 
 The script reads that file with [`source`](/commands/source/). What is left in it are the decisions: the
 settings of step 2, checks, and what the user can ask for.
@@ -207,8 +223,9 @@ cmd_list() {
 }
 
 cmd_boxes() {
-  order_list "$stock_file" "$box_size" |
-    awk -F , '{ sum += $2 } END { print sum + 0 }'
+  local list
+  list=$(order_list "$stock_file" "$box_size")
+  awk -F , '{ sum += $2 } END { print sum + 0 }' <<< "$list"
 }
 
 main() {
@@ -240,8 +257,8 @@ tray,2
 - **`$here`** is [the folder of the script](/howto/folder-of-the-script/). `source lib/stock.sh` alone would only
   work if you happen to be in the right folder. It was run from another one here.
 - **`cmd_list` and `cmd_boxes`** are what the user can ask for, and the `case` in `main` is the table of contents.
-  A new command is a new function and a new line there. Only these functions look at the settings, and hand them on
-  as arguments.
+  A new command is a new function and a new line there. They hand the settings on as arguments, so the functions in
+  `lib/` don't need to know that there are any.
 - **The last three lines** start `main` only if the file was run, and not if another script reads it with
   `source`. The next step needs that.
 
@@ -287,6 +304,9 @@ trap 'rm -f -- "$list"' EXIT
 printf '%s\n' item,pieces,minimum shelf,1,4 vase,9,2 > "$list"
 equal "only what is low" "shelf,1" "$(order_list "$list" 10)"
 
+echo 'lamp,08,10' >> "$list"
+order_list "$list" 10 > /dev/null 2>&1; equal "refuses 08" 1 "$?"
+
 (( failed == 0 ))
 END
 bash reorder/test.sh
@@ -297,6 +317,7 @@ ok    10 pieces fit in 1 box
 ok    11 pieces need 2
 ok    exactly the minimum is enough
 ok    only what is low
+ok    refuses 08
 ```
 
 `source` brought the `set -e` of the script along. `set +e` switches it off again, because a test wants to see
@@ -354,7 +375,8 @@ you whether the new one does the same.
 - **Functions that change variables of the script** for others to read. At the third one, nobody knows any more who
   sets what. Print the result and catch it, or return a status.
 - **`exit` in a function of `lib/`.** It ends the whole script, and closes your terminal if you've read the file there.
-  Let it return a failure, and let the script decide.
+  Inside `$( )` it's the opposite: only that part ends, and the script may go on. Return a failure, and let the script
+  decide.
 - **A function named like a command**, such as `test`, `install` or `sort`. From then on, your function runs
   everywhere in the script, also where you meant the program.
 - **A file `utils.sh`** for everything that has no place. Name files after what they're about: `stock.sh`,

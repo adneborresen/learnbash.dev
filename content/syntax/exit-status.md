@@ -2,7 +2,7 @@
 title: "Exit status: `$?`"
 description: "The number every command leaves behind: 0 means it worked, anything else means it didn't."
 category: Basics
-keywords: [return code, exit code, error code, check if a command succeeded, did it work, "127", "126", "137", "130"]
+keywords: [return code, exit code, error code, check if a command succeeded, did it work, "127", "126", "137", "130", exit code of the last command]
 related: [syntax/if, syntax/and-or, commands/exit, syntax/strict-mode, syntax/special-variables]
 exercises: [did-it-work, say-when-it-fails, retry]
 setup: |

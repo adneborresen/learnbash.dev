@@ -2,7 +2,7 @@
 title: tr
 description: Replaces, deletes or squeezes single characters in the text that passes through it.
 category: Working with text
-keywords: [uppercase, lowercase, replace characters, remove spaces, delete newlines, convert line endings, change case]
+keywords: [uppercase, lowercase, replace characters, remove spaces, delete newlines, convert line endings, change case, replace newline with comma, replace spaces with underscores]
 usage: tr [OPTION]... SET1 [SET2]
 options:
   - flags: ["-d", "--delete"]

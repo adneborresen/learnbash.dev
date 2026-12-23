@@ -1,6 +1,6 @@
 ---
 title: at
-description: Runs a command once at a later time, such as tonight at ten or in two hours. atq lists the jobs, atrm removes them.
+description: Runs a command once at a later time, such as tonight at ten or in two hours; atq lists the jobs, atrm removes them.
 category: Processes
 keywords: [run once later, schedule a command, run at a certain time, delayed start, atq, atrm, batch, one-time job, "now + 2 hours"]
 usage: at [OPTION]... TIME
@@ -46,7 +46,7 @@ job 4 at Sun Mar  2 22:00:00 2025
 ```
 
 You can log out now. The job runs at that time, in the folder you're in at the moment and with your current environment variables.
-If 22:00 has already passed today, it's tomorrow's.
+If 22:00 has already passed today, it means tomorrow. If the machine is off at that time, the job runs as soon as it's on again.
 
 For work that repeats, use [`crontab`](/commands/crontab/).
 
@@ -90,11 +90,21 @@ atq
 4	Sun Mar  2 22:00:00 2025 a ada
 ```
 
-The number in front is the job. `at -c 4` prints what it will do: a long list of your variables, and your command at the very end.
-`atrm` removes it, without asking:
+The number in front is the job. `at -c 4` prints what it will do: a long list of your variables, then your command and an empty
+line. So the end is enough:
 
 ```sh
-at -c 4 | tail -n 1
+at -c 4 | tail -n 2
+```
+
+```
+/home/ada/export.sh > /home/ada/export.log 2>&1
+
+```
+
+`atrm` removes the job, without asking:
+
+```sh
 atrm 4
 ```
 
@@ -136,7 +146,8 @@ This one ends when you close the terminal or restart the machine. Jobs of `at` d
 - **You never see the output.** `at` sends it by mail, and most machines have no mail set up. Redirect it into a file, as above.
 - **It works in Bash, but not with `at`.** The commands are run by `sh`. Put them into a script that starts with `#!/bin/bash`, and
   give `at` the script.
-- **`No atd running?`** The job is stored, but nobody will start it. Start the service `atd`.
+- **`Can't open /run/atd.pid to signal atd. No atd running?`** The job is stored, but nothing starts it. Start the service with
+  `sudo systemctl enable --now atd`.
 - **`Garbled time`**: the date stands before the time, or a word is wrong.
 - **`You do not have permission to use at`**: the administrator only allows it for users in `/etc/at.allow`, or has put you into
   `/etc/at.deny`.

@@ -2,7 +2,7 @@
 title: less
 description: Shows a file or a command's output page by page, and lets you scroll and search.
 category: Reading files
-keywords: [read long file, scroll, page through file, pager, search in file, view file, more, quit less]
+keywords: [read long file, scroll, page through file, pager, search in file, view file, more, quit less, exit less, leave less]
 usage: less [OPTION]... [FILE]...
 options:
   - flags: ["-N", "--LINE-NUMBERS"]

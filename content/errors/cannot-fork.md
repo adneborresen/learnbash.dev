@@ -73,10 +73,6 @@ end: a cron job that hangs, a loop with `&`, a script that calls itself. Compare
 ulimit -u
 ```
 
-```output
-…
-```
-
 Look at one of them before you end them. `-o etime` shows how long it has been running, `args` the whole command:
 
 ```run
@@ -85,7 +81,7 @@ ps -C check-stock.sh -o pid,etime,args | head -n 2
 
 ```output
   PID     ELAPSED COMMAND
-…
+…:… /bin/sh ./check-stock.sh
 ```
 
 ```run
@@ -103,8 +99,8 @@ pgrep -c check-stock.sh
 Then `ps` and `pkill` don't start either. The commands that are built into Bash still work, because they need no new
 process: `echo`, `cd`, `kill`, `jobs`, `exit`.
 
-- **Close other windows and programs** first. Each one you end makes room for a command.
-- **List processes with the shell alone:**
+First close other windows and programs. Each one you end makes room for a command. This lists your processes with the
+shell alone:
 
 ```run
 for dir in /proc/[0-9]*; do
@@ -117,6 +113,8 @@ done
 ```
 
 `-O` keeps only what belongs to you. `kill 4711` then ends the one with this number.
+
+If that isn't enough:
 
 - **Trade the shell for a tool.** `exec top` turns this shell into `top`, without a new process. In `top`,
   <kbd>k</kbd> asks for a process ID to end. When you leave it, the terminal closes.
@@ -151,7 +149,7 @@ copy doesn't start next to the first:
 ```
 
 In a script that starts jobs with `&`, start only a few at once, for example with `xargs -P 4`. See [Do several
-things at the same time](/guides/parallel/).
+things at once](/guides/parallel/).
 
 If a program really needs more, raise the limit. For people who log in, that's a line such as `ada - nproc 8192` in
 `/etc/security/limits.conf`. A service has `TasksMax=`, a Docker container `--pids-limit`.

@@ -94,12 +94,13 @@ pstree -s 2154
 systemd---sshd---sshd---sshd---bash---make-thumbs---resize---sleep
 ```
 
-So somebody started it by hand, over SSH. Below `cron` it would be a scheduled job, and directly below `systemd` a service.
+So somebody started it by hand, over SSH. Below `cron` it would be a scheduled job, and directly below `systemd` it's usually a
+service.
 
 The version on this machine only knows `-p`. The usual one, from the package `psmisc`, has `-s` as well as `-a`, which
 shows the arguments of each command.
 
-`ps` can do it everywhere. `ppid` is the ID of the parent:
+`ps` draws a tree too, with the commands in full. `ppid` is the ID of the parent:
 
 ```run
 ps -o pid,ppid,cmd --forest
@@ -115,6 +116,8 @@ ps -o pid,ppid,cmd --forest
 …  |       \_ sleep 300
 …  \_ ps -o pid,ppid,cmd --forest
 ```
+
+These are the processes of your terminal. `ps -ef --forest` shows those of the whole system.
 
 ## The parent ends, the children don't
 
@@ -147,12 +150,20 @@ make-thumbs---2*[resize---sleep]
 [1]+  Terminated              ./make-thumbs
 ```
 
-The last `pstree` prints nothing, because the branch is gone. For something that wasn't started in this shell, put a minus in
-front of the ID of its topmost process: `kill -- -2150` sends the signal to its whole process group.
+The last `pstree` prints nothing, because the branch is gone.
+
+For something that wasn't started in this shell, use its process group: all processes that were started together share the
+number of one. A minus in front of that number means the whole group. First look at who is in it:
+
+```sh
+ps -o pgid= -p 2154       # prints the number of the group, here 2150
+pgrep -a -g 2150          # everything in this group
+kill -- -2150
+```
 
 ## Usual mistakes
 
-- **Names in braces**, such as `{nginx}`, are threads: parts of a process that work at the same time. `-T` leaves them out.
+- **Names in braces**, such as `{mysqld}`, are threads: parts of a process that work at the same time. `-T` leaves them out.
 - **Strange signs instead of lines.** The terminal doesn't use UTF-8. `pstree -A` draws with plain characters.
 - **`pstree: command not found`**: install `psmisc`, or use `ps -ef --forest`.
 - **Nothing is printed.** There's no process with this ID any more.

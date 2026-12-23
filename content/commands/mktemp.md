@@ -2,7 +2,7 @@
 title: mktemp
 description: Creates a temporary file or folder with a name nobody else uses, and prints that name.
 category: Files and folders
-keywords: [temporary file, temp folder, unique file name, scratch file, tmp]
+keywords: [temporary file, temp folder, unique file name, scratch file, tmp, temp file]
 usage: mktemp [OPTION]... [TEMPLATE]
 options:
   - flags: ["-d", "--directory"]

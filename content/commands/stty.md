@@ -1,6 +1,6 @@
 ---
 title: stty
-description: Shows and changes how the terminal treats what you type. Repairs a terminal that shows nothing or reacts oddly.
+description: Shows and changes how the terminal treats what you type, and repairs one that shows nothing or reacts oddly.
 category: Processes
 keywords: [terminal broken, typing is invisible, reset terminal, stty sane, "stty -echo", terminal size, "Ctrl+S freezes", hide input, "^H", Backspace doesn't work, "not a tty"]
 usage: stty [OPTION]... [SETTING]...
@@ -15,7 +15,7 @@ options:
   - flags: ["-echo"]
     text: Don't show what is typed. The setting echo shows it again.
   - flags: ["-ixon"]
-    text: Switch off that Ctrl+S stops the output and Ctrl+Q continues it.
+    text: Don't let Ctrl+S stop the output any more. The setting ixon allows it again.
   - flags: ["-icanon"]
     text: Give programs each key at once instead of a whole line after Enter.
 related: [howto/terminal-shows-garbage, commands/tput, howto/ask-for-a-password, commands/read, guides/keyboard-shortcuts]
@@ -47,8 +47,8 @@ To switch it off, add this line to `~/.bashrc`:
 [[ $- == *i* ]] && stty -ixon
 ```
 
-The first part makes sure that it only happens in a shell with a terminal. As a bonus, Ctrl+S then searches forwards in the
-history, the opposite of Ctrl+R.
+The first part makes sure that it only happens in a shell you type in, not in one that `scp` starts. As a bonus, Ctrl+S then
+searches forwards in the history, the opposite of Ctrl+R.
 
 A minus in front of a setting switches it off, and the same word without it switches it on:
 
@@ -128,7 +128,7 @@ susp = ^Z
 your key sends. Type it as two characters:
 
 ```sh
-stty erase '^H'
+stty erase '^H'      # or '^?', if that's what you see
 ```
 
 ## Usual mistakes

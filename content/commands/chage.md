@@ -1,6 +1,6 @@
 ---
 title: chage
-description: Shows and changes when a password must be replaced and when an account closes. Also makes a user choose a new password.
+description: Shows and changes when a user must choose a new password and when an account closes.
 category: Permissions and users
 keywords: [password expiry, force password change, expire account, password aging, temporary account, "must change password at next login", account end date]
 usage: chage [OPTION]... USER
@@ -117,8 +117,8 @@ Number of days of warning before password expires	: 14
 The days count from the last change, and Ben's was in March 2025. So his password has already expired, and he has to choose a new
 one at his next login. To give him the 90 days, start counting today: `sudo chage -d "$(date +%F)" ben`.
 
-Ask first whether you need the rule. Security agencies such as NIST now advise against it: people who must change their password
-all the time pick weak ones. A change makes sense when a password may be known to others.
+Ask first whether you need the rule. The American standards agency NIST, among others, now advises against it: people who must
+change their password all the time pick weak ones. A change makes sense when a password may be known to others.
 
 The rule for *new* accounts is `PASS_MAX_DAYS` in `/etc/login.defs`. It doesn't change accounts that exist already.
 
@@ -146,5 +146,6 @@ ben: 2025-05-31
   need no password: lock it with `passwd -l`, and set no `-M`.
 - **SSH keys and `-d 0`.** Somebody who logs in with a key is also asked for a new password, and first for the old one. If they
   never had one, they can't get in.
-- **`chage: invalid date`**: write the date as `2030-02-01`.
+- **A date in another form.** `1.2.2030` is refused with `chage: invalid date`, but `01/02/2030` is accepted and means 2 January.
+  Always write `2030-02-01`, and check the result with `-l`: a month 13 isn't refused either.
 - **Without an option**, `chage ben` asks for each value. Enter keeps what is in the brackets.

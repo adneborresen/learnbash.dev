@@ -2,7 +2,7 @@
 title: shuf
 description: Puts lines in random order, or picks some of them - or some numbers - at random.
 category: Working with text
-keywords: [random line, shuffle, random number, random sample, pick a winner, dice]
+keywords: [random line, shuffle, random number, random sample, pick a winner, dice, random line from a file]
 usage: shuf [OPTION]... [FILE]
 options:
   - flags: ["-n", "--head-count"]

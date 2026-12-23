@@ -51,12 +51,7 @@ There are 30 of them, and it stopped before the end only because the first ones 
 Whatever a program opens in a loop, it should close there. In Bash, `exec {in}<&-` closes the file:
 
 ```run
-sed -i '5a\  exec {in}<&-' first-lines.sh
-cat first-lines.sh
-(ulimit -n 20; bash first-lines.sh | tail -n 1)
-```
-
-```output
+cat > first-lines.sh <<'END'
 #!/bin/bash
 for file in orders/*.csv; do
   exec {in}< "$file" || exit 1
@@ -64,6 +59,11 @@ for file in orders/*.csv; do
   echo "$file: $line"
   exec {in}<&-
 done
+END
+(ulimit -n 20; bash first-lines.sh | tail -n 1)
+```
+
+```output
 orders/130.csv: lamp;2
 ```
 
@@ -147,7 +147,7 @@ tail: inotify cannot be used, reverting to polling: Too many open files
 ```
 
 This message, and similar ones from editors and `kubectl logs -f`, is about something else. Programs can ask Linux to
-tell them when a file changes, and each user may only have a certain number of these watchers. Raise that number:
+tell them when a file changes, and each user may only have a certain number of programs that do so, often 128. Raise it:
 
 ```sh
 echo 'fs.inotify.max_user_instances = 512' | sudo tee /etc/sysctl.d/60-inotify.conf

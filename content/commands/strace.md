@@ -1,6 +1,6 @@
 ---
 title: strace
-description: Shows what a program asks the system to do, such as the files it opens. Finds out why it fails or hangs.
+description: Shows what a program asks the system to do, such as opening files, so that you find out why it fails or hangs.
 category: Processes
 keywords: [trace system calls, which files does a program open, program hangs, debug without source code, "ENOENT", "ptrace operation not permitted", syscall]
 usage: strace [OPTION]... COMMAND [ARGUMENT]... | -p PID
@@ -29,6 +29,8 @@ options:
     text: Show the time of day in front of each line, with fractions of a second.
   - flags: ["-c", "--summary-only"]
     text: Count the calls and add up their times instead of showing them.
+  - flags: ["-w", "--summary-wall-clock"]
+    text: Together with -c, also count the time spent waiting, not only the work of the system.
 related: [commands/lsof, commands/ps, commands/pstree, guides/server-is-slow, errors/no-such-file-or-directory]
 exercises: []
 setup: |
@@ -115,14 +117,16 @@ If lines run through without an end, it doesn't hang: it's working, or repeating
 
 ## It's slow
 
-`-c` counts instead of showing each call. `-T` shows how long each took, in `< >` at the end of the line:
+`-c` counts the calls instead of showing each one, and adds up their times. Add `-w`: without it, the time spent waiting for the
+disk or the network is left out. `-T` shows how long each call took, in `< >` at the end of the line:
 
 ```sh
-strace -c -f ./report.sh
+strace -c -w -f ./report.sh
 strace -f -T -e trace=%network ./report.sh
 ```
 
-This only shows the time spent waiting for the system. A program that calculates a lot is hardly visible here.
+All of this is only about the time in the system. A program that calculates a lot is hardly visible here;
+[`top`](/commands/top/) shows that it uses the processor.
 
 ## Without strace
 

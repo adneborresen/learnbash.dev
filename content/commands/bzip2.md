@@ -127,8 +127,8 @@ stat -c '%s %n' sales-2025.csv* | sort -rn
 
 - **`bzip2: command not found`**, or `tar (child): bzip2: Cannot exec`: many small systems and containers don't have it.
   `sudo apt install bzip2`.
-- **`unknown suffix`** or `Can't guess original name`: the name doesn't end in `.bz2`. Rename the file, or write
-  `bzip2 -dc FILE > NEWNAME`.
+- **`unknown suffix`** or `Can't guess original name`: the name doesn't end in `.bz2`. Here the file is left alone; the usual
+  version unpacks it to a name with `.out` at the end. `bzip2 -dc FILE > NEWNAME` works with both.
 - **`invalid magic`** or `is not a bzip2 file`: the content is something else, often an error page saved by a download.
   `head -n 5 FILE` shows it.
 - **`File exists`** or `already exists`: the file without `.bz2` is there already. `-f` replaces it.

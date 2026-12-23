@@ -2,7 +2,7 @@
 title: du
 description: Shows how much disk space files and folders take, to find what fills the disk.
 category: Disk and system
-keywords: [folder size, directory size, largest folders, what takes up space, disk usage, biggest files]
+keywords: [folder size, directory size, largest folders, what takes up space, disk usage, biggest files, disk usage of a directory]
 usage: du [OPTION]... [FILE]...
 options:
   - flags: ["-h", "--human-readable"]

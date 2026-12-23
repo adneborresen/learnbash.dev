@@ -52,13 +52,12 @@ The value is put into the text first, and then a new shell reads the whole text 
 then a comment. It can't know which part was meant as a name. `eval` has the same hole, and so has
 `ssh host "rm $file"`: a shell on the other machine reads that text.
 
-**The fix:** no second shell. If you do need one, keep the program in single quotes and hand the value over as an
-argument:
+**The fix:** no second shell. In quotes, the value is one argument, whatever is in it:
 
 ```run
 cat > search.sh <<'END'
 #!/usr/bin/env bash
-bash -c 'grep -i -e "$1" customers.csv' _ "$1"
+grep -i -e "$1" customers.csv
 END
 bash search.sh mei
 bash search.sh 'mei customers.csv; touch gotcha #'
@@ -70,8 +69,11 @@ Mei,Oslo
 ls: cannot access 'gotcha': No such file or directory
 ```
 
-The `_` fills the place of `$0`. For `ssh`, put the value into quotes that the other shell understands:
-`ssh host "rm -- ${file@Q}"`, if there's a Bash on the other side.
+- If you do need a second shell, for example with `sudo` or `timeout`, keep the program in single quotes and hand the
+  value over as an argument: `bash -c 'grep -i -e "$1" customers.csv' _ "$1"`. The `_` fills the place of `$0`.
+- For `ssh`, put the value into quotes that the other shell understands: `ssh host "rm -- ${file@Q}"`, if there's a
+  Bash on the other side.
+- Instead of `eval`, there's nearly always [something better](/commands/eval/#what-to-use-instead), such as an array.
 
 ### {} inside the program
 
@@ -107,6 +109,28 @@ checking uploads/lamp.jpg
 ls: cannot access 'gotcha': No such file or directory
 ```
 
+### Text inside awk, sed and SQL
+
+These are languages too. In double quotes, the value becomes a part of their program, and `awk` can start commands:
+
+```run
+name='/ { system("touch gotcha") } /x'
+awk "/$name/" customers.csv
+ls gotcha; rm gotcha
+awk -v name="$name" 'index($0, name)' customers.csv
+ls gotcha
+```
+
+```output
+gotcha
+ls: cannot access 'gotcha': No such file or directory
+```
+
+**The fix** is the second one: the program in single quotes, and the value handed over with `-v`. (`index` searches
+for plain text.) GNU `sed` can start commands as well and has no `-v`. See
+[a variable in sed or awk](/howto/variable-in-sed-or-awk/). In `mysql -e "… '$name'"`, a quote in the value ends the
+text, and the rest is SQL. Check such values [first](#check-what-comes-in).
+
 ### Numbers that aren't numbers
 
 Bash calculates with whatever a variable contains, and a calculation may contain a command. Even a comparison is
@@ -128,23 +152,23 @@ a normal order
 gotcha
 ```
 
-The same goes for `(( ))` and `$(( ))`, and quotes don't help. **The fix:** check that it's a number before you
-calculate, see [below](#check-what-comes-in).
+The same goes for `(( ))` and `$(( ))`, and quotes don't help. (`[ "$1" -gt 100 ]` doesn't calculate, it only reports
+an error.) **The fix:** check that it's a number before you calculate, see [below](#check-what-comes-in).
 
 ## Variables without quotes
 
 A value without quotes is cut at spaces, and `*` in it is replaced by file names. Whoever chooses the value
-chooses how many arguments your command gets (`echo` keeps this harmless):
+chooses which files your command gets. Here `printf` shows each argument in brackets, and deletes nothing:
 
 ```run
 file='lamp.jpg *.csv'
-echo rm $file
-echo rm "$file"
+printf '[%s] ' rm $file; echo
+printf '[%s] ' rm "$file"; echo
 ```
 
 ```output
-rm lamp.jpg customers.csv
-rm lamp.jpg *.csv
+[rm] [lamp.jpg] [customers.csv]
+[rm] [lamp.jpg *.csv]
 ```
 
 **The fix:** `"$file"`, always. See [quoting](/guides/quoting/).
@@ -169,7 +193,7 @@ gotcha
 ```
 
 `*` became a list of names, and `tar` found two of its options in it: "after every record, run this command".
-Many programs have such options.
+A file called `-rf` does the same to `rm *`: now it deletes folders as well.
 
 **The fix:** put a folder in front, so that no name begins with a dash. Or end the options with `--`, which most
 commands understand:
@@ -250,11 +274,12 @@ Karim,Turku
 Mei,Oslo
 ```
 
-The diary is gone. The script followed the link and wrote there, with your rights. Most Linux systems refuse
-today to follow a stranger's link in `/tmp`. The stranger can still create the file itself, and then read what
-you write into it or change it.
+The diary is gone. The script followed the link and wrote there, with your rights. Most Linux systems today refuse to
+follow a stranger's link in `/tmp`, and to write into a stranger's file there. Then the script fails with `Permission
+denied`, so anybody can still keep it from working. Small systems such as this one often don't have that protection.
 
-**The fix:** `mktemp` creates a file with a new name that only you can read, and fails if it can't.
+**The fix:** `mktemp` creates a file with a new name that only you can read, and fails if it can't. Two runs at the same
+time don't get in each other's way either.
 
 ```run
 rm /tmp/report.txt
@@ -275,8 +300,8 @@ Ines,Bergen
 
 ## Files that everybody can read
 
-A new file can usually be read by all users of the machine. For an export with customers or a file with a key,
-change that **before** the file is created:
+With the usual settings, everybody who can get into the folder can read a new file. For an export with customers or a
+file with a key, change that **before** the file is created:
 
 ```run
 sort customers.csv > open.csv
@@ -341,8 +366,8 @@ to root, in a folder that belongs to root. The administrator does this:
 
 ```sh
 install -o root -g root -m 755 restart-site /usr/local/sbin/restart-site
-visudo -f /etc/sudoers.d/restart-site
-# ada ALL=(root) /usr/local/sbin/restart-site ""
+visudo -f /etc/sudoers.d/restart-site    # with this line in it:
+# learner ALL=(root) /usr/local/sbin/restart-site ""
 ```
 
 - The same goes for every file that the script reads with `source`, every program it starts, and every folder
@@ -352,7 +377,8 @@ visudo -f /etc/sudoers.d/restart-site
 - Be careful with `*` in a rule. `/bin/cat /var/log/*` also allows `/var/log/../../etc/shadow`.
 - Don't allow editors, `less`, `find` or `tar` this way. They can start other programs, as you've seen above.
 
-The same is true for scripts that root's cron or a service starts.
+The same is true for scripts that root's cron or a service starts. `chmod u+s` on a script is no way around `sudo`:
+Linux ignores it for scripts.
 
 ## Check what comes in
 
@@ -407,8 +433,9 @@ digit, so a dash or `..` in front is out, and there's no `/` at all.
 
 ## Before you give a script away
 
-- [ShellCheck](/guides/test-your-scripts/) finds missing quotes, `{}` in the wrong place and names that could
-  begin with a dash. It doesn't know which text comes from strangers. You do.
+- [ShellCheck](/guides/test-your-scripts/) finds missing quotes, `{}` inside a program and a `*` that could match a
+  name with a dash. It says nothing about `bash -c "… $1"` or a number that nobody has checked, because it doesn't
+  know which text comes from strangers. You do.
 - Look for `eval`, `bash -c`, `sh -c`, `ssh` and `source` in the script. For each: where does the text come from?
   [A settings file](/howto/read-a-settings-file/) read with `source` is a program too.
 - Give it as few rights as possible. A script that only reads doesn't need root, and one that runs as

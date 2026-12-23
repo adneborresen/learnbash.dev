@@ -68,7 +68,7 @@ and on a Mac, `sh` is Bash itself. That's why such a script can work for years, 
 These are the usual ways to get `sh` without noticing:
 
 - the instructions say `sh install.sh`, or you're used to typing that,
-- the first line is `#!/bin/sh`, or there is none,
+- the first line is `#!/bin/sh`, or there is none and another program than Bash starts the script,
 - a cron job: its line is run by `sh`, unless the crontab has a line `SHELL=/bin/bash`,
 - `RUN` in a Dockerfile, a `Makefile`, `os.system()` in Python, `system()` in other languages.
 
@@ -115,7 +115,7 @@ Then a variable is empty or contains a space, and has no quotes. dash uses the s
 $ sh -c 'status=; [ $status = open ]'
 sh: 1: [: =: unexpected operator
 $ sh -c 'status="closed today"; [ $status = open ]'
-sh: 1: [: today: unexpected operator
+sh: 1: [: closed: unexpected operator
 ```
 
 BusyBox calls it `unknown operand`:

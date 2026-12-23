@@ -1,6 +1,6 @@
 ---
 title: killall
-description: Ends all processes with exactly this name on Linux. pidof only prints their process IDs.
+description: Ends all processes that have exactly this name; pidof only prints their process IDs.
 category: Processes
 keywords: [kill all processes, kill by name, stop all, pidof, get PID by name, "no process found", end every instance]
 usage: killall [OPTION]... NAME...
@@ -72,7 +72,7 @@ killall label-printer; sleep 1
 Like [`kill`](/commands/kill/), it sends the signal `TERM`, which asks a program to stop. `killall -KILL NAME` is the last
 resort for one that doesn't react.
 
-It only prints something when nothing has this name:
+It prints nothing when it has worked. If nothing has this name, it says so:
 
 ```run
 killall label-printer
@@ -86,9 +86,11 @@ The usual version for Linux says `label-printer: no process found`. The exit sta
 
 ## On other systems it can mean something else
 
-On Linux, on a Mac and on FreeBSD, `killall` ends processes by name. On Solaris and some other commercial Unix systems it
-ends **every process it can**, because it's a tool for shutting down. As root, that stops the whole server. If you don't know
-the system, use [`pkill`](/commands/pkill/), which means the same everywhere.
+On Linux, on a Mac and on FreeBSD, `killall` ends processes by name. On Solaris, AIX and some other commercial Unix systems it
+ends **every process it may**, because it's a tool for shutting down. As root, that stops the whole server. If you don't know
+the system, use [`pkill`](/commands/pkill/), which works by name wherever it exists.
+
+On a Mac, the options differ too: `killall -s NAME` only shows what it would do. On Linux, `-s` wants the name of a signal.
 
 ## killall or pkill?
 

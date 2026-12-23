@@ -24,18 +24,18 @@ How to write one: [authoring.md](authoring.md#documents). The models are `conten
 |---|---|
 | Files and folders | ls cd pwd mkdir rmdir cp mv rm touch ln tree stat mktemp basename dirname realpath rename truncate shred mkfifo install |
 | Reading files | cat less head tail wc nl tac nano vi strings xxd file |
-| Searching | grep find which |
-| Working with text | sort uniq cut tr sed awk tee paste join comm diff cmp column fold rev shuf split xargs printf iconv dos2unix |
+| Searching | grep find which locate |
+| Working with text | sort uniq cut tr sed awk tee paste join comm diff cmp column fold rev shuf split xargs printf iconv dos2unix pv |
 | Shell built-ins | echo read export alias source type history test set shift exit unset declare eval exec wait trap getopts mapfile jobs help command pushd umask time let printenv true disown complete bind |
 | Processes | ps top kill pkill pgrep nohup nice timeout watch lsof sleep flock crontab tmux killall pstree stty tput strace at script |
-| Permissions and users | chmod chown chgrp sudo su id whoami groups useradd usermod userdel groupadd passwd last w chage visudo chattr |
+| Permissions and users | chmod chown chgrp sudo su id whoami groups useradd usermod userdel groupadd passwd last w chage visudo chattr getent |
 | Archives and copies | tar gzip xz zip rsync dd sha256sum base64 patch bzip2 zstd md5sum openssl gpg |
-| Disk and system | df du mount free uptime uname date cal env hostname who dmesg systemctl journalctl apt man lsblk apk dnf fdisk mkfs vmstat nproc logger git make |
-| Network | curl wget ssh scp sftp ssh-keygen ping nc ss ip dig traceroute ssh-copy-id ssh-agent ifconfig netstat ufw |
+| Disk and system | df du mount free uptime uname date cal env hostname who dmesg systemctl journalctl apt man lsblk apk dnf fdisk mkfs vmstat nproc logger git make shutdown dpkg ldd |
+| Network | curl wget ssh scp sftp ssh-keygen ping nc ss ip dig traceroute ssh-copy-id ssh-agent ifconfig netstat ufw nslookup nmap tcpdump |
 | Data and calculation | jq bc seq expr factor numfmt |
 
 `zip`, `file`, `systemctl`, `journalctl`, `apt`, `lsblk`, `dig`, `apk`, `dnf`, `fdisk`, `mkfs`, `strace`, `at`, `zstd`,
-`openssl`, `gpg`, `git`, `make` and `ufw` aren't on this machine: their examples are `sh`
+`openssl`, `gpg`, `git`, `make`, `ufw`, `locate`, `dpkg`, `nmap`, `tcpdump` and `pv` aren't on this machine: their examples are `sh`
 blocks with the output in a plain block, and the page says so in one sentence. `pushd` also covers `popd` and `dirs`,
 `jobs` covers `fg` and `bg`, `declare` covers `local` and `readonly`, `gzip` covers `gunzip` and `zcat`, `true` covers
 `false` and `:`, `killall` covers `pidof`, `truncate` covers `fallocate`, `nproc` covers `lscpu`, `complete` covers `compgen`.
@@ -60,7 +60,7 @@ The title is the message as people see it, without the changing parts.
 
 | Category | Pages |
 |---|---|
-| Running commands | command-not-found argument-list-too-long invalid-option missing-operand broken-pipe killed event-not-found connection-refused host-key-verification-failed permission-denied-publickey could-not-resolve-host address-already-in-use connection-timed-out unprotected-private-key ssl-certificate-problem segmentation-fault too-many-open-files cannot-fork unable-to-locate-package could-not-get-lock sed-unknown-option |
+| Running commands | command-not-found argument-list-too-long invalid-option missing-operand broken-pipe killed event-not-found connection-refused host-key-verification-failed permission-denied-publickey could-not-resolve-host address-already-in-use connection-timed-out unprotected-private-key ssl-certificate-problem segmentation-fault too-many-open-files cannot-fork unable-to-locate-package could-not-get-lock sed-unknown-option no-route-to-host unable-to-resolve-host too-many-authentication-failures term-not-set |
 | Files and permissions | permission-denied no-such-file-or-directory is-a-directory not-a-directory file-exists directory-not-empty no-space-left-on-device operation-not-permitted read-only-file-system device-or-resource-busy not-in-the-sudoers-file text-file-busy too-many-levels-of-symbolic-links file-name-too-long not-in-gzip-format |
 | Syntax errors | unexpected-token unexpected-end-of-file unexpected-eof-matching conditional-binary-operator missing-bracket arithmetic-syntax-error bad-substitution |
 | Scripts | bad-interpreter cannot-execute-binary-file unary-operator-expected too-many-arguments integer-expression-expected ambiguous-redirect unbound-variable not-a-valid-identifier readonly-variable division-by-0 value-too-great-for-base null-byte cannot-overwrite-existing-file bad-file-descriptor unexpected-operator |
@@ -69,10 +69,10 @@ The title is the message as people see it, without the changing parts.
 
 | Category | Pages |
 |---|---|
-| Start here | open-a-terminal first-ten-commands get-help keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary learning-plan from-windows for-teachers |
-| Understand the shell | how-bash-reads-a-line quoting filenames-with-spaces wildcards-and-regular-expressions output-errors-and-pipes where-commands-come-from startup-files bash-sh-zsh which-text-tool awk-step-by-step linux-and-macos |
+| Start here | open-a-terminal first-ten-commands get-help keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary learning-plan from-windows for-teachers what-is-linux |
+| Understand the shell | how-bash-reads-a-line quoting filenames-with-spaces wildcards-and-regular-expressions output-errors-and-pipes where-commands-come-from startup-files bash-sh-zsh which-text-tool awk-step-by-step sed-step-by-step linux-and-macos dotfiles |
 | Write better scripts | script-template strict-mode debug-a-script pitfalls safe-loops-over-files command-line-options read-csv-and-json dates-and-times parallel test-your-scripts one-liners bash-or-python scripts-in-containers-and-ci bigger-scripts secure-scripts faster-scripts tab-completion bash-versions |
-| Work on servers | permissions ssh-keys cron read-logs processes-and-signals disk-full server-is-slow website-is-down backups first-hour-on-a-server run-a-script-as-a-service interview-questions package-managers networking-basics add-a-disk vim-basics |
+| Work on servers | permissions ssh-keys cron read-logs processes-and-signals disk-full server-is-slow website-is-down backups first-hour-on-a-server run-a-script-as-a-service interview-questions package-managers networking-basics add-a-disk vim-basics how-linux-starts |
 
 ## How do I …?: `content/howto/`
 
@@ -89,9 +89,9 @@ Short answers to one question each. The models are `folder-of-the-script.md` and
 
 | Category | Pages |
 |---|---|
-| Text and variables | check-if-a-variable-is-set string-contains trim-spaces split-text-at-a-comma join-a-list name-without-extension last-part-of-a-path several-lines-in-a-variable remove-the-first-or-last-characters pad-with-zeros repeat-a-character is-it-a-number is-it-in-the-list loop-over-a-list sort-a-list first-and-last-of-a-list give-a-list-to-a-function get-a-result-from-a-function text-between-two-marks numbers-out-of-a-text variable-in-sed-or-awk url-encode |
-| Files and folders | find-files-with-a-text rename-many-files replace-text-in-many-files delete-old-files count-files biggest-files-and-folders compare-two-folders find-duplicate-files show-line-number-n delete-lines remove-duplicate-lines add-a-line-at-the-top add-a-line-once change-a-setting-in-a-file windows-line-endings is-the-folder-empty file-of-a-certain-size copy-without-some-files newest-file unpack-any-archive list-only-folders delete-a-file-with-a-strange-name recover-a-deleted-file count-how-often write-a-file-with-sudo |
-| Inside a script | folder-of-the-script ask-yes-or-no ask-for-a-password is-a-command-installed am-i-root print-in-colour show-progress try-again-when-it-fails write-a-log only-one-copy-at-a-time screen-and-file-at-once read-a-settings-file keep-passwords-out-of-scripts a-command-in-a-variable loop-up-to-a-variable measure-the-time repeat-every-few-seconds run-on-several-servers send-a-message-when-it-fails |
-| Numbers and dates | calculate-with-decimals round-a-number sum-a-column compare-versions make-a-password yesterdays-date days-between-two-dates date-in-a-file-name timestamp-to-date |
-| Programs and the machine | leave-vim which-linux-is-this which-shell-am-i-using terminal-shows-garbage copy-to-the-clipboard set-a-variable-for-good change-the-prompt is-a-program-running stop-a-program-by-name keep-running-after-logout run-at-startup check-disk-space-in-a-script pick-a-column |
-| Network | my-ip-address what-uses-this-port is-the-website-up wait-until-a-port-answers send-json-with-curl download-many-files |
+| Text and variables | check-if-a-variable-is-set string-contains trim-spaces split-text-at-a-comma join-a-list name-without-extension last-part-of-a-path several-lines-in-a-variable remove-the-first-or-last-characters pad-with-zeros repeat-a-character is-it-a-number is-it-in-the-list loop-over-a-list sort-a-list first-and-last-of-a-list give-a-list-to-a-function get-a-result-from-a-function text-between-two-marks numbers-out-of-a-text variable-in-sed-or-awk url-encode read-a-file-into-a-variable insert-a-line-after-another email-addresses-out-of-a-text text-out-of-html remove-an-item-from-a-list |
+| Files and folders | find-files-with-a-text rename-many-files replace-text-in-many-files delete-old-files count-files biggest-files-and-folders compare-two-folders find-duplicate-files show-line-number-n delete-lines remove-duplicate-lines add-a-line-at-the-top add-a-line-once change-a-setting-in-a-file windows-line-endings is-the-folder-empty file-of-a-certain-size copy-without-some-files newest-file unpack-any-archive list-only-folders delete-a-file-with-a-strange-name recover-a-deleted-file count-how-often write-a-file-with-sudo files-changed-recently list-files-with-full-paths delete-all-files-except-one empty-a-folder move-files-up-one-folder protect-a-file-with-a-password |
+| Inside a script | folder-of-the-script ask-yes-or-no ask-for-a-password is-a-command-installed am-i-root print-in-colour show-progress try-again-when-it-fails write-a-log only-one-copy-at-a-time screen-and-file-at-once read-a-settings-file keep-passwords-out-of-scripts a-command-in-a-variable loop-up-to-a-variable measure-the-time repeat-every-few-seconds run-on-several-servers send-a-message-when-it-fails run-a-script-from-anywhere press-any-key check-the-arguments |
+| Numbers and dates | calculate-with-decimals round-a-number sum-a-column compare-versions make-a-password yesterdays-date days-between-two-dates date-in-a-file-name timestamp-to-date hexadecimal-and-binary calculate-a-percentage seconds-to-hours-and-minutes weekday-of-a-date last-day-of-the-month |
+| Programs and the machine | leave-vim which-linux-is-this which-shell-am-i-using terminal-shows-garbage copy-to-the-clipboard set-a-variable-for-good change-the-prompt is-a-program-running stop-a-program-by-name keep-running-after-logout run-at-startup check-disk-space-in-a-script pick-a-column stop-a-program-that-hangs list-all-users add-swap set-the-time-zone what-hardware-is-this what-uses-the-memory list-installed-packages |
+| Network | my-ip-address what-uses-this-port is-the-website-up wait-until-a-port-answers send-json-with-curl download-many-files a-small-web-server when-does-a-certificate-expire send-an-email shortcuts-for-ssh |

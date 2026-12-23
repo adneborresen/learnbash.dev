@@ -38,7 +38,7 @@ function fit(text: string, word: string): number {
 }
 
 /** Common words that say nothing about the topic. */
-const NOISE = new Set(["a", "an", "the", "to", "of", "in", "on", "how", "do", "does", "i", "is", "what", "what's", "whats", "bash", "linux", "command", "and", "with", "my", "me"]);
+const NOISE = new Set(["a", "mean", "means", "meaning", "an", "the", "to", "of", "in", "on", "how", "do", "does", "i", "is", "what", "what's", "whats", "bash", "linux", "command", "and", "with", "my", "me"]);
 
 /** The page of the command in a pasted command line, such as "sudo ls -la /srv". */
 function commandOf(entries: SearchEntry[], query: string): SearchEntry | undefined {

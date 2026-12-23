@@ -2,7 +2,7 @@
 title: chown
 description: Changes which user and which group a file or folder belongs to.
 category: Permissions and users
-keywords: [change owner, change ownership, take ownership, file belongs to root, change user and group]
+keywords: [change owner, change ownership, take ownership, file belongs to root, change user and group, change owner of a directory, recursively]
 usage: chown [OPTION]... [OWNER][:GROUP] FILE...
 options:
   - flags: ["-R", "--recursive"]

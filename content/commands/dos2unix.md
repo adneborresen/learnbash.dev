@@ -6,9 +6,9 @@ keywords: [crlf to lf, windows line endings, unix2dos, "^M", carriage return, co
 usage: dos2unix [OPTION]... [FILE]...
 options:
   - flags: ["-u"]
-    text: Convert to Linux line endings, which dos2unix does anyway. Not every version has it.
+    text: Convert to Linux line endings, which dos2unix does anyway. Only BusyBox's version has this option.
   - flags: ["-d"]
-    text: Convert to Windows line endings, like unix2dos. Not every version has it.
+    text: Convert to Windows line endings, like unix2dos. Only BusyBox's version has this option.
 related: [howto/windows-line-endings, errors/bad-interpreter, commands/iconv, commands/tr, commands/sed]
 exercises: [script-wont-start]
 setup: |
@@ -106,7 +106,8 @@ This machine has the small version from BusyBox. The usual one, from `sudo apt i
 | `dos2unix -n in.csv out.csv` | writes to a new file |
 | `dos2unix -k report.csv` | keeps the file's date |
 
-It reports each file it converts, and skips binary files on its own:
+It has no `-d`, and its `-u` means something else, so use the name `unix2dos` for the other direction. It reports each file it
+converts, and skips binary files on its own:
 
 ```
 dos2unix: converting file pack.sh to Unix format...
@@ -118,8 +119,8 @@ It also removes the invisible mark (BOM) that some Windows programs put at the b
 
 - **`dos2unix: command not found`.** It's rarely there from the start. Install it, or use `sed -i 's/\r$//' FILE`, which is on
   every Linux system.
-- **The first column still can't be found.** The file begins with a BOM: `head -c 3 FILE | xxd` shows `efbb bf`. `sed -i '1s/^\xEF\xBB\xBF//' FILE`
-  removes it.
+- **The line endings are right, but a program doesn't recognise the first word or column.** The file may begin with a BOM:
+  `head -c 3 FILE | xxd` shows `efbb bf`. `sed -i '1s/^\xEF\xBB\xBF//' FILE` removes it.
 - **Strange signs instead of `ä` or `é`.** That's the encoding, not the line endings. See [`iconv`](/commands/iconv/).
 - **The `\r` keeps coming back.** Your editor or Git writes it again. How to stop that is under
   [How do I remove Windows line endings?](/howto/windows-line-endings/)

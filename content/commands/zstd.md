@@ -69,10 +69,10 @@ zstd orders.csv
 ```
 
 ```
-orders.csv           : 21.50%   (  69.1 KiB =>   14.9 KiB, orders.csv.zst)
+orders.csv           : 20.94%   (  92.1 KiB =>   19.3 KiB, orders.csv.zst)
 ```
 
-The result is 21.5 % of the original size. Unlike `gzip`, `bzip2` and `xz`, `zstd` **keeps** the original. Add `--rm` to delete it afterwards.
+The result is 21 % of the original size. Unlike `gzip`, `bzip2` and `xz`, `zstd` **keeps** the original. Add `--rm` to delete it afterwards.
 Unpacking keeps the `.zst` file as well.
 
 ## A whole folder
@@ -108,8 +108,8 @@ Text of 41 MB, manual pages and documentation, compressed on one computer. The t
 | `zstd` | 9.8 MB | 0.1 s | 0.04 s |
 | `gzip` | 11.5 MB | 0.9 s | 0.2 s |
 | `bzip2` | 9.4 MB | 2.4 s | 1.0 s |
-| `zstd -19` | 6.9 MB | 10 s | 0.04 s |
-| `xz` | 6.7 MB | 12 s | 0.3 s |
+| `zstd -19` | 6.9 MB | 11 s | 0.04 s |
+| `xz` | 6.7 MB | 11 s | 0.3 s |
 
 Your numbers will differ, but the order stays much the same. With the usual level, `zstd` is both smaller and several times faster than
 `gzip`. The high levels only make the packing slow; unpacking stays as fast as before. So choose `-19` for what is packed once and
@@ -127,6 +127,8 @@ no problem.
 - **`tar (child): zstd: Cannot exec: No such file or directory`**: `tar` is there, `zstd` isn't. Install it.
 - **`tar: unrecognized option '--zstd'`**: `tar` is older than version 1.31. Use `zstd -dc photos.tar.zst | tar -xf -`.
 - **`zstd: photos is a directory -- ignored`**: pack a folder with `tar --zstd`.
+- **`already exists; overwrite (y/n) ?`** `zstd` asks before it replaces a file. In a cron job nobody can answer,
+  and it stops with `Not overwritten`. Use `-f` there.
 - **`unsupported format`** when unpacking: the content is something else, often an error page saved by a download.
   `head -n 5 FILE` shows it.
 - **The disk is full although everything is compressed.** The originals are still there. Look at them, then delete them, or use `--rm` from

@@ -2,7 +2,7 @@
 title: Log in with SSH keys
 description: "Create an SSH key, put it on a server, log in without a password, give the server a short name, and find out why it still asks for one."
 category: Work on servers
-keywords: [ssh login without password, ssh-keygen, authorized_keys, id_ed25519, public key, private key, ssh config, ssh agent, permission denied publickey]
+keywords: [ssh login without password, ssh-keygen, authorized_keys, id_ed25519, public key, private key, ssh config, ssh agent, permission denied publickey, ssh config file]
 related: [commands/ssh, commands/ssh-keygen, commands/scp, errors/permission-denied-publickey, errors/host-key-verification-failed]
 exercises: [your-own-key, log-in-with-a-key, a-name-for-the-server, copy-across, key-refused]
 setup: |

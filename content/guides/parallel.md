@@ -2,7 +2,7 @@
 title: Do several things at once
 description: "Run commands in parallel in Bash: background jobs and wait, a limit with xargs -P, collecting failures, and when it doesn't help."
 category: Write better scripts
-keywords: [run in parallel, background jobs, multiple processes, xargs -P, gnu parallel, concurrency, speed up script, wait for all, limit number of jobs]
+keywords: [run in parallel, background jobs, multiple processes, xargs -P, gnu parallel, concurrency, speed up script, wait for all, limit number of jobs, parallel loop, loop in parallel]
 related: [syntax/background, commands/wait, commands/xargs, commands/flock, guides/processes-and-signals]
 exercises: [in-the-background, wait-for-it, one-at-a-time]
 setup: |

@@ -2,7 +2,7 @@
 title: history
 description: Lists the commands you typed before, so you can find and repeat them.
 category: Shell built-ins
-keywords: [previous command, last command, repeat a command, search old commands, Ctrl+R, bash_history, "!!"]
+keywords: [previous command, last command, repeat a command, search old commands, Ctrl+R, bash_history, "!!", history expansion]
 usage: history [NUM]
 options:
   - flags: ["-c"]

@@ -2,7 +2,7 @@
 title: "Command substitution: `$(…)`"
 description: Puts what a command prints into the middle of another command, or into a variable.
 category: Variables and expansion
-keywords: [backticks, store output in variable, command output, capture output, result of a command, "`"]
+keywords: [backticks, store output in variable, command output, capture output, result of a command, "`", set a variable to the output of a command, store output in a variable]
 related: [syntax/variables, syntax/word-splitting, syntax/process-substitution, commands/xargs, syntax/exit-status]
 exercises: [use-a-result]
 setup: |

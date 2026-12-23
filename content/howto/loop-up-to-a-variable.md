@@ -2,7 +2,7 @@
 title: How do I loop from 1 to a number in a variable?
 description: "Use for (( i = 1; i <= n; i++ )) when the end of the loop is in a variable, because {1..$n} doesn't work, and count with zeros or steps."
 category: Inside a script
-keywords: ["{1..$n}", loop n times, for loop with variable range, repeat n times, count up, seq, sequence, number range, countdown]
+keywords: ["{1..$n}", loop n times, for loop with variable range, repeat n times, count up, seq, sequence, number range, countdown, iterate over a range, range of numbers defined by variables]
 related: [syntax/for-loop, commands/seq, syntax/brace-expansion, howto/pad-with-zeros, howto/is-it-a-number]
 exercises: [count-to-ten]
 ---

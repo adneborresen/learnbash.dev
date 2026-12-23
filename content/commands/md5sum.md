@@ -80,8 +80,8 @@ For whole folder trees, and for deleting the copies safely, see
 
 ## Not for security
 
-Since 2004 it has been known how to make two different files with the same MD5 checksum, and today it takes seconds. So an MD5
-value says nothing about whether somebody has **changed** a file on purpose. It's still good at finding accidents.
+Since 2004 it has been known how to make two different files with the same MD5 checksum, and today it takes seconds. So a
+matching MD5 value is no proof that nobody has **changed** a file on purpose. It's still good at finding accidents.
 
 | What for | Use |
 |---|---|
@@ -98,7 +98,7 @@ check a list for many files.
 - **`echo shop | md5sum` differs from what a website calculates.** `echo` adds a new line, and it's counted. Use
   `printf '%s' shop | md5sum`.
 - **The name is in the way.** For the bare value: `md5sum driver.bin | cut -d ' ' -f 1`.
-- **`no properly formatted checksum lines found`.** `-c` wants the list, not the file itself. Between checksum and name there
-  must be two spaces.
+- **`no properly formatted checksum lines found`.** `-c` wants the list, not the file itself. The same message appears if the list
+  contains only names or only checksums, or longer checksums, such as those of `sha256sum`.
 - **`FAILED open or read`.** The name in the list isn't in this folder. Go to the folder where the list was made.
 - **`md5sum: command not found`** on an older Mac: the command there is `md5`, and `md5 -r` prints nearly the same form.

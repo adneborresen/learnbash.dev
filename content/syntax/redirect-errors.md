@@ -2,7 +2,7 @@
 title: "Redirect errors: `2>`, `2>&1`, `&>`"
 description: Save, hide or search a command's error messages, alone or together with its normal output.
 category: Input and output
-keywords: [stderr to file, "2>&1", redirect stderr and stdout, hide error messages, save errors, standard error, log everything]
+keywords: [stderr to file, "2>&1", redirect stderr and stdout, hide error messages, save errors, standard error, log everything, write to stderr, print to stderr, echo to stderr]
 related: [syntax/redirect-output, syntax/dev-null, syntax/pipe, commands/tee, guides/output-errors-and-pipes]
 exercises: [two-kinds-of-output, everything-in-one-log, filter-the-errors, say-when-it-fails]
 setup: |

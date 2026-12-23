@@ -31,7 +31,7 @@ Nobody is listed on this practice machine, because its login isn't recorded. On 
  11:26:40 up 23 days,  2:57,  3 users,  load average: 1.94, 1.21, 0.48
 USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU WHAT
 ada      pts/0    203.0.113.25     08:51    2:10m  0.05s  0.05s -bash
-ben      pts/1    198.51.100.7     09:12    3.00s  3:41   3:40  gzip -9 access.log
+ben      pts/1    198.51.100.7     09:12    3:45   3:41   3:40  gzip -9 access.log
 carla    pts/2    203.0.113.40     Fri14   44:10m  0.09s  0.06s vim shop.conf
 ```
 
@@ -50,8 +50,8 @@ and the load. It has been rising for a few minutes, and Ben's `gzip` is the like
 | `PCPU` | processor time of the command in the last column |
 | `WHAT` | the command; `-bash` means that the shell is waiting |
 
-Look twice at the times. `3.00s` are seconds, `2:10` are minutes and seconds, and `2:10m` are **hours and minutes**. So Ada
-hasn't typed anything for over two hours.
+Look twice at the times. `0.05s` are seconds, `3:45` are minutes and seconds, and `2:10m` are **hours and minutes**. So Ada
+hasn't typed anything for over two hours. From two days on, you see `2days`.
 
 `w ada` shows only Ada's sessions. On this machine and on some others, the addresses only appear with `w -f`.
 
@@ -63,9 +63,11 @@ Carla has had a file open since Friday. Ask before you restart, or send a messag
 sudo wall "Restart at 12:00. Please save your work."
 ```
 
-To end one forgotten session, use the terminal from the second column. Unsaved work in it is lost:
+To end one forgotten session, use the terminal from the second column. Look first at what's running there, because unsaved work
+is lost:
 
 ```sh
+ps -t pts/2
 sudo pkill -HUP -t pts/2
 ```
 
@@ -83,7 +85,8 @@ nobody is logged in
 
 ## Usual mistakes
 
-- **Three users aren't always three people.** Each window counts. `w -h | awk '{ print $1 }' | sort -u` lists the names once.
+- **Three users aren't always three people.** Somebody who has logged in twice over SSH counts twice.
+  `w -h | awk '{ print $1 }' | sort -u` lists the names once.
 - **The command does more than `w` shows.** It names only one process per terminal. `ps -t pts/1` lists all of them.
 - **Looking here for the program that slows the machine down.** Services, cron jobs and `ssh server command` have no terminal
   and don't appear. [`top`](/commands/top/) shows everything.

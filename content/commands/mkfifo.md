@@ -141,5 +141,6 @@ mkfifo "$dir/orders"
 - **`mkfifo: cannot create fifo 'labels': File exists`.** It's left over from the last run. In a script, write
   `[ -p labels ] || mkfifo labels`.
 - **Two readers at one pipe** don't both get everything. Each piece of data goes to one of them.
-- **Other users can write to it, or read what's meant for you.** For anything private: `mkfifo -m 600 labels`.
+- **Other users can read what's meant for you.** With the usual permissions, `rw-r--r--`, everybody may read from the pipe. For
+  anything private: `mkfifo -m 600 labels`.
 - **On a network share**, a pipe only connects programs on the same machine.

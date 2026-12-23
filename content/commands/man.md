@@ -2,7 +2,7 @@
 title: man
 description: Opens the manual of a command, with all its options.
 category: Disk and system
-keywords: [manual, documentation, help, command options, man page, how to use a command, apropos, whatis]
+keywords: [manual, documentation, help, command options, man page, how to use a command, apropos, whatis, quit man page]
 usage: man [OPTION]... [SECTION] NAME
 options:
   - flags: ["-k"]

@@ -2,7 +2,7 @@
 title: column
 description: Lines up text in neat columns, for example the output of a command or a CSV file.
 category: Working with text
-keywords: [align columns, format table, pretty print csv, tabulate, columns in terminal]
+keywords: [align columns, format table, pretty print csv, tabulate, columns in terminal, print a table]
 usage: column [OPTION]... [FILE]...
 options:
   - flags: ["-t", "--table"]

@@ -1,6 +1,6 @@
 ---
 title: "true"
-description: "Does nothing and succeeds. false does nothing and fails, and the colon is a third such command: for endless loops, accepted errors and required values."
+description: "Does nothing and always succeeds, for endless loops and for errors a script may ignore; false always fails, and the colon is a short form of true."
 category: Shell built-ins
 keywords: ["|| true", "while true", colon command, ":", "false", do nothing, no-op, pass, empty function, infinite loop, ignore error, "exit status 0"]
 usage: "true"
@@ -157,8 +157,8 @@ wc -c import.log
 
 - **`if [ false ]; then`** is always true. The brackets only see a word that isn't empty. Without brackets it works:
   `if false; then`.
-- **A variable as a yes or no.** `debug=false; if $debug; then` runs the contents of the variable as a command. That
-  works for `true` and `false` only, so compare instead: `if [[ $debug == true ]]; then`.
+- **A variable as a yes or no.** `debug=false; if $debug; then` runs the contents of the variable as a command. `debug=no`
+  gives `no: command not found`, and an empty `debug` counts as true. Compare instead: `if [[ $debug == true ]]; then`.
 - **`cmd || true` before `$?`.** The status is then always 0. To keep it, write
   `status=0; cmd || status=$?`.
 - **The colon as a comment.** `: see $(date)` runs what is inside. For comments use `#`.

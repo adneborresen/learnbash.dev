@@ -11,7 +11,7 @@ options:
   - flags: ["-a", "--append"]
     text: Add to the end of the file instead of replacing it.
   - flags: ["-q", "--quiet"]
-    text: Leave out the messages at the start and the end.
+    text: Show no messages on the screen at the start and the end; the file still gets them.
   - flags: ["-e", "--return"]
     text: End with the exit status of the recorded command.
   - flags: ["-f", "--flush"]
@@ -135,8 +135,8 @@ times.log
 import.log  ^[[0m^[[01;32mimport.sh^[[0m  session.log  stock.csv  times.log^M
 ```
 
-`^[[01;32m` switches to green. The recording itself goes to `/dev/null`. In a pipeline that runs without a person, for example in CI,
-add `-e`: otherwise `script` reports success even if the command failed.
+`^[[01;32m` switches to green. The recording itself goes to `/dev/null`. In a script or in CI, add `-e`, as in
+`script -q -e -c './import.sh' /dev/null`. Otherwise `script` reports success even if the command failed.
 
 ## Make the file readable
 
@@ -147,12 +147,13 @@ The recording also has the invisible codes for colours, and every correction you
 sed 's/\x1b\[[0-9;?]*[A-Za-z]//g; s/\r//g' session.log > clean.txt
 ```
 
-Programs that fill the whole screen, such as `vim`, `top` or `less`, leave nothing useful in the file.
+Programs that fill the whole screen, such as `vim`, `top` or `less`, leave nothing readable in the file. For these, save the timing as
+well and watch them with `scriptreplay`.
 
 ## Usual mistakes
 
-- **Forgetting that it's running.** Nothing tells you. `exit` or Ctrl+D ends it; the message `Script done.` confirms it. Closing the
-  window ends it too.
+- **Forgetting that it's running.** The prompt looks as always. `ps -o comm= -p $PPID` prints `script` if this shell is being recorded.
+  `exit` or Ctrl+D ends it, and the message `Script done.` confirms it. Closing the window ends it too.
 - **The old recording is gone.** `script session.log` replaces the file. Use `-a`, or a name with the date:
   `script "session-$(date +%F-%H%M).log"`.
 - **Secrets in the file.** A password that you type at a password prompt isn't shown, so it isn't recorded. Everything a command prints is.

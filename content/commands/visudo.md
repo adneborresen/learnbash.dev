@@ -1,6 +1,6 @@
 ---
 title: visudo
-description: Edits the rules for sudo safely. It checks them before saving, so that a typing mistake can't lock everybody out.
+description: Edits the rules for sudo and checks them before saving, so that a typing mistake can't lock everybody out.
 category: Permissions and users
 keywords: [edit sudoers, /etc/sudoers.d, allow one command with sudo, NOPASSWD, sudo without password, "syntax error sudoers", give sudo rights]
 usage: visudo [OPTION]... [FILE]
@@ -11,7 +11,7 @@ options:
     arg: FILE
     text: Edit or check this file instead of /etc/sudoers.
   - flags: ["-s", "--strict"]
-    text: Also report names that are used but not defined.
+    text: Treat it as a mistake if a rule uses an alias that isn't defined, instead of only warning.
   - flags: ["-q", "--quiet"]
     text: Print no details, for scripts that only need the exit status of a check.
 related: [commands/sudo, errors/not-in-the-sudoers-file, commands/groups, commands/usermod, guides/permissions]
@@ -24,10 +24,17 @@ setup: |
   chmod 755 /usr/local/bin/restart-shop
 ---
 
-## Why not with an ordinary editor?
+## Edit the rules
 
-The file `/etc/sudoers` says who may use `sudo`, and for what. A mistake in it can take that right away from everybody, also from
-you, and then nobody can repair it. `visudo` works on a copy and only saves it when the rules can be read.
+The file `/etc/sudoers` and the files in the folder `/etc/sudoers.d` say who may use `sudo`, and for what:
+
+```sh
+sudo visudo                              # opens /etc/sudoers in an editor
+sudo visudo -f /etc/sudoers.d/webteam    # opens a file of your own, which is the better place
+```
+
+Don't use an ordinary editor. A mistake can take the right to use `sudo` away from everybody, also from you, and without `sudo` you
+can't repair it. `visudo` opens a copy and checks it when you save. Only then does it replace the real file.
 
 ## Do you need a rule at all?
 
@@ -37,14 +44,9 @@ else.
 
 ## Add a rule in its own file
 
-Leave `/etc/sudoers` as it is, and put your rules into a file in `/etc/sudoers.d`. It survives updates, and you can remove it
-later without searching:
-
-```sh
-sudo visudo -f /etc/sudoers.d/webteam
-```
-
-An editor opens. This line lets everybody in the group `webteam` restart the shop:
+Leave `/etc/sudoers` as it is, and put your rules into a file in `/etc/sudoers.d`. It isn't touched by updates, and you can remove
+it later without searching. Type this line in the editor that `sudo visudo -f /etc/sudoers.d/webteam` opens. It lets everybody in
+the group `webteam` restart the shop:
 
 ```
 %webteam ALL=(root) /usr/local/bin/restart-shop
@@ -114,7 +116,8 @@ shop restarted
 Sorry, user ben is not allowed to execute '/usr/bin/whoami' as root on learnbash.
 ```
 
-`sudo -l -U ben` lists what Ben may do. Keep a second terminal with a root shell open until you've tried it, as a way back.
+On a normal system, Ben has to type his own password first. `sudo -l -U ben` lists what he may do. Keep a second terminal
+with a root shell open until you've tried it, as a way back.
 
 ## Without a password, for one command
 
@@ -135,5 +138,5 @@ deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart shop
   without.
 - **The rule has no effect.** If several fit, the last one counts. Files are read in alphabetical order, and rules in
   `/etc/sudoers` that stand after the line `@includedir` come later still.
-- **Nobody can use `sudo` any more.** Start the machine in recovery mode, or use the console of your provider, and run `visudo`
-  there as root.
+- **Nobody can use `sudo` any more.** On a desktop, `pkexec visudo` often still works, because it asks for the rights another way.
+  Otherwise start the machine in recovery mode, or use the console of your provider, and run `visudo` there as root.

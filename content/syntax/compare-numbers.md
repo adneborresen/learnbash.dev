@@ -2,7 +2,7 @@
 title: "Compare numbers: `(( a < b ))`, `-lt`"
 description: Check whether a number is equal to, less than or greater than another one, with (( )) or -eq, -lt and -gt.
 category: Tests and decisions
-keywords: [greater than, less than, "-eq -ne -lt -gt", equal numbers, integer comparison, between two numbers, compare decimals]
+keywords: [greater than, less than, "-eq -ne -lt -gt", equal numbers, integer comparison, between two numbers, compare decimals, compare numbers, number greater than]
 related: [syntax/arithmetic, syntax/test, syntax/compare-strings, errors/integer-expression-expected, commands/bc]
 exercises: [compare-numbers, beyond-whole-numbers, disk-alarm, leap-year]
 ---

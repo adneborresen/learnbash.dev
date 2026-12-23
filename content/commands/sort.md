@@ -2,7 +2,7 @@
 title: sort
 description: Puts lines in order - alphabetically, by number, by size or by any column.
 category: Working with text
-keywords: [order lines, alphabetical order, sort by column, sort numbers, sort by size, remove duplicates]
+keywords: [order lines, alphabetical order, sort by column, sort numbers, sort by size, remove duplicates, sort numerically, sort by second column]
 usage: sort [OPTION]... [FILE]...
 options:
   - flags: ["-n", "--numeric-sort"]

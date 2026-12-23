@@ -2,7 +2,7 @@
 title: diff
 description: Shows the differences between two files, or between two whole folders, line by line.
 category: Working with text
-keywords: [compare files, what changed, difference between two files, compare folders, compare directories, patch]
+keywords: [compare files, what changed, difference between two files, compare folders, compare directories, patch, compare two files]
 usage: diff [OPTION]... FILE1 FILE2
 options:
   - flags: ["-u", "--unified"]

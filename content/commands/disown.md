@@ -30,8 +30,11 @@ bg                # let it go on in the background
 disown            # the shell forgets about it
 ```
 
-Now you can log out. When a terminal closes, the shell gets the signal `HUP` and passes it on to all of its jobs, which ends
-most programs. A job that isn't in the list any more doesn't get it.
+Now you can close the window. When a terminal closes, the shell gets the signal `HUP` and passes it on to all of its jobs, which
+ends most programs. A job that isn't in the list any more doesn't get it.
+
+Leaving with `exit` is gentler: background jobs go on even without `disown`, unless the option `huponexit` is switched on. But a
+connection can also break off by itself, and then they end.
 
 ## What happens to the list
 
@@ -50,7 +53,7 @@ pgrep -a import-orders
 ```
 
 `jobs` printed nothing, `pgrep` still finds the process. From now on you need its process ID: `fg`, `bg` and `kill %1` don't
-work for it, and `wait` can't wait for it.
+work for it, and `wait` returns at once instead of waiting for it.
 
 ## Which job?
 
@@ -99,10 +102,14 @@ If you know beforehand that it takes long, there are better ways:
 
 ## Usual mistakes
 
-- **Forgetting `bg`.** A job that's paused stays paused. Bash warns with `deleting stopped job`, and the program waits for
-  ever. `kill -CONT PID` lets it go on.
+- **Forgetting `bg`.** Bash warns with `deleting stopped job 1 with process group 2154`. The program is still paused, and it ends
+  when the terminal closes. `kill -CONT 2154` lets it go on, with the number from the warning.
+- **`There are stopped jobs.`** Bash says this when you type `exit` while something is paused. A second `exit` ends those
+  programs. To keep them, type `bg` and `disown` first.
 - **`disown: current: no such job`**: this shell has no job, or it's already off the list. `jobs` shows what there is.
 - **The program ends anyway.** It tried to print or to read something. Redirect the output next time: `… > import.log 2>&1 &`.
+  Or the system ends everything you've started as soon as you log out;
+  [How do I keep a program running after I log out?](/howto/keep-running-after-logout/) says what helps then.
 - **Using it in another terminal.** The list belongs to the shell in which you started the program.
 - **`disown: command not found`** in a script: it's part of Bash and zsh, not of plain `sh`. In a script, use `nohup` or
   `setsid`.

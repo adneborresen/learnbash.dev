@@ -2,7 +2,7 @@
 title: How do I find out which Linux this is?
 description: "See the name and version of the Linux distribution in /etc/os-release, use it in a script, and check the kernel and the processor."
 category: Programs and the machine
-keywords: [linux version, check ubuntu version, which distribution, os version, distro, os-release, lsb_release, kernel version, 64 bit, arm or x86]
+keywords: [linux version, check ubuntu version, which distribution, os version, distro, os-release, lsb_release, kernel version, 64 bit, arm or x86, which linux version]
 related: [commands/uname, commands/source, commands/apt, guides/first-hour-on-a-server]
 exercises: [where-things-live, choose-a-path]
 ---

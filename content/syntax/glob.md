@@ -2,7 +2,7 @@
 title: "Wildcards: `*`, `?` and `[…]`"
 description: Patterns for file names. Bash replaces them with the names of all files that match before the command starts.
 category: Variables and expansion
-keywords: [glob, globbing, asterisk, star, all files, match file names, question mark, nullglob, globstar, extglob]
+keywords: [glob, globbing, asterisk, star, all files, match file names, question mark, nullglob, globstar, extglob, no matches found]
 related: [guides/wildcards-and-regular-expressions, syntax/brace-expansion, commands/find, syntax/for-loop, syntax/shopt]
 exercises: [match-one-character, every-file, every-folder-down, only-the-pictures]
 setup: |

@@ -76,8 +76,16 @@ Yours can differ, because the numbers follow the window. This draws a line acros
 printf '%*s\n' "$(tput cols)" '' | tr ' ' '-'
 ```
 
-In cron or when all of its output is redirected, there's no terminal to measure. `tput` then prints a standard value, normally
-80.
+```output
+--------------------------------------------------------------------------------
+```
+
+Where there's no terminal to measure, `tput cols` prints a standard value, normally 80. In cron it often fails altogether, for
+the reason further down. This works in both cases:
+
+```sh
+width=$(tput cols 2> /dev/null || echo 80)
+```
 
 ## Move and delete
 
@@ -111,6 +119,8 @@ bash countdown.sh
 ...
 done
 ```
+
+In the end, only `checking the stock` and `done` are left on the screen.
 
 If a script hides the cursor or opens the second screen, let it clean up even after Ctrl+C:
 `trap 'tput cnorm; tput rmcup' EXIT`.
@@ -154,8 +164,8 @@ fi
 ## Usual mistakes
 
 - **Everything stays red or bold.** The `sgr0` at the end is missing. Type `tput sgr0`, or `reset` if more is wrong.
-- **`tput: unknown terminal`**, often after `ssh` to an older server: it doesn't know your terminal's type. Try
-  `export TERM=xterm-256color` there.
+- **`tput: unknown terminal "xterm-kitty"`** or another name, often after `ssh` to an older server: it doesn't
+  know your terminal's type. Try `export TERM=xterm-256color` there.
 - **`tput` in a loop is slow.** Each call starts a program. Call it once before the loop and use the variables.
 - **In the prompt**, put the characters between `\[` and `\]`, or long lines write over themselves. See
   [How do I change the prompt?](/howto/change-the-prompt/)

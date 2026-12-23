@@ -2,7 +2,7 @@
 title: ln
 description: Creates links, so that one file or folder can be reached under another name.
 category: Files and folders
-keywords: [symbolic link, symlink, soft link, hard link, shortcut, create link, alias for a file]
+keywords: [symbolic link, symlink, soft link, hard link, shortcut, create link, alias for a file, create a symbolic link, delete a symbolic link, overwrite a symbolic link]
 usage: ln [OPTION]... TARGET LINK_NAME
 options:
   - flags: ["-s", "--symbolic"]

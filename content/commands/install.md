@@ -130,6 +130,8 @@ In a Dockerfile, one line prepares the folder that the program writes to:
 RUN install -d -o app -g app -m 750 /data
 ```
 
+For files from your project, `COPY --chown=app:app --chmod=640 shop.env /app/` does what `install` does.
+
 ## An empty file with the right owner
 
 A program that isn't allowed to create files in `/var/log` needs its log prepared. `/dev/null` is the empty original:
@@ -160,14 +162,17 @@ shop.conf  shop.conf~
 ```
 
 It removes the old file and writes a new one, so it also works for a program that is running at the moment. `cp` reports
-[`Text file busy`](/errors/text-file-busy/) there.
+[`Text file busy`](/errors/text-file-busy/) there. For the same reason, a symbolic link with this name is replaced by a file.
 
 ## Usual mistakes
 
 - **Settings that are executable.** `-m` was missing, so the file got `755`.
-- **`cannot change ownership of …: Operation not permitted`.** `-o` needs `sudo`.
+- **`cannot change ownership of …: Operation not permitted`.** `-o` needs `sudo`. The copy is there all the same, but it's yours, and only
+  you can read it.
 - **`missing destination file operand after 'nginx'`.** You wanted the package manager: `sudo apt install nginx`.
 - **`omitting directory 'reports'`.** `install` copies only files. For a folder with everything in it, use `cp -r` or `rsync`.
 - **`cannot create regular file …: No such file or directory`.** The folder doesn't exist. Add `-D`.
+- **`cannot create regular file 'conf.d/': Not a directory`** although you used `-D`. It takes the last part for the name of the file.
+  Write that too, or name the folder with `-t`: `install -D -m 644 -t conf.d shop.conf`.
 - **`install -d` on a folder that exists** changes its permissions too: without `-m` it becomes `755`, even if it was private.
 - **On a Mac**, `-D` means something else. Create the folder with `install -d` first.

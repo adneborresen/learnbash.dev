@@ -2,7 +2,7 @@
 title: usermod
 description: Changes an existing user account, most often to add a user to a group.
 category: Permissions and users
-keywords: [add user to group, change shell, rename user, lock account, "usermod -aG", change home directory]
+keywords: [add user to group, change shell, rename user, lock account, "usermod -aG", change home directory, add user with sudo rights]
 usage: usermod [OPTION]... USER
 options:
   - flags: ["-a", "--append"]
