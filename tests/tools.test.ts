@@ -266,6 +266,17 @@ describe("explaining a command line", () => {
     expect(notes("git log -- main")[2]).toMatch(/^-- → Files follow/);
   });
 
+  test("tools: the options of programs without a page", () => {
+    expect(notes("mkfs.ext4 -L data /dev/sdb1").slice(1)).toEqual(["-L → Gives the file system this name.", "data → NAME for -L: gives the file system this name.", "/dev/sdb1 → The partition. Everything on it is lost."]);
+    expect(notes("sudo cryptsetup open /dev/sdb1 safe").slice(2)).toEqual(["open → Asks for the passphrase and makes the encrypted disk usable.", "/dev/sdb1 → The encrypted disk.", "safe → The name that it gets under /dev/mapper."]);
+    expect(notes("rg -l TODO src").slice(1)).toEqual(["-l → Prints only the names of the files.", "TODO → The pattern to look for.", "src → Where to search."]);
+    expect(notes("nslookup -type=MX example.com")[1]).toBe("-type=MX → Which kind of entry to ask for, such as MX for mail or TXT. Here: MX.");
+    expect(notes("qpdf --empty --pages a.pdf 1-3 -- b.pdf")[5]).toBe("-- → The end of the list of pages.");
+    // Those with a page, or with more in explain-tools.ts, keep what they have.
+    expect(notes("systemctl restart nginx")[1]).toBe("restart → Stops a service and starts it again.");
+    expect(notes("journalctl -b -1").at(-1)).toMatch(/^-1 → With -b/);
+  });
+
   test("tools: page options that belong to one subcommand", () => {
     const page = (options: Array<[flag: string, arg: string | undefined, text: string]>) => ({ text: "x", url: "/", options: options.map(([flag, arg, text]) => ({ flags: [flag], arg, text })) });
     const own: CommandData = { pages: [], commands: { tmux: page([["-s", "NAME", "With new, give the session this name."], ["-t", "NAME", "With attach or kill-session, say which one."]]), git: page([["-c", "NAME", "With switch, create a branch."]]) } };
