@@ -3,7 +3,7 @@ title: "Failed to fetch"
 description: "apt couldn't download a list or a package. The end of the line says why: 404, no network, a missing key or a clock that is wrong."
 category: Running commands
 keywords: ["Unable to fetch some archives", "Some index files failed to download", "404 Not Found [IP", "does not have a Release file", "signatures couldn't be verified", "is not signed", "apt NO_PUBKEY", "is needed to verify signature", "signatures were invalid", "is not valid yet", "Hash Sum mismatch", "File has unexpected size"]
-related: [commands/apt, errors/unable-to-locate-package, errors/could-not-resolve-host, errors/unmet-dependencies, guides/package-managers]
+related: [commands/apt, errors/unable-to-locate-package, errors/could-not-resolve-host, errors/unmet-dependencies, guides/package-managers, howto/use-a-proxy]
 exercises: []
 ---
 
@@ -22,7 +22,7 @@ instead of `E:` and `W:`.
 | At the end of the line | Cause |
 |---|---|
 | `404  Not Found` | The file isn't on the server: a package that was replaced, or the lists of a whole release. See below |
-| `403  Forbidden` | The server or a proxy on the way refuses to deliver it. In a company, ask who looks after the network |
+| `403  Forbidden` | The server or [a proxy](/howto/use-a-proxy/) on the way refuses to deliver it. In a company, ask who looks after the network |
 | `Temporary failure resolving`, `Could not resolve` | No network, or the name can't be looked up: [Could not resolve host](/errors/could-not-resolve-host/) |
 | `Could not connect to`, `connection timed out` | The server can't be reached: [Connection timed out](/errors/connection-timed-out/) |
 | `certificate verify failed`, `The certificate is NOT trusted` | [SSL certificate problem](/errors/ssl-certificate-problem/). In a small container, the package `ca-certificates` is missing |

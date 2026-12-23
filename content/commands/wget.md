@@ -2,7 +2,7 @@
 title: wget
 description: Downloads files from the web, and can continue an interrupted download.
 category: Network
-keywords: [download file, resume download, download website, mirror site, save url, download from terminal]
+keywords: [download file, resume download, download website, mirror site, save url, download from terminal, wget vs curl, curl or wget]
 usage: wget [OPTION]... URL...
 options:
   - flags: ["-O", "--output-document"]

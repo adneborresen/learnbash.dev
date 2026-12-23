@@ -47,7 +47,7 @@ options:
     text: Show no warnings and hardly any messages.
   - flags: ["-X"]
     text: Show windows of programs on the server on your own screen (X11).
-related: [commands/ssh-keygen, commands/scp, commands/rsync, guides/ssh-keys, errors/permission-denied-publickey]
+related: [commands/ssh-keygen, commands/scp, commands/rsync, guides/ssh-keys, errors/permission-denied-publickey, howto/use-a-proxy]
 exercises: [log-in-with-a-key, a-name-for-the-server]
 setup: |
   start_ssh_server

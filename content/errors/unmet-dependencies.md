@@ -3,7 +3,7 @@ title: "unmet dependencies"
 description: "A package needs another one that apt can't install in the right version. How to read the message, and how to repair it without losing programs."
 category: Running commands
 keywords: ["is to be installed", "but it is not going to be installed", "but it is not installable", "but it is not installed", "you have held broken packages", "apt --fix-broken install", "dependency problems prevent configuration", "packages have been kept back", "due to phasing", "Unable to satisfy dependencies", "Unsatisfied dependencies", "apt broken packages"]
-related: [commands/apt, commands/dpkg, errors/failed-to-fetch, errors/unable-to-locate-package, guides/package-managers]
+related: [commands/apt, commands/dpkg, errors/failed-to-fetch, errors/unable-to-locate-package, guides/package-managers, howto/hold-or-downgrade-a-package]
 exercises: []
 ---
 
@@ -130,7 +130,7 @@ This isn't an error. Ubuntu 26.04 says `Not upgrading`. The usual reasons:
   changing anything.
 - **It needs a new package**, and you wrote `apt-get upgrade`. That adds nothing new, so a new kernel stays back each time. `sudo apt upgrade`
   installs it.
-- **Somebody holds it.** `apt-mark showhold` lists these packages, `sudo apt-mark unhold NAME` lets one go.
+- **[Somebody holds it](/howto/hold-or-downgrade-a-package/).** `apt-mark showhold` lists these packages, `sudo apt-mark unhold NAME` lets one go.
 
 ## Usual mistakes
 

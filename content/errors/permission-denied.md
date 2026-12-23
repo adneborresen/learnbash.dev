@@ -3,7 +3,7 @@ title: "Permission denied"
 description: Your user may not read, write, open or run this file or folder. Find out who may, then choose the smallest change.
 category: Files and permissions
 keywords: ["bash: ./script.sh: Permission denied", "cannot open directory: Permission denied", "cannot create regular file: Permission denied", "access denied", EACCES, "126", "sudo echo permission denied"]
-related: [commands/chmod, commands/sudo, guides/permissions, guides/selinux, errors/operation-not-permitted, commands/chown]
+related: [commands/chmod, commands/sudo, guides/permissions, guides/selinux, errors/operation-not-permitted, commands/chown, howto/use-port-80-without-root]
 exercises: [permission-denied, a-locked-folder, borrowed-powers, script-wont-start]
 setup: |
   allow_sudo

@@ -2,7 +2,7 @@
 title: Databases from the command line
 description: "PostgreSQL, MariaDB, MySQL and SQLite in the terminal: get in, run a query from a script, backup and restore, import a CSV file, and the usual errors."
 category: Work on servers
-keywords: [psql, mysql command line, mariadb, sqlite3, pg_dump, mysqldump, peer authentication failed, "access denied for user root@localhost", "role does not exist", pgpass, import csv into database, "can't connect to local server through socket"]
+keywords: [psql, mysql command line, mariadb, sqlite3, pg_dump, mysqldump, peer authentication failed, "access denied for user root@localhost", "role does not exist", import csv into database, "can't connect to local server through socket", redis-cli]
 related: [guides/backups, howto/keep-passwords-out-of-scripts, guides/read-csv-and-json, guides/secure-scripts, guides/website-is-down, commands/systemctl, guides/cron]
 exercises: [backup-is-empty, split-the-record]
 ---
@@ -197,6 +197,35 @@ For MariaDB, in MB:
 sudo mariadb -e "SELECT table_schema, ROUND(SUM(data_length + index_length) / 1024 / 1024, 1) AS mb
   FROM information_schema.tables GROUP BY table_schema"
 ```
+
+## Redis
+
+Redis keeps values under names, in memory. Its program is `redis-cli`, in the package `redis-tools`. Without a command it opens a prompt of its own; with one, it
+answers and ends:
+
+```sh
+redis-cli ping
+redis-cli set shop:open yes
+redis-cli get shop:open
+redis-cli --scan --pattern 'cache:*'
+```
+
+```
+PONG
+OK
+yes
+cache:2
+cache:1
+```
+
+- **Look with `--scan`, not with `KEYS`.** `KEYS '*'` stops the server for everybody until it has gone through all names.
+- **Delete many:** `redis-cli --scan --pattern 'cache:*' | xargs -r redis-cli del`. `FLUSHALL` deletes everything, in all databases, without asking.
+- **In a script, write `redis-cli -e`.** Without `-e`, the [exit status](/syntax/exit-status/) is 0 even after an error such as `ERR unknown command`.
+- **Password:** put it into the variable `REDISCLI_AUTH`. With `-a`, others can see it in the list of processes. `NOAUTH Authentication required.` means that
+  it's missing.
+- **Backup:** `redis-cli --rdb redis.rdb` fetches a copy of everything.
+
+We ran this with Redis 8.
 
 ## When it doesn't work
 

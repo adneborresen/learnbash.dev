@@ -2,7 +2,7 @@
 title: How do I add up a column of numbers?
 description: "Sum the numbers in one column of a file or of a command's output with awk: whole files, CSV, only some rows, and per group."
 category: Numbers and dates
-keywords: [sum column, add numbers in a file, total, awk sum, add up lines, sum of csv column, sum from pipe]
+keywords: [sum column, add numbers in a file, total, awk sum, add up lines, sum of csv column, sum from pipe, average of a column]
 related: [commands/awk, howto/pick-a-column, howto/calculate-with-decimals, commands/paste, guides/read-csv-and-json]
 exercises: [add-it-up, totals-per-name, sum-a-column]
 setup: |
@@ -53,6 +53,20 @@ awk -F , 'NR > 1 { sum += $3 } END { printf "%.2f\n", sum }' costs.csv
 
 If values contain commas inside quotes, this isn't enough. The guide to
 [CSV and JSON](/guides/read-csv-and-json/) shows what is.
+
+## The average
+
+Count the lines as well, and divide at the end:
+
+```run
+awk '{ sum += $3; n++ } END { if (n > 0) print sum / n }' parcels.txt
+```
+
+```output
+4.8625
+```
+
+`if (n > 0)` is there for an empty file. Without it, `awk` stops with `division by zero`.
 
 ## Only some of the rows
 

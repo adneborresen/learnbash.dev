@@ -73,6 +73,10 @@ or real hardware). Small examples were also tried in containers of Ubuntu 26.04,
 - **GitHub and GitLab**: the names in their menus and what `ssh -T` answers, in `guides/git-basics`. They change often.
 - **WireGuard with real devices** (`guides/wireguard`): the app on a phone, port forwarding in a router at home, and a server that also runs Docker.
 - **CI services**: the workflow files in `guides/test-your-scripts` and `guides/scripts-in-containers-and-ci`.
+- **A break-in** (`howto/was-my-server-hacked`): somebody with legal knowledge should read the sentence about the GDPR and its 72 hours, and somebody who has
+  cleaned up after a real one the rest. `rkhunter` and `clamscan` weren't run, and nothing on a running Fedora.
+- **Services of others**: Healthchecks.io in `guides/monitor-a-server`, S3 of a real provider in `guides/backups`, Docker behind a proxy in
+  `howto/use-a-proxy`, `dnf downgrade` and snapshot.debian.org in `howto/hold-or-downgrade-a-package`.
 - **Linux certifications**: prices, versions and dates in `guides/linux-certifications`. Look at them once a year.
 - The story in challenge 903 (a script that deleted the files of its users) is told from memory.
 

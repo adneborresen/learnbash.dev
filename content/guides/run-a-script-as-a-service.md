@@ -3,7 +3,7 @@ title: Run a script as a service with systemd
 description: "Let systemd start your script at boot, start it again after a crash and keep its output: the unit file line by line, and how to find errors."
 category: Work on servers
 keywords: [systemd service, unit file, run script at boot, start script on startup, daemon, restart on failure, ExecStart, bash script as service]
-related: [commands/systemctl, commands/journalctl, guides/cron, guides/script-template, guides/processes-and-signals]
+related: [commands/systemctl, commands/journalctl, guides/cron, guides/script-template, guides/processes-and-signals, howto/use-port-80-without-root]
 exercises: [keep-it-running, every-night-at-three]
 setup: |
   mkdir -p inbox done

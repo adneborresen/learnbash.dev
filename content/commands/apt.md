@@ -23,7 +23,7 @@ options:
     text: With list, show only packages that are installed.
   - flags: ["--upgradable"]
     text: With list, show only packages that have a newer version.
-related: [commands/dpkg, howto/install-updates-automatically, errors/failed-to-fetch, errors/unmet-dependencies, errors/command-not-found, guides/first-hour-on-a-server]
+related: [commands/dpkg, howto/install-updates-automatically, errors/failed-to-fetch, errors/unmet-dependencies, errors/command-not-found, guides/first-hour-on-a-server, howto/hold-or-downgrade-a-package, howto/newer-version-of-a-program]
 exercises: []
 ---
 
@@ -114,7 +114,7 @@ An update can still stop at a question about a settings file that you've changed
 - **"are you root?"**: `sudo` is missing.
 - **"The following packages have been kept back"**: `apt` leaves them out, because they would need other
   packages installed or removed, or because Ubuntu hands out the update in stages. Wait a few days; if
-  they stay, look at what `sudo apt full-upgrade` would do.
+  they stay, look at what `sudo apt full-upgrade` would do. Or [somebody holds them](/howto/hold-or-downgrade-a-package/).
 - **404 errors while downloading**: the list is out of date. Run `sudo apt update` again.
 - **Installing `.deb` files from the web with `dpkg -i`** leaves out what they need. Use
   `sudo apt install ./name.deb`; the `./` tells `apt` that it's a file.

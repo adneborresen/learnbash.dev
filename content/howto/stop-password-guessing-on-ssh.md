@@ -3,7 +3,7 @@ title: How do I stop password guessing on SSH?
 description: "Switch passwords off so that only keys get in, make sure the setting really counts, block addresses that keep trying with fail2ban, and see who they are."
 category: Network
 keywords: [ssh brute force, fail2ban, fail2ban ubuntu, secure ssh, disable password authentication, PasswordAuthentication no, "Failed password for root", fail2ban unban ip, jail.local, change ssh port, "50-cloud-init.conf", ssh attack]
-related: [guides/ssh-keys, guides/first-hour-on-a-server, commands/last, commands/ufw, commands/iptables, errors/permission-denied-publickey, commands/journalctl]
+related: [guides/ssh-keys, guides/first-hour-on-a-server, commands/last, commands/ufw, commands/iptables, errors/permission-denied-publickey, commands/journalctl, howto/was-my-server-hacked]
 exercises: [your-own-key, log-in-with-a-key]
 ---
 

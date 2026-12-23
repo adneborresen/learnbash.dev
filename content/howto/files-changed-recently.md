@@ -3,7 +3,7 @@ title: How do I find files that were changed recently?
 description: Find the files changed in the last hour, today, between two dates or since a certain moment, and what -mtime 1 really counts.
 category: Files and folders
 keywords: [recently modified files, files modified today, changed in the last hour, last 24 hours, find mtime, find mmin, newermt, modified between two dates, what changed on this machine]
-related: [commands/find, howto/newest-file, howto/delete-old-files, commands/touch, commands/stat]
+related: [commands/find, howto/newest-file, howto/delete-old-files, commands/touch, commands/stat, howto/was-my-server-hacked]
 exercises: [changed-lately, but-not-those]
 setup: |
   mkdir -p shop/photos shop/.git

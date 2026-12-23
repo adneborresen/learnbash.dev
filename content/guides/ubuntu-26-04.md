@@ -102,6 +102,7 @@ stands behind files with other additional data, such as those that Samba writes.
 - **`stdbuf -oL` has no effect on `cut` and `uniq`.** In `tail -f app.log | stdbuf -oL cut -c1-80 | grep error`, the lines now arrive late,
   many at once. With the old ones it works: `stdbuf -oL gnucut -c1-80`.
 - `ls --version | grep GNU`, as a test for "is this Linux and not a Mac?", now fails. `uname -s` answers that question.
+- **`who` prints nothing**, even if people are logged in. [`w`](/commands/w/) or `gnuwho` shows them.
 - **`ln -sfn` deletes the old link before it makes the new one.** For a moment there is none, which a busy website notices. If you
   switch versions that way, [rename a new link over the old one](/commands/ln/#point-it-somewhere-else) instead.
 

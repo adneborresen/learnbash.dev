@@ -3,7 +3,7 @@ title: How do I find out what uses a port?
 description: Find the program behind "Address already in use" with ss or lsof, see who started it, and stop it properly.
 category: Network
 keywords: [port already in use, address already in use, EADDRINUSE, who listens on port 8080, kill process on port, find process by port, open ports, free a port]
-related: [commands/ss, commands/lsof, commands/kill, howto/stop-a-program-by-name, howto/wait-until-a-port-answers]
+related: [commands/ss, commands/lsof, commands/kill, howto/stop-a-program-by-name, howto/wait-until-a-port-answers, howto/use-port-80-without-root]
 exercises: [port-already-taken]
 setup: |
   allow_sudo
@@ -96,3 +96,4 @@ This needs no `sudo`, because it doesn't ask for the name of the program.
 - **Nothing is listed, but the message stays.** Perhaps it's a UDP port: use `ss -lunp`. Or the old program has
   only just ended and its connections still count; wait a minute.
 - **`Permission denied` for port 80 or 443** is another problem. Ports below 1024 are normally for root.
+  [How to use them without root](/howto/use-port-80-without-root/).

@@ -3,7 +3,7 @@ title: "Install software: apt, dnf, apk, pacman and brew"
 description: "Search, install, update and remove programs on Linux and on a Mac: the same task in five package managers, and what to do if there's no package."
 category: Work on servers
 keywords: [install program linux, package manager, uninstall program linux, apt vs dnf, yum, homebrew, install deb file, which package provides command, update linux, curl pipe bash, snap, flatpak]
-related: [commands/apt, commands/dnf, commands/apk, guides/first-hour-on-a-server, errors/unable-to-locate-package]
+related: [commands/apt, commands/dnf, commands/apk, guides/first-hour-on-a-server, errors/unable-to-locate-package, howto/newer-version-of-a-program]
 exercises: [is-it-intact]
 setup: |
   mkdir -p /srv/www
@@ -210,7 +210,8 @@ run `flatpak update`.
 Python, Node and others have their own: `pip`, `npm`, `cargo`. Use them for your projects, inside the
 project's folder or a virtual environment. `sudo pip install` changes files that belong to the system's
 packages; current Debian and Ubuntu refuse it with `externally-managed-environment`. For a command-line
-tool written in Python, use `pipx install`.
+tool written in Python, use `pipx install`. If you need [a newer version than the distribution has](/howto/newer-version-of-a-program/), there are
+tools for that as well.
 
 ## In a script or a container
 

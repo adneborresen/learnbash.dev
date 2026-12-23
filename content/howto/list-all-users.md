@@ -3,7 +3,7 @@ title: How do I list all users?
 description: "List the user accounts of a Linux machine, tell people from system accounts, and see who may use sudo and who is logged in."
 category: Programs and the machine
 keywords: [list users linux, show all users, user accounts, /etc/passwd, getent passwd, who has sudo, sudo users, system accounts, who is logged in, uid 1000]
-related: [commands/getent, commands/id, commands/useradd, commands/last, guides/first-hour-on-a-server]
+related: [commands/getent, commands/id, commands/useradd, commands/last, guides/first-hour-on-a-server, howto/was-my-server-hacked]
 exercises: [the-user-list]
 setup: |
   allow_sudo

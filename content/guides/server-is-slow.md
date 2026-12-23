@@ -3,7 +3,7 @@ title: "The server is slow: what to check"
 description: "A checklist for a slow Linux server: load, processor, memory, disk, network, in the order that finds the cause quickly."
 category: Work on servers
 keywords: [high load average, high cpu usage, performance troubleshooting, out of memory, swap, iowait, top, vmstat, slow linux]
-related: [commands/top, commands/ps, commands/free, commands/uptime, guides/processes-and-signals]
+related: [commands/top, commands/ps, commands/free, commands/uptime, guides/processes-and-signals, howto/was-my-server-hacked, guides/monitor-a-server]
 exercises: [who-is-hungry, runaway-service]
 setup: |
   cat > recount.sh <<'EOF'

@@ -3,7 +3,7 @@ title: How do I get a message when my script fails?
 description: Let a script report its own failure to a chat or by mail with a trap on EXIT, and notice when it didn't run at all.
 category: Inside a script
 keywords: [notify on error, alert, email when script fails, slack message from script, webhook, cron error mail, notification, trap exit, healthcheck, monitoring]
-related: [syntax/trap, guides/cron, howto/write-a-log, howto/send-json-with-curl, howto/try-again-when-it-fails]
+related: [syntax/trap, guides/cron, howto/write-a-log, howto/send-json-with-curl, howto/try-again-when-it-fails, guides/monitor-a-server]
 exercises: [clean-up-after-yourself, say-when-it-fails]
 setup: |
   host_names chat.example
@@ -106,6 +106,8 @@ report is missing. Healthchecks and Uptime Kuma do that. It's one line at the en
 ```sh
 curl -fsS -m 10 --retry 3 -o /dev/null https://hc-ping.com/your-id || true
 ```
+
+More about it, with a script that looks at the disk, the services and the backups: [Watch over a server](/guides/monitor-a-server/#who-watches-the-watcher).
 
 ## Usual mistakes
 

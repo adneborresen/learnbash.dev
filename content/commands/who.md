@@ -77,5 +77,7 @@ For the server above:
   sessions, under the name they logged in with, even after `sudo` or `su`.
 - **Taking an empty list as proof.** Only real logins are recorded. Programs, cron jobs and
   `ssh server command` don't appear. `ps aux` shows everything that runs.
+- **Ubuntu 26.04: nobody, although people are there.** Its `who` reads a file that the system no longer writes. [`w`](/commands/w/) shows them, and so does
+  the old one, `gnuwho`.
 - **Old sessions.** A connection that broke off can stay in the list for hours. `who -u` shows how long
   it's been idle and its process ID; `sudo kill` with that number ends it.

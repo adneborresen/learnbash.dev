@@ -2,7 +2,7 @@
 title: "Segmentation fault"
 description: The program touched memory that isn't its own, and Linux ended it. That's a bug, seldom your mistake. How to get past it.
 category: Running commands
-keywords: ["Segmentation fault (core dumped)", "segfault", "exit code 139", SIGSEGV, "zsh: segmentation fault", "Segmentation fault: 11", "core dumped", "signal 11", "program crashed"]
+keywords: ["Segmentation fault (core dumped)", "segfault", "exit code 139", SIGSEGV, "zsh: segmentation fault", "Segmentation fault: 11", "core dumped", "signal 11", "program crashed", "Illegal instruction", "exit code 132"]
 related: [errors/killed, commands/dmesg, syntax/functions, guides/processes-and-signals, syntax/exit-status]
 exercises: []
 setup: |
@@ -148,6 +148,13 @@ back.
 If now this, now that program crashes, suspect the machine. Test the memory for a few hours, for example with Memtest86+
 from a USB stick, and look for disk errors with `sudo dmesg`. Check also whether `LD_PRELOAD` or `LD_LIBRARY_PATH` is
 set: these make programs load other libraries than they were built for.
+
+## The relative: "Illegal instruction"
+
+`Illegal instruction (core dumped)`, exit status 132, means that the processor doesn't know a command in the program. The program was built for a newer
+processor than yours. That happens with ready-made programs for video, mathematics and AI on old computers, and on cheap virtual servers. Take the package
+of your distribution, which also runs on old processors, or a version for `x86-64` without `v2`, `v3` or `avx` in its name. `lscpu | grep -i flags` shows
+what your processor can do.
 
 ## Usual mistakes
 

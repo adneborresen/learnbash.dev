@@ -30,7 +30,7 @@ options:
   - flags: ["-f", "--file"]
     arg: FILE
     text: Read this file instead of /var/log/wtmp, such as /var/log/wtmp.1 for the time before.
-related: [commands/who, commands/w, commands/uptime, commands/journalctl, guides/first-hour-on-a-server]
+related: [commands/who, commands/w, commands/uptime, commands/journalctl, guides/first-hour-on-a-server, howto/was-my-server-hacked]
 exercises: []
 setup: |
   cat > logins.txt <<'EOF'
@@ -71,7 +71,7 @@ in hours and minutes. The last line says how far back the history goes.
 
 ## Do you know all of these addresses?
 
-After a break-in, or when you take over a server, that's the first question. This counts from where Ada came, using the lines
+After [a break-in](/howto/was-my-server-hacked/), or when you take over a server, that's the first question. This counts from where Ada came, using the lines
 above, saved in `logins.txt`:
 
 ```run

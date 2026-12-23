@@ -2,7 +2,7 @@
 title: "How Linux starts: from the power button to the login"
 description: "The boot process of Linux step by step: firmware, boot loader, kernel, systemd and its services. Where to look when it hangs, and how to leave emergency mode."
 category: Work on servers
-keywords: [linux boot process, grub, initramfs, pid 1, init system, systemd targets, emergency mode, server does not boot, slow boot, kernel panic, "a start job is running", uefi]
+keywords: [linux boot process, grub, initramfs, pid 1, init system, emergency mode, server does not boot, slow boot, kernel panic, "a start job is running", uefi, stuck at boot]
 related: [commands/systemctl, commands/journalctl, guides/run-a-script-as-a-service, guides/add-a-disk, howto/run-at-startup]
 exercises: [what-is-running, keep-it-running]
 setup: |

@@ -70,7 +70,7 @@ options:
     text: Ask for a compressed answer and uncompress it.
   - flags: ["-k", "--insecure"]
     text: Accept an invalid certificate. Anybody in between can then read and change the data.
-related: [commands/wget, guides/use-a-web-api, commands/jq, commands/ss, guides/website-is-down, errors/could-not-resolve-host]
+related: [commands/wget, guides/use-a-web-api, commands/jq, commands/ss, guides/website-is-down, errors/could-not-resolve-host, howto/use-a-proxy]
 exercises: [ask-the-server, did-it-answer, read-the-json]
 setup: |
   host_names shop.example

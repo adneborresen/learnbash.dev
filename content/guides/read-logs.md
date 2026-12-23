@@ -2,7 +2,7 @@
 title: Read logs
 description: "Find out what happened on a server: where the logs are, how to search and follow them, journalctl, and how to get from thousands of lines to a cause."
 category: Work on servers
-keywords: [log files, /var/log, journalctl, tail -f, find errors in log, syslog, nginx access log, analyse log, log rotation, dmesg]
+keywords: [log files, /var/log, journalctl, tail -f, find errors in log, syslog, nginx access log, analyse log, log rotation, dmesg, parse apache log]
 related: [commands/grep, commands/tail, commands/journalctl, commands/less, guides/one-liners]
 exercises: [which-log-broke, follow-the-log, traffic-report, squeeze-the-logs, busiest-hour, log-rotation-broke, slowest-requests, status-codes]
 setup: |

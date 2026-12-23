@@ -3,7 +3,7 @@ title: systemd timers instead of cron
 description: "Start a script at fixed times with a systemd timer: the two files, OnCalendar with the cron line for each schedule, missed runs, and a message when it fails."
 category: Work on servers
 keywords: [systemd timer, cron alternative, OnCalendar, OnCalendar examples, OnBootSec, systemd timer example, list-timers, systemd-run, enable-linger, schedule script systemd, cron vs systemd timer, missed cron job]
-related: [guides/cron, guides/run-a-script-as-a-service, commands/systemctl, commands/journalctl, howto/send-a-message-when-it-fails]
+related: [guides/cron, guides/run-a-script-as-a-service, commands/systemctl, commands/journalctl, howto/send-a-message-when-it-fails, guides/monitor-a-server]
 exercises: [works-here-not-there, every-night-at-three]
 setup: |
   mkdir -p /srv/shop

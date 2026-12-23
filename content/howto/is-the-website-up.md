@@ -3,7 +3,7 @@ title: How do I check whether a website is up?
 description: Test a website from a script with curl, look for a word on the page, and get told only when it goes down or comes back.
 category: Network
 keywords: [check website status, http status code, site down, uptime check, monitor url, ping website, health check, curl status code, is server reachable]
-related: [commands/curl, guides/website-is-down, howto/send-a-message-when-it-fails, howto/wait-until-a-port-answers, guides/cron]
+related: [commands/curl, guides/website-is-down, howto/send-a-message-when-it-fails, howto/wait-until-a-port-answers, guides/cron, guides/monitor-a-server]
 exercises: [did-it-answer]
 setup: |
   host_names shop.example

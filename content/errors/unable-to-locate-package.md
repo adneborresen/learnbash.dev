@@ -3,7 +3,7 @@ title: "E: Unable to locate package"
 description: apt has no package of that name in its list. Fetch a fresh list first, then check the name and where the package comes from.
 category: Running commands
 keywords: ["apt install unable to locate package", "Couldn't find any package by glob", "has no installation candidate", "Package is not available, but is referred to by another package", "docker apt-get unable to locate package", "ubuntu universe repository", "apt package not found", ppa, add-apt-repository]
-related: [commands/apt, guides/package-managers, errors/could-not-get-lock, errors/command-not-found, howto/which-linux-is-this]
+related: [commands/apt, guides/package-managers, errors/could-not-get-lock, errors/command-not-found, howto/which-linux-is-this, howto/newer-version-of-a-program]
 exercises: []
 ---
 

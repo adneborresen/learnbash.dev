@@ -3,7 +3,7 @@ title: How do I start a small web server?
 description: "Serve the files of a folder in the browser with one command, with Python or BusyBox, open them on your phone, and stop it again."
 category: Network
 keywords: [simple http server, python http.server, SimpleHTTPServer, serve folder, local web server, localhost 8000, busybox httpd, test website locally, open on phone, share files in network]
-related: [howto/what-uses-this-port, guides/host-a-website, howto/my-ip-address, commands/curl, errors/address-already-in-use, guides/networking-basics]
+related: [howto/what-uses-this-port, guides/host-a-website, howto/my-ip-address, commands/curl, errors/address-already-in-use, guides/networking-basics, howto/use-port-80-without-root]
 exercises: [ask-the-server]
 setup: |
   mkdir -p site

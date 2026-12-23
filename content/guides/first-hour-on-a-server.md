@@ -3,7 +3,7 @@ title: Your first hour on a server
 description: "What to look at on a server you've just been given, and what to set up on a new one: updates, users, SSH keys, firewall, backups."
 category: Work on servers
 keywords: [new server setup, secure linux server, vps setup, server checklist, hardening, inherit a server, ufw firewall, unattended upgrades, what is installed on this server]
-related: [guides/ssh-keys, guides/permissions, howto/install-updates-automatically, guides/read-logs, guides/backups, commands/systemctl, howto/stop-password-guessing-on-ssh]
+related: [guides/ssh-keys, guides/permissions, howto/install-updates-automatically, guides/read-logs, guides/backups, commands/systemctl, howto/stop-password-guessing-on-ssh, howto/was-my-server-hacked]
 exercises: [who-am-i, where-things-live, go-live]
 setup: |
   allow_sudo

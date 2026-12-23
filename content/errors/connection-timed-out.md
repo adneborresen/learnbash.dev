@@ -3,7 +3,7 @@ title: "Connection timed out"
 description: No answer came at all. The address is wrong, the machine is off, or a firewall drops the connection without a word.
 category: Running commands
 keywords: ["ssh: connect to host port 22: Connection timed out", "Operation timed out", "curl: (28)", "Failed to connect: Timeout was reached", ETIMEDOUT, "Resolving timed out", "ssh hangs", "connection hangs", "server not responding"]
-related: [errors/connection-refused, errors/could-not-resolve-host, commands/nc, guides/website-is-down, guides/networking-basics]
+related: [errors/connection-refused, errors/could-not-resolve-host, commands/nc, guides/website-is-down, guides/networking-basics, howto/use-a-proxy]
 exercises: [did-it-answer, wait-for-port]
 setup: |
   host_names web01

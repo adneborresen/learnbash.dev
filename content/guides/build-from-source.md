@@ -25,6 +25,7 @@ What you compile yourself gets no updates, not even when a security hole is foun
 
 1. **The package manager.** `apt-cache policy hello` on Debian and Ubuntu, `dnf info hello` on Fedora, `apk policy hello` on Alpine. An
    "old" version is often good enough, and has [the security fixes](/guides/package-managers/) of newer ones.
+   For Node.js and Python, there are [simpler ways](/howto/newer-version-of-a-program/).
 2. **Backports.** Debian and Ubuntu have newer versions of some packages. `apt-cache policy cockpit` lists all of them, and you have to ask for the
    new one: `sudo apt install -t noble-backports cockpit`. On Debian, you first add the address of the backports. Ubuntu's security team
    doesn't look after them, only volunteers do.

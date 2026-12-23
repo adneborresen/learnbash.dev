@@ -2,7 +2,7 @@
 title: Backups that work
 description: "Plan and write a backup with tar or rsync: what to copy, where to, how many to keep, how to check them, and how to practise the restore."
 category: Work on servers
-keywords: [backup script, tar backup, rsync backup, incremental backup, restore, rotate backups, 3-2-1 rule, database dump, snapshot, offsite, restic, borg]
+keywords: [backup script, tar backup, rsync backup, incremental backup, restore, rotate backups, 3-2-1 rule, database dump, restic, borg, backup to s3, rclone]
 related: [commands/tar, commands/rsync, guides/cron, commands/sha256sum, guides/script-template, guides/databases-from-the-shell]
 exercises: [trustworthy-backup, an-exact-copy, is-it-intact, rotate-the-backups, backup-is-empty, backup-with-date]
 setup: |
@@ -172,6 +172,39 @@ Think about the direction. If the server pushes its backups, somebody who breaks
 those as well. It's better if the backup machine fetches them, with a key that may only read. Or use
 a target that keeps versions and refuses to delete.
 
+## To a cloud storage (S3)
+
+Amazon S3 and many others that speak the same language (Hetzner, Backblaze, Cloudflare R2, your own server) store files for little money. `rclone`
+copies to all of them. Set it up once, with the keys and the address from your provider:
+
+```sh
+sudo apt install rclone
+rclone config
+```
+
+It asks for a name, here `cloud`, then for the kind (`s3`), the provider and the keys, and stores all that in `~/.config/rclone/rclone.conf`. Only you can
+read this file. Leave it so. Then:
+
+```sh
+rclone copy /srv/backups cloud:shop-backups/web01
+rclone ls cloud:shop-backups
+rclone check --one-way /srv/backups cloud:shop-backups/web01
+```
+
+```
+    30000 web01/shop-2026-12-22.tar.gz
+    30000 web01/shop-2026-12-23.tar.gz
+2026/12/23 21:40:57 NOTICE: S3 bucket shop-backups path web01: 0 differences found
+```
+
+- **`copy`, not `sync`.** `rclone sync` also deletes there what is gone here. After an accident, that would be your backup.
+- **Encrypt first** what nobody else should read, for example [with `gpg`](/commands/gpg/), or let `restic` do it (see [below](#ready-made-tools)).
+- **Whoever breaks into the server has the keys too.** Give them only the right to add files, and switch on versions or a lock against deleting in the
+  control panel of the provider.
+- To get a file back: `rclone copy cloud:shop-backups/web01/shop-2026-12-22.tar.gz .`
+
+We tried this on Ubuntu 24.04 with an S3 server of our own, not with one of these companies.
+
 ## Databases
 
 Don't copy the files of a running database: they change while you copy, and the copy may be useless.
@@ -242,5 +275,5 @@ and let it send you a message when `$recent` is empty, best from another machine
 
 When you need encryption, a history over months or many machines, look at
 [restic](https://restic.net) or [BorgBackup](https://www.borgbackup.org). They store each piece of
-data only once, encrypt it, and can check themselves. The rules on this page stay the same: several
+data only once, encrypt it, and can check themselves. `restic` also writes to S3 directly. The rules on this page stay the same: several
 versions, another place, and a restore you've tried.

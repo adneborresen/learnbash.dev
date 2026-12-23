@@ -3,7 +3,7 @@ title: "SSL certificate problem"
 description: "curl or Git can't verify the server's certificate: it has expired, is incomplete, or comes from an authority your computer doesn't know."
 category: Running commands
 keywords: ["curl: (60) SSL certificate problem", "unable to get local issuer certificate", "certificate has expired", "self-signed certificate in certificate chain", "certificate is not yet valid", "certificate verify failed", "cannot verify certificate, issued by", "no alternative certificate subject name matches target host name", "server certificate verification failed", "curl ignore ssl", "git ssl error"]
-related: [commands/curl, commands/openssl, commands/wget, guides/website-is-down, errors/connection-refused]
+related: [commands/curl, commands/openssl, commands/wget, guides/website-is-down, errors/connection-refused, howto/use-a-proxy]
 exercises: []
 ---
 
@@ -37,7 +37,7 @@ The words after the colon say what's wrong:
 | `certificate is not yet valid` | Your clock is wrong |
 | `unable to get local issuer certificate` | The server leaves out part of the chain, or the authority is unknown to your computer |
 | `self-signed certificate` | A test server that signed its own certificate |
-| `self-signed certificate in certificate chain` | An authority of your company, often a proxy that reads the traffic |
+| `self-signed certificate in certificate chain` | An authority of your company, often [a proxy](/howto/use-a-proxy/) that reads the traffic |
 | `no alternative certificate subject name matches target host name` | The certificate is for another name |
 
 Older versions write `self signed` without the hyphen.

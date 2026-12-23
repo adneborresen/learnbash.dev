@@ -52,7 +52,7 @@ options:
     text: Also allow packages for this kind of processor, such as i386 for 32-bit programs. Run apt update afterwards.
   - flags: ["--compare-versions"]
     text: "Compare two versions, as in 1.9 lt 1.10; the exit status is the answer. The words are lt, le, eq, ne, ge and gt."
-related: [commands/apt, guides/package-managers, howto/list-installed-packages, errors/unmet-dependencies, errors/could-not-get-lock]
+related: [commands/apt, guides/package-managers, howto/list-installed-packages, errors/unmet-dependencies, errors/could-not-get-lock, howto/hold-or-downgrade-a-package]
 exercises: []
 ---
 

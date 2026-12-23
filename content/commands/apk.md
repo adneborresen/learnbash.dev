@@ -36,7 +36,7 @@ options:
     text: Show more, such as the descriptions with search.
   - flags: ["-q", "--quiet"]
     text: Show less, for scripts and logs.
-related: [guides/package-managers, guides/scripts-in-containers-and-ci, commands/apt, commands/dnf, errors/bad-interpreter]
+related: [guides/package-managers, guides/scripts-in-containers-and-ci, commands/apt, commands/dnf, errors/bad-interpreter, howto/hold-or-downgrade-a-package]
 exercises: []
 ---
 

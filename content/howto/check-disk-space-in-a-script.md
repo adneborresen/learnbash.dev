@@ -3,7 +3,7 @@ title: How do I check the free disk space in a script?
 description: "Stop a script before the disk is full: read the free space with df as a number, compare it, and warn above 80 per cent."
 category: Programs and the machine
 keywords: [disk space check, df in script, free space as a number, disk usage percent, enough space before copy, disk full warning, monitor disk space]
-related: [commands/df, commands/du, guides/disk-full, errors/no-space-left-on-device, howto/send-a-message-when-it-fails]
+related: [commands/df, commands/du, guides/disk-full, errors/no-space-left-on-device, howto/send-a-message-when-it-fails, guides/monitor-a-server]
 exercises: [disk-alarm, how-full-is-it, compare-numbers]
 setup: |
   mkdir -p /srv/shop

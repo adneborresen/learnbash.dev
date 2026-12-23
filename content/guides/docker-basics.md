@@ -2,7 +2,7 @@
 title: Docker from the command line
 description: "Images and containers, the commands for every day, ports, files that stay, your own image, Compose, and how to clean up. For people who know the shell."
 category: Work on servers
-keywords: [docker, docker compose, container, docker tutorial, docker run, docker ps, docker exec, docker logs, dockerfile, docker volume, podman, "port is already allocated"]
+keywords: [docker, docker compose, container, docker tutorial, docker run, docker exec, docker logs, dockerfile, docker volume, podman, "port is already allocated", install docker on ubuntu]
 related: [guides/scripts-in-containers-and-ci, errors/docker-permission-denied, guides/processes-and-signals, guides/disk-full, commands/ufw]
 exercises: [works-here-not-there, what-is-running]
 ---
