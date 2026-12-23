@@ -126,6 +126,9 @@ export function stripAnsi(text: string): string {
     .replace(/\x1b[()][0-9A-Za-z]/g, "");
 }
 
+/** The terminal's bytes, collected as one character each, as text. */
+const utf8Text = (bytes: string) => new TextDecoder().decode(Uint8Array.from(bytes, (c) => c.charCodeAt(0)));
+
 let sentinel = 0;
 /**
  * Types a command (one line, or several for a here-document or a loop) into
@@ -160,7 +163,7 @@ export async function typeCommand(
     node.session.sendInput(marker);
   }, 250);
   try {
-    const output = stripAnsi(await done);
+    const output = utf8Text(stripAnsi(await done));
     return { output, exitCode: Number(pattern.exec(output)![1]) };
   } finally {
     clearInterval(retry);
@@ -168,7 +171,8 @@ export async function typeCommand(
 }
 
 const PROMPT = /(?:learner|root)@learnbash:[^\n]*?[$#] $/;
-const CONTINUED = /(?:^|\n)> $/;
+// (Readline goes back to the start of the line before it shows a prompt.)
+const CONTINUED = /(?:^|[\r\n])> $/;
 
 /**
  * Types an example from a document line by line, like its Run button does,
@@ -196,12 +200,12 @@ export async function runExample(node: NodeSession, example: string, timeoutMs =
           break;
         }
         if (CONTINUED.test(`\n${after}`)) {
-          printed += after.replace(/(?:^|\n)> $/, "");
+          printed += after.replace(CONTINUED, "");
           break;
         }
       }
       if (Date.now() > deadline) throw new Error(`no prompt after ${JSON.stringify(line)}; the terminal shows: ${JSON.stringify(text.slice(-300))}`);
     }
   }
-  return printed;
+  return utf8Text(printed);
 }

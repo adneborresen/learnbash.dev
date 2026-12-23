@@ -238,6 +238,14 @@ function renderText(e: CompiledExercise) {
     $("solution-box").hidden = false;
     $("solution").innerHTML = e.solutionHtml;
   }
+  if (e.lookUp.length > 0) {
+    const links = e.lookUp.flatMap(({ title, url }, i) => {
+      const a = Object.assign(document.createElement("a"), { href: url, textContent: title });
+      return i > 0 ? [", ", a] : [a];
+    });
+    $("look-up").hidden = false;
+    $("look-up").replaceChildren("Look it up: ", ...links);
+  }
   if (e.check === "answer") {
     $("answer-row").hidden = false;
     $("answer-label").textContent = e.answerLabel ?? "Answer";

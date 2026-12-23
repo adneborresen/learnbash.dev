@@ -2,7 +2,7 @@
 // Everything learner-facing is checked through the learner's real shell on
 // the terminal, so PATH, aliases and BusyBox shadowing are tested for real.
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { startSession, typeCommand, type NodeSession } from "../scripts/lib/node-vm.ts";
+import { startChallenge, startSession, typeCommand, type NodeSession } from "../scripts/lib/node-vm.ts";
 
 let node: NodeSession;
 beforeAll(async () => {
@@ -40,6 +40,63 @@ describe("learner-facing tools are GNU, not BusyBox", () => {
       expect(output).toMatch(expected);
     });
   }
+});
+
+describe("tools of the later parts", () => {
+  const works: Array<[string, string, RegExp]> = [
+    ["manual pages", "man ls | head -n 12", /ls - list directory contents/],
+    ["manual pages of Bash's built-ins", "help cd | head -n 1", /cd: cd /],
+    ["search in the manuals", "man -k 'directory contents'", /ls/],
+    ["jq", `echo '{"a":[1,2]}' | jq -c '.a[1]'`, /^2$/m],
+    ["bc", "echo 'scale=2; 10/3' | bc", /^3\.33$/m],
+    ["vi", "vi --help 2>&1 | head -n 1", /BusyBox|vi/],
+    ["checksums, archives", "echo x > f; tar -czf f.tgz f && tar -tzf f.tgz", /^f$/m],
+    ["process tools", "ps -o comm= -p $$; pgrep -x init | head -n 1", /bash[\s\S]*^1$/m],
+    ["accented letters, typed", "printf 'José' | wc -mc", /^ *4 +5$/m],
+  ];
+  for (const [name, command, output] of works) {
+    test(name, async () => {
+      expect((await sh(command)).output.replace(/\r/g, "")).toMatch(output);
+    });
+  }
+
+  const LIB = ". /usr/local/lib/learnbash/setup-lib.sh; ";
+  test("sudo only works where a challenge allows it", async () => {
+    await startChallenge(node);
+    expect((await sh("sudo -n id -u")).exitCode).not.toBe(0);
+    await startChallenge(node, { setup: `${LIB}allow_sudo` });
+    expect((await sh("sudo id -u")).output).toMatch(/^0\r?$/m);
+  });
+
+  test("web server, host names, open ports", async () => {
+    await startChallenge(node, { setup: `${LIB}mkdir /srv/w; echo shop-page > /srv/w/index.html; chmod -R a+rX /srv; host_names shop.example; start_web_server /srv/w 8080` });
+    expect((await sh("curl -sS http://shop.example:8080/")).output).toContain("shop-page");
+    expect((await sh("curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/nothing")).output).toContain("404");
+    expect((await sh("ss -ltn")).output).toContain("127.0.0.1:8080");
+  });
+
+  test("SSH with a key", async () => {
+    await startChallenge(node, { setup: `${LIB}host_names backup; start_ssh_server` });
+    await sh("ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/id_ed25519 && cp ~/.ssh/id_ed25519.pub ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys");
+    const { output } = await sh("ssh -o StrictHostKeyChecking=accept-new backup 'echo over-$((1 + 1))'");
+    expect(output).toContain("over-2");
+    await sh("echo data > d.txt; scp -q d.txt backup:copied.txt");
+    expect((await sh("cat copied.txt")).output).toContain("data");
+  });
+
+  test("cron runs a crontab every minute", async () => {
+    await startChallenge(node, { setup: `${LIB}start_cron` });
+    await sh("echo '* * * * * date > /home/learner/ran.txt' | crontab -");
+    expect((await sh("crontab -l")).output).toContain("ran.txt");
+    await expect.poll(async () => (await node.session.readFile("ran.txt")) ?? "", { timeout: 75_000, interval: 3000 }).toMatch(/20\d\d/);
+  }, 90_000);
+
+  test("more users can be added", async () => {
+    await startChallenge(node, { setup: `${LIB}allow_sudo` });
+    await sh("sudo groupadd shop; sudo useradd -m -G shop amara");
+    expect((await sh("id -nG amara")).output).toMatch(/amara shop/);
+    await startChallenge(node);
+  });
 });
 
 describe("learner session", () => {

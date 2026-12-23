@@ -104,6 +104,8 @@ export interface CompiledExercise {
   explanationHtml: string;
   /** One way to solve it, shown once solved. */
   solutionHtml?: string;
+  /** Pages of the reference about what this exercise practises, shown once solved. */
+  lookUp: Array<{ title: string; url: string }>;
   setup: string;
   checkScript: string;
 }

@@ -2,9 +2,11 @@
 import fs from "node:fs";
 import zlib from "node:zlib";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { PLAYGROUND_EXAMPLES, PLAYGROUND_FILE, PLAYGROUND_SETUP } from "../src/content/playground.ts";
 import { SetupError } from "../src/engine/vm-session.ts";
 import {
   createSession,
+  runExample,
   startChallenge,
   STATE_FILE,
   typeCommand,
@@ -90,5 +92,63 @@ describe("VmSession", () => {
     expect((await sh("stty size")).output).toContain("30 100\r\n");
     await node.session.resize(24, 80);
     expect((await sh("stty size")).output).toContain("24 80\r\n");
+  });
+});
+
+describe("files in the editor", () => {
+  test("are saved as the learner, and read back as they are on disk", async () => {
+    await startChallenge(node);
+    const text = '#!/bin/bash\n# é ü 日本 \\ $HOME `x` \'"\n\techo "tab"\n';
+    expect(await node.session.writeFile("tools/say-hi.sh", text)).toEqual({});
+    expect(await node.session.readFile("tools/say-hi.sh")).toBe(text);
+    expect((await sh("stat -c %U tools/say-hi.sh")).output).toContain("learner");
+    expect(await node.session.readFile("not-there.sh")).toBeUndefined();
+  });
+
+  test("keep their permissions, and mistakes in a script are reported", async () => {
+    await startChallenge(node);
+    await sh("printf '#!/bin/bash\\necho one\\n' > a.sh; chmod 750 a.sh");
+    expect(await node.session.writeFile("a.sh", "#!/bin/bash\necho two\n")).toEqual({});
+    expect((await sh("./a.sh; stat -c %a a.sh")).output).toMatch(/two\r\n750/);
+    const { problem } = await node.session.writeFile("a.sh", "#!/bin/bash\nif true; then\n  echo three\n");
+    expect(problem).toMatch(/line \d+: syntax error/);
+    expect((await node.session.readFile("a.sh"))).toContain("three"); // saved all the same
+  });
+
+  test("stay inside the home folder", async () => {
+    for (const file of ["../../etc/passwd", "/etc/passwd", "a b", "a'b", "-n"]) {
+      await expect(node.session.writeFile(file, "x"), file).rejects.toThrow("not a path");
+      await expect(node.session.readFile(file), file).rejects.toThrow("not a path");
+    }
+  });
+
+  test("runningCommand names what the terminal is busy with", async () => {
+    await startChallenge(node);
+    expect(await node.session.runningCommand()).toBeUndefined();
+    node.session.typeLines("sleep 30\n");
+    await expect.poll(() => node.session.runningCommand(), { timeout: 10000 }).toBe("sleep");
+    node.session.sendInput("\x03");
+    await expect.poll(() => node.session.runningCommand(), { timeout: 10000 }).toBeUndefined();
+  });
+});
+
+describe("playground", () => {
+  const expected: Record<string, RegExp> = {
+    "Busiest visitors in a log": /^( +\d+ 10\.0\.\d\.\d+\n){5}$/,
+    "Rename many files safely": /renamed 'notes\/to do\.txt' -> 'notes\/\d{4}-\d\d-\d\d to do\.txt'/,
+    "Report from a CSV file": /^lighting +681\.00\nseating +1043\.00\nstorage +1364\.00\ntextiles +550\.00\n$/,
+    "Options, usage and errors": /^usage: script\.sh \[-n COUNT\] WORD\n$/,
+    "JSON from a web server": /^Jonas still owes 29\.95\n$/,
+  };
+  test("the machine starts, and every example script does what it says", async () => {
+    await startChallenge(node, { setup: PLAYGROUND_SETUP });
+    expect(await runExample(node, `bash ${PLAYGROUND_FILE}`)).toContain("Hello, world!");
+    expect(PLAYGROUND_EXAMPLES.length).toBeGreaterThan(4);
+    for (const { title, script } of PLAYGROUND_EXAMPLES) {
+      expect(await node.session.writeFile(PLAYGROUND_FILE, script), title).toEqual({});
+      if (expected[title]) expect(await runExample(node, `bash ${PLAYGROUND_FILE}`), title).toMatch(expected[title]);
+      else expect(await runExample(node, `bash -n ${PLAYGROUND_FILE} && echo fine`), title).toContain("fine");
+    }
+    expect(await runExample(node, "sudo whoami")).toContain("root");
   });
 });

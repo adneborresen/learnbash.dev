@@ -49,6 +49,13 @@ function homePath(file: string): string {
   return `'${file}'`;
 }
 
+/** The UTF-8 bytes of a text as a string with one character per byte, which is what v86 and btoa take. */
+function utf8(text: string): string {
+  let bytes = "";
+  for (const b of new TextEncoder().encode(text)) bytes += String.fromCharCode(b);
+  return bytes;
+}
+
 const CTRL_L = String.fromCharCode(12); // bash: clear the screen, redraw the prompt
 
 export class VmSession {
@@ -78,7 +85,7 @@ export class VmSession {
 
   /** Keystrokes from the learner. */
   sendInput(data: string): void {
-    this.vm.serial0_send(data);
+    this.vm.serial0_send(utf8(data));
   }
 
   /**
@@ -162,13 +169,11 @@ base64 -w0 "$f"`,
    */
   writeFile(file: string, text: string): Promise<{ problem?: string }> {
     return this.enqueue(async () => {
-      let binary = "";
-      for (const b of new TextEncoder().encode(text)) binary += String.fromCharCode(b);
       const script = file.endsWith(".sh") || /^#!.*\b(ba)?sh\b/.test(text);
       const r = await this.agent.run(
         `f=${homePath(file)}
 su -s /bin/bash learner -c 'cd && mkdir -p -- "$(dirname -- "$1")" && base64 -d > "$1"' -- bash "$f" <<'B64' || exit 1
-${btoa(binary)}
+${btoa(utf8(text))}
 B64
 cd /home/learner || exit 1
 ${script ? 'bash -n -- "$f" || exit 4' : ""}`,

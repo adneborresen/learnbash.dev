@@ -15,6 +15,7 @@ import { PARTS } from "../src/content/parts.ts";
 import { escapeHtml } from "../src/site/highlight.ts";
 import { challengeIdFromPath, challengeUrl, HOME_URL, PRACTICE_URL, practiceIdFromPath, practiceUrl } from "../src/site/routes.ts";
 import { CHALLENGES_DIR, compileChallenge, compilePractice, loadAllExercises, PRACTICE_DIR } from "./lib/challenges.ts";
+import { loadDocs } from "./lib/docs.ts";
 import { withLayout } from "./lib/layout.ts";
 import { courseListHtml, practiceListHtml } from "./lib/lists.ts";
 import { withHeadTags } from "./vite-plugin-seo.ts";
@@ -53,6 +54,7 @@ const rewriteUrls: Connect.NextHandleFunction = (req, _res, next) => {
 export function challengesPlugin(): Plugin {
   let outDir = "dist";
   let cache: ReturnType<typeof loadAllExercises> | undefined;
+  let docs: ReturnType<typeof loadDocs>["docs"] | undefined;
   const load = () => (cache ??= loadAllExercises());
   const virtual = (id: string) => [CHALLENGE_INDEX, PRACTICE_INDEX, EXERCISES].includes(id) || id.startsWith(ONE);
 
@@ -85,7 +87,11 @@ export function challengesPlugin(): Plugin {
       const c = challenges.find((e) => e.meta.id === wanted);
       const p = practice.find((e) => e.meta.id === wanted);
       if (!c && !p) this.error(`no exercise ${wanted}`);
-      return `export default ${JSON.stringify(c ? compileChallenge(c) : compilePractice(p!))};`;
+      // (Invalid documents are reported by the docs plugin.)
+      const lookUp = (docs ??= loadDocs().docs)
+        .filter((d) => d.meta.exercises.includes(wanted))
+        .map((d) => ({ title: d.meta.title.replaceAll("`", ""), url: d.url }));
+      return `export default ${JSON.stringify({ ...(c ? compileChallenge(c) : compilePractice(p!)), lookUp })};`;
     },
     configureServer(server) {
       server.middlewares.use(rewriteUrls);
@@ -93,7 +99,7 @@ export function challengesPlugin(): Plugin {
       for (const dir of [CHALLENGES_DIR, PRACTICE_DIR]) if (fs.existsSync(dir)) server.watcher.add(dir);
       server.watcher.on("all", (_event, file) => {
         if (!file.startsWith(CHALLENGES_DIR) && !file.startsWith(PRACTICE_DIR)) return;
-        cache = undefined;
+        cache = docs = undefined;
         for (const mod of server.moduleGraph.idToModuleMap.values()) {
           if (mod.id?.[0] === "\0" && virtual(mod.id.slice(1))) server.moduleGraph.invalidateModule(mod);
         }
