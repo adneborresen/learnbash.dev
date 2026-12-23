@@ -12,7 +12,7 @@ function build(): HTMLDialogElement {
   d.innerHTML = `<form method="dialog">
       <input type="search" role="combobox" aria-expanded="true" aria-controls="search-results" aria-label="Search commands, guides and challenges"
         placeholder="A command, a symbol, an error message…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <button type="submit" aria-label="Close search">Esc</button>
+      <button type="submit" aria-label="Esc: close the search">Esc</button>
     </form>
     <ul id="search-results" role="listbox" aria-label="Results"></ul>
     <p class="search-note" role="status"></p>`;
@@ -23,7 +23,7 @@ function build(): HTMLDialogElement {
   let selected = 0;
 
   const select = (index: number) => {
-    const items = [...list.children];
+    const items = [...list.querySelectorAll("a")];
     if (items.length === 0) return input.removeAttribute("aria-activedescendant");
     selected = (index + items.length) % items.length;
     items.forEach((item, i) => item.setAttribute("aria-selected", String(i === selected)));
@@ -37,9 +37,10 @@ function build(): HTMLDialogElement {
     list.replaceChildren(
       ...results.map((r, i) => {
         const li = document.createElement("li");
-        li.id = `search-result-${i}`;
-        li.setAttribute("role", "option");
+        li.setAttribute("role", "none");
         const a = document.createElement("a");
+        a.id = `search-result-${i}`;
+        a.setAttribute("role", "option");
         a.href = r.url;
         a.tabIndex = -1;
         const title = document.createElement("strong");
@@ -65,7 +66,7 @@ function build(): HTMLDialogElement {
     if (e.key === "ArrowDown") select(selected + 1);
     else if (e.key === "ArrowUp") select(selected - 1);
     else if (e.key === "Enter") {
-      const link = list.children[selected]?.querySelector("a");
+      const link = list.querySelectorAll("a")[selected];
       if (link) location.assign(link.href);
     } else return;
     e.preventDefault();

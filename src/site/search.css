@@ -11,7 +11,7 @@ dialog.search::backdrop { background: rgb(0 0 0 / 0.5); }
 .search form button { font-size: 0.8rem; padding: 4px 10px; color: var(--muted); }
 .search ul { list-style: none; margin: 0; padding: 6px; overflow-y: auto; }
 .search li a { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 8px 10px; border-radius: 8px; color: var(--text); text-decoration: none; }
-.search li[aria-selected="true"] a { background: var(--code-bg); box-shadow: inset 3px 0 0 var(--accent); }
+.search a[aria-selected="true"] { background: var(--code-bg); box-shadow: inset 3px 0 0 var(--accent); }
 .search .kind { color: var(--muted); font-size: 0.8rem; align-self: center; }
 .search .text { grid-column: 1 / -1; color: var(--muted); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .search-note { margin: 0; padding: 10px 16px 14px; color: var(--muted); font-size: 0.92rem; }

@@ -8,12 +8,12 @@ import type { VmSession } from "./vm-session.ts";
 const ESC = String.fromCharCode(27);
 const ctrl = (letter: string) => String.fromCharCode(letter.toUpperCase().charCodeAt(0) - 64);
 
-/** Keys shown in the key bar: [label, bytes sent, accessible name]. */
+/** Keys shown in the key bar: [label, bytes sent, accessible name, which has to contain the label for people who speak to the page]. */
 export const KEY_BAR: Array<[string, string, string]> = [
   ["Tab", "\t", "Tab (complete)"],
-  ["Ctrl‑C", ctrl("c"), "Control C (stop command)"],
-  ["Ctrl‑O", ctrl("o"), "Control O (save in nano)"],
-  ["Ctrl‑X", ctrl("x"), "Control X (exit nano)"],
+  ["Ctrl‑C", ctrl("c"), "Ctrl‑C (stop command)"],
+  ["Ctrl‑O", ctrl("o"), "Ctrl‑O (save in nano)"],
+  ["Ctrl‑X", ctrl("x"), "Ctrl‑X (exit nano)"],
   ["Esc", ESC, "Escape"],
   ["↑", `${ESC}[A`, "Up arrow (previous command)"],
   ["↓", `${ESC}[B`, "Down arrow"],
@@ -25,9 +25,9 @@ export const KEY_BAR: Array<[string, string, string]> = [
   ["-", "-", "Dash"],
   ["*", "*", "Star"],
   [">", ">", "Greater than"],
-  ["Ctrl‑D", ctrl("d"), "Control D (end of input)"],
-  ["Ctrl‑R", ctrl("r"), "Control R (search earlier commands)"],
-  ["Ctrl‑Z", ctrl("z"), "Control Z (pause a command)"],
+  ["Ctrl‑D", ctrl("d"), "Ctrl‑D (end of input)"],
+  ["Ctrl‑R", ctrl("r"), "Ctrl‑R (search earlier commands)"],
+  ["Ctrl‑Z", ctrl("z"), "Ctrl‑Z (pause a command)"],
 ];
 
 export interface TerminalViewOptions {

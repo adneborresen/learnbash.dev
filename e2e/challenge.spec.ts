@@ -169,7 +169,7 @@ test.describe("course controls on a touch screen", () => {
     await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(feedback(page)).toHaveClass(/fail/);
     await expect(feedback(page)).toContainText("Ctrl+C");
-    await page.getByRole("button", { name: "Control C (stop command)", exact: true }).click();
+    await page.getByRole("button", { name: "Ctrl‑C (stop command)", exact: true }).click();
     await expect.poll(() => screenText(page)).toMatch(/learner@learnbash:~\$ *$/m);
     await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(feedback(page)).toHaveClass(/pass/);
@@ -178,8 +178,8 @@ test.describe("course controls on a touch screen", () => {
   test("nano saves and edits through the key bar, and Check reads the saved file", async ({ page }) => {
     await openChallenge(page, "leave-a-note");
     const check = page.getByRole("button", { name: "Check", exact: true });
-    const save = page.getByRole("button", { name: "Control O (save in nano)", exact: true });
-    const exit = page.getByRole("button", { name: "Control X (exit nano)", exact: true });
+    const save = page.getByRole("button", { name: "Ctrl‑O (save in nano)", exact: true });
+    const exit = page.getByRole("button", { name: "Ctrl‑X (exit nano)", exact: true });
     await typeCommand(page, "nano ~/note.txt");
     // nano shortens its shortcut labels on narrow terminals ("^O Write Ou"), but not "Exit".
     await expect.poll(() => screenText(page)).toContain("^X Exit");

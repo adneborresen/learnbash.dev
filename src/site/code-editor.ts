@@ -80,7 +80,7 @@ export class CodeEditor {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = key;
-      if (key === "Tab") button.setAttribute("aria-label", "Indent");
+      if (key === "Tab") button.setAttribute("aria-label", "Tab (indent)");
       button.addEventListener("pointerdown", (e) => e.preventDefault()); // keep the keyboard open
       button.addEventListener("click", () => {
         this.textarea.focus();
