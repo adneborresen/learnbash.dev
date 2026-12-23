@@ -3,7 +3,7 @@ title: "Networking basics: addresses, ports and names"
 description: "What happens between a command and a server: IP addresses, localhost, ports, DNS and firewalls, and which command shows what goes wrong."
 category: Work on servers
 keywords: [ip address explained, what is a port, private ip range, localhost, "127.0.0.1", "0.0.0.0", dns explained, firewall, default gateway, hosts file, cidr, no internet connection linux, subnet mask, netmask, subnet]
-related: [guides/website-is-down, commands/ss, howto/set-a-fixed-ip-address, commands/curl, howto/my-ip-address, errors/connection-refused, guides/wireguard]
+related: [guides/website-is-down, commands/ss, howto/set-a-fixed-ip-address, commands/curl, howto/my-ip-address, errors/connection-refused, guides/wireguard, howto/how-fast-is-the-network]
 exercises: [is-anybody-listening, names-and-addresses, did-it-answer]
 setup: |
   mkdir -p /srv/www

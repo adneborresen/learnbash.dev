@@ -22,7 +22,7 @@ options:
     text: Print memory figures and counters since the start as a list, once.
   - flags: ["-d", "--disk"]
     text: Show how much was read and written on each disk since the start.
-related: [guides/server-is-slow, commands/top, commands/free, commands/uptime, commands/nproc]
+related: [guides/server-is-slow, commands/top, commands/free, commands/uptime, commands/nproc, commands/iostat]
 exercises: []
 ---
 
@@ -85,7 +85,7 @@ makes the disk busy too, so `b` and `wa` go up as well, but they aren't the caus
  1  1 566828  73012   1044  57536 17240 17688 17240 17688 2002 1080  1 13 51 35  0  0
 ```
 
-**A slow or busy disk.** `b` and `wa` are high, but nothing is swapped. Often it's a backup or a database:
+**A slow or busy disk.** `b` and `wa` are high, but nothing is swapped. [`iostat`](/commands/iostat/) says which disk. Often it's a backup or a database:
 
 ```
  r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu

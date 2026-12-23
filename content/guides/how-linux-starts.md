@@ -3,7 +3,7 @@ title: "How Linux starts: from the power button to the login"
 description: "The boot process of Linux step by step: firmware, boot loader, kernel, systemd and its services. Where to look when it hangs, and how to leave emergency mode."
 category: Work on servers
 keywords: [linux boot process, grub, initramfs, pid 1, init system, emergency mode, server does not boot, slow boot, kernel panic, "a start job is running", uefi, stuck at boot]
-related: [commands/systemctl, commands/journalctl, guides/run-a-script-as-a-service, guides/add-a-disk, howto/run-at-startup]
+related: [commands/systemctl, commands/journalctl, guides/run-a-script-as-a-service, guides/add-a-disk, howto/run-at-startup, howto/forgotten-password, commands/chroot]
 exercises: [what-is-running, keep-it-running]
 setup: |
   allow_sudo
@@ -150,9 +150,9 @@ page. SSH can't help before step 5.
 | The last thing you see | Look at |
 |---|---|
 | `No bootable device`, or only the logo | Firmware: is the disk recognised? Is an old USB stick still plugged in? |
-| `grub>` or `grub rescue>` | Boot loader: its files are gone, often after a partition was deleted. Repair it from a live USB stick |
+| `grub>` or `grub rescue>` | Boot loader: its files are gone, often after a partition was deleted. Repair it from a live USB stick, with [`chroot`](/commands/chroot/) |
 | `Kernel panic … Unable to mount root fs` | Kernel, often after an update. Choose an older one in GRUB's menu, under "Advanced options" |
-| `(initramfs)` or `dracut:/#`, and nothing else happens | The main disk is missing or damaged. The lines above it name the disk to check with `fsck`, or say `ALERT! … does not exist` |
+| `(initramfs)`, `dracut:/#`, or on Ubuntu 26.04 `Press Enter for system maintenance` | The main disk is missing or damaged. The lines above it name the disk [to check with `fsck`](/commands/fsck/#the-start-has-stopped), or say `ALERT! … does not exist` |
 | `A start job is running for …`, or `Job … running (45s / 1min 30s)` | systemd waits for a disk or the network. Mostly it goes on when the time is up |
 | `You are in emergency mode` | A disk from `/etc/fstab` couldn't be mounted, see below |
 | The login works, but the website doesn't | `systemctl --failed`, then the log of that service |

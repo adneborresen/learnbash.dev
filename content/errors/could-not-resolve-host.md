@@ -3,7 +3,7 @@ title: "Could not resolve host"
 description: The name of the server couldn't be turned into an address. A typo in the name, no network, or DNS isn't working.
 category: Running commands
 keywords: ["Temporary failure in name resolution", "Name or service not known", "Could not resolve hostname", "Temporary failure resolving", "unable to resolve host address", "curl: (6)", "bad address", "unknown host", "DNS not working", "nodename nor servname provided", "NXDOMAIN", resolv.conf, "/etc/resolv.conf", nameserver, /etc/hosts]
-related: [commands/curl, commands/dig, commands/ping, errors/connection-refused, howto/use-a-proxy]
+related: [commands/curl, commands/dig, commands/ping, errors/connection-refused, howto/use-a-proxy, howto/change-the-dns-server]
 exercises: [names-and-addresses, wrong-host]
 setup: |
   mkdir -p /srv/shop

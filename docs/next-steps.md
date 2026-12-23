@@ -69,6 +69,11 @@ or real hardware). Small examples were also tried in containers of Ubuntu 26.04,
 - **Ubuntu's installer**: how much of the disk it gives to the system, in `guides/lvm`.
 - **Certificates**: `guides/host-a-website` was tried with Let's Encrypt's test server, not with the real one. Its limits, and the lifetime of
   certificates in `howto/when-does-a-certificate-expire`, change now and then.
+- **Machines that don't start** (`howto/forgotten-password`, `commands/chroot`, `commands/fsck`): tried on an emulated Ubuntu server with BIOS. Missing: a
+  real live USB stick or a provider's rescue system, `grub-install` with UEFI, `rd.break` on Fedora and Red Hat, Debian.
+- **Disks and networks** (`howto/is-the-disk-failing`, `howto/how-fast-is-the-network`): a disk that really fails, the values of `iw` with real
+  Wi-Fi, and `nmcli` in `howto/change-the-dns-server`.
+- **A new version**: `howto/upgrade-to-a-new-ubuntu` was done once from 24.04 to 26.04, not with a desktop, and Debian's lines not at all.
 - **Temperature**: `sensors` in `howto/what-hardware-is-this`, on a real computer and on a Raspberry Pi.
 - **Mail**: `howto/send-an-email`.
 - **GitHub and GitLab**: the names in their menus and what `ssh -T` answers, in `guides/git-basics`. They change often.

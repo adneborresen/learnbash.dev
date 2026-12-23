@@ -138,7 +138,7 @@ out. A [VPN](/guides/wireguard/) doesn't have this problem.
 ## Usual mistakes
 
 - **Passwords off before the key works.** You're outside. Use the console in your provider's control panel, delete the file, reload. The
-  console asks for your password.
+  console asks for your password. If you have none, or don't know it, see [Forgotten password](/howto/forgotten-password/#a-rented-server).
 - **`Bad configuration option: PasswordAuthentification`** from `sshd -t`: a typing mistake. That's why the check comes before the reload.
 - **`Connection refused` after some wrong passwords.** That's the ban. The server isn't broken. Newer SSH servers, as in Ubuntu 26.04, also
   refuse an address for a short time by themselves. Then it's

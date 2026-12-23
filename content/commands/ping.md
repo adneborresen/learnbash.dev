@@ -29,7 +29,7 @@ options:
   - flags: ["-I"]
     arg: NAME
     text: Send from this network interface or address, such as eth0.
-related: [commands/ip, commands/nc, commands/curl, commands/dig, guides/website-is-down]
+related: [commands/ip, commands/nc, commands/curl, commands/dig, guides/website-is-down, howto/how-fast-is-the-network]
 exercises: []
 setup: |
   host_names web01

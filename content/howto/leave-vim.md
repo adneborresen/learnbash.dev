@@ -3,7 +3,7 @@ title: How do I get out of Vim?
 description: "Press Esc, type :q! and press Enter. How to save before you leave, what the modes are, and what to do when Vim still doesn't let you go."
 category: Programs and the machine
 keywords: [exit vim, quit vim, close vim, save and quit, leave vi, stuck in vim, ":wq", ":q!", "E37: No write since last change", recording @]
-related: [commands/vi, commands/nano, howto/write-a-file-with-sudo, commands/jobs]
+related: [commands/vi, commands/nano, howto/write-a-file-with-sudo, commands/jobs, howto/change-the-default-editor]
 exercises: [get-me-out, write-something, fix-the-config]
 ---
 
@@ -69,8 +69,8 @@ Back in the shell, `sudo cp /tmp/shop.conf /etc/shop.conf` puts it in place. Nex
 
 ## So that it doesn't happen again
 
-`git commit`, `crontab -e` and others open the editor in the variable `EDITOR`, and often Vim if there's none. If you prefer
-`nano`, put this into `~/.bashrc`:
+`git commit`, `crontab -e` and others open the editor in the variable `EDITOR`. If there's none, the system chooses: `nano` on Ubuntu, often Vim
+elsewhere. If you prefer `nano`, put this into `~/.bashrc`:
 
 ```sh
 export EDITOR=nano

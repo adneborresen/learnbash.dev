@@ -18,7 +18,7 @@ options:
   - flags: ["-x", "--maxdays"]
     arg: DAYS
     text: Require a new password after this many days.
-related: [commands/useradd, commands/usermod, commands/sudo, commands/ssh-keygen]
+related: [commands/useradd, commands/usermod, commands/sudo, commands/ssh-keygen, howto/forgotten-password]
 exercises: []
 setup: |
   allow_sudo
@@ -39,7 +39,8 @@ even dots: that's normal. If the new password is refused as too short or too sim
 ## Set somebody else's password
 
 As root you aren't asked for the old password. This is also how you help somebody who forgot theirs;
-nobody can look the old one up, because only an encrypted form is stored.
+nobody can look the old one up, because only an encrypted form is stored. If
+nobody can log in any more, see [I forgot my password](/howto/forgotten-password/).
 
 ```sh
 sudo passwd ada

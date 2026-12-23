@@ -20,7 +20,7 @@ options:
     text: With mkfs.ext4, do it even if something looks wrong; with mkfs.vfat, -F 32 means FAT32.
   - flags: ["-c"]
     text: With mkfs.ext4, look for damaged places on the disk first, which takes long.
-related: [commands/lsblk, commands/fdisk, commands/mount, guides/add-a-disk, commands/df]
+related: [commands/lsblk, commands/fdisk, commands/mount, guides/add-a-disk, commands/df, commands/fsck]
 exercises: []
 ---
 
@@ -134,7 +134,7 @@ sudo mkfs.ext4 -L data /dev/sdb1
 - **"/dev/sdb1 is mounted; will not make a filesystem here!"**: it's in use, so it's probably the wrong
   one. If it's the right one, `umount` it first.
 - **`mkfs /dev/sdb1` without a type** creates the old ext2, which has no journal. Say `mkfs.ext4`.
-- **Formatting a disk to repair it.** `fsck` repairs a file system and keeps the files. `mkfs` doesn't.
+- **Formatting a disk to repair it.** [`fsck`](/commands/fsck/) repairs a file system and keeps the files. `mkfs` doesn't.
 - **5% is missing.** ext4 keeps that much for root. On a large disk for data only, use `-m 1`, or
   afterwards `sudo tune2fs -m 1 /dev/sdb1`, which loses nothing.
 - **Believing that the old files are gone for good.** `mkfs` writes little more than an empty

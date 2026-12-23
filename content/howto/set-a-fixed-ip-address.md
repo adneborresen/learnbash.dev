@@ -3,7 +3,7 @@ title: How do I give a machine a fixed IP address?
 description: "Give a Linux machine an address that never changes: in the router, or with netplan, nmcli or /etc/network/interfaces, and without cutting yourself off."
 category: Network
 keywords: [static ip, static ip ubuntu server, netplan static ip, nmcli static ip, raspberry pi static ip, debian static ip, dhcp reservation, "gateway4 has been deprecated", set ip address permanently, "/etc/netplan", netplan try, netplan generate]
-related: [commands/ip, commands/nmcli, guides/networking-basics, howto/my-ip-address, errors/no-route-to-host]
+related: [commands/ip, commands/nmcli, guides/networking-basics, howto/my-ip-address, errors/no-route-to-host, howto/change-the-dns-server]
 exercises: []
 ---
 

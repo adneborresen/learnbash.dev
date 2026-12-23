@@ -119,7 +119,7 @@ grep -rs swappiness /etc/sysctl.conf /etc/sysctl.d /run/sysctl.d /usr/lib/sysctl
 |---|---|---|
 | `net.ipv4.ip_forward` | `1`: pass packets on from one network to another | The machine is a router or a [VPN server](/guides/wireguard/). Docker switches it on itself |
 | `vm.swappiness` | How early the kernel moves memory to the [swap](/howto/add-swap/). Normally 60 | 10 for a database server, so that it swaps later |
-| `fs.inotify.max_user_watches` | How many files one user's programs may watch for changes | An editor or a sync program says that it can't watch all files |
+| `fs.inotify.max_user_watches` | How many files one user's programs may [watch for changes](/howto/react-when-a-file-changes/) | An editor or a sync program says that it can't watch all files |
 | `net.core.somaxconn` | How many new connections may wait until a program accepts them. 4096, before Linux 5.4 only 128 | A busy server with an old kernel. The program must ask for more too |
 | `vm.overcommit_memory` | `1`: always promise programs the memory they ask for. Normally `0`, a rough check | Redis asks for `1` in its log |
 

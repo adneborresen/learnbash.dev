@@ -89,6 +89,7 @@ done
 |---|---|
 | to look at something that changes | `watch -n 5 ./check-orders.sh` |
 | to follow a log file | `tail -f app.log` |
+| to do something when a file changes | [`entr` or `inotifywait`](/howto/react-when-a-file-changes/) |
 | to run something every minute, hour or night | [cron](/guides/cron/) |
 | a loop that always runs, also after a restart | [a service](/guides/run-a-script-as-a-service/) |
 

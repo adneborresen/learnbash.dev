@@ -3,7 +3,7 @@ title: What's different in Ubuntu 26.04
 description: Ubuntu 26.04 has rewritten versions of sudo, ls, sort and many other commands. They work as before, but their messages look different.
 category: Understand the shell
 keywords: [uutils, rust coreutils, sudo-rs, "I'm sorry. I'm afraid I can't do that", "[sudo: authenticate] Password:", "unexpected argument found", "the following required arguments were not provided", "ls sorts capital letters first", ubuntu 25.10, stars while typing password, "preserving the entire environment is not supported", "invalid digit found in string"]
-related: [commands/sudo, guides/bash-versions, errors/invalid-option, errors/not-in-the-sudoers-file, guides/get-help]
+related: [commands/sudo, guides/bash-versions, errors/invalid-option, errors/not-in-the-sudoers-file, guides/get-help, howto/upgrade-to-a-new-ubuntu]
 ---
 
 Commands such as `ls`, `cat`, `sort` and `mkdir` came from the GNU project for more than thirty years. Since version 25.10, Ubuntu uses

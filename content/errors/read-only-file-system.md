@@ -3,7 +3,7 @@ title: "Read-only file system"
 description: The whole disk is mounted so that nothing can be written. By choice, or because Linux protects it after an error.
 category: Files and permissions
 keywords: ["cannot touch: Read-only file system", EROFS, emergency_ro, "remount rw", "disk suddenly read-only", "errors=remount-ro", "mount read-write", "mac mkdir read-only file system", "ntfs read-only", Input/output error]
-related: [commands/mount, commands/dmesg, commands/df, errors/permission-denied]
+related: [commands/mount, commands/dmesg, commands/df, errors/permission-denied, commands/fsck, howto/is-the-disk-failing]
 exercises: []
 setup: |
   allow_sudo
@@ -76,13 +76,13 @@ EXT4-fs error (device sdb1): ext4_journal_check_start:84: comm cat: Detected abo
 EXT4-fs (sdb1): Remounting filesystem read-only
 ```
 
-Lines with `I/O error` mean that the disk itself is failing, or that the connection to it was lost. Copy the
+Lines with `I/O error` mean that [the disk itself is failing](/howto/is-the-disk-failing/), or that the connection to it was lost. Copy the
 important files to another disk first, as far as they can be read. Then let the file system be checked and
-repaired, which needs it to be unmounted:
+[repaired](/commands/fsck/), which needs it to be unmounted. `-f` checks it even if it seems all right:
 
 ```sh
 sudo umount /dev/sdb1
-sudo fsck /dev/sdb1
+sudo fsck -f /dev/sdb1
 ```
 
 What `mount` shows in this case depends on the version. Ubuntu 26.04 leaves the `rw` and adds the real state at the

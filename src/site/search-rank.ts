@@ -247,7 +247,8 @@ function rankPages(entries: SearchEntry[], query: string, limit: number): Search
     if (!about) found.unshift(other);
     else if (found[0].url !== other.url) found.splice(1, 0, other);
   }
-  return found.slice(0, limit);
+  // Several commands can lead to the same page. (Words of the glossary share an address, too, but each has its own meaning.)
+  return found.filter((e, i) => e.kind === "Word" || found.findIndex((o) => o.url === e.url) === i).slice(0, limit);
 }
 
 /** The heading or mistake on this page that has the most words of the question, if they are more than half: scattered over a page, words say little. */

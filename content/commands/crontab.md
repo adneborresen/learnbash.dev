@@ -19,7 +19,7 @@ options:
   - flags: ["-T"]
     arg: FILE
     text: Check whether the file is a valid list of jobs, without using it. Debian and Ubuntu call this option -n.
-related: [guides/cron, commands/date, commands/flock, commands/nohup, commands/systemctl]
+related: [guides/cron, commands/date, commands/flock, commands/nohup, commands/systemctl, howto/change-the-default-editor]
 exercises: [every-night-at-three, works-here-not-there, cron-never-runs, lost-changes]
 setup: |
   mkdir -p .cache

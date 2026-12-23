@@ -16,7 +16,7 @@ options:
     text: Show the messages page by page, with colours and readable times.
   - flags: ["-c", "--read-clear"]
     text: Show the messages and delete them.
-related: [commands/journalctl, commands/lsblk, commands/free, commands/less, errors/killed]
+related: [commands/journalctl, commands/lsblk, commands/free, commands/less, errors/killed, howto/is-the-disk-failing]
 exercises: []
 setup: |
   allow_sudo

@@ -141,5 +141,5 @@ It's better than `command -v systemctl`: the command can be installed where nobo
 - **`Failed to connect to bus: No medium found`** is another problem, and so is `$DBUS_SESSION_BUS_ADDRESS and $XDG_RUNTIME_DIR not defined`.
   `systemctl --user` prints them after `su` or `sudo -u`: only a real login starts the user's own services. Log in as this user, for
   example with `ssh`.
-- **`systemctl start` in a `chroot`**, when you repair a system from a rescue disk. It only says `Running in chroot, ignoring command 'start'`.
+- **`systemctl start` in a [`chroot`](/commands/chroot/)**, when you repair a system from a rescue disk. It only says `Running in chroot, ignoring command 'start'`.
   But `systemctl enable` works there, and the service starts at the next real boot.

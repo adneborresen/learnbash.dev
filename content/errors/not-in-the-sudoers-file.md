@@ -76,7 +76,7 @@ Both dashes matter. Without the `-` after `su`, Debian answers `usermod: command
 **Another user may use sudo.** Log in as that user and run `sudo usermod -aG sudo ada`.
 
 **Nobody can.** This happens when the last administrator was taken out of the group by mistake. Start
-the machine in recovery mode, which gives you a root shell, and run the `usermod` command there. In a
+the machine [in recovery mode](/howto/forgotten-password/), which gives you a root shell, and run the `usermod` command there. In a
 cloud, use the provider's web console.
 
 Check the result after the new login:

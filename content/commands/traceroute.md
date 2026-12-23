@@ -33,7 +33,7 @@ options:
     text: Use only IPv4.
   - flags: ["-6"]
     text: Use only IPv6.
-related: [commands/ping, commands/ip, commands/nc, guides/website-is-down, errors/connection-timed-out]
+related: [commands/ping, commands/ip, commands/nc, guides/website-is-down, errors/connection-timed-out, howto/how-fast-is-the-network]
 exercises: []
 setup: |
   allow_sudo

@@ -10,7 +10,7 @@ options:
     text: "Ask for this type of record, such as MX, TXT or NS. The value follows after an equals sign: -type=MX."
   - flags: ["-debug"]
     text: Also show the question and further details of the answer, such as how many seconds it may be kept (ttl).
-related: [commands/dig, commands/getent, commands/ping, errors/could-not-resolve-host, guides/networking-basics]
+related: [commands/dig, commands/getent, commands/ping, errors/could-not-resolve-host, guides/networking-basics, howto/change-the-dns-server]
 exercises: [names-and-addresses]
 setup: |
   host_names shop.internal

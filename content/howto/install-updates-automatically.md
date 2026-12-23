@@ -186,7 +186,7 @@ there.
   right after the update, so your site may be gone for a second. For the rest, and on older versions, `sudo needrestart` shows
   which.
 - **The next release.** When yours reaches its end, security updates stop, and the log only says that there's nothing to upgrade.
-  `sudo do-release-upgrade` takes Ubuntu to the next one. Do that by hand, after a backup.
+  [`sudo do-release-upgrade`](/howto/upgrade-to-a-new-ubuntu/) takes Ubuntu to the next one. Do that by hand, after a backup.
 
 ## Usual mistakes
 

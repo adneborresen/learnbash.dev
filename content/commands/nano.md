@@ -26,7 +26,7 @@ options:
     text: Let the mouse place the cursor.
   - flags: ["-c", "--constantshow"]
     text: Always show the line and column of the cursor.
-related: [commands/vi, commands/cat, commands/less, commands/cp, errors/permission-denied]
+related: [commands/vi, commands/cat, commands/less, commands/cp, errors/permission-denied, howto/change-the-default-editor]
 exercises: [leave-a-note]
 setup: |
   cat > shop.conf <<'EOF'
@@ -93,7 +93,7 @@ nano -l +3 shop.conf
 
 ## Make nano the editor of other programs
 
-`crontab -e`, `git commit` and others open the editor named in the variable `EDITOR`. Add this line to
+`crontab -e`, `git commit` and others open the editor named in the variable [`EDITOR`](/howto/change-the-default-editor/). Add this line to
 `~/.bashrc`:
 
 ```sh

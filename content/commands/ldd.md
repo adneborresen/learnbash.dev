@@ -7,7 +7,7 @@ usage: ldd [OPTION]... FILE...
 options:
   - flags: ["-v", "--verbose"]
     text: "Also show which versions of each library are needed. This is an option of Debian, Ubuntu and Fedora; Alpine's version doesn't have it."
-related: [errors/loading-shared-libraries, errors/glibc-not-found, errors/bad-interpreter, errors/cannot-execute-binary-file, commands/file]
+related: [errors/loading-shared-libraries, errors/glibc-not-found, errors/bad-interpreter, errors/cannot-execute-binary-file, commands/file, commands/chroot]
 exercises: []
 setup: |
   sed 's|libonig.so.5|libonig.so.4|g' /usr/bin/jq > stock-report

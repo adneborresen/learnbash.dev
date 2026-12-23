@@ -19,7 +19,7 @@ options:
   - flags: ["-t"]
     arg: TYPE
     text: Ask for this type of record, such as MX or TXT.
-related: [commands/nslookup, commands/getent, commands/ip, guides/website-is-down, errors/could-not-resolve-host]
+related: [commands/nslookup, commands/getent, commands/ip, guides/website-is-down, errors/could-not-resolve-host, howto/change-the-dns-server]
 exercises: [names-and-addresses]
 setup: |
   host_names shop.internal

@@ -10,7 +10,7 @@ options:
   - flags: ["-c"]
     arg: COMMAND
     text: Run this command after opening the file, such as 12 to go to line 12.
-related: [commands/nano, commands/less, commands/sed, commands/crontab]
+related: [commands/nano, commands/less, commands/sed, commands/crontab, howto/change-the-default-editor]
 exercises: [get-me-out, write-something, move-and-delete, find-and-replace, fix-the-config]
 setup: |
   cat > shop.conf <<'EOF'

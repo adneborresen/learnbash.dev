@@ -14,7 +14,7 @@ options:
     text: Treat it as a mistake if a rule uses an alias that isn't defined, instead of only warning.
   - flags: ["-q", "--quiet"]
     text: Print no details, for scripts that only need the exit status of a check.
-related: [commands/sudo, errors/not-in-the-sudoers-file, commands/groups, commands/usermod, guides/permissions]
+related: [commands/sudo, errors/not-in-the-sudoers-file, commands/groups, commands/usermod, guides/permissions, howto/change-the-default-editor, howto/forgotten-password]
 exercises: [borrowed-powers]
 setup: |
   allow_sudo
@@ -139,4 +139,4 @@ deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart shop
 - **The rule has no effect.** If several fit, the last one counts. Files are read in alphabetical order, and rules in
   `/etc/sudoers` that stand after the line `@includedir` come later still.
 - **Nobody can use `sudo` any more.** On a desktop, `pkexec visudo` often still works, because it asks for the rights another way.
-  Otherwise start the machine in recovery mode, or use the console of your provider, and run `visudo` there as root.
+  Otherwise [start the machine in recovery mode](/howto/forgotten-password/), or use the console of your provider, and run `visudo` there as root.

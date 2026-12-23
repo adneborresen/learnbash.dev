@@ -3,7 +3,7 @@ title: "The server is slow: what to check"
 description: "A checklist for a slow Linux server: load, processor, memory, disk, network, in the order that finds the cause quickly."
 category: Work on servers
 keywords: [high load average, high cpu usage, performance troubleshooting, out of memory, swap, iowait, top, vmstat, slow linux]
-related: [commands/top, commands/ps, commands/free, commands/uptime, guides/processes-and-signals, howto/was-my-server-hacked, guides/monitor-a-server]
+related: [commands/top, commands/ps, commands/free, commands/uptime, guides/processes-and-signals, howto/was-my-server-hacked, guides/monitor-a-server, commands/iostat]
 exercises: [who-is-hungry, runaway-service]
 setup: |
   cat > recount.sh <<'EOF'
@@ -158,7 +158,7 @@ A database or an application that "restarted by itself" was often its victim.
 
 ## 6. Disk
 
-A high `wa`, or processes in the state `D`, mean waiting for the disk:
+A high `wa`, or processes in the state `D`, mean waiting for the disk ([more about `iostat`](/commands/iostat/)):
 
 ```sh
 ps -eo pid,stat,args | awk '$2 ~ /^D/'
@@ -167,7 +167,7 @@ sudo iotop -o          # package iotop: which program reads and writes
 ```
 
 Usual reasons: a backup running in the daytime, a database query without an index, a log that writes
-every trifle, a failing disk. For the last one, look for `I/O error` in `sudo dmesg -T`.
+every trifle, [a failing disk](/howto/is-the-disk-failing/). For the last one, look for `I/O error` in `sudo dmesg -T`.
 
 Check the space as well. A [full disk](/guides/disk-full/) makes many programs slow before it makes
 them stop:
@@ -204,7 +204,7 @@ Everything gets easier once you know the time. Compare with what happened then:
 - The last new version of the application
 - Jobs that start at that time: `crontab -l`, `ls /etc/cron.d`, `systemctl list-timers`
 
-`sar`, if the package `sysstat` collects data, shows load, memory and disk of the past days:
+[`sar`](/commands/iostat/), if the package `sysstat` collects data, shows load, memory and disk of the past days:
 `sar -u`, `sar -r`, `sar -d`.
 
 ## Quick help, then the real one

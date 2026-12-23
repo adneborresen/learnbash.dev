@@ -75,7 +75,8 @@ import: done
 ...
 ```
 
-You don't need to see the screen here, so it goes to `/dev/null`.
+You don't need to see the screen here, so it goes to `/dev/null`. To run a command each time a file changes, see
+[react when a file changes](/howto/react-when-a-file-changes/).
 
 ## When `watch` isn't the right tool
 

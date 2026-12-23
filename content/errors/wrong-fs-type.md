@@ -128,10 +128,10 @@ Restart the machine, and it finds its parts again.
 ## The file system is damaged
 
 It was there yesterday, the name and the options are right, and `lsblk -f` shows nothing, or `mount` says
-`Structure needs cleaning`. Look for lines with `I/O error` in `dmesg` first. If there are any, the disk itself is
-failing: copy it as a whole with `ddrescue`, and repair only the copy.
+`Structure needs cleaning`. Look for lines with `I/O error` in `dmesg` first. If there are any, [the disk itself is
+failing](/howto/is-the-disk-failing/): copy it as a whole with `ddrescue`, and repair only the copy.
 
-Otherwise check it. It must not be mounted anywhere, so `not mounted` is a good answer to the first line. `-f` checks it
+Otherwise [check it](/commands/fsck/). It must not be mounted anywhere, so `not mounted` is a good answer to the first line. `-f` checks it
 even if it seems all right, and `-n` answers every question with "no", so nothing is changed:
 
 ```sh
