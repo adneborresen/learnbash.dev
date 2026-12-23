@@ -2,7 +2,7 @@
 title: Run something on a schedule with cron
 description: "Start a script every night or every five minutes with cron: write the line, avoid the usual traps, and find out why a job doesn't run."
 category: Work on servers
-keywords: [cron job, crontab syntax, schedule script, run every 5 minutes, crontab not working, cron environment, nightly backup, systemd timer]
+keywords: [cron job, cron jobs, crontab syntax, schedule script, run every 5 minutes, crontab not working, cron environment, nightly backup, systemd timer]
 related: [commands/crontab, commands/flock, guides/script-template, guides/read-logs, guides/dates-and-times, guides/run-a-script-as-a-service]
 exercises: [every-night-at-three, works-here-not-there, cron-never-runs]
 setup: |

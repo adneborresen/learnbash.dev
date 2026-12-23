@@ -129,6 +129,10 @@ test("the search answers what people ask", () => {
     "2>&1": "/syntax/redirect-errors/", "$?": "/syntax/exit-status/", "&&": "/syntax/and-or/", "|": "/syntax/pipe/", "extract tar.gz": "/howto/unpack-any-archive/", "count lines": "/commands/wc/",
     "cron every 5 minutes": "/cron/", "chmod calculator": "/chmod/", "scp folder": "/commands/scp/", "undo rm": "/howto/recover-a-deleted-file/",
     "bash string contains": "/howto/string-contains/", "generate password": "/howto/make-a-password/", "tmux": "/commands/tmux/", "unbound variable": "/errors/unbound-variable/", "run script": "/syntax/shebang/", "find exec": "/commands/find/", "learn linux": "/", "cheat sheet": "/guides/cheat-sheet/", "copy file to server": "/commands/scp/",
+    // Pasted messages and whole questions, with their punctuation.
+    "bash: gti: command not found": "/errors/command-not-found/", "zsh: command not found: brew": "/errors/command-not-found/", "bash: ./a.sh: Permission denied": "/errors/permission-denied/",
+    "bash: [: too many arguments": "/errors/too-many-arguments/", "cp: -r not specified; omitting directory 'x'": "/errors/is-a-directory/",
+    "how do I delete a folder?": "/commands/rm/", "what does chmod do?": "/commands/chmod/", "cron jobs": "/guides/cron/", "what's a symlink?": "/commands/ln/", "$()": "/syntax/command-substitution/",
   };
   for (const [query, url] of Object.entries(first)) expect(searchPages(entries, query)[0]?.url, query).toBe(url);
 });

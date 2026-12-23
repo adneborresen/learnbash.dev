@@ -11,7 +11,7 @@ check: state
 
 The new shop has been online since 1 December, at `http://shop.test/`. A colleague writes:
 
-> On my phone I see the new shop. But when I open http://shop.test/ on this machine, I get the old
+> On my phone I see the new shop. But when I open `http://shop.test/` on this machine, I get the old
 > one, with last year's prices! I've checked the new server three times, it's fine.
 
 `~/servers.txt` lists the servers. (On this machine they are all played by the machine itself, but

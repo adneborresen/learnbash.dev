@@ -62,7 +62,8 @@ export function docPage(template: string, doc: LoadedDoc, site: Site): string {
       ? `<nav class="toc" aria-label="On this page"><p>On this page</p><ul>${headings.map((h) => `<li><a href="#${h.id}">${h.text}</a></li>`).join("")}</ul></nav>`
       : "";
   const [hubName, hubUrl] = doc.kind === "guides" ? ["Guides", GUIDES_URL] : doc.kind === "howto" ? ["How do I …?", HOWTO_URL] : ["Reference", REFERENCE_URL];
-  const title = doc.kind === "commands" ? `${meta.title} command: examples and options` : plain(meta.title);
+  const name = plain(meta.title);
+  const title = doc.kind === "commands" ? `${name} command: examples and options` : doc.kind === "errors" ? `${name}: cause and fix` : name;
   return withHeadTags(
     fillIn(PAGE, withLayout(template, doc.url), [
       [/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)} · learnbash.dev</title>`],
@@ -124,10 +125,7 @@ export function docsPlugin(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use(rewriteUrls);
-      if (fs.existsSync(CONTENT_DIR)) server.watcher.add(CONTENT_DIR);
-      server.watcher.on("all", (_event, file) => {
-        if (file.startsWith(CONTENT_DIR)) server.ws.send({ type: "full-reload" });
-      });
+      // (The challenges plugin watches the content folder too.)
     },
     buildStart() {
       const { errors } = loadSite();

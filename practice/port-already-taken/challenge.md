@@ -12,7 +12,7 @@ check: state
 `~/bin/shop` starts and stops the shop's website: `shop start`, `stop`, `restart` or `status`. A
 colleague writes:
 
-> I've prepared December's pages, but http://localhost:8080/ still shows November's prices.
+> I've prepared December's pages, but `http://localhost:8080/` still shows November's prices.
 > `~/bin/shop start` doesn't work, and `~/bin/shop stop` says it isn't even running. How can a site
 > that isn't running show the wrong prices?
 

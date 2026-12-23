@@ -121,8 +121,8 @@ name. On Fedora, `adduser` is only another name for `useradd`. The two take diff
 ## Usual mistakes
 
 - **No home folder.** The `-m` was forgotten. Copy the one every new user gets, and give it away:
-  `sudo cp -r /etc/skel /home/ada`, then `sudo chown -R ada: /home/ada`. If there is no `/etc/skel`, as on
-  this practice machine, start with `sudo mkdir /home/ada`.
+  `sudo cp -r /etc/skel /home/ada`, then `sudo chown -R ada: /home/ada`. (If there is no `/etc/skel`,
+  start with `sudo mkdir /home/ada`.)
 - **`-p` with the plain password.** It wants an already encrypted one, and other users can see it in
   the process list while the command runs. Use `passwd`.
 - **"Permission denied … cannot lock /etc/passwd"**: `sudo` is missing.

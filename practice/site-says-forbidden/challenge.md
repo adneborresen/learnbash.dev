@@ -12,7 +12,7 @@ check: state
 The shop's website runs on this machine, at `http://localhost:8080/`. Its pages are in `~/site`.
 The shop's owner writes:
 
-> The front page is fine, but http://localhost:8080/sale/winter/ only says **403 Forbidden**. The page
+> The front page is fine, but `http://localhost:8080/sale/winter/` only says **403 Forbidden**. The page
 > is there, I can open the file myself! I set the permissions of the page again, twice. No change.
 
 Repair it. In the end:

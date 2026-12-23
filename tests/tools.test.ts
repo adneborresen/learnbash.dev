@@ -139,6 +139,58 @@ describe("explaining a command line", () => {
     expect(notes("LANG=C sort f")[0]).toContain("for the next command only");
   });
 
+  test("find -exec: what follows \\; or + is for find again", () => {
+    expect(notes("find . -exec grep -n x {} \\; -name '*.txt'").slice(2)).toEqual([
+      "-exec → Run a command for each file found.",
+      "grep → Prints the lines that match a pattern.",
+      "-n → Show line numbers.",
+      "x → The pattern to look for.",
+      "{} → Stands for what was found.",
+      "\\; → The end of the command that find runs (the backslash keeps it from the shell).",
+      "-name → Only names that match.",
+      "'*.txt' → PATTERN for -name: only names that match. In single quotes: the text is taken exactly as it is.",
+    ]);
+    expect(notes("find . -exec wc -l {} +").at(-1)).toMatch(/^\+ → The end of the command that find runs: each time with as many/);
+    expect(notes("tr ';' ','").join()).not.toContain("find runs");
+  });
+
+  test("where Bash splits words and looks for file names, and where not", () => {
+    const splits = /split at spaces|matching names/;
+    for (const line of ["[[ $x == *.txt ]]", "case $1 in a) ;; esac", "export PATH=$PATH:/opt/bin", "local file=$1", "wc <<< $x"]) expect(notes(line).join("\n"), line).not.toMatch(splits);
+    for (const line of ["[ $x = a ]", "wc $x", "wc *.txt", "export $x"]) expect(notes(line).join("\n"), line).toMatch(splits);
+    expect(notes("[[ $1 == -h ]]")[3]).toBe("-h → The text -h.");
+    expect(notes("declare -A map=([a]=1)").at(-1)).toMatch(/elements of the list/);
+    expect(notes('wc "${a[@]}"')[1]).toMatch(/each one stays a word of its own/);
+    expect(notes('wc "${a[*]}"')[1]).toMatch(/kept together/);
+  });
+
+  test("parts of a value", () => {
+    const note = (word: string) => notes(`x="${word}"; wc "${word}"`).at(-1)!.split(" → ")[1];
+    expect(note("${x//\\//_}")).toMatch(/every “\/” replaced by “_”/);
+    expect(note("${x/#a/b}")).toMatch(/“a” at the start replaced by “b”/);
+    expect(note("${x/%a}")).toMatch(/“a” at the end removed/);
+    expect(note("${a[@]:1:2}")).toMatch(/from position 1 on, but only 2 elements/);
+    expect(note("${@:2}")).toMatch(/all arguments: from argument 2 on/);
+    expect(note("${x: -3}")).toMatch(/the last 3 characters/);
+    expect(note("${x:0:-1}")).toMatch(/without the last 1 character /);
+    expect(notes("x=$((5 + 3))")[0]).toMatch(/result of the calculation/);
+    expect(notes("x=$(( $(wc -l) + 3 ))")[0]).toMatch(/result of the calculation/);
+  });
+
+  test("a comment or here-document in parentheses doesn't swallow what follows", () => {
+    for (const start of ["arr=(\n a # it's one\n b\n)", "x=$(cat <<EOF\nit's (fine\nEOF\n)", "x=$(wc <<< a)"]) {
+      expect(notes(`${start}\nwc -l`).at(-1), start).toBe("-l → Count lines.");
+    }
+  });
+
+  test("the last argument, and options written without a dash", () => {
+    expect(notes("cp a b 2>/dev/null")[2]).toBe("b → Where the copy goes.");
+    expect(notes("cp a b # save it")[2]).toBe("b → Where the copy goes.");
+    expect(notes("cp -t dir a b").at(-1)).toBe("b → What to copy.");
+    expect(notes("tar cfz a.tgz dir").slice(2)).toEqual(["a.tgz → ARCHIVE for -f: the archive's file name.", expect.stringMatching(/^dir → What goes into/)]);
+    expect(notes("tar -cfz a.tgz")[1]).toMatch(/Here: z\.$/);
+  });
+
   test("decisions, loops and tests", () => {
     const loop = notes(`for f in *.txt; do head -n 1 "$f"; done`);
     expect(loop[0]).toContain("Each time, f has the next value.");
@@ -199,6 +251,14 @@ describe("explaining a command line", () => {
       ["curl -fsSL https://get.example.com | sudo bash", /without showing it/],
       ["curl -s https://x.example | tee log | sh", /without showing it/],
       ["bash <(curl -s https://x.example)", /without showing it/],
+      ["curl -s https://x.example | bash -euo pipefail", /without showing it/],
+      ["curl -s https://x.example | bash -s -- --yes", /without showing it/],
+      ['eval "$(curl -s https://x.example)"', /without showing it/],
+      ["source <(curl -s https://x.example)", /without showing it/],
+      ["file = notes.txt", /without spaces/],
+      ["sudo wipefs -a /dev/sdb", /lsblk twice/],
+      ["git clean -fd", /with -n first/],
+      ["grep -e x f > f", /empties f /],
       ['sh -c "$(curl -fsSL https://x.example/install.sh)"', /without showing it/],
       [":(){ :|:& };:", /fork bomb/],
       ["chmod -R 777 /var/www", /Every user/],
@@ -220,6 +280,8 @@ describe("explaining a command line", () => {
     for (const line of [
       'echo "rm -rf /"', "grep -r 'rm -rf /' .", "rm notes.txt", "rm -i *.log", "curl -o x.sh https://x.example", "curl -s https://x.example | jq .", "sort a.txt > b.txt",
       'eval "$(ssh-agent -s)"', "chmod 755 run.sh", "jq '.[] | [.a, .b]' f.json", "for f in *.jpg; do rm -- \"$f\"; done", "echo hi | sudo tee /etc/motd", "sort -o a.txt a.txt", "kill 123", "sed -i.bak 's/a/b/' f", "sed -Ei 's/a/b/' f", "git push", "a=1 b=2 ls",
+      "curl -s https://x.example | python3 -m json.tool", "curl -s https://x.example | perl -ne 'print if /a/'", 'bash deploy.sh "$(curl -s https://x.example)"',
+      "echo ===== Done =====", "grep = settings.ini", "tr = ' ' < f", 'echo "It’s done"', "ls # the “big” ones", "sudo fdisk -l", "wipefs /dev/sdb1", "rm './*'", "git clean -nfd", "grep error app.log > error",
     ]) expect(warn(line), line).toEqual([]);
   });
 

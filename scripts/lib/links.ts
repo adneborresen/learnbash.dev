@@ -3,12 +3,13 @@
 import * as routes from "../../src/site/routes.ts";
 import { compileChallenge, compilePractice, type LoadedChallenge, type LoadedPractice } from "./challenges.ts";
 import { docBodyHtml, type LoadedDoc } from "./docs.ts";
+import type { QuizQuestion } from "../../src/content/quiz.ts";
 
 const PAGES = Object.entries(routes).flatMap(([name, value]) => (name.endsWith("_URL") && typeof value === "string" ? [value] : []));
 
 const linksIn = (html: string) => [...html.matchAll(/<a href="([^"]*)"/g)].map((m) => m[1]);
 
-export function brokenLinks(challenges: LoadedChallenge[], practice: LoadedPractice[], docs: LoadedDoc[]): string[] {
+export function brokenLinks(challenges: LoadedChallenge[], practice: LoadedPractice[], docs: LoadedDoc[], questions: QuizQuestion[] = []): string[] {
   const texts: Array<{ where: string; url: string; html: string }> = [
     ...challenges.map((c) => ({ where: `challenges/${c.folder}/challenge.md`, url: routes.challengeUrl(c.meta.id), compiled: compileChallenge(c) })),
     ...practice.map((p) => ({ where: `${p.folder}/challenge.md`, url: routes.practiceUrl(p.meta.id), compiled: compilePractice(p) })),
@@ -19,9 +20,12 @@ export function brokenLinks(challenges: LoadedChallenge[], practice: LoadedPract
     pages.set(d.url, new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]).concat(d.meta.options.length > 0 ? "options" : [])));
     texts.push({ where: `content/${d.kind}/${d.slug}.md`, url: d.url, html });
   }
+  for (const q of questions) texts.push({ where: `quiz question ${q.id}`, url: routes.QUIZ_URL, html: q.questionHtml + q.explainHtml + (q.more ? `<a href="${q.more}">` : "") });
   const errors: string[] = [];
   for (const { where, url, html } of texts) {
     for (const link of linksIn(html)) {
+      // Markdown makes a link of a bare address, but http://localhost:8080/ would be the learner's own computer.
+      if (link.startsWith("http://")) errors.push(`${where}: ${link} became a link: put an address inside the machine in backticks, and link other sites with https://`);
       if (/^https?:\/\//.test(link)) continue;
       const [page, section] = link.split("#");
       const target = page || url;

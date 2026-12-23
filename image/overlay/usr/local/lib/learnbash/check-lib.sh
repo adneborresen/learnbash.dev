@@ -140,6 +140,16 @@ run_script() {
     chown learner:learner "$sandbox"
     chmod 755 "$sandbox"
   fi
+  # The script prints into named pipes. Files would refuse a script that writes
+  # to /dev/stderr (they are root's), or it would empty them. `end` gets a line
+  # when nobody can write to one of the two any more.
+  local run=/run/learnbash/run
+  rm -f "$run".*
+  mkfifo -m 622 "$run.out" "$run.err" "$run.end"
+  # shellcheck disable=SC2094 # they are pipes
+  exec 5<>"$run.end" 8<>"$run.out" 9<>"$run.err" 6<"$run.out" 7<"$run.err"
+  { cat <&6 > "$run.out.txt"; echo >&5; } 7<&- 8>&- 9>&- &
+  { cat <&7 > "$run.err.txt"; echo >&5; } 6<&- 8>&- 9>&- &
   # shellcheck disable=SC2016 # expanded by the inner shells
   printf '%s' "${stdin-}" | timeout -k 1 "${seconds:-6}" /bin/busybox unshare -m /bin/sh -c '
     mount --bind "$1" /home/learner && shift && exec su -s /bin/bash learner -c '\''
@@ -148,11 +158,16 @@ run_script() {
       [ -z "$code" ] || eval "$code"
       if [ -x "/home/learner/$file" ]; then exec "/home/learner/$file" "$@"; else exec bash "/home/learner/$file" "$@"; fi
     '\'' -- bash "$@"' sh "$sandbox" "${prepare-}" "${folder-}" "$file" "$@" \
-    > /run/learnbash/run.out 2> /run/learnbash/run.err
+    >&8 2>&9 5>&- 6<&- 7<&- 8>&- 9>&-
   status=$?
-  # shellcheck disable=SC2034 # used by the checkers
-  out=$(cat /run/learnbash/run.out) err=$(cat /run/learnbash/run.err)
+  exec 6<&- 7<&- 8>&- 9>&-
   if [ "$status" = 124 ] || [ "$status" = 137 ]; then
     fail "~/$file was still running after ${seconds:-6} seconds. Does a loop never end, or does it wait for input?"
   fi
+  # If something is still running in the background, the pipes stay open. What it
+  # prints within a second still counts.
+  read -r -t 1 -u 5 && read -r -t 1 -u 5
+  exec 5>&-
+  # shellcheck disable=SC2034 # used by the checkers
+  out=$(< "$run.out.txt") err=$(< "$run.err.txt")
 }

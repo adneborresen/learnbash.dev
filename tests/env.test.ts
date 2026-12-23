@@ -49,7 +49,7 @@ describe("tools of the later parts", () => {
     ["search in the manuals", "man -k 'directory contents'", /ls/],
     ["jq", `echo '{"a":[1,2]}' | jq -c '.a[1]'`, /^2$/m],
     ["bc", "echo 'scale=2; 10/3' | bc", /^3\.33$/m],
-    ["vi", "vi --help 2>&1 | head -n 1", /BusyBox|vi/],
+    ["vi", "vi --help 2>&1 | head -n 1", /^BusyBox v/m],
     ["checksums, archives", "echo x > f; tar -czf f.tgz f && tar -tzf f.tgz", /^f$/m],
     ["tmux", "tmux new -d -s work 'sleep 60'; tmux ls; tmux kill-session -t work", /^work: 1 windows/m],
     ["xz", "seq 1000 > n.txt; tar -cJf n.tar.xz n.txt; xz n.txt; xzcat n.txt.xz | tail -n 1; tar -tJf n.tar.xz; rm n.*", /^1000\nn\.txt$/m],
@@ -187,6 +187,29 @@ describe("guest agent", () => {
     expect(r.out).toBe("/tmp");
     await sh("cd ~");
   });
+
+  test("run_script: output of every kind arrives, and nothing makes it hang", async () => {
+    const run = async (script: string, call = "run_script s.sh") => {
+      const r = await node.session.agent.run(`cat > /home/learner/s.sh <<'E'
+#!/bin/bash
+${script}
+E
+chmod 755 /home/learner/s.sh
+. /usr/local/lib/learnbash/check-lib.sh
+${call}
+printf '%s|%s|%s' "$status" "$out" "$err"`);
+      return r.out;
+    };
+    expect(await run(`echo "hi $1"; echo oops >&2; exit 3`, "run_script s.sh Ada")).toBe("3|hi Ada|oops");
+    expect(await run("echo one; echo bad > /dev/stderr; echo two > /dev/stdout; echo worse > /dev/stderr")).toBe("0|one\ntwo|bad\nworse");
+    expect(await run("echo; echo a; echo; echo")).toBe("0|\na|");
+    expect(await run("exec > >(tee log); echo hi")).toBe("0|hi|");
+    expect(await run("sleep 25 & echo started")).toBe("0|started|");
+    expect(await run('while read -r l; do echo "<$l>"; done', "stdin=$'x\\ny' run_script s.sh; run_script --again s.sh")).toBe("0||");
+    expect((await run("seq 16000")).length).toBe("0||".length + 84893); // more than fits into a pipe
+    expect(await run("while :; do :; done", "seconds=2 run_script s.sh")).toMatch(/still running after 2 seconds/);
+    await node.session.agent.run("rm /home/learner/s.sh");
+  }, 120_000);
 
   test("kills scripts that run longer than 30 seconds", async () => {
     const r = await node.session.agent.run("sleep 50");

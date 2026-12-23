@@ -34,7 +34,7 @@ export const SITE_NAME = "learnbash.dev";
 export const OG_IMAGE = { path: "/og-image.png", width: 1200, height: 630 };
 
 /** Public pages with their own HTML file. Not listed: the templates, 404.html and /progress/ (personal). */
-const PAGE_URLS = [
+export const PAGE_URLS = [
   HOME_URL,
   PRACTICE_URL,
   REFERENCE_URL,

@@ -2,6 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { loadAllExercises } from "../scripts/lib/challenges.ts";
 import { loadDocs } from "../scripts/lib/docs.ts";
+import { PAGE_URLS } from "../scripts/vite-plugin-seo.ts";
 
 const { challenges, practice } = loadAllExercises();
 const { docs } = loadDocs();
@@ -114,7 +115,7 @@ test("link previews, canonical URLs and the sitemap", async ({ page, request }) 
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  expect(locs).toHaveLength(9 + challenges.length + practice.length + docs.length); // 9: the pages in PAGE_URLS
+  expect(locs).toHaveLength(PAGE_URLS.length + challenges.length + practice.length + docs.length);
   expect(locs).toContain("https://learnbash.dev/challenges/permission-denied/");
   for (const loc of locs) expect((await request.get(new URL(loc).pathname)).ok(), loc).toBe(true);
   expect(sitemap).not.toContain("/progress/"); // personal

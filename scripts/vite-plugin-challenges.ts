@@ -15,7 +15,7 @@ import { PARTS } from "../src/content/parts.ts";
 import { escapeHtml } from "../src/site/highlight.ts";
 import { challengeIdFromPath, challengeUrl, HOME_URL, PRACTICE_URL, practiceIdFromPath, practiceUrl } from "../src/site/routes.ts";
 import { CHALLENGES_DIR, compileChallenge, compilePractice, loadAllExercises, PRACTICE_DIR } from "./lib/challenges.ts";
-import { loadDocs } from "./lib/docs.ts";
+import { CONTENT_DIR, loadDocs } from "./lib/docs.ts";
 import { withLayout } from "./lib/layout.ts";
 import { courseListHtml, practiceListHtml } from "./lib/lists.ts";
 import { withHeadTags } from "./vite-plugin-seo.ts";
@@ -38,7 +38,7 @@ export function fillIn(page: string, html: string, replacements: Array<[string |
 
 /** What search results show: the goal's first sentence says more than a slogan. */
 function description(e: CompiledExercise): string {
-  const text = e.goalHtml.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  const text = e.goalHtml.replace(/<\/t[dh]>/g, " ").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
   const decoded = text.replace(/&(amp|lt|gt|quot|#39);/g, (_, n: string) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[n]!);
   const intro = `${e.eyebrow}. Solve it in a real Linux terminal in your browser: `;
   const room = 158 - intro.length;
@@ -95,13 +95,15 @@ export function challengesPlugin(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use(rewriteUrls);
-      // Editing any exercise file reloads the page with fresh content.
-      for (const dir of [CHALLENGES_DIR, PRACTICE_DIR]) if (fs.existsSync(dir)) server.watcher.add(dir);
+      // Editing an exercise or a document reloads the page with fresh content, everything made
+      // from it included (the docs plugin's search index and quiz too).
+      const dirs = [CHALLENGES_DIR, PRACTICE_DIR, CONTENT_DIR].filter((dir) => fs.existsSync(dir));
+      server.watcher.add(dirs);
       server.watcher.on("all", (_event, file) => {
-        if (!file.startsWith(CHALLENGES_DIR) && !file.startsWith(PRACTICE_DIR)) return;
+        if (!dirs.some((dir) => file.startsWith(dir))) return;
         cache = docs = undefined;
         for (const mod of server.moduleGraph.idToModuleMap.values()) {
-          if (mod.id?.[0] === "\0" && virtual(mod.id.slice(1))) server.moduleGraph.invalidateModule(mod);
+          if (mod.id?.startsWith("\0virtual:")) server.moduleGraph.invalidateModule(mod);
         }
         server.ws.send({ type: "full-reload" });
       });

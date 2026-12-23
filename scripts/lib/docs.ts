@@ -9,6 +9,7 @@ import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 import { DOC_KINDS, docUrl, type DocKind } from "../../src/site/routes.ts";
 import { escapeHtml, highlightBash } from "../../src/site/highlight.ts";
+import { withLayout } from "./layout.ts";
 import { HTML_COMMENT, headingId, renderMarkdown } from "./markdown.ts";
 import { ROOT } from "./paths.ts";
 
@@ -173,6 +174,9 @@ export function loadDocs(dir = CONTENT_DIR, exerciseIds?: Set<string>): DocsResu
   return { docs, errors };
 }
 
+/** The ids that doc.html itself uses, the terminal's included: no heading may have the same. */
+const pageIds = [...withLayout(fs.readFileSync(path.join(ROOT, "doc.html"), "utf8"), "/").matchAll(/ id="([^"]+)"/g)].map((m) => m[1]).concat("options");
+
 /** The document's HTML: headings get ids, examples a button that runs them. */
 export function docBodyHtml(doc: LoadedDoc): string {
   let html = "";
@@ -192,7 +196,7 @@ export function docBodyHtml(doc: LoadedDoc): string {
         : `<pre tabindex="0" class="output" aria-label="Output"><code>${escapeHtml(text)}\n</code></pre>\n`;
   }
   markdown(body.slice(last));
-  const used = new Set<string>();
+  const used = new Set(pageIds);
   return html.replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_, level: string, text: string) => {
     let id = headingId(text) || "section";
     while (used.has(id)) id += "-2";

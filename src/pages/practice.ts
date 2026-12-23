@@ -50,6 +50,8 @@ function filter() {
 for (const control of [level, topic, hideSolved]) control.addEventListener("change", filter);
 $("filters").addEventListener("submit", (e) => e.preventDefault());
 filter();
+// After Back, the browser fills in the boxes again only now.
+addEventListener("pageshow", filter);
 
 $("surprise").addEventListener("click", () => {
   const items = [...document.querySelectorAll<HTMLLIElement>("section.kind li[data-id]")].filter((li) => !li.hidden);

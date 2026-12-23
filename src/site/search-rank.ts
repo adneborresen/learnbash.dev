@@ -38,7 +38,7 @@ function fit(text: string, word: string): number {
 }
 
 /** Common words that say nothing about the topic. */
-const NOISE = new Set(["a", "an", "the", "to", "of", "in", "on", "how", "do", "does", "i", "is", "what", "bash", "linux", "command", "and", "with", "my", "me"]);
+const NOISE = new Set(["a", "an", "the", "to", "of", "in", "on", "how", "do", "does", "i", "is", "what", "what's", "whats", "bash", "linux", "command", "and", "with", "my", "me"]);
 
 /** The page of the command in a pasted command line, such as "sudo ls -la /srv". */
 function commandOf(entries: SearchEntry[], query: string): SearchEntry | undefined {
@@ -47,9 +47,28 @@ function commandOf(entries: SearchEntry[], query: string): SearchEntry | undefin
   return name ? entries.find((e) => e.kind === "Command" && e.title === name) : undefined;
 }
 
+/** The page about a pasted error message, such as "bash: gti: command not found". */
+function errorOf(entries: SearchEntry[], query: string): SearchEntry | undefined {
+  if (!query.includes(": ")) return undefined;
+  const line = query.toLowerCase().replaceAll("`", ""); // the titles have none either
+  return entries
+    .filter((e) => e.kind === "Error message" && line.includes(e.title.toLowerCase()))
+    .sort((a, b) => b.title.length - a.title.length)[0];
+}
+
+/** "folder?" is the word folder and "$PATH" is path, but $? and || stay what they are. */
+const wordsOf = (text: string): string[] =>
+  text
+    .toLowerCase()
+    .split(/\s+/)
+    .map((w) => (/[a-z]/.test(w) ? w.replace(/^[$?.,:;!"'`“”‘’()]+|[?.,:;!"'`“”‘’()]+$/g, "") : w.replace(/^(\$[({])[)}]$/, "$1")))
+    .filter(Boolean);
+
 export function searchPages(entries: SearchEntry[], query: string, limit = 12): SearchEntry[] {
   const command = commandOf(entries, query);
   const found = rankPages(entries, query, limit);
+  const error = errorOf(entries, query);
+  if (error) return [error, ...found.filter((e) => e !== error)].slice(0, limit);
   if (!command) return found;
   const line = query.trim();
   const explain: SearchEntry = { title: line, url: `${EXPLAIN_URL}#${encodeURIComponent(line)}`, kind: "Explain", text: "See what each part of this command line does.", words: "" };
@@ -57,7 +76,7 @@ export function searchPages(entries: SearchEntry[], query: string, limit = 12): 
 }
 
 function rankPages(entries: SearchEntry[], query: string, limit: number): SearchEntry[] {
-  const all = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const all = wordsOf(query);
   const meaningful = all.filter((w) => !NOISE.has(w));
   const words = meaningful.length > 0 ? meaningful : all;
   if (words.length === 0) return [];
@@ -78,14 +97,17 @@ function rankBy(entries: SearchEntry[], all: string[], words: string[], mayMiss:
     const text = entry.text.toLowerCase();
     let score = 0;
     let missing = 0;
+    const rate = (word: string) => Math.max(fit(title, word) * 40, fit(extra, word) * 22, fit(text, word) * 10, fit(entry.options ?? "", word) * 8);
     for (const word of words) {
-      const s = Math.max(fit(title, word) * 40, fit(extra, word) * 22, fit(text, word) * 10, fit(entry.options ?? "", word) * 8);
+      // "jobs" also finds "job".
+      const s = rate(word) || (/^[a-z]{3,}[a-rt-z]s$/.test(word) ? rate(word.slice(0, -1)) * 0.8 : 0);
       if (s === 0) missing++;
       score += s;
     }
     if (missing > mayMiss) continue;
     score /= words.length;
-    if (title === phrase || title === core) score += 60;
+    const name = wordsOf(title).join(" ");
+    if (name === phrase || name === core) score += 60;
     // "delete a folder" also finds the keyword "delete folder", best as a keyword of its own.
     else if (all.length > 1 && extra.split(" · ").some((k) => k === phrase || k === core)) score += 55;
     else if (all.length > 1 && [phrase, core].some((p) => p.includes(" ") && (title.includes(p) || extra.includes(p)))) score += 30;

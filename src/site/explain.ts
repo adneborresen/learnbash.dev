@@ -256,7 +256,7 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
   },
   shopt: { "-s": "Turns the option on.", "-u": "Turns the option off.", "-q": "Prints nothing; the exit status tells whether the option is on.", "-p": "Prints the settings as commands." },
   readlink: { "-f": "Follows every link and prints the full path of what is at the end.", "-e": "Like -f, but fails if it doesn't exist." },
-  unzip: { "-l": "Only lists what is inside.", "-d": "Unpacks into the folder that follows.", "-p": "Prints the file instead of saving it.", "-o": "Replaces existing files without asking.", "-q": "Reports nothing." },
+  unzip: { "-l": "Only lists what is inside.", "-d FOLDER": "Unpacks into this folder.", "-p": "Prints the file instead of saving it.", "-o": "Replaces existing files without asking.", "-q": "Reports nothing." },
   zip: { "-r": "Includes everything inside folders.", "-e": "Asks for a password to encrypt it.", "-q": "Reports nothing." },
   namei: { "-l": "Shows the permissions and owner of each part." },
   dirs: { "-v": "One folder per line, with its number.", "-c": "Empties the list." },
@@ -289,6 +289,9 @@ function moreOptions(name: string): OptionInfo[] {
     return { flags: [flag], arg, text };
   });
 }
+
+/** Options whose value may be left out: it must be written with a =, so the next word isn't it. */
+const ONLY_WITH_EQUALS = new Set(["ls --color", "cp --backup", "cp --preserve", "cp --update", "mv --backup", "mv --update", "df --output", "mktemp --tmpdir", "xargs --max-lines"]);
 
 /** What the words like "if=disk.img" of dd mean. */
 const DD: Record<string, string> = {
@@ -457,8 +460,9 @@ function describeVariable(expression: string): string {
   if (m) return m[2] === "@" || m[2] === "*" ? `all elements of the array ${m[1]}` : `the element ${m[2]} of the array ${m[1]}`;
   m = /^\$\{([A-Za-z_]\w*|[0-9]+|[@*])(\[[^\]]*\])?(:?[-=?+]|%%?|##?|\/\/?|\^\^?|,,?|:)([\s\S]*)\}$/.exec(expression);
   if (m) {
-    const [, name, , op, rest] = m;
-    const v = /^\d+$/.test(name) ? `argument number ${name}` : name;
+    const [, name, index, op, rest] = m;
+    const args = name === "@" || name === "*";
+    const v = args ? "all arguments" : /^\d+$/.test(name) ? `argument number ${name}` : name;
     switch (op) {
       case ":-": case "-": return `the value of ${v}, or “${rest}” if it's ${op === "-" ? "not set" : "empty or not set"}`;
       case ":=": case "=": return `the value of ${v}; if it's ${op === "=" ? "not set" : "empty or not set"}, it's set to “${rest}” first`;
@@ -469,16 +473,27 @@ function describeVariable(expression: string): string {
       case "#": return `the value of ${v} without the shortest beginning that matches ${rest}`;
       case "##": return `the value of ${v} without the longest beginning that matches ${rest}`;
       case "/": case "//": {
-        const [from, ...to] = rest.split("/");
-        return `the value of ${v} with ${op === "//" ? "every" : "the first"} “${from}” ${to.join("/") ? `replaced by “${to.join("/")}”` : "removed"}`;
+        // The first / without a backslash divides them; # and % tie the pattern to one end.
+        const cut = /^(?:\\[\s\S]|[^\\/])*/.exec(rest)![0].length;
+        const end = op === "/" ? /^[#%]/.exec(rest)?.[0] : undefined;
+        const from = rest.slice(end ? 1 : 0, cut).replace(/\\(.)/g, "$1");
+        const to = rest.slice(cut + 1);
+        const which = end === "#" ? `“${from}” at the start` : end === "%" ? `“${from}” at the end` : `${op === "//" ? "every" : "the first"} “${from}”`;
+        return `the value of ${v} with ${which} ${to ? `replaced by “${to}”` : "removed"}`;
       }
       case "^^": return `the value of ${v} in capitals`;
       case "^": return `the value of ${v} with a capital first letter`;
       case ",,": return `the value of ${v} in small letters`;
       case ",": return `the value of ${v} with a small first letter`;
       case ":": {
-        const [from, length] = rest.split(":");
-        return `part of ${v}: ${length === undefined ? `from position ${from.trim()}` : `${length} characters from position ${from.trim()}`} (counting from 0)`;
+        const [start, length] = rest.split(":").map((x) => x.trim());
+        const items = args ? "arguments" : /^\[[@*]\]$/.test(index ?? "") ? "elements" : "characters";
+        const many = (n: string) => `${n} ${n === "1" ? items.slice(0, -1) : items}`;
+        const from = start || "0";
+        const back = /^-\s*(\w+)$/.exec(from)?.[1];
+        const where = back ? (length === undefined ? `the last ${many(back)}` : `starting ${many(back)} before the end`) : `from ${args ? `argument ${from}` : `position ${from}`} on`;
+        const limit = length === undefined ? "" : length.startsWith("-") ? `, without the last ${many(length.slice(1).trim())}` : `, but only ${many(length)}`;
+        return `part of ${v}: ${where}${limit}${args || back ? "" : " (counting from 0)"}`;
       }
     }
   }
@@ -499,6 +514,8 @@ interface Command {
   seen: Set<string>;
   /** Words before the command that this one runs; undefined: it runs none. */
   runsAfter?: number;
+  /** The find that runs this command, until \\; or +. */
+  outer?: Command;
 }
 
 class Reader {
@@ -586,11 +603,34 @@ class Reader {
     const s = this.src;
     const start = s[open];
     const close = start === "(" ? ")" : "}";
+    const commands = start === "(" && s[open + 1] !== "("; // not a calculation
+    const docs: string[] = [];
     let depth = 0;
     let i = open;
     while (i < s.length) {
       const c = s[i];
       if (c === "\\") { i += 2; continue; }
+      // Comments and here-documents may contain quotes and parentheses that count for nothing.
+      if (commands && c === "#" && /\s/.test(s[i - 1])) {
+        while (i < s.length && s[i] !== "\n") i++;
+        continue;
+      }
+      if (s.startsWith("<<<", i)) { i += 3; continue; }
+      const doc = commands && c === "<" ? /^<<-?[ \t]*(\\?[\w.-]+|'[^'\n]+'|"[^"\n]+")/.exec(s.slice(i, i + 200)) : null;
+      if (doc) {
+        docs.push(doc[1].replace(/^\\|['"]/g, ""));
+        i += doc[0].length;
+        continue;
+      }
+      if (c === "\n" && docs.length > 0) {
+        for (const end of docs.splice(0)) {
+          const rest = s.slice(i);
+          const at = rest.split("\n").slice(1).findIndex((l) => l.replace(/^\t+/, "") === end);
+          if (at >= 0) i += rest.split("\n").slice(0, at + 2).join("\n").length;
+        }
+        if (s[i] === "\n") i++;
+        continue;
+      }
       if (c === "'" ) { i = this.after("'", i + 1); continue; }
       if (c === '"') { i = this.quoteEnd(i); continue; }
       if (c === start) depth++;
@@ -676,12 +716,12 @@ class Reader {
       this.push(length, `A here-document: the lines below, up to a line with only ${word}, are the command's input.${kind === "<<-" ? " Tabs at the start of lines are removed." : ""}`, this.page("here-document"));
       return true;
     }
-    if (kind === "<<<") {
-      this.push(op.length, "A here-string: gives the text after it to the command as its input.", this.page("here-string"));
-      return true; // the text itself is explained as a word
-    }
-    if (/^[<>]\(/.test(target)) {
-      this.push(op.length, kind === "<" ? "Reads the input from what follows." : `Sends ${from} to what follows.`, this.page(kind === "<" ? "redirect-input" : "redirect-output"));
+    if (kind === "<<<" || /^[<>]\(/.test(target)) {
+      if (kind === "<<<") this.push(op.length, "A here-string: gives the text after it to the command as its input.", this.page("here-string"));
+      else this.push(op.length, kind === "<" ? "Reads the input from what follows." : `Sends ${from} to what follows.`, this.page(kind === "<" ? "redirect-input" : "redirect-output"));
+      if (at > this.i) this.push(at - this.i);
+      // Explained here, because it isn't an argument of the command.
+      if (target) this.push(target.length, this.describeWord(target, false) || `The text ${short(target)}.`, undefined, this.substitutions(target));
       return true;
     }
     const outPage = this.page(errors || kind.startsWith("&") ? "redirect-errors" : "redirect-output");
@@ -744,7 +784,6 @@ class Reader {
   private commandWord(word: string): void {
     const rest = this.src.slice(this.i);
     if (word === "[[" || word === "[") return this.test(word);
-    // done < <(command)
     if (/^[<>]\(/.test(word)) return this.push(word.length, this.describeWord(word), this.page("process-substitution"), this.substitutions(word));
     if (word === "for" || word === "select") return this.forLoop();
     if (word === "case") return this.caseStart();
@@ -770,7 +809,8 @@ class Reader {
     else if (op === "+=") note = `Adds to the end of ${target}.`;
     else note = value === "" ? `Makes ${target} empty` : `Sets ${target}${forOne ? " for the next command only" : ""}`;
     if (!note.endsWith(".")) note += value && !/[$`]/.test(value) ? ` to ${short(value)}.` : ".";
-    if (/\$\(|`/.test(value)) note += " The value is what the command inside prints.";
+    const first = /\$\(\(?|`/.exec(value)?.[0];
+    if (first) note += first === "$((" ? " The value is the result of the calculation." : " The value is what the command inside prints.";
     this.push(word.length, note, this.page(value.startsWith("(") ? "arrays" : "variables"), this.substitutions(value));
   }
 
@@ -797,18 +837,21 @@ class Reader {
 
   private argument(word: string): void {
     const c = this.command!;
+    const outer = c.name === "find" && c.runsAfter !== undefined ? c : c.outer;
+    const many = word === "+" && this.parts.filter((p) => p.note).at(-1)?.text === "{}";
+    if (outer && (many || /^(\\;|';'|";")$/.test(word))) {
+      outer.runsAfter = undefined;
+      this.command = outer; // what follows is for find again
+      return this.push(word.length, many ? "The end of the command that find runs: each time with as many of the found names as possible." : `The end of the command that find runs (the ${word[0] === "\\" ? "backslash keeps" : "quotes keep"} it from the shell).`);
+    }
     if (c.pending) {
       const { flag, arg, text } = c.pending;
       const second = /^(\S+) (\S+)$/.exec(arg ?? "");
       c.pending = second ? { ...c.pending, arg: second[2] } : undefined;
       if (second) return this.push(word.length, `${second[1]} for ${flag}: ${this.value(word, lower(text))}`, undefined, this.substitutions(word));
-      // find -exec runs a command until ; or +
       return this.push(word.length, `${arg ?? "Value"} for ${flag}: ${this.value(word, lower(text))}`, undefined, this.substitutions(word));
     }
     if (c.name === "((") return this.push(word.length);
-    if (word === "\\;" || word === "';'") {
-      return this.push(word.length, "The end of the command that find runs (the backslash keeps it from the shell).");
-    }
     if (c.name === "find") {
       const sign: Record<string, string> = {
         "!": "Not: turns the next test round.", "\\!": "Not: turns the next test round. The backslash keeps it from the shell.",
@@ -816,7 +859,10 @@ class Reader {
       };
       if (Object.hasOwn(sign, word)) return this.push(word.length, sign[word]);
     }
-    if (word === "{}") return this.push(word.length, "Stands for what was found.");
+    if (word === "{}") {
+      c.positional++;
+      return this.push(word.length, "Stands for what was found.");
+    }
     if (word === "--" && !c.noMoreOptions) {
       c.noMoreOptions = true;
       return this.push(word.length, "The end of the options: what follows isn't an option, even if it starts with a dash.");
@@ -846,7 +892,9 @@ class Reader {
         this.command = undefined;
         return this.commandWord(word);
       }
-      return this.startCommand(word); // sudo, xargs, timeout 5 …
+      this.startCommand(word); // sudo, xargs, timeout 5 …
+      this.command!.outer = outer;
+      return;
     }
     const dd = c.name === "dd" && /^(\w+)=/.exec(word)?.[1];
     if (dd && Object.hasOwn(DD, dd)) return this.push(word.length, DD[dd]);
@@ -863,40 +911,48 @@ class Reader {
       let index = c.positional;
       // grep -e PATTERN and -f FILE: every other word is a file. Same for sed and awk -f.
       if (["grep", "sed", "awk"].includes(c.name) && (c.seen.has("-e") || c.seen.has("-f"))) index += 1;
-      const isLast = /^[ \t]*($|[\n;&|<>)])/.test(this.src.slice(this.i + word.length));
-      role = roles.args?.[index] ?? (roles.last && isLast && c.positional > 0 ? roles.last : roles.rest);
+      const isLast = /^([ \t]*($|[\n;&|<>)])|[ \t]+(#|\d+[<>]|\\;|';'|";"))/.test(this.src.slice(this.i + word.length));
+      // cp -t FOLDER: the folder came first. (For rsync, -t means something else.)
+      const toFolder = c.name !== "rsync" && (c.seen.has("-t") || c.seen.has("--target-directory"));
+      role = roles.args?.[index] ?? (roles.last && isLast && c.positional > 0 && !toFolder ? roles.last : roles.rest);
     }
     if (c.name === "chmod" && c.positional === 0 && !c.seen.has("--reference")) role = `The permissions to set. ${describeChmod(word) ?? ""}`.trim();
     if (c.name === "ssh" && c.positional > 0) role = "The command to run on the other machine.";
     if (c.name === "git" && c.positional > 0) role = "";
     if (!roles && (c.script || this.own.has(c.name))) role = `An argument for ${c.name}${c.positional < 9 ? `: there, it's $${c.positional + 1}` : ""}.`;
-    return this.value(word, role);
+    // export NAME=value: like an assignment, the value isn't split.
+    const assigned = /^(export|local|readonly|declare|typeset)$/.test(c.name) ? /^[A-Za-z_]\w*(?:\[[^\]]*\])?\+?=([\s\S]*)$/.exec(word)?.[1] : undefined;
+    if (assigned?.startsWith("(")) return `${role ?? "The variable."} In parentheses: the elements of the list.`;
+    return this.value(word, role, assigned === undefined);
   }
 
   /** What a word means: its role, and what the shell makes of it. */
-  private value(word: string, role?: string): string {
-    const shell = this.describeWord(word);
+  private value(word: string, role?: string, splits = true): string {
+    const shell = this.describeWord(word, splits);
     if (!role) return shell || `The text ${short(word)}, given to the command.`;
     return shell ? `${role} ${shell}` : role;
   }
 
-  /** What quotes, variables and patterns in a word do; "" for ordinary text. */
-  private describeWord(word: string): string {
+  /**
+   * What quotes, variables and patterns in a word do; "" for ordinary text.
+   * splits: false where Bash neither splits at spaces nor looks for file names: in [[ ]], after case, in assignments.
+   */
+  private describeWord(word: string, splits = true): string {
     if (/^'[^']*'$/.test(word)) return "In single quotes: the text is taken exactly as it is.";
     if (/^\$'/.test(word)) return "In $'…', codes such as \\n and \\t become a new line and a tab.";
     if (/^[<>]\(/.test(word)) return `A process substitution: the ${word[0] === "<" ? "output of the command inside, as if it was a file" : "command inside reads what is written to this “file”"}.`;
     const inDouble = /^"[\s\S]*"$/.test(word);
     if (/[$`]/.test(word.replace(/\\./g, ""))) {
       const what = this.describeExpansions(word);
-      if (inDouble) return `${capital(what)}, kept together by the double quotes.`;
-      const risky = !/\$\(\(|\$[#?$]|\$\{#/.test(word) && !/"/.test(word);
+      if (inDouble) return /\$@|\$\{@|\$\{!?\w+\[@\]/.test(word) ? `${capital(what)}. In double quotes, each one stays a word of its own, also with spaces in it.` : `${capital(what)}, kept together by the double quotes.`;
+      const risky = splits && !/\$\(\(|\$[#?$]|\$\{#/.test(word) && !/"/.test(word);
       return `${capital(what)}.${risky ? " Without quotes, it's split at spaces and * is expanded." : ""}`;
     }
     if (inDouble) return "In double quotes: one piece of text, spaces included.";
     const bare = word.replace(/\\./g, "").replace(/'[^']*'|"[^"]*"/g, "");
-    if (/\{[^{}]*(,|\.\.)[^{}]*\}/.test(bare)) return "Braces: Bash turns this into several words, one for each possibility.";
+    if (splits && /\{[^{}]*(,|\.\.)[^{}]*\}/.test(bare)) return "Braces: Bash turns this into several words, one for each possibility.";
     if (/^~/.test(word)) return "~ is your home folder.";
-    if (/[*?]|\[[^\]]+\]/.test(bare)) return `A pattern: Bash replaces it by all matching names${/\*/.test(bare) ? " (* stands for any text)" : ""}.`;
+    if (splits && /[*?]|\[[^\]]+\]/.test(bare)) return `A pattern: Bash replaces it by all matching names${/\*/.test(bare) ? " (* stands for any text)" : ""}.`;
     if (/\\ /.test(word)) return "The backslash makes the space part of the name.";
     return "";
   }
@@ -973,7 +1029,7 @@ class Reader {
         c.runsAfter = 0; // the next word is a command
         c.positional = 0;
         c.noMoreOptions = false;
-      } else if (exact.arg) c.pending = { ...exact, flag };
+      } else if (exact.arg && !ONLY_WITH_EQUALS.has(`${c.name} ${flag}`)) c.pending = { ...exact, flag };
       return this.push(written.length, exact.text, page);
     }
     // sed -i.bak, -Ei.bak: whatever follows the i belongs to it.
@@ -992,8 +1048,9 @@ class Reader {
         c.seen.add(`-${word[i]}`);
         const value = word.slice(i + 1);
         if (o.arg) {
-          if (value === "") c.pending = { ...o, flag: `-${word[i]}` };
-          else if (written === word || written !== word.slice(1)) {
+          // "tar xfz a.tgz": without a dash, the value is always the next word.
+          if (value === "" || written !== word) c.pending = { ...o, flag: `-${word[i]}` };
+          else {
             notes.push(`-${word[i]}: ${sentence(o.text)} Here: ${short(value)}.`);
             i = word.length;
             break;
@@ -1034,16 +1091,19 @@ class Reader {
       }
       if (open === "[" && isWordEnd(c)) break; // "[ a > b ]" is a redirection
       // A regular expression may contain ( ) and |.
-      const afterRegex = this.parts.filter((p) => p.note).at(-1)?.text === "=~";
+      const before = this.parts.filter((p) => p.note).at(-1)?.text;
+      const afterRegex = before === "=~";
+      const compared = before === "=" || before === "==" || before === "!=";
       const end = afterRegex ? this.i + /^\S+/.exec(this.src.slice(this.i))![0].length : this.wordEnd(this.i);
       const word = this.src.slice(this.i, Math.max(end, this.i + 1));
       if (word === close) {
         this.command = { name: "[", positional: 0, noMoreOptions: true, seen: new Set() };
         return this.push(word.length, "The end of the test.", this.page("test"));
       }
-      if (Object.hasOwn(TESTS, word)) this.push(word.length, TESTS[word], this.page("test"));
+      if (Object.hasOwn(TESTS, word) && !compared) this.push(word.length, TESTS[word], this.page("test"));
       else if (afterRegex) this.push(word.length, "The regular expression.");
-      else this.push(word.length, this.describeWord(word) || `The text ${short(word)}.`, undefined, this.substitutions(word));
+      else if (open === "[[" && compared && /[*?]|\[[^\]]+\]/.test(word.replace(/\\.|'[^']*'|"(?:\\.|[^"\\])*"|\$\{[^}]*\}|\$[*?]/g, ""))) this.push(word.length, "A pattern that the text is compared with: * stands for any text, ? for one character, [ ] for one of those inside.", undefined, this.substitutions(word));
+      else this.push(word.length, this.describeWord(word, open === "[") || `The text ${short(word)}.`, undefined, this.substitutions(word));
     }
   }
 
@@ -1081,7 +1141,7 @@ class Reader {
     while (isSpace(this.src[this.i])) this.push(1);
     const end = this.wordEnd(this.i);
     const word = this.src.slice(this.i, end);
-    if (word) this.push(word.length, this.describeWord(word) || `The text ${short(word)}.`, undefined, this.substitutions(word));
+    if (word) this.push(word.length, this.describeWord(word, false) || `The text ${short(word)}.`, undefined, this.substitutions(word));
     const m = /^(\s+)in\b/.exec(this.src.slice(this.i));
     if (!m) return;
     this.push(m[1].length);

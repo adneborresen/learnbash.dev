@@ -1,5 +1,5 @@
 ---
-title: "Strict mode: set -euo pipefail"
+title: "Strict mode in detail: what set -euo pipefail does and doesn't do"
 description: "What set -e, set -u and pipefail do, where they don't stop a script although you'd expect it, and how to handle failures you expect."
 category: Write better scripts
 keywords: [set -e, errexit, nounset, pipefail, stop script on error, unofficial bash strict mode, exit on error, inherit_errexit]
