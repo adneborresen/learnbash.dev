@@ -34,9 +34,9 @@ model name	: Pentium III (Katmai)
 MemTotal: … kB
 ```
 
-`nproc` counts what can run at the same time. That's often twice the number of cores: see [which processor it
-is](/commands/nproc/#which-processor-is-it). On ARM machines, such as a Raspberry Pi, the line `model name` is often
-missing.
+`nproc` counts what can run at the same time. That's often twice the number of cores: see
+[which processor it is](/commands/nproc/#which-processor-is-it). On ARM machines, such as a Raspberry Pi, the line
+`model name` is often missing.
 
 ## Which graphics card, which network card?
 

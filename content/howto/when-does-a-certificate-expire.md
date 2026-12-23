@@ -20,7 +20,7 @@ After that moment, browsers show a warning and `curl` refuses. The first `openss
 the second one reads the date in it. `echo |` ends the connection, which would otherwise wait for you to type.
 (`openssl` is on nearly every server, but not on this practice machine.)
 
-Without `openssl`, ask `curl`. `-k` lets it go on even if the certificate has expired already:
+Without `openssl`, ask `curl`. `-k` lets it go on even if the certificate has expired already. Use that only for looking:
 
 ```sh
 curl -skv -o /dev/null https://shop.example.com 2>&1 | grep 'expire date'
@@ -75,10 +75,11 @@ done < servers.txt | sort -n
 
 `< /dev/null` is important: without it, `openssl` would read the rest of the list. `${end#*=}` cuts off `notAfter=`, and
 `timeout` gives up on a server that doesn't answer. A date in the past gives a negative number.
+On a Mac, use `gdate` from the Homebrew package `coreutils` instead of `date`.
 
 Let [cron](/guides/cron/) run it every morning, and keep only what's urgent: `bash certificates.sh | awk '$1 < 14'`. As
-long as all is well, that prints nothing. How the lines reach you is on the page about [messages from a
-script](/howto/send-a-message-when-it-fails/).
+long as all is well, that prints nothing. How the lines reach you is on the page about
+[messages from a script](/howto/send-a-message-when-it-fails/).
 
 ## A certificate in a file
 
@@ -94,8 +95,7 @@ If the file has a new date and the website still shows the old one, the web serv
 ## Usual mistakes
 
 - **`Could not find certificate from <stdin>`**, in older versions `Could not read certificate` or `unable to load
-  certificate`: nothing came. Take away `2> /dev/null` to see why. Maybe
-  the name or the port is wrong.
+  certificate`: nothing came. Take away `2> /dev/null` to see why. Maybe the name or the port is wrong.
 - **The wrong certificate.** A server with several websites chooses by name. If you connect to an IP address, say which
   site you mean: `-connect 203.0.113.10:443 -servername shop.example.com`.
 - **A mail server on port 25 or 587** begins without encryption. Add `-starttls smtp`.

@@ -115,4 +115,7 @@ cd warehouse/orders/open.txt
   not in the current folder.
 - **`cd` only goes to folders.** To see a file, use `less open.txt`, or `cd` to the folder it is in.
 - **`cd..` without a space** is not a command. Write `cd ..`.
+- **`cd "$dir"` with an empty variable** does nothing and still reports success, so `|| exit` doesn't help. In a script, write
+  `cd "${dir:?}" || exit 1`: that stops with a message if `dir` is empty. Only Bash 5.3 and later complain by themselves
+  (`cd: null directory`).
 - **`Permission denied`** means that you may not enter the folder: it needs the `x` permission.

@@ -80,6 +80,8 @@ Old scripts nearly always go on working. These are the exceptions you may meet:
   runs there too, write `shopt -u patsub_replacement 2> /dev/null` at the top and leave the inner quotes out.
 - **`.*`**, since 5.2. It used to stand for `.` and `..` too, so `du -s .*` counted the folder above as well.
 - **An empty list with `set -u`**, since 4.4. Before, `"${files[@]}"` stopped the script with `unbound variable`.
+- **`cd ""`**, since 5.3. An empty name, usually from an empty variable, is now an error. Before, `cd` stayed where it was and
+  reported success. `cd "${dir:?}"` stops in every version.
 - **The words of some error messages**, in 5.2 and 5.3. A script that looks for a certain text in them breaks. Look at the
   [exit status](/syntax/exit-status/) instead.
 

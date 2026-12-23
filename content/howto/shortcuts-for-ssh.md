@@ -30,8 +30,9 @@ END
 chmod 600 ~/.ssh/config
 ```
 
-If there's no folder `~/.ssh` yet, `mkdir -m 700 ~/.ssh` creates it. From now on, two words are enough instead of `ssh -i
-~/.ssh/shop -p 22 learner@web01.example.com`:
+If there's no folder `~/.ssh` yet, create it first: `mkdir -m 700 ~/.ssh`.
+
+From now on, two words are enough instead of `ssh -i ~/.ssh/shop -p 22 learner@web01.example.com`:
 
 ```run
 ssh shop hostname

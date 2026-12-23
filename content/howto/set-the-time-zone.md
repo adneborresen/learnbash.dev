@@ -28,12 +28,12 @@ System clock synchronized: yes
           RTC in local TZ: no
 ```
 
-The clock of the machine isn't touched: Linux always counts in UTC. The zone only says how to show it. A city knows its
-summer time, so you never change anything in spring or autumn.
+The clock of the machine isn't touched: Linux always counts in UTC, and the zone only says how to show it. The zone of a city
+includes its summer time, so you never change anything in spring or autumn.
 
 ## Only for one command, or only for you
 
-The variable `TZ` goes before the setting of the machine:
+The variable `TZ` wins over the setting of the machine:
 
 ```run
 TZ=Asia/Tokyo date -d '2026-07-02 12:00 UTC'

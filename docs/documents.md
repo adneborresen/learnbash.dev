@@ -83,7 +83,7 @@ Short answers to one question each. The models are `folder-of-the-script.md` and
   Then two or three sentences on how it works, and a `run` example with real output (or, if the answer can
   be run as it is, only that).
 - Then the variations people need next, each with a heading that names the situation, and the usual
-  mistakes. 25 to 80 lines. For everything beyond that, link to the page or the guide about the subject.
+  mistakes. 60 to 130 lines, code included. For everything beyond that, link to the page or the guide about the subject.
 - Choose the one way you'd recommend. Name a second one only if it's better in a situation you can state.
 - What a page elsewhere already answers in its first screen gets no page here.
 

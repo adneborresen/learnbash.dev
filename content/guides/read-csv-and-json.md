@@ -117,7 +117,7 @@ awk --csv 'NR > 1 { print $1 ": " $2 }' export.csv
 8: Bookend
 ```
 
-`awk --version` shows which one you have; many servers still have an older one. Then use a program
+`awk --version` shows which one you have. Many servers have an older one: Ubuntu 24.04 comes with `mawk`, and its `gawk` is 5.2. Then use a program
 made for it: `csvcut` from csvkit, `mlr`, or a few lines of Python, whose `csv` module knows all the
 rules. Or ask for the export with tabs instead of commas.
 

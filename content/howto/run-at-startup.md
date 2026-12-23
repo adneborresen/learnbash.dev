@@ -37,6 +37,8 @@ cat start-shop.log
 starting the shop as learner, in /home/learner
 ```
 
+On a server, `systemctl status cron` shows whether it runs (Debian and Ubuntu; elsewhere the service is called `crond`).
+
 ## A program that should keep running
 
 An `@reboot` line starts it once. If it crashes at noon, nobody notices. `systemd` starts it again, and collects its

@@ -94,8 +94,8 @@ file: `sudo rm /swapfile`.
 - **`fallocate failed: Operation not supported`**, or `swapon` says `it appears to have holes`: this file system needs a
   file that has really been written. `sudo dd if=/dev/zero of=/swapfile bs=1M count=2048 status=progress` does that. Be
   careful with the name after `of=`, because `dd` overwrites it. Then go on with `chmod`.
-- **Btrfs** has a command of its own, which replaces the first three: `sudo btrfs filesystem mkswapfile --size 2G
-  /swapfile`.
+- **On Btrfs**, one command replaces the first three:
+  `sudo btrfs filesystem mkswapfile --size 2G /swapfile`.
 - **`insecure permissions 0644`**: the `chmod 600` is missing.
 - **`swapon failed: Operation not permitted`** in a container, or on some cheap virtual servers: they share the kernel with
   others, so only the host can add swap.

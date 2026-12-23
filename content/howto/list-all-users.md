@@ -64,8 +64,7 @@ wheel:x:…:root
 ```
 
 The members are after the last colon. But a rule can also be for a single person, in `/etc/sudoers` or in a file in
-`/etc/sudoers.d/`. `sudo` itself knows for
-sure, but it only tells you about others if you may do everything yourself:
+`/etc/sudoers.d/`. `sudo` itself knows for sure. It only tells you about others if you may do everything yourself:
 
 ```run
 sudo -l -U ada | tail -n 2

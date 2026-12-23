@@ -231,7 +231,7 @@ But it doesn't replace thinking about failures. Check what matters yourself, wit
 helps:
 
 ```sh
-cd "$dir" || { echo "can't open $dir" >&2; exit 1; }
+cd "${dir:?}" || { echo "can't open $dir" >&2; exit 1; }
 ```
 
 Some experienced people leave out `-e` because of its holes, and check every important command like

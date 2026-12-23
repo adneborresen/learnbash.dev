@@ -67,8 +67,8 @@ Stop the server when you're done, and take the rule back: the same line with `uf
 
 ## The files are on a server
 
-Don't open a port to the internet for that. Start it there with `--bind 127.0.0.1`, and fetch the port over SSH. On your own
-computer:
+Don't open a port to the internet for that. Start it there with `--bind 127.0.0.1`, and let SSH bring the port to you.
+On your own computer:
 
 ```sh
 ssh -L 8000:localhost:8000 ada@web01
