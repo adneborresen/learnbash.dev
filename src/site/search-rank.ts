@@ -1,7 +1,7 @@
 // Finds pages for what someone types. Works on a small list with every page
 // of the site (scripts/vite-plugin-search.ts), so it needs no server.
 
-export type SearchKind = "Command" | "Bash syntax" | "Error message" | "Guide" | "How do I …?" | "Course" | "Practice" | "Page";
+export type SearchKind = "Command" | "Bash syntax" | "Error message" | "Guide" | "How do I …?" | "Course" | "Practice" | "Word" | "Page";
 
 export interface SearchEntry {
   title: string;
@@ -10,11 +10,13 @@ export interface SearchEntry {
   text: string;
   /** Other words people may search for. */
   words: string;
+  /** The options of a command. */
+  options?: string;
 }
 
 /** Reference pages answer a question directly; exercises come after them. */
 const KIND_BONUS: Record<SearchKind, number> = {
-  Command: 5, "Bash syntax": 5, "Error message": 4, Guide: 4, "How do I …?": 5, Page: 3, Course: 1, Practice: 0,
+  Command: 5, "Bash syntax": 5, "Error message": 4, Guide: 4, "How do I …?": 5, Page: 3, Word: 3, Course: 1, Practice: 0,
 };
 
 const isWordChar = (ch: string | undefined) => ch !== undefined && /[a-z0-9]/.test(ch);
@@ -51,7 +53,7 @@ export function searchPages(entries: SearchEntry[], query: string, limit = 12): 
     let score = 0;
     let missing = 0;
     for (const word of words) {
-      const s = Math.max(fit(title, word) * 40, fit(extra, word) * 22, fit(text, word) * 10);
+      const s = Math.max(fit(title, word) * 40, fit(extra, word) * 22, fit(text, word) * 10, fit(entry.options ?? "", word) * 8);
       if (s === 0) missing++;
       score += s;
     }

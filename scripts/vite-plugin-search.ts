@@ -8,26 +8,42 @@ import {
 } from "../src/site/routes.ts";
 import { PARTS } from "../src/content/parts.ts";
 import { loadAllExercises } from "./lib/challenges.ts";
-import { loadDocs } from "./lib/docs.ts";
+import { loadDocs, type LoadedDoc } from "./lib/docs.ts";
+import { headingId } from "./lib/markdown.ts";
 
+const GLOSSARY_URL = "/guides/glossary/";
 const ID = "virtual:search-index";
 const KIND: Record<DocKind, SearchKind> = { commands: "Command", syntax: "Bash syntax", errors: "Error message", guides: "Guide", howto: "How do I …?" };
 const plain = (s: string) => s.replace(/`/g, "");
 
+/** The words of the glossary: the search shows what they mean. */
+function glossaryEntries(docs: LoadedDoc[]): SearchEntry[] {
+  const doc = docs.find((d) => d.url === GLOSSARY_URL);
+  return [...(doc?.body ?? "").matchAll(/^- \*\*([^*]+)\*\*: (.+(?:\n  .+)*)/gm)].map(([, word, text]) => {
+    const meaning = plain(text.replace(/\s+/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\*/g, "").replace(/ See [^.]*\.$/, ""));
+    const other = [...text.matchAll(/\*([^*]+)\*/g)].map((m) => m[1]); // synonyms are in italics
+    const section = headingId(doc!.body.slice(0, doc!.body.indexOf(`- **${word}**`)).match(/^## (.+)$/gm)!.at(-1)!);
+    return { title: word, url: `${GLOSSARY_URL}#${section}`, kind: "Word", text: meaning, words: `meaning · ${other.join(" · ")}` };
+  });
+}
+
 export function searchEntries(): SearchEntry[] {
   const { challenges, practice } = loadAllExercises();
+  const { docs } = loadDocs();
   const page = (title: string, url: string, text: string, words = ""): SearchEntry => ({ title, url, kind: "Page", text, words });
   return [
-    ...loadDocs().docs.map(
+    ...docs.map(
       (d): SearchEntry => ({
         title: plain(d.meta.title),
         url: d.url,
         kind: KIND[d.kind],
         text: plain(d.meta.description),
         // Separated, so that a phrase can't be found across two keywords.
-        words: [d.slug, ...d.meta.keywords, ...(d.meta.options ?? []).flatMap((o) => o.flags)].join(" · "),
+        words: [d.slug, ...d.meta.keywords].join(" · "),
+        options: d.meta.options.length > 0 ? d.meta.options.flatMap((o) => o.flags).join(" ") : undefined,
       }),
     ),
+    ...glossaryEntries(docs),
     ...challenges.map((c): SearchEntry => {
       const part = PARTS.findIndex((p) => p.id === c.meta.module);
       return {
