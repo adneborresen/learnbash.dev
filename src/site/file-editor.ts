@@ -31,7 +31,7 @@ interface OpenFile {
 export interface FileEditorOptions {
   /** Where unsaved work is kept for the next visit, e.g. the exercise's id. */
   draftKey?: string;
-  /** The learner has changed the text or put an earlier one back (not: another text was loaded). */
+  /** The learner has changed the text, here or in the terminal, or put an earlier one back (not: another text was loaded). */
   onEdit?: () => void;
 }
 
@@ -213,7 +213,10 @@ export class FileEditor {
       this.take(file, now);
       // Written with nano or a command: the learner's work as well.
       file.drafts?.record(file.text);
-      if (file === this.current) this.show(file);
+      if (file === this.current) {
+        this.show(file);
+        this.options.onEdit?.();
+      }
     }
   }
 

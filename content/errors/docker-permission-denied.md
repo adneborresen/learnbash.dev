@@ -2,8 +2,8 @@
 title: "permission denied while trying to connect to the Docker daemon socket"
 description: "Only root and the group docker may talk to Docker. How to add your user, why it needs a new login, and what this group is allowed to do."
 category: Files and permissions
-keywords: ["trying to connect to the docker API at", "docker without sudo", "add user to docker group", "docker.sock permission denied", "Cannot connect to the Docker daemon", "Is the docker daemon running", "failed to connect to the docker API", "docker group root", "docker rootless", "docker compose permission denied", "jenkins docker permission denied", "Error loading config file"]
-related: [errors/permission-denied, commands/usermod, commands/groups, errors/service-failed, guides/scripts-in-containers-and-ci]
+keywords: ["permission denied while trying to connect to the docker API at", "docker without sudo", "add user to docker group", "docker.sock permission denied", "Cannot connect to the Docker daemon", "Is the docker daemon running", "failed to connect to the docker API", "docker group root", "docker rootless", "docker compose permission denied", "jenkins docker permission denied", "Error loading config file"]
+related: [errors/permission-denied, commands/usermod, commands/groups, errors/service-failed, guides/scripts-in-containers-and-ci, guides/docker-basics]
 exercises: [a-new-colleague, who-am-i]
 ---
 

@@ -2,7 +2,7 @@
 title: "Device or resource busy"
 description: Something still uses the disk, folder or file, so it can't be unmounted or removed. Find the program and close it.
 category: Files and permissions
-keywords: ["target is busy", "umount: can't unmount: Resource busy", EBUSY, "cannot eject usb", "cannot remove: Device or resource busy", ".nfs file", "sed: cannot rename"]
+keywords: ["target is busy", "Resource busy", "umount: can't unmount: Resource busy", EBUSY, "cannot eject usb", "cannot remove: Device or resource busy", ".nfs file", "sed: cannot rename"]
 related: [commands/mount, commands/lsof, commands/kill, commands/rm]
 exercises: [who-has-the-file]
 setup: |

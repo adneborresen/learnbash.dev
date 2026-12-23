@@ -55,13 +55,17 @@ export class CodeEditor {
     this.draw();
   }
 
-  /** Selects a line (the first one is 1) and scrolls to it. */
+  /** Puts the cursor into a line (the first one is 1), behind its indentation, and marks its number until the text changes. */
   goToLine(line: number): void {
     const lines = this.value.split("\n");
     const at = Math.min(Math.max(line, 1), lines.length) - 1;
     const start = lines.slice(0, at).reduce((sum, l) => sum + l.length + 1, 0);
     this.textarea.focus({ preventScroll: true });
-    this.textarea.setSelectionRange(start, start + lines[at].length);
+    // Only the cursor: if the line were selected, the next key would replace it.
+    const cursor = start + /^\s*/.exec(lines[at])![0].length;
+    this.textarea.setSelectionRange(cursor, cursor);
+    this.numbers.innerHTML = lines.map((_, i) => (i === at ? `<mark>${i + 1}</mark>` : i + 1)).join("\n");
+    this.lineCount = 0; // so that the next change draws the numbers again
     const { lineHeight } = getComputedStyle(this.textarea);
     this.textarea.scrollTop = Math.max(0, at * parseFloat(lineHeight) - this.textarea.clientHeight / 3);
     this.textarea.scrollLeft = 0;

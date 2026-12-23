@@ -86,6 +86,28 @@ describe("mistakes in a script", () => {
     ['printf "$1\\n"', /^2: The first text of printf is a pattern/, "printf '%s\\n' \"$1\""],
     ["today=`date`", /^2: `…` is the old way/, "today=$(date)"],
     ['dir=$1\nrm -rf "$dir"/*', /^3: If the variable dir is empty, the path starts at \//, 'dir=$1\nrm -rf "${dir:?}"/*'],
+
+    // what looks right at first sight
+    ['if [ "$1"=5 ]; then echo five; fi', /^2: There must be spaces around the =\. Without them, .* always true/, 'if [ "$1" = 5 ]; then echo five; fi'],
+    ["a=1\nif [[ $a=$1 ]]; then echo same; fi", /^3: There must be spaces around the =/, 'a=1\nif [[ $a = "$1" ]]; then echo same; fi'],
+    ['if [ -z"$1" ]; then echo empty; fi', /^2: There must be a space behind -z/, 'if [ -z "$1" ]; then echo empty; fi'],
+    ['if [ "$1" === 5 ]; then echo five; fi', /^2: Bash has no ===/, 'if [ "$1" = 5 ]; then echo five; fi'],
+    ['if [ "$1" >= 5 ]; then echo big; fi', /^2: .*creates a file called =\. For numbers, write -ge/, 'if [ "$1" -ge 5 ]; then echo big; fi'],
+    ["count=4\nif [ count -gt 3 ]; then echo big; fi", /^3: count is only a text here.*Write "\$count"/, 'count=4\nif [ "$count" -gt 3 ]; then echo big; fi'],
+    ["nums=(1, 2, 3)", /^2: The elements of a list are separated by spaces only/, "nums=(1 2 3)"],
+    ['fruits=(apple pear)\necho "$fruits[1]"', /^3: Without braces, \$fruits\[1\] is the first element with the text \[1\] behind it/, 'fruits=(apple pear)\necho "${fruits[1]}"'],
+    ["a=5\nb=3\nc=$a+$b", /^4: Bash doesn't calculate here: c becomes a text with a \+ in it\. Write c=\$\(\(a \+ b\)\)/, "a=5\nb=3\nc=$((a + b))"],
+    ["i=0\ni=i+1", /^3: Bash doesn't calculate here/, "i=0\ndeclare -i i\ni=i+1"],
+    ['rm "*.tmp"', /^2: In quotes, the star isn't replaced by file names: rm looks for/, "rm ./*.tmp"],
+    ['cat "$1/*.txt"', /^2: In quotes, the star isn't replaced/, 'cat "$1"/*.txt'],
+    ['echo hello | read -r x\necho "$x"', /^2: After a \|, read runs in a process of its own, so x is lost right away/, 'read -r x < <(echo hello)\necho "$x"'],
+    ["name=Ada\nmkdir '$name'", /^3: In single quotes, \$name is taken as it is/, 'name=Ada\nmkdir "$name"'],
+    ["f() {\n  return -1\n}", /^3: The exit status goes from 0 to 255, so -1 becomes 255/, "f() {\n  return 1\n}"],
+    ["find . -name *.$1", /^2: Put the pattern in quotes: -name "\*\.\$1"/, 'find . -name "*.$1"'],
+    ["if true; then\n  cat <<EOF\nhello\n  EOF\nfi", /^5: Only a line with nothing but EOF ends the text that begins in line 3/, "if true; then\n  cat <<EOF\nhello\nEOF\nfi"],
+    ["cat <<EOF\nhello", /^2: The text that begins here has no end/, "cat <<EOF\nhello\nEOF"],
+    ['while read -r h; do ssh "$h" uptime; done < hosts.txt', /^2: ssh reads the rest of the list that the loop in line 2/, 'while read -r h; do ssh -n "$h" uptime; done < hosts.txt'],
+    ["cat list.txt |\nwhile read -r l; do\n  last=$l\ndone\necho \"$last\"", /^3: After a \|, the loop runs in a process of its own: what it does to last/, 'while read -r l; do\n  last=$l\ndone < list.txt\necho "$last"'],
   ])("%j", (wrong, hint, right) => {
     expect(texts(wrong)).toContainEqual(expect.stringMatching(hint));
     expect(texts(right)).toEqual([]);
@@ -136,6 +158,60 @@ describe("mistakes in a script", () => {
     expect(texts('x=$1\ny=$(date)\ncase $x in a) echo "$y" ;; esac\n[[ -n $x ]]')).toEqual([]);
   });
 
+  // Each of these was once called a mistake, and the advice would have broken it.
+  test.each([
+    // The star itself, two values that may be the same, a wrapper for a command.
+    'case $1 in *) op=$2 ;; esac\nif [[ $op == "*" ]]; then echo times; elif [[ $op == "?" ]]; then echo help; fi',
+    'if [ "$1" != "$2" ] || [ "$1" != "$3" ]; then echo "not all the same"; fi',
+    'if [[ $1 != *.jpg || $1 != big_* ]]; then echo ok; fi',
+    'ls /tmp\nls() { command ls -l "$@"; }',
+    "greet() { echo hi; }\ngreet\ngreet() { echo hello; }\ngreet",
+    // ssh has an input of its own, or the loop reads from somewhere else.
+    'while IFS= read -r host; do\n  ssh "$host" bash <<\'E\'\nuptime\nE\ndone < hosts.txt',
+    'while IFS= read -r host; do\n  echo x | ssh "$host" cat\ndone < hosts.txt',
+    'while IFS= read -r host <&3; do\n  ssh "$host" uptime\ndone 3< hosts.txt',
+    'while IFS= read -r -u 3 host; do\n  ssh "$host" uptime\ndone 3< hosts.txt',
+    'while read -r name; do echo "$name"; done < names.txt\nssh web1 uptime',
+    'for host in web1 web2; do\n  ssh "$host" uptime\ndone',
+    // Commands for later, and for another shell.
+    "trap 'cleanup' EXIT\ncleanup() { echo bye; }",
+    'eval "$1=red"',
+    'sh -c "ls ${1:-/tmp}"',
+    'trap "echo \\$?" EXIT',
+    // Numbers, and lists of them.
+    "if [ $EUID -ne 0 ]; then echo no; fi\necho $RANDOM",
+    "sleep 30 &\nsleep 30 &\nkill $(jobs -p)",
+    "docker stop $(docker ps -q)\nsudo apt-get install -y $(cat packages.txt)",
+    "log::info() {\n  local message=$1\n  echo \"$message\"\n  return 0\n}\nlog::info hi",
+    "declare -A price1=([tea]=2 [milk]=1)\necho \"${price1[tea]}\"",
+    // printf: colours, a width, a dollar sign.
+    "RED='\\033[0;31m'\nNC='\\033[0m'\nprintf \"${RED}error${NC}\\n\"",
+    'width=10\nprintf "%${width}s\\n" "$1"',
+    'printf "That costs \\$5 each\\n"',
+    // A loop behind a pipe that changes nothing that is needed later.
+    'max=10\nseq 5 | while read -r i; do echo "step $i, max=$max"; done\necho "max was $max"',
+    'n=5\nls | while read -r f; do\n  # n=5\n  echo "$f"\ndone\necho "$n"',
+    'cat hosts | while read -r h; do\n  base=${h%.txt}\n  echo "$base"\ndone\nfor base in a b; do echo "$base"; done',
+    'ls | while read -r f; do\n  size=${#f}\n  echo "$size"\ndone\nread -rp "Size: " size\necho "$size"',
+    "find . -name '*.jpg' | xargs -I{} cp {} /backup/",
+    // Text that looks like code.
+    "cat > gen.sh <<'EOF'\n[ $x != a ] || [ $x != b ]\ncat list | while read -r x; do\n  count=1\ndone\necho \"$count\"\nEOF",
+    'version=$1\nbuild=$2\nfull=$version+$build\necho "$full"',
+    'dir=$1/$2\nls "$dir"',
+  ])("nothing is wrong with %j", (script) => {
+    expect(texts(script)).toEqual([]);
+  });
+
+  test("the line in a text over several lines", () => {
+    expect(texts("message=hi\ncat <<EOF\nHello,\n\nthis is a letter.\n$mesage\nEOF")).toEqual([expect.stringMatching(/^7: \$mesage is never set/)]);
+    expect(texts('count=1\necho "first\nsecond $count\nthird $coutn"')).toEqual([expect.stringMatching(/^5: \$coutn is never set/)]);
+    expect(texts('echo "Files: $(ls | wc -l)\nFolders: 3\nSize: $(du -sh $1)"')).toEqual([expect.stringMatching(/^4: Without quotes, \$1 is split/)]);
+  });
+
+  test("what read gives a variable may contain spaces", () => {
+    expect(texts("read -r name\nrm $name")).toEqual([expect.stringMatching(/^3: Without quotes, \$name is split/)]);
+  });
+
   test("a line that somebody has marked for ShellCheck is left alone", () => {
     expect(texts("# shellcheck disable=SC2086\nls $1")).toEqual([]);
   });
@@ -181,5 +257,6 @@ test("the pages about what Bash says when it can't read a script", () => {
   expect(syntaxErrorPage(message("if true; then\necho a"))).toBe("/errors/unexpected-end-of-file/");
   expect(syntaxErrorPage(message('echo "a'))).toBe("/errors/unexpected-eof-matching/");
   expect(syntaxErrorPage(message("if [[ a b ]]; then echo a; fi"))).toBe("/errors/conditional-binary-operator/");
+  expect(syntaxErrorPage(message("if true; then\n  cat <<EOF\nhello\n  EOF\nfi").split("\n")[0])).toBe("/errors/unexpected-end-of-file/");
   expect(syntaxErrorPage("")).toBeUndefined();
 });

@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, test } from "vitest";
 import {
-  describeRegex, matchLine, parseRegex, RegexError, regexWarnings, replaceLine, replacementProblem, sedPart, shellQuote, type Flavour,
+  describeRegex, matchLine, parseRegex, RegexError, regexWarnings, replaceLine, replacementProblem, sedCommand, shellQuote, type Flavour,
 } from "../src/site/regex.ts";
 import { explainCommand, type CommandData } from "../src/site/explain.ts";
 
@@ -41,6 +41,9 @@ describe("regular expressions", () => {
     ["x\\{2\\}", "x xx xxx", ["xx", "xx"], "basic"],
     ["\\(ab\\)*c\\|d", "ababc d", ["ababc", "d"], "basic"],
     ["1^2$3", "1^2$3", ["1^2$3"], "basic"],
+    // The accent as a character of its own, a Roman numeral, a wide space: compared with grep on Linux.
+    ["[[:alpha:]]+", "Ⅷ 5a", ["Ⅷ", "a"]],
+    ["[[:space:]]", "a\u2003b\u00a0c", ["\u2003"]],
   ])("%s in %j", (re, line, expected, flavour) => {
     expect(found(re, line, flavour)).toEqual(expected);
   });
@@ -54,6 +57,7 @@ describe("regular expressions", () => {
     expect(found("the", "The THE the", "extended", true)).toEqual(["The", "THE", "the"]);
     expect(found("[a-c]+\\>", "ABC xb", "extended", true)).toEqual(["ABC", "b"]);
     expect(found("\\<([a-z]+) \\1", "The the", "extended", true)).toEqual(["The the"]);
+    expect(found("ss", "Straße STRASSE", "extended", true)).toEqual(["SS"]);
   });
 
   test("what the parentheses hold", () => {
@@ -62,6 +66,7 @@ describe("regular expressions", () => {
     expect(groups("(a|(b))+", "ab")).toEqual([["b", "b"]]);
     expect(groups("(x)?y", "y")).toEqual([[undefined]]);
     expect(groups("(.*)-(.*)", "a-b-c")).toEqual([["a-b", "c"]]);
+    expect(groups("([a-z]*){1,2}", "ab")).toEqual([["ab"]]);
   });
 
   test("what sed makes of it", () => {
@@ -71,6 +76,11 @@ describe("regular expressions", () => {
     expect(sed("\\<[a-z]", "\\u&", "ada lovelace")).toBe("Ada Lovelace");
     expect(sed("(a)(b)", "\\U\\1\\E\\2 \\& \\\\", "ab")).toBe("Ab & \\");
     expect(sed("b*", "x", "abc")).toBe("xaxcx");
+    // sed on Linux knows \t, also in brackets. grep doesn't.
+    expect(sed("\\t", ";", "a\tbt")).toBe("a;bt");
+    expect(sed("[\\t ]+", "\\t", "a \t b")).toBe("a\tb");
+    expect(found("\\t", "a\tbt")).toEqual(["t"]);
+    expect(sed(".*", "\\U&", "Straße")).toBe("STRAßE");
     expect(replacementProblem(parseRegex("(a)", "extended"), "\\2")).toMatch(/only one pair/);
     expect(replacementProblem(parseRegex("(a)", "extended"), "\\1 \\\\2")).toBeUndefined();
   });
@@ -89,10 +99,11 @@ describe("regular expressions", () => {
       ["\\d+", "[0-9]"], ['".*?"', "longest match"], ["\\tx", "[[:blank:]]"], ["[a,b]", "comma"], ["[\\w.]", "In brackets, a backslash"], ["[A-z]", "A-Za-z"],
       ["[ERROR|WARN]", "(this|that)"], ["example.com", "any character"], ["*.txt", "\\.txt$", "basic"], ["report*.txt", "report.*\\.txt$"],
       ["a+", "Without -E, + is", "basic"], ["(a|b)", "| and ( ) are", "basic"],
+      ["[^\\]]+", "put it first"], ["a\\r$", "$'\\r'"], ["[A-z]", "refuse"],
     ] as Array<[string, string, Flavour?]>) expect(warned(re, flavour), re).toContain(part);
     for (const [re, flavour] of [
       ["[0-9]+"], ["example\\.com"], ["^a.*b$"], ["([a-z]+)=\"([^\"]*)\""], ["[[:alnum:]._%+-]+@[[:alnum:].-]+\\.[[:alpha:]]{2,}"], ["https?://[^[:space:]\"<>]+"],
-      ["a.b*", "basic"], ["\\(a\\|b\\)\\+", "basic"], ["\\w\\+ \\bx", "basic"], ["[,;]"], ["\\<([[:alpha:]]+) \\1\\>"],
+      ["a.b*", "basic"], ["\\(a\\|b\\)\\+", "basic"], ["\\w\\+ \\bx", "basic"], ["[,;]"], ["[|;]"], ["^[^|]*[|]"], ["\\<([[:alpha:]]+) \\1\\>"],
     ] as Array<[string, Flavour?]>) expect(warned(re, flavour), re).toBe("");
   });
 
@@ -115,6 +126,27 @@ describe("regular expressions", () => {
     expect(found(".*.*.*x", "ab ".repeat(100))).toEqual([]);
     expect(() => found("(.*)(.*)(.*)\\1\\2\\3x", "ab ".repeat(100))).toThrow(/too many/);
     expect(performance.now() - start).toBeLessThan(10_000);
+  });
+
+  test("a page doesn't hang: after the time is up, the search ends", () => {
+    const line = "ab ".repeat(3000);
+    for (const re of ["(a|b| )*(a|b| )*x", ".*.*x", "(.*)(.*)\\1\\2x"]) {
+      const start = performance.now();
+      expect(() => matchLine(parseRegex(re, "extended"), line, false, start + 100), re).toThrow(RegexError);
+      expect(performance.now() - start, re).toBeLessThan(1500);
+    }
+    // The pattern of every beginner on a long line has to be quick.
+    const start = performance.now();
+    expect(found(".*;", line)).toEqual([]);
+    expect(found("[a-z ]+$", line)).toEqual([line]);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  test("the command for sed uses another sign if a / stands in brackets", () => {
+    expect(sedCommand("a/b", "c/d", "g")).toBe("s/a\\/b/c\\/d/g");
+    expect(sedCommand("^[^/]*/", "", "g")).toBe("s|^[^/]*/||g");
+    expect(sedCommand("[^/|]*", "#", "g")).toBe("s,[^/|]*,#,g");
+    expect(sedCommand("\\[/", "", "")).toBe("s/\\[\\///");
   });
 
   test("the explainer links to the tester", () => {
@@ -183,7 +215,7 @@ describe.skipIf(!gnu)("compared with GNU grep and sed", () => {
       expect(mine, `grep -no ${E} ${re}`).toBe(run("grep", ["-no", ...E, ...(ignoreCase ? ["-i"] : []), "-e", re]).stdout);
       const replacement = pick(["<&>", regex.groups > 0 ? "[\\1]" : "", "\\U&"]);
       const replaced = LINES.map((line) => `${replaceLine(regex, line, replacement, ignoreCase)}\n`).join("");
-      expect(replaced, `sed ${E} s/${re}/${replacement}/g`).toBe(run("sed", [...E, `s/${sedPart(re)}/${replacement}/g${ignoreCase ? "I" : ""}`]).stdout);
+      expect(replaced, `sed ${E} s/${re}/${replacement}/g`).toBe(run("sed", [...E, sedCommand(re, replacement, `g${ignoreCase ? "I" : ""}`)]).stdout);
     }
   }, 60_000);
 
@@ -197,7 +229,7 @@ describe.skipIf(!gnu)("compared with GNU grep and sed", () => {
   }, 60_000);
 
   test("quoting for the shell", () => {
-    const { stdout } = spawnSync("bash", ["-c", `echo "it's" | sed ${shellQuote(`s/${sedPart("'s")}/${sedPart("a/b\\/c")}/`)}`], { encoding: "utf8" });
+    const { stdout } = spawnSync("bash", ["-c", `echo "it's" | sed ${shellQuote(sedCommand("'s", "a/b\\/c"))}`], { encoding: "utf8" });
     expect(stdout).toBe("ita/b/c\n");
   });
 });

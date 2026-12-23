@@ -9,7 +9,7 @@ import { challengeShard, CHALLENGES_DIR, findTodoReviews, loadAllExercises, load
 import { docBodyHtml, docExamples, loadDocs } from "../scripts/lib/docs.ts";
 import { commandData, tryHere } from "../scripts/vite-plugin-docs.ts";
 import { searchEntries } from "../scripts/vite-plugin-search.ts";
-import { searchPages } from "../src/site/search-rank.ts";
+import { respell, searchPages } from "../src/site/search-rank.ts";
 import { OTHER_COMMANDS, SAME_AS, SEE } from "../src/site/explain-commands.ts";
 import { TOOLS, type Tool } from "../src/site/explain-tools.ts";
 import { explainCommand, type ExplainedPart } from "../src/site/explain.ts";
@@ -147,16 +147,22 @@ test("the search answers what people ask", () => {
     // Pasted messages and whole questions, with their punctuation.
     "bash: gti: command not found": "/errors/command-not-found/", "zsh: command not found: brew": "/errors/command-not-found/", "bash: ./a.sh: Permission denied": "/errors/permission-denied/",
     "bash: [: too many arguments": "/errors/too-many-arguments/", "cp: -r not specified; omitting directory 'x'": "/errors/is-a-directory/",
+    // One word that is a whole keyword, typing mistakes, and what people ask about the site itself.
+    reboot: "/commands/shutdown/", dir: "/commands/ls/", move: "/commands/mv/", copy: "/commands/cp/", delete: "/commands/rm/",
+    chmd: "/commands/chmod/", greo: "/commands/grep/", systemclt: "/commands/systemctl/", "delte file": "/commands/rm/", "enviroment variables": "/commands/env/",
+    privacy: "/privacy/", "delete my progress": "/progress/", "work offline": "/progress/", license: "/licenses/", "docker permission denied": "/errors/docker-permission-denied/", docker: "/guides/docker-basics/", "docker compose": "/guides/docker-basics/",
     "how do I delete a folder?": "/commands/rm/", "what does chmod do?": "/commands/chmod/", "cron jobs": "/guides/cron/", "what's a symlink?": "/commands/ln/", "$()": "/syntax/command-substitution/",
   };
   for (const [query, url] of Object.entries(first)) expect(searchPages(entries, query)[0]?.url, query).toBe(url);
+  expect(respell(entries, "premissions of direcotry")).toBe("permissions of directory");
+  for (const query of ["permi", "grep -rn x", "kubernetes", "zzzz", "sound", "wget: unabel to resolve"]) expect(respell(entries, query), query).toBeUndefined();
 });
 
 test("a pasted error message leads to its page", () => {
   const entries = searchEntries();
   const first = (line: string) => searchPages(entries, line)[0]?.url;
-  for (const doc of loadDocs().docs.filter((d) => d.kind === "errors")) {
-    // The first message in the output blocks of the page, as a reader would paste it.
+  const { docs } = loadDocs();
+  const messages = (doc: (typeof docs)[number]) => {
     const lines: string[] = [];
     let block: string | null = null;
     for (const line of doc.body.split("\n")) {
@@ -164,11 +170,42 @@ test("a pasted error message leads to its page", () => {
       if (fence) block = block === null ? fence[1] : null;
       else if (block === "" || block === "output") lines.push(line);
     }
-    const message = lines.find((l) => /: \S/.test(l) && !/^([-dl]rw|total|exit status)/.test(l));
+    return lines.filter((l) => /: \S/.test(l) && !/^([-dl]rw|total|exit status)/.test(l));
+  };
+  for (const doc of docs.filter((d) => d.kind === "errors")) {
+    // The first message in the output blocks of the page, as a reader would paste it.
+    const [message] = messages(doc);
     if (message) expect(first(message), message).toBe(doc.url);
   }
+  // Wherever a message ends with the name of a page, no other page comes first, unless it's about that very message.
+  const titled = new Map(docs.filter((d) => d.kind === "errors").map((d) => [d.meta.title.toLowerCase(), d.url]));
+  const others = new Set(["/errors/cannot-change-locale/", "/errors/bad-interpreter/", "/errors/loading-shared-libraries/", "/errors/not-booted-with-systemd/", "/errors/docker-permission-denied/", "/errors/sed-invalid-command-code/"]);
+  let checked = 0;
+  for (const line of docs.flatMap(messages)) {
+    const page = titled.get(line.split(": ").at(-1)!.toLowerCase());
+    if (!page) continue;
+    checked++;
+    const url = first(line)!;
+    expect(url === page || others.has(url), `${line}: ${url}`).toBe(true);
+  }
+  expect(checked).toBeGreaterThan(100);
+  // The same beginning with another reason, and the names that differ on every machine.
+  const real: Record<string, string> = {
+    "cp: cannot create regular file '/mnt/usb/a.txt': No space left on device": "no-space-left-on-device", "cp: cannot create regular file '/mnt/usb/a.txt': Read-only file system": "read-only-file-system",
+    "cp: cannot create regular file '/mnt/a.txt': No such file or directory": "no-such-file-or-directory", "rmdir: failed to remove 'photos': Permission denied": "permission-denied",
+    "rmdir: failed to remove '/mnt/usb': Resource busy": "device-or-resource-busy", "chmod: changing permissions of '/mnt/x': Read-only file system": "read-only-file-system",
+    "tar: backup.tar: Cannot open: Permission denied tar: Error is not recoverable: exiting now": "permission-denied",
+    "git@gitlab.com: Permission denied (publickey). fatal: Could not read from remote repository.": "permission-denied-publickey",
+    "root@web01: Permission denied (publickey,gssapi-keyex,gssapi-with-mic).": "permission-denied-publickey",
+    "ada@web01: Permission denied (publickey,password).": "permission-denied-publickey", "Permission denied, please try again.": "permission-denied-publickey",
+    "sudo: unable to resolve host web01: Name or service not known": "unable-to-resolve-host", "wget: unable to resolve host address 'shop.example'": "could-not-resolve-host",
+    "sudo: unable to resolve host ip-10-0-0-5: Temporary failure in name resolution": "unable-to-resolve-host",
+    "./a.sh: line 3: 12345 Segmentation fault      (core dumped) ./prog": "segmentation-fault", "Out of memory: Killed process 1234 (node)": "killed",
+    "/usr/bin/env: 'python': No such file or directory": "bad-interpreter", "env: ‘python3’: No such file or directory": "bad-interpreter",
+  };
+  for (const [line, page] of Object.entries(real)) expect(first(line), line).toBe(`/errors/${page}/`);
   // The words of other systems, shells and versions, which are in the keywords.
-  const others: Record<string, string> = {
+  const systems: Record<string, string> = {
     "error: unexpected argument '--foo' found": "/errors/invalid-option/", "ls: illegal option -- z": "/errors/invalid-option/", "mkdir: photos: File exists": "/errors/file-exists/",
     "zsh: permission denied: ./script.sh": "/errors/permission-denied/", "Error: listen EADDRINUSE: address already in use :::3000": "/errors/address-already-in-use/",
     "ssh: connect to host 10.0.0.5 port 22: Operation timed out": "/errors/connection-timed-out/", "sed: -e expression #1, char 3: unterminated `s' command": "/errors/sed-unknown-option/",
@@ -178,7 +215,7 @@ test("a pasted error message leads to its page", () => {
     "-bash: systemctl: command not found": "/errors/not-booted-with-systemd/",
     "ping: shop.example: Name or service not known": "/errors/could-not-resolve-host/", "ln: failed to create symbolic link 'new': Already exists": "/errors/file-exists/",
   };
-  for (const [line, url] of Object.entries(others)) expect(first(line), line).toBe(url);
+  for (const [line, url] of Object.entries(systems)) expect(first(line), line).toBe(url);
 });
 
 test("tables and outputs work with a keyboard and a screen reader", () => {

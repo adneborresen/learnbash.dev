@@ -44,8 +44,8 @@ Browser tests run with Chromium, and in CI also with others. They don't show how
 ## Have it read by someone who knows
 
 Every example with a Run button runs in the machine of the site. Pages about systemd, disks, firewalls and web servers were tried on an
-emulated Ubuntu 24.04 server with systemd, `scripts/server-lab.sh` (not on Debian, Fedora or real hardware), and small examples also in containers of Ubuntu 26.04,
-Debian 13 and Fedora. These come from documentation and knowledge only:
+emulated Ubuntu 24.04 server with systemd, `scripts/server-lab.sh`, and what the site says about 26.04 on one with 26.04 (not on Debian, Fedora
+or real hardware). Small examples were also tried in containers of Ubuntu 26.04, Debian 13 and Fedora. These come from documentation and knowledge only:
 
 - **macOS**: the different options of `date`, `sed -i`, `stat`, `find`, `ps`, `dscl`, and what Homebrew installs. Best places to start:
   `guides/linux-and-macos`, `guides/bash-sh-zsh`, and the last sections of the step-by-step guides.

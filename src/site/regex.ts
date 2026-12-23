@@ -41,14 +41,15 @@ export interface Regex {
 /** What grep would say about the pattern, in words for a learner. */
 export class RegexError extends Error {}
 
+/** What grep and sed on Linux count to each class (compared with glibc for all characters below U+3000). */
 const CLASSES: Record<string, { test: RegExp; words: string }> = {
-  alpha: { test: /\p{L}/u, words: "a letter" },
+  alpha: { test: /(?![0-9])[\p{Alphabetic}\p{Nd}]/u, words: "a letter" },
   digit: { test: /[0-9]/, words: "a digit" },
-  alnum: { test: /[\p{L}\p{Nd}]/u, words: "a letter or digit" },
+  alnum: { test: /[\p{Alphabetic}\p{Nd}]/u, words: "a letter or digit" },
   upper: { test: /\p{Lu}/u, words: "an upper-case letter" },
   lower: { test: /\p{Ll}/u, words: "a lower-case letter" },
-  space: { test: /[\t-\r ]/, words: "a space, tab or other gap" },
-  blank: { test: /[\t ]/, words: "a space or tab" },
+  space: { test: /[\t-\r \u1680\u2000-\u2006\u2008-\u200a\u2028\u2029\u205f]/, words: "a space, tab or other gap" },
+  blank: { test: /[\t \u1680\u2000-\u2006\u2008-\u200a\u205f]/, words: "a space or tab" },
   punct: { test: /[!-/:-@[-`{-~]|[\p{P}\p{S}]/u, words: "a punctuation mark" },
   xdigit: { test: /[0-9A-Fa-f]/, words: "a hexadecimal digit" },
   cntrl: { test: /[\u0000-\u001f\u007f]/, words: "a control character" },
@@ -296,7 +297,12 @@ export interface Match {
   groups: Array<string | undefined>;
 }
 
-const isWord = (c: string | undefined) => c !== undefined && /[\p{L}\p{Nd}_]/u.test(c);
+const isWord = (c: string | undefined) => c !== undefined && /[\p{Alphabetic}\p{Nd}_]/u.test(c);
+/** Like sed and grep, and unlike JavaScript: a letter whose capital would be two letters, such as ß, stays as it is. */
+const oneToOne = (change: (c: string) => string) => (text: string) => [...text].map((c) => ([...change(c)].length === 1 ? change(c) : c)).join("");
+const toUpper = oneToOne((c) => c.toUpperCase());
+const toLower = oneToOne((c) => c.toLowerCase());
+const TOO_MANY = "This pattern has too many possibilities for this page to try.";
 
 /** The matches in one line. Positions count characters (code points). */
 class Matcher {
@@ -306,15 +312,22 @@ class Matcher {
   private regex: Regex;
   private s: string[];
   private ignoreCase: boolean;
+  /** When to give up, as performance.now() counts. */
+  private until: number;
 
-  constructor(regex: Regex, line: string[], ignoreCase: boolean) {
+  constructor(regex: Regex, line: string[], ignoreCase: boolean, until: number) {
     this.regex = regex;
     this.s = line;
     this.ignoreCase = ignoreCase;
+    this.until = until;
+  }
+
+  private checkTime(): void {
+    if (performance.now() > this.until) throw new RegexError("This takes too long for this page.");
   }
 
   private forms(c: string): string[] {
-    return this.ignoreCase ? [c, c.toLowerCase(), c.toUpperCase()] : [c];
+    return this.ignoreCase ? [c, toLower(c), toUpper(c)] : [c];
   }
 
   private inSet(items: SetItem[], c: string): boolean {
@@ -374,7 +387,10 @@ class Matcher {
     let known = this.memo.get(node);
     if (!known) this.memo.set(node, (known = new Map()));
     let ends = known.get(key);
-    if (!ends) known.set(key, (ends = work()));
+    if (!ends) {
+      this.checkTime();
+      known.set(key, (ends = work()));
+    }
     return ends;
   }
 
@@ -389,6 +405,13 @@ class Matcher {
 
   private repeatEnds(node: Node & { type: "repeat" }, pos: number, min: number, max: number): Set<number> {
     return this.remember(node, `${pos} ${min} ${max}`, () => {
+      if (isSingle(node.node)) {
+        const all = new Set<number>();
+        for (let n = 0; ; n++) {
+          if (n >= min) all.add(pos + n);
+          if (n >= max || this.single(node.node, pos + n) === undefined) return all;
+        }
+      }
       const step = (places: Set<number>) => new Set([...places].flatMap((p) => [...this.ends(node.node, p)]));
       let places = new Set([pos]);
       for (let i = 0; i < min && places.size > 0; i++) {
@@ -409,7 +432,7 @@ class Matcher {
   private tries(node: Node, pos: number): Set<number> {
     if (node.type === "group") return this.tries(node.node, pos);
     if (node.type !== "alt" && node.type !== "concat" && node.type !== "repeat") return this.ends(node, pos);
-    if (node.type === "repeat" && ["char", "any", "set"].includes(node.node.type)) return new Set([...this.ends(node, pos)].sort((a, b) => b - a));
+    if (node.type === "repeat" && isSingle(node.node)) return new Set([...this.ends(node, pos)].sort((a, b) => b - a));
     let known = this.ordered.get(node);
     if (!known) this.ordered.set(node, (known = new Map()));
     const places = known.get(pos);
@@ -466,11 +489,15 @@ class Matcher {
       case "repeat": {
         if (!hasGroup(node.node)) return;
         let pos = start;
+        let held: typeof groups | undefined;
         for (let i = 0; i < node.max; i++) {
           const [min, max] = [Math.max(0, node.min - i - 1), node.max - i - 1];
           const next = [...this.tries(node.node, pos)].find((p) => this.another(node, i, pos, p) && this.repeatEnds(node, p, min, max).has(end));
           if (next === undefined) return;
           this.capture(node.node, pos, next, groups);
+          // ([a-z]*){1,2}: a round without any text that isn't needed doesn't count. (glibc only does this for the first of them.)
+          if (next > pos) held = [...groups];
+          else if (held && (node.max === Infinity || i === node.min)) for (const k of groups.keys()) groups[k] = held[k];
           if (next === pos && node.max === Infinity) return;
           pos = next;
         }
@@ -480,7 +507,7 @@ class Matcher {
 
   /** With back-references, what fits depends on what was matched before: all ways are tried. */
   private tryAll(node: Node, pos: number, groups: Array<[number, number] | undefined>, next: (pos: number, groups: Array<[number, number] | undefined>) => void): void {
-    if (++this.steps > 200_000) throw new RegexError("This pattern has too many possibilities for this page to try.");
+    if (++this.steps > 200_000) throw new RegexError(TOO_MANY);
     switch (node.type) {
       case "group":
         return this.tryAll(node.node, pos, groups, (end, g) => {
@@ -525,7 +552,7 @@ class Matcher {
         if (e > end) [end, groups] = [e, g];
       });
     } else {
-      end = Math.max(-1, ...this.ends(node, start));
+      for (const e of this.ends(node, start)) if (e > end) end = e;
       if (end >= 0) this.capture(node, start, end, groups);
     }
     if (end < 0) return undefined;
@@ -535,14 +562,32 @@ class Matcher {
 
   /** The first match from `pos` on. */
   find(pos: number): Match | undefined {
-    for (let start = pos; start <= this.s.length; start++) {
-      const match = this.matchAt(start);
-      if (match) return match;
+    const first = this.regex.backrefs ? undefined : firstRepeat(this.regex.node);
+    try {
+      for (let start = pos; start <= this.s.length; start++) {
+        this.checkTime();
+        const match = this.matchAt(start);
+        if (match) return match;
+        // .*; doesn't fit from here on. Then it doesn't fit from any later place in the same .* either.
+        if (first) while (this.single(first, start) !== undefined) start++;
+      }
+    } catch (error) {
+      // Too deep for the browser: a RangeError, or an InternalError in Firefox.
+      if (error instanceof RangeError || (error as Error).name === "InternalError") throw new RegexError(TOO_MANY);
+      throw error;
     }
     return undefined;
   }
 }
 const NOWHERE = new Set<number>();
+const isSingle = (node: Node) => node.type === "char" || node.type === "any" || node.type === "set";
+
+/** If the pattern begins with .* or [a-z]+ (without an upper limit): the part that is repeated. */
+function firstRepeat(node: Node): Node | undefined {
+  if (node.type === "group") return firstRepeat(node.node);
+  if (node.type === "concat") return node.nodes.length > 0 ? firstRepeat(node.nodes[0]) : undefined;
+  return node.type === "repeat" && node.max === Infinity && isSingle(node.node) ? node.node : undefined;
+}
 
 function hasGroup(node: Node): boolean {
   if (node.type === "group") return true;
@@ -550,10 +595,10 @@ function hasGroup(node: Node): boolean {
   return (node.type === "alt" || node.type === "concat") && node.nodes.some(hasGroup);
 }
 
-/** The matches in a line, as `grep -o` prints them, and whether the line matches at all (also when only an empty text fits). */
-export function matchLine(regex: Regex, line: string, ignoreCase = false): { matches: Match[]; found: boolean } {
+/** The matches in a line, as `grep -o` prints them, and whether the line matches at all (also when only an empty text fits). Gives up with a RegexError at the time `until`. */
+export function matchLine(regex: Regex, line: string, ignoreCase = false, until = Infinity): { matches: Match[]; found: boolean } {
   const chars = [...line];
-  const matcher = new Matcher(regex, chars, ignoreCase);
+  const matcher = new Matcher(regex, chars, ignoreCase, until);
   const matches: Match[] = [];
   let found = false;
   for (let pos = 0; pos <= chars.length; ) {
@@ -566,10 +611,14 @@ export function matchLine(regex: Regex, line: string, ignoreCase = false): { mat
   return { matches, found };
 }
 
+/** For sed on Linux, these stand for control characters, also in brackets. For grep and Bash, they're ordinary letters. */
+const CONTROL: Record<string, string> = { t: "\t", n: "\n", r: "\r", f: "\f", v: "\v", a: "\x07" };
+const forSed = (source: string) => source.replace(/\\([\s\S])/g, (m, c: string) => CONTROL[c] ?? m);
+
 /** The line after `sed 's/PATTERN/REPLACEMENT/g'`. */
-export function replaceLine(regex: Regex, line: string, replacement: string, ignoreCase = false): string {
+export function replaceLine(regex: Regex, line: string, replacement: string, ignoreCase = false, until = Infinity): string {
   const chars = [...line];
-  const matcher = new Matcher(regex, chars, ignoreCase);
+  const matcher = new Matcher(parseRegex(forSed(regex.source), regex.flavour), chars, ignoreCase, until);
   let out = "";
   let pos = 0;
   let last = -1; // the end of the last match: an empty one right behind it doesn't count
@@ -596,8 +645,8 @@ function fill(replacement: string, groups: Array<string | undefined>): string {
   const add = (text: string) => {
     if (text === "") return;
     let [head, rest] = [[...text][0], [...text].slice(1).join("")];
-    if (all) [head, rest] = [head, rest].map((t) => (all === "U" ? t.toUpperCase() : t.toLowerCase()));
-    if (one) head = one === "u" ? head.toUpperCase() : head.toLowerCase();
+    if (all) [head, rest] = [head, rest].map(all === "U" ? toUpper : toLower);
+    if (one) head = one === "u" ? toUpper(head) : toLower(head);
     one = "";
     out += head + rest;
   };
@@ -608,9 +657,7 @@ function fill(replacement: string, groups: Array<string | undefined>): string {
     else if (m[1] === "U" || m[1] === "L") [all, one] = [m[1], ""];
     else if (m[1] === "E") [all, one] = ["", ""];
     else if (m[1] === "u" || m[1] === "l") one = m[1];
-    else if (m[1] === "n") add("\n");
-    else if (m[1] === "t") add("\t");
-    else add(m[1]);
+    else add(CONTROL[m[1]] ?? m[1]);
   }
   return out;
 }
@@ -764,15 +811,18 @@ export function regexWarnings(regex: Regex): string[] {
     if (signs.length > 0) out.push(`Without -E, ${list(signs).replace(" or ", " and ")} ${signs.length === 1 && signs[0].length === 1 ? "is an ordinary character" : "are ordinary characters"}. Choose grep -E above, or write a backslash in front.`);
   }
   for (const letter of new Set(strayEscapes)) {
-    const instead = { d: "[0-9]", D: "[^0-9]", t: "[[:blank:]] for a space or tab", n: "", h: "[[:blank:]]", A: "^", z: "$", Z: "$" }[letter];
+    const instead = { d: "[0-9]", D: "[^0-9]", t: "[[:blank:]] for a space or tab", r: "$'\\r' in the shell, outside of the other quotes", n: "", h: "[[:blank:]]", A: "^", z: "$", Z: "$" }[letter];
     if (letter === "n") out.push("\\n is an ordinary n here: grep looks at one line at a time, so there is no line break in it.");
-    else out.push(`\\${letter} ${{ d: "stands for a digit only in Perl, Python and JavaScript", t: "isn't a tab for grep (it is for sed)" }[letter] ?? "has no meaning here"}: grep takes it for an ordinary ${letter}.${instead ? ` Write ${instead}.` : ""}`);
+    else out.push(`\\${letter} ${{ d: "stands for a digit only in Perl, Python and JavaScript", t: "isn't a tab for grep (it is for sed on Linux)", r: "isn't a carriage return for grep (it is for sed on Linux)", f: "has a meaning only for sed on Linux", v: "has a meaning only for sed on Linux", a: "has a meaning only for sed on Linux" }[letter] ?? "has no meaning here"}: grep takes it for an ordinary ${letter}.${instead ? ` Write ${instead}.` : ""}`);
   }
-  const sets = [...source.matchAll(/(?<!\\)\[(\^?\]?(?:\[:[^\]]*:\]|[^\]])*)\]/g)].map((m) => m[1]);
+  const lists = [...source.matchAll(/(?<!\\)\[(\^?\]?(?:\[:[^\]]*:\]|[^\]])*)\]/g)];
+  const sets = lists.map((m) => m[1]);
+  // [^\]]: the list ends at the first ], so the second one stands behind it.
+  if (lists.some((m) => /(^|[^\\])\\$/.test(m[1]) && /^[^[]*\]/.test(source.slice(m.index + m[0].length)))) out.push("In brackets, a backslash is an ordinary character, so the ] behind it ends the list. To have a ] in it, put it first: []abc] or [^]abc].");
   if (sets.some((s) => /\\[a-zA-Z.\]\-]/.test(s))) out.push("In brackets, a backslash is an ordinary character: [\\d] is a backslash or a d. Write [0-9], and put ] first and - last.");
-  if (sets.some((s) => /A-z/.test(s))) out.push("A-z also contains the characters [ \\ ] ^ _ and ` that stand between Z and a. Write A-Za-z.");
+  if (sets.some((s) => /A-z/.test(s))) out.push("A-z also contains the characters [ \\ ] ^ _ and ` that stand between Z and a. Some systems refuse it. Write A-Za-z.");
   if (sets.some((s) => /^\^?\w(-\w)?(, ?\w(-\w)?)+$/.test(s))) out.push("In brackets, a comma is one of the characters, not a separator. Write [abc], [a-zA-Z].");
-  if (sets.some((s) => s.includes("|"))) out.push(`In brackets, | is one of the characters. For "this or that", write ${ext ? "(this|that)" : "this\\|that"}.`);
+  if (sets.some((s) => /\w\|\w/.test(s))) out.push(`In brackets, | is one of the characters. For "this or that", write ${ext ? "(this|that)" : "this\\|that"}.`);
   // As in example.com or 5.0; a single letter on one side, as in c.t, looks intended.
   if (/([A-Za-z_]{2}|[0-9])\.([A-Za-z_]{2}|[0-9])/.test(bare)) out.push("A dot stands for any character. If you mean a real dot, write \\.");
   return out;
@@ -782,4 +832,11 @@ export function regexWarnings(regex: Regex): string[] {
 export const shellQuote = (text: string): string => `'${text.replaceAll("'", `'\\''`)}'`;
 
 /** The / of sed's s/…/…/ inside the pattern or the replacement. */
-export const sedPart = (text: string): string => text.replace(/\\[\s\S]|\//g, (m) => (m === "/" ? "\\/" : m));
+const sedPart = (text: string): string => text.replace(/\\[\s\S]|\//g, (m) => (m === "/" ? "\\/" : m));
+
+/** s/PATTERN/REPLACEMENT/, or with another sign than / if one stands in brackets: in [^/], a backslash would be one more character. */
+export function sedCommand(pattern: string, replacement: string, flags = ""): string {
+  const inBrackets = [...pattern.matchAll(/\\[\s\S]|\[\^?\]?(?:\[:[^\]]*:\]|[^\]])*\]/g)].some(([m]) => m.startsWith("[") && m.includes("/"));
+  const sign = inBrackets ? [..."|#,@"].find((c) => !pattern.includes(c) && !replacement.includes(c)) : undefined;
+  return sign ? `s${sign}${pattern}${sign}${replacement}${sign}${flags}` : `s/${sedPart(pattern)}/${sedPart(replacement)}/${flags}`;
+}

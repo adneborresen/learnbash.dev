@@ -2,7 +2,7 @@
 title: rm
 description: Deletes files, and with -r whole folders. There is no recycle bin.
 category: Files and folders
-keywords: [delete file, remove file, delete folder, remove directory, erase, rm -rf]
+keywords: [delete, remove, delete file, remove file, delete folder, remove directory, erase, rm -rf]
 usage: rm [OPTION]... FILE...
 options:
   - flags: ["-r", "-R", "--recursive"]

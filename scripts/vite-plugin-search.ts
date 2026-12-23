@@ -3,7 +3,7 @@
 import type { Plugin } from "vite";
 import type { SearchEntry, SearchKind } from "../src/site/search-rank.ts";
 import {
-  challengeUrl, CHMOD_URL, CRON_URL, EXPLAIN_URL, GUIDES_URL, HOME_URL, HOWTO_URL, PLAYGROUND_URL, PRACTICE_URL, practiceUrl, PROGRESS_URL, QUIZ_URL, REFERENCE_URL, REGEX_URL, START_URL,
+  challengeUrl, CHMOD_URL, CRON_URL, EXPLAIN_URL, GUIDES_URL, HOME_URL, HOWTO_URL, LICENSES_URL, PLAYGROUND_URL, PRACTICE_URL, practiceUrl, PRIVACY_URL, PROGRESS_URL, QUIZ_URL, REFERENCE_URL, REGEX_URL, START_URL,
   type DocKind,
 } from "../src/site/routes.ts";
 import { PARTS } from "../src/content/parts.ts";
@@ -75,7 +75,9 @@ export function searchEntries(): SearchEntry[] {
     page("When does this cron job run?", CRON_URL, "Paste a crontab line and see when it runs, and what is wrong with it", "cron calculator · crontab guru · cron expression · crontab schedule · cron every 5 minutes · cron generator"),
     page("Regular expression tester", REGEX_URL, "Try a pattern as grep, sed and Bash read it: what it finds, and what each part means", "regex tester · regex101 · regexp · grep pattern test · sed replace test · posix regex · extended regular expression"),
     page("Quiz", QUIZ_URL, "What does Bash print? Short questions that come back until they stick", "test questions"),
-    page("Your progress", PROGRESS_URL, "What you've solved; move it to another browser; certificates", "export import backup certificate"),
+    page("Your progress", PROGRESS_URL, "What you've solved; move it to another browser; save the site for offline use; certificates", "export import backup certificate · work offline · save for offline use · delete my progress · reset progress · start over"),
+    page("Privacy", PRIVACY_URL, "No accounts, no cookies, no ads: what is counted, and what stays in your browser", "cookies · tracking · personal data · gdpr · privacy policy · delete my data"),
+    page("Licenses & source code", LICENSES_URL, "The free software that this site is made of", "license · licence · open source · source code · copyright"),
   ];
 }
 

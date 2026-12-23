@@ -2,7 +2,7 @@
 title: "Permission denied (publickey)"
 description: The SSH server accepts only keys, and none of yours fits. Check the user name, which key is sent, and authorized_keys on the server.
 category: Running commands
-keywords: ["git@github.com: Permission denied (publickey)", "publickey,password", "ssh key not accepted", "authorized_keys", "UNPROTECTED PRIVATE KEY FILE", "bad permissions"]
+keywords: ["git@github.com: Permission denied (publickey)", "Permission denied (publickey,password)", "Permission denied (publickey,gssapi-keyex,gssapi-with-mic)", "Permission denied, please try again", "ssh key not accepted", "authorized_keys", "UNPROTECTED PRIVATE KEY FILE", "bad permissions"]
 related: [commands/ssh, commands/ssh-keygen, guides/ssh-keys, errors/host-key-verification-failed]
 exercises: [your-own-key, log-in-with-a-key, key-refused]
 setup: |

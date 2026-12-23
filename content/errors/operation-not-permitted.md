@@ -2,7 +2,7 @@
 title: "Operation not permitted"
 description: Not a matter of the file's permissions. Only the owner or root may do this, or the system forbids it for everybody.
 category: Files and permissions
-keywords: ["chown: changing ownership", "chmod: changing permissions", "kill: Operation not permitted", "cannot modify limit", EPERM, "even as root", immutable, chattr, "mac terminal full disk access"]
+keywords: ["chown: changing ownership of: Operation not permitted", "chmod: changing permissions of: Operation not permitted", "kill: Operation not permitted", "cannot modify limit", EPERM, "even as root", immutable, chattr, "mac terminal full disk access"]
 related: [errors/permission-denied, commands/chown, commands/sudo, commands/kill, guides/permissions]
 exercises: [change-the-owner, borrowed-powers]
 setup: |

@@ -181,7 +181,7 @@ sudo ufw status
 
 On Fedora it's `firewall-cmd`. Many providers have a firewall in their control panel too.
 Afterwards, compare with `sudo ss -ltnp`: a database should listen on `127.0.0.1` in any case.
-Containers are a special case: ports that Docker publishes go past `ufw`.
+Containers are a special case: ports that Docker publishes [go past `ufw`](/guides/docker-basics/#open-to-the-whole-world).
 
 ### 5. Updates by themselves
 

@@ -2,7 +2,7 @@
 title: "Directory not empty"
 description: "rmdir only deletes empty folders, and mv doesn't merge two folders. Look for hidden files, then decide."
 category: Files and permissions
-keywords: ["rmdir: failed to remove", "delete folder with files", "remove non-empty folder", "mv: cannot overwrite", "cannot move: Directory not empty", ENOTEMPTY, "merge folders"]
+keywords: ["rmdir: failed to remove: Directory not empty", "delete folder with files", "remove non-empty folder", "mv: cannot overwrite: Directory not empty", "cannot move: Directory not empty", ENOTEMPTY, "merge folders"]
 related: [commands/rmdir, commands/rm, commands/mv, commands/rsync]
 exercises: [remove-the-junk, tidy-the-inbox]
 setup: |

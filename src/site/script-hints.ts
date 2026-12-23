@@ -20,6 +20,27 @@ export interface ScriptHint {
 interface Word {
   text: string;
   line: number;
+  /** Its place among all words of the script. */
+  order: number;
+  /** It stands in a command line in double quotes: variables are filled in before that line is taken apart. */
+  filled: boolean;
+}
+/** A loop from its first word to its done. */
+interface Round {
+  kind: "while" | "for";
+  line: number;
+  /** What it reads its input with: while read … */
+  read?: Command;
+  /** The input comes through a pipe. */
+  piped: boolean;
+  /** Behind done: < list.txt */
+  redirections: string[];
+  /** Behind the do. */
+  inBody: boolean;
+  /** Its first and its last word, and the last one behind it in the same function. */
+  from: number;
+  to: number;
+  end: number;
 }
 interface Command extends Word {
   words: Word[];
@@ -30,12 +51,25 @@ interface Command extends Word {
   inFunction: boolean;
   /** Assignments in front of it, for this command only. */
   assignments: Word[];
+  /** The loops around it, the innermost last. */
+  rounds: Round[];
+  /** Another shell runs it, or this one later: ssh web1 '…', trap '…' EXIT. */
+  elsewhere: boolean;
 }
 interface Test {
   open: "[" | "[[";
   line: number;
   words: Word[];
   closed: boolean;
+  after: string;
+  before: string;
+}
+/** Where a piece of the script stands. */
+interface Place {
+  inFunction: boolean;
+  rounds: Round[];
+  elsewhere: boolean;
+  filled: boolean;
 }
 interface Loop extends Word {
   variable: string;
@@ -48,6 +82,7 @@ const KEYWORDS = new Set(["if", "then", "elif", "else", "fi", "while", "until", 
 const ASSIGNMENT = /^([A-Za-z_]\w*)(\[[^\]]*\])?(\+?)=([\s\S]*)$/;
 /** They read NAME=$value like an assignment, without splitting it. */
 const DECLARES = new Set(["local", "export", "readonly", "declare", "typeset"]);
+const lineBreaks = (text: string) => text.split("\n").length - 1;
 
 /** The script taken apart: commands, tests, loops and assignments, each with its line. */
 class Outline {
@@ -62,12 +97,17 @@ class Outline {
   elseIfs: number[] = [];
   /** Words of all kinds in which variables are looked up, in their order. */
   words: Word[] = [];
+  rounds: Round[] = [];
+  /** Here-documents without an end: the word that should end them. */
+  endless: Word[] = [];
+  private count = 0;
 
-  constructor(parts: ExplainedPart[], line = 1, inFunction = false) {
-    this.read(parts, line, inFunction);
+  constructor(parts: ExplainedPart[]) {
+    this.read(parts, 1, { inFunction: false, rounds: [], elsewhere: false, filled: false });
   }
 
-  private read(parts: ExplainedPart[], line: number, nested: boolean): void {
+  private read(parts: ExplainedPart[], line: number, { inFunction: nested, rounds: around, elsewhere, filled }: Place): void {
+    const make = (text: string, line: number): Word => ({ text, line, order: ++this.count, filled });
     let command: Command | undefined;
     let test: Test | undefined;
     let loop: Loop | undefined;
@@ -79,7 +119,19 @@ class Outline {
     let depth = nested ? 1 : 0;
     let opens = false;
     const bodies: boolean[] = [];
-    let hereText = false;
+    const hereTexts: Word[] = [];
+    const rounds = [...around];
+    const finished: Round[] = [];
+    let done: Round | undefined;
+    const begin = (kind: Round["kind"], line: number) => {
+      const round: Round = { kind, line, piped: /^\|&?$/.test(before), redirections: [], inBody: false, from: this.count, to: Infinity, end: Infinity };
+      rounds.push(round);
+      this.rounds.push(round);
+    };
+    /** The end of a function: what comes now can't be meant to use its loops. */
+    const leave = () => {
+      for (const r of finished.splice(0)) r.end = this.count;
+    };
 
     const end = (sign: string) => {
       if (last && last.after === "") last.after = sign;
@@ -89,6 +141,7 @@ class Outline {
       if (sign !== "") last = undefined;
       command = undefined;
       loop = undefined;
+      done = undefined;
       pending = [];
       before = sign === ";" || sign === "&" ? "" : sign;
     };
@@ -96,31 +149,34 @@ class Outline {
     for (const part of parts) {
       const { text } = part;
       const at = line;
-      line += text.split("\n").length - 1;
+      line += lineBreaks(text);
       if (!part.note) {
-        if (text.includes("\n")) {
+        // After a | or &&, the line goes on in the next one.
+        if (text.includes("\n") && (command || test || !/^(\|\|?|\|&|&&)$/.test(before))) {
           end("");
           last = undefined;
         }
         continue;
       }
-      const word: Word = { text, line: at };
       if (text.startsWith("#") && /^(A comment|Says which)/.test(part.note)) continue;
-      if (hereText) {
-        // The body of a here-document, and then the line that ends it.
-        if (part.note.startsWith("The end of the text")) hereText = false;
-        else if (!part.note.includes("taken literally")) this.words.push({ text: `"${text}"`, line: at });
+      if (hereTexts.length > 0 && /^The (text itself|end of the text)/.test(part.note)) {
+        // The body of a here-document, and then the line that ends it. Quotes in it are ordinary letters.
+        if (part.note.startsWith("The end")) hereTexts.shift();
+        else if (!part.note.includes("taken literally")) this.words.push(make(`"${text.replace(/["']/g, " ")}"`, at));
         continue;
       }
+      const word = make(text, at);
       if (/^\d*<<-?[^<]/.test(text)) {
-        hereText = true;
+        hereTexts.push({ ...word, text: text.replace(/^\d*<<-?\s*|["'\\]/g, "") });
+        command?.words.push(word);
         continue;
       }
-      if (part.inside) this.readInside(part, at, depth > 0);
+      if (part.inside) this.readInside(part, at, { inFunction: depth > 0, rounds: rounds.filter((r) => r.inBody), elsewhere, filled: false });
 
       if (test) {
         if (text === (test.open === "[" ? "]" : "]]")) {
           test.closed = true;
+          last = test;
           test = undefined;
         } else {
           test.words.push(word);
@@ -138,13 +194,14 @@ class Outline {
           bodies.push(opens);
           if (opens) depth++;
           opens = false;
-        } else if (text === ")" && bodies.pop()) depth--;
+        } else if (text === ")" && bodies.pop() && --depth === 0) leave();
         end(text);
         continue;
       }
       const defined = /^(?:function\s+)?([\w.:-]+)\s*(\(\s*\))?$/.exec(text);
       if (defined && /^Defines a function/.test(part.note)) {
-        this.functions.set(defined[1], at);
+        if (!this.functions.has(defined[1])) this.functions.set(defined[1], at);
+        if (depth === 0) leave();
         opens = true;
         end("");
         continue;
@@ -162,7 +219,7 @@ class Outline {
         continue;
       }
       if (text === "[" || text === "[[") {
-        test = { open: text, line: at, words: [], closed: false };
+        test = { open: text, line: at, words: [], closed: false, after: "", before };
         this.tests.push(test);
         continue;
       }
@@ -170,8 +227,15 @@ class Outline {
         if (text === "{") {
           if (opens || depth > 0) depth++;
           opens = false;
-        } else if (text === "}" && depth > 0) depth--;
+        } else if (text === "}" && depth > 0 && --depth === 0) leave();
         if (text === "if" && before === "else") this.elseIfs.push(at);
+        if (text === "while" || text === "until") begin("while", at);
+        if (text === "do" && rounds.length > around.length) rounds.at(-1)!.inBody = true;
+        if (text === "done" && rounds.length > around.length) {
+          done = rounds.pop()!;
+          done.to = this.count;
+          finished.push(done);
+        }
         before = text;
         continue;
       }
@@ -188,18 +252,22 @@ class Outline {
       if (forName) {
         loop = { ...word, variable: forName[1], values: [] };
         this.loops.push(loop);
+        begin("for", at);
         continue;
       }
       if (text.startsWith("((") || /^for\s*\(\(/.test(text)) {
         const calculation = { ...word, after: "", before };
         if (text.startsWith("((")) this.calculations.push(calculation);
+        else begin("for", at);
         last = calculation;
-        this.words.push({ text: `$${text.replace(/^for\s*/, "")}`, line: at });
+        this.words.push({ ...word, text: `$${text.replace(/^for\s*/, "")}` });
         continue;
       }
       if (part.command) {
-        command = { ...word, words: [], after: "", before, inFunction: depth > 0, assignments: pending };
+        command = { ...word, words: [], after: "", before, inFunction: depth > 0, assignments: pending, rounds: rounds.filter((r) => r.inBody), elsewhere };
         this.commands.push(command);
+        const round = rounds.at(-1);
+        if (text === "read" && round?.kind === "while" && !round.inBody) round.read ??= command;
         last = command;
         pending = [];
         this.words.push(word);
@@ -211,21 +279,34 @@ class Outline {
         this.words.push(word);
         continue;
       }
-      if (/^\d*[<>&]/.test(text)) this.words.push(word);
+      if (/^\d*[<>&]/.test(text)) {
+        this.words.push(word);
+        done?.redirections.push(text);
+      }
     }
+    this.endless.push(...hereTexts);
+    if (around.length > 0 || nested || elsewhere) leave();
   }
 
-  /** Commands in $( ), ` ` and <( ). They're read in a process of their own, so nothing behind them belongs to them. */
-  private readInside(part: ExplainedPart, line: number, inFunction: boolean): void {
-    // Where the inner parts begin inside the outer text: they're found one after the other.
-    const lead = part.inside!.length > 0 ? part.text.indexOf(part.inside![0].text) : 0;
-    this.read(part.inside!, line + part.text.slice(0, Math.max(0, lead)).split("\n").length - 1, inFunction);
+  /** Commands in $( ), ` ` and <( ), and in quotes for another shell. Nothing behind them belongs to them. */
+  private readInside(part: ExplainedPart, line: number, place: Place): void {
+    const forShell = part.note!.startsWith("A whole command line");
+    const inner = { ...place, elsewhere: place.elsewhere || forShell, filled: forShell && part.text.startsWith('"') };
+    const starts = part.inside!.flatMap((p, i) => (p.at === undefined ? [] : [i]));
+    for (const [i, from] of starts.entries()) this.read(part.inside!.slice(from, starts[i + 1]), line + lineBreaks(part.text.slice(0, part.inside![from].at)), inner);
   }
 }
 
+/** Spaces in place of the text, but the same lines. */
+const blank = (text: string) => text.replace(/[^\n]/g, " ");
+/** The word without what's in single quotes or behind a backslash. Everything else keeps its place. */
+const filledIn = (word: string) => word.replace(/\\[\s\S]/g, blank).replace(/"(?:[^"`]|`[^`]*`)*"|'[^']*'/g, (q) => (q[0] === "'" ? blank(q) : q));
+/** The line in which a place inside a word stands. */
+const lineAt = (word: Word, at: number) => word.line + lineBreaks(word.text.slice(0, at));
+
 /** Variables and $( ) in a word that stand outside of double quotes. */
-function unquoted(word: string): string[] {
-  const found: string[] = [];
+function unquoted(word: string): Array<{ text: string; at: number }> {
+  const found: Array<{ text: string; at: number }> = [];
   let double = false;
   for (let i = 0; i < word.length; i++) {
     const c = word[i];
@@ -235,7 +316,7 @@ function unquoted(word: string): string[] {
     else if (c === "$" || c === "`") {
       const text = c === "`" ? word.slice(i, word.indexOf("`", i + 1) + 1 || word.length) : expansion(word.slice(i));
       if (text.length < 2) continue;
-      if (!double) found.push(text);
+      if (!double) found.push({ text, at: i });
       i += text.length - 1;
     }
   }
@@ -267,11 +348,8 @@ const isRedirection = (word: string) => /^(\d*|&)[<>]/.test(word);
 const bare = (word: string) => word.replace(/\\.|'[^']*'|"(?:\\.|[^"\\])*"/g, "");
 
 /** Names used as $name, ${name}, and in calculations. */
-function namesUsed(word: string): string[] {
-  const names: string[] = [];
-  const text = word.replace(/\\[\s\S]/g, "  ").replace(/"[^"]*"|'[^']*'/g, (q) => (q[0] === "'" ? " ".repeat(q.length) : q));
-  for (const m of text.matchAll(/\$\{?[#!]?([A-Za-z_]\w*)/g)) names.push(m[1]);
-  return names;
+function namesUsed(word: string): Array<{ name: string; at: number }> {
+  return [...filledIn(word).matchAll(/\$\{?[#!]?([A-Za-z_]\w*)/g)].map((m) => ({ name: m[1], at: m.index }));
 }
 
 /** One letter more, less or different, two swapped, or only other capitals. */
@@ -293,6 +371,19 @@ function looksLike(a: string, b: string): boolean {
 /** The right way to write "~/my photos". */
 const homePath = (word: string) => `Write ‹"$HOME/${plain(word.replace(/^[\d<>\s]*/, "")).slice(2)}"›.`;
 const TAKES_FILES = new Set(["cd", "ls", "cat", "cp", "mv", "rm", "mkdir", "rmdir", "touch", "ln", "head", "tail", "less", "wc", "sort", "uniq", "tar", "chmod", "chown", "find", "source", ".", "rsync", "scp", "du", "stat", "tee", "bash", "sh", "nano", "diff"]);
+
+/** They get single files, which the shell finds for *.txt. (find, tar and rsync have patterns of their own.) */
+const TAKES_NAMES = new Set(["rm", "cat", "cp", "mv", "ls", "head", "tail", "wc", "chmod", "chown", "sort", "less", "du", "touch"]);
+/** Bash itself fills these in: always a number. */
+const NUMBERS = new Set(["EUID", "UID", "RANDOM", "SRANDOM", "SECONDS", "LINENO", "PPID", "BASHPID", "OPTIND", "SHLVL", "EPOCHSECONDS"]);
+/** The value of a variable that nobody knows before the script runs. */
+const UNKNOWN = "$unknown";
+/** Commands that print numbers or IDs, so that splitting their output is right. */
+const PRINTS_IDS = /^(\$\(|`)\s*(sudo\s+)?(seq|nproc|id -u|jobs|pgrep|pidof|lsof\b.*\s-\w*t|(docker|podman)\b.*\s-\w*q)\b/;
+/** kill $(…), apt install $(…): the command wants a list. */
+function takesList(line: string): boolean {
+  return /^(sudo )?(kill|wait|(docker|podman)( container| image)? (stop|start|restart|kill|rm|rmi)|(apt|apt-get|dnf|yum|apk|brew|pip3?|npm|zypper)\b.* (install|add|remove)|pacman)\b/.test(line);
+}
 
 const list = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
 
@@ -321,7 +412,8 @@ export function scriptHints(script: string): ScriptHint[] {
   if (shebang > 0 && lines.slice(0, shebang).every((l) => /^\s*(#|$)/.test(l))) mistake(shebang + 1, "The line with ‹#!› only counts if it's the very first one, without anything above it.", "/syntax/shebang/");
   else if (shebang < 0 && /^\s+#!/.test(script)) mistake(1, "The ‹#!› must be the first two characters of the script, without a space or an empty line in front.", "/syntax/shebang/");
   else if (shebang !== 0 && lines.filter((l) => l.trim() !== "").length >= 3) tip(1, "The first line doesn't say which program runs the script. Put ‹#!/bin/bash› there, or it may be run by another shell.", "/syntax/shebang/");
-  if (/^#!\s*(\/usr)?\/bin\/(env\s+)?(sh|dash)\b/.test(script)) {
+  const forSh = /^#!\s*(\/usr)?\/bin\/(env\s+)?(sh|dash)\b/.test(script);
+  if (forSh) {
     const found: Array<[line: number, what: string]> = [];
     for (const t of all.tests) if (t.open === "[[") found.push([t.line, "[[ ]]"]);
     for (const c of all.calculations) found.push([c.line, "(( ))"]);
@@ -339,70 +431,89 @@ export function scriptHints(script: string): ScriptHint[] {
   /** Those made with declare -A. */
   const byName = new Set<string>();
   const values = new Map<string, string[]>();
-  const set = (name: string, value: string) => values.set(name, [...(values.get(name) ?? []), value]);
+  /** Those made with declare -i: they calculate. */
+  const integers = new Set<string>();
+  /** Where a variable gets a new value. */
+  const sets: Array<{ name: string; order: number }> = [];
+  const set = (name: string, value: string, order?: number) => {
+    values.set(name, [...(values.get(name) ?? []), value]);
+    if (order !== undefined) sets.push({ name, order });
+  };
+  /** Assignments of all kinds, also those behind local and the like. */
+  const given = [...all.assignments, ...all.commands.filter((c) => DECLARES.has(c.text)).flatMap((c) => c.words.filter((w) => ASSIGNMENT.test(w.text)))];
+  /** What read, mapfile or getopts fills. */
+  const filledBy = (c: Command) => {
+    const words = c.words.map((w) => w.text);
+    const names = words.filter((w) => /^[A-Za-z_]\w*$/.test(w));
+    const takes = c.text === "read" ? /^-[a-z]*[adinNptu]$/ : /^-[a-zA-Z]$/;
+    const own = names.filter((w) => !takes.test(words[words.indexOf(w) - 1] ?? "") || /^-[a-z]*a$/.test(words[words.indexOf(w) - 1] ?? ""));
+    return c.text === "getopts" ? own.slice(-1) : own;
+  };
   let othersSet = false; // variables may come from somewhere else
   for (const a of all.assignments) {
     const [, name, index, , value] = ASSIGNMENT.exec(a.text)!;
     if (value.startsWith("(") || index) arrays.add(name);
-    set(name, value);
+    set(name, value, a.order);
   }
-  for (const l of all.loops) set(l.variable, l.values.length > 0 && l.values.every((v) => /^(\{-?\d+\.\.-?\d+(\.\.\d+)?\}|[\w.,:@%+/-]+|\$\(seq [^)]*\)|"?\$\{!\w+\[@\]\}"?)$/.test(v.text)) ? "0" : "text");
+  for (const l of all.loops) set(l.variable, l.values.length > 0 && l.values.every((v) => /^(\{-?\d+\.\.-?\d+(\.\.\d+)?\}|[\w.,:@%+/-]+|\$\(seq [^)]*\)|"?\$\{!\w+\[@\]\}"?)$/.test(v.text)) ? "0" : UNKNOWN, l.order);
   for (const c of all.commands) {
     const words = c.words.map((w) => w.text);
     const names = () => words.filter((w) => /^[A-Za-z_]\w*$/.test(w));
     if (DECLARES.has(c.text)) {
       const isArray = words.some((w) => /^-[a-z]*[aA]/.test(w));
       const isNumber = words.some((w) => /^-[a-z]*i/.test(w));
-      for (const w of words) {
-        const m = ASSIGNMENT.exec(w);
-        const name = m?.[1] ?? /^[A-Za-z_]\w*$/.exec(w)?.[0];
+      for (const w of c.words) {
+        const m = ASSIGNMENT.exec(w.text);
+        const name = m?.[1] ?? /^[A-Za-z_]\w*$/.exec(w.text)?.[0];
         if (!name) continue;
         if (words.some((o) => /^-[a-z]*A/.test(o))) byName.add(name);
+        if (isNumber) integers.add(name);
         if (isArray || m?.[4].startsWith("(")) arrays.add(name);
-        if (m) set(name, isNumber ? "0" : m[4]);
+        if (m) set(name, isNumber ? "0" : m[4], w.order);
         else values.set(name, values.get(name) ?? []);
         if (words.some((o) => /^-[a-z]*n/.test(o))) othersSet = true; // a reference to another variable
       }
     } else if (c.text === "read" || c.text === "getopts" || c.text === "mapfile" || c.text === "readarray") {
-      const takes = c.text === "read" ? /^-[a-z]*[adinNptu]$/ : /^-[a-zA-Z]$/;
-      const own = names().filter((w) => !takes.test(words[words.indexOf(w) - 1] ?? "") || /^-[a-z]*a$/.test(words[words.indexOf(w) - 1] ?? ""));
-      for (const name of c.text === "getopts" ? own.slice(-1) : own) set(name, "text");
+      for (const name of filledBy(c)) set(name, UNKNOWN, c.order);
       if (c.text === "mapfile" || c.text === "readarray") names().slice(-1).forEach((n) => arrays.add(n));
       else if (c.text === "read") words.forEach((w, i) => /^-[a-z]*a$/.test(w) && arrays.add(words[i + 1]));
     } else if (c.text === "printf") {
       const at = words.indexOf("-v");
-      if (at >= 0) set(plain(words[at + 1] ?? "").replace(/\[.*/, ""), "text");
-    } else if (c.text === "let") names().forEach((n) => set(n, "0"));
+      if (at >= 0) set(plain(words[at + 1] ?? "").replace(/\[.*/, ""), UNKNOWN, c.order);
+    } else if (c.text === "let") c.words.forEach((w) => /^["']?[A-Za-z_]\w*/.test(w.text) && set(/[A-Za-z_]\w*/.exec(w.text)![0], "0", w.order));
     else if (["source", ".", "eval", "wait", "coproc"].includes(c.text)) othersSet = true;
   }
   for (const m of script.matchAll(/\(\(\s*([A-Za-z_]\w*)\s*(?:=[^=]|\+\+|--|[-+*/]=)/g)) set(m[1], "0");
-  for (const m of script.matchAll(/\$\{([A-Za-z_]\w*):?=/g)) set(m[1], "text");
+  for (const c of all.calculations) for (const m of c.text.matchAll(/([A-Za-z_]\w*)\s*(?:=(?!=)|\+\+|--|[-+*/%]=)|(?:\+\+|--)([A-Za-z_]\w*)/g)) sets.push({ name: m[1] ?? m[2], order: c.order });
+  for (const m of script.matchAll(/\$\{([A-Za-z_]\w*):?=/g)) set(m[1], UNKNOWN);
   // Only numbers or plain words such as list.txt go in, so quotes make no difference.
   const isHarmless = (name: string, empty = false) => {
     const known = values.get(name);
+    if (known === undefined) return NUMBERS.has(name) && !forSh;
     return known !== undefined && known.length > 0 && known.every((v) => (empty && plain(v) === "") || /^([\w.,:@%+/-]+|\$\(\(.*\)\)|\$#|\$\{#[^}]*\}|\$\?|\$\$|\$!)$/.test(plain(v)));
   };
   const elements = (name: string) => `"\${${name}[@]}"`;
 
   // ---- variables without quotes
-  const withoutQuotes = (word: Word, where: "argument" | "test" | "redirection") => {
-    for (const variable of unquoted(word.text)) {
+  const withoutQuotes = (word: Word, where: "argument" | "test" | "redirection", wantsList = false) => {
+    if (word.filled) return;
+    for (const { text: variable, at } of unquoted(word.text)) {
+      const line = lineAt(word, at);
       if (/^\$(\(\(|[?#$!-]|\{#|\{!\w+\[)/.test(variable)) continue;
       if (/^\$([@*]$|\{[@*]|\{\w+\[[@*]\])/.test(variable)) {
-        mistake(word.line, `Without quotes, ‹${variable}› is split at every space, so “two words” become two. Write ‹"${variable.replace("*", "@")}"›.`, "/syntax/positional-parameters/");
+        mistake(line, `Without quotes, ‹${variable}› is split at every space, so “two words” become two. Write ‹"${variable.replace("*", "@")}"›.`, "/syntax/positional-parameters/");
         continue;
       }
       const name = nameOf(variable);
       if (name && isHarmless(name, where === "argument")) continue;
-      if (/^\$\((seq|nproc|id -u)\b/.test(variable)) continue;
       if (/^(\$\(|`)/.test(variable)) {
-        if (where !== "test") mistake(word.line, `Without quotes, the output of ${variable.length > 40 ? "this command" : `‹${variable}›`} is split at every space. Put it in double quotes.`, "/syntax/word-splitting/");
+        if (where !== "test" && !wantsList && !PRINTS_IDS.test(variable)) mistake(line, `Without quotes, the output of ${variable.length > 40 || variable.includes("\n") ? "this command" : `‹${variable}›`} is split at every space. If it's meant as one value, put it in double quotes.`, "/syntax/word-splitting/");
         continue;
       }
       if (!name) continue;
-      if (where === "redirection") tip(word.line, `Put ‹${variable}› in quotes: if it's empty or has a space in it, Bash says “ambiguous redirect”.`, "/errors/ambiguous-redirect/");
-      else if (where === "test") mistake(word.line, `Without quotes, this test breaks when ‹${variable}› is empty or has a space in it. Write ‹"${variable}"›, or use ‹[[ ]]›.`, "/errors/unary-operator-expected/");
-      else mistake(word.line, `Without quotes, ‹${variable}› is split at every space, and a ‹*› in it becomes file names. Write ‹"${variable}"›.`, "/syntax/word-splitting/");
+      if (where === "redirection") tip(line, `Put ‹${variable}› in quotes: if it's empty or has a space in it, Bash says “ambiguous redirect”.`, "/errors/ambiguous-redirect/");
+      else if (where === "test") mistake(line, `Without quotes, this test breaks when ‹${variable}› is empty or has a space in it. Write ‹"${variable}"›, or use ‹[[ ]]›.`, "/errors/unary-operator-expected/");
+      else mistake(line, `Without quotes, ‹${variable}› is split at every space, and a ‹*› in it becomes file names. Write ‹"${variable}"›.`, "/syntax/word-splitting/");
     }
   };
 
@@ -414,35 +525,36 @@ export function scriptHints(script: string): ScriptHint[] {
     if (asFile && /^["']~\/\S*["']$/.test(value)) mistake(a.line, `In quotes, ‹~› isn't your home folder. ${homePath(value)}`, "/syntax/quoting/");
   }
 
-  // ---- lists
-  for (const a of all.assignments) {
+  // ---- lists and calculations
+  for (const a of given) {
     const [, name, index, plus, value] = ASSIGNMENT.exec(a.text)!;
+    if (value.startsWith("(")) {
+      const items = value.replace(/^\(|\)$/g, "").replace(/"[^"]*"|'[^']*'/g, "x").trim().split(/\s+/);
+      if ((items.length > 1 && items.slice(0, -1).every((i) => /.,$/.test(i))) || (items.length === 1 && /^\w+(,\w+)+$/.test(items[0]))) mistake(a.line, `The elements of a list are separated by spaces only. Here, the commas become part of them. Write ‹${name}=(a b c)›.`, "/syntax/arrays/");
+    }
+    if (!integers.has(name) && !/version|tag|build|mode|date/i.test(value + name)) {
+      const sum = /^\$\{?([A-Za-z_]\w*|\d)\}?([+*])\$?\{?([A-Za-z_]\w*|\d+)\}?$/.exec(value) ?? /^([A-Za-z_]\w*)([-+*])(\d+)$/.exec(value);
+      const number = (n: string) => /^\d+$/.test(n) || (values.get(n) ?? []).every((v) => /^(-?\d+|\$[\s\S]*)$/.test(plain(v)) || v === value);
+      const operand = (n: string, dollar: boolean) => (dollar && /^\d+$/.test(n) ? `$${n}` : n);
+      if (sum && (value.startsWith("$") || sum[1] === name) && number(sum[1]) && number(sum[3])) mistake(a.line, `Bash doesn't calculate here: ‹${name}› becomes a text with a ‹${sum[2]}› in it. Write ‹${name}=$((${operand(sum[1], value.startsWith("$"))} ${sum[2]} ${operand(sum[3], /[+*]\$/.test(value))}))›.`, "/syntax/arithmetic/");
+    }
     if (plus && /^\(\$\{?\w+\}?\)$/.test(value)) mistake(a.line, `Without quotes, ‹${value.slice(1, -1)}› becomes several elements if it has a space in it. Write ‹${name}+=("${value.slice(1, -1)}")›.`, "/syntax/arrays/");
     const key = index && plain(index.slice(1, -1));
     if (key && /^[A-Za-z][\w .-]*$/.test(key) && !values.has(key) && !byName.has(name) && !othersSet) mistake(a.line, `For names in the brackets, Bash needs the line ‹declare -A ${name}› first. Without it, ‹[${key}]› counts as ‹[0]›.`, "/syntax/associative-arrays/");
   }
 
   // ---- commands
-  const inLoop = (line: number) => {
-    // Between "while … read" and its done; good enough for scripts that are indented or not.
-    let depth = 0;
-    for (let i = line - 2; i >= 0; i--) {
-      const l = lines[i];
-      if (/^\s*done\b/.test(l)) depth++;
-      if (/^\s*(for|until|while|select)\b/.test(l) || /\|\s*while\b/.test(l)) {
-        if (depth > 0) depth--;
-        else if (/\bwhile\b.*\bread\b/.test(l)) return i + 1;
-      }
-    }
-    return 0;
-  };
+  /** Variables that are used behind a place, before they get a new value there. */
+  const usedBehind = (from: number, to: number) =>
+    new Set(all.words.filter((w) => w.order > from && w.order <= to).flatMap((w) => namesUsed(w.text).map((n) => n.name).filter((name) => !sets.some((s) => s.name === name && s.order > from && s.order < w.order))));
+  const keepsLoops = !script.includes("lastpipe");
   for (const c of all.commands) {
     const name = c.text;
     const words = c.words.map((w) => w.text);
     const line = c.line;
 
     const dollar = /^\$\{?([A-Za-z_]\w*)\}?=/.exec(name);
-    if (dollar) mistake(line, `To set a variable, write its name without the ‹$›: ‹${dollar[1]}=…›`, "/syntax/variables/");
+    if (dollar && !c.elsewhere) mistake(line, `To set a variable, write its name without the ‹$›: ‹${dollar[1]}=…›`, "/syntax/variables/");
     if (c.assignments.length > 0 && /^[-+*/%]$/.test(name)) {
       mistake(line, `Bash doesn't calculate here: it sets the variable and then looks for a command called ‹${name}›. Write ‹${ASSIGNMENT.exec(c.assignments.at(-1)!.text)![1]}=$((…))›.`, "/syntax/arithmetic/");
       continue;
@@ -466,7 +578,8 @@ export function scriptHints(script: string): ScriptHint[] {
     }
     if (name === "return" || name === "exit") {
       const value = plain(words[0] ?? "");
-      if (value && !/^(\d+$|\$|`)/.test(value) && !isRedirection(value)) mistake(line, `‹${name}› takes a number from 0 to 255, the exit status. To give back a text, print it with ‹echo› and catch it with ‹$(…)›.`, "/syntax/functions/");
+      if (/^-\d+$/.test(value)) mistake(line, `The exit status goes from 0 to 255, so ${value} becomes ${((Number(value) % 256) + 256) % 256}.`, "/syntax/exit-status/");
+      else if (value && !/^(\d+$|\$|`)/.test(value) && !isRedirection(value)) mistake(line, `‹${name}› takes a number from 0 to 255, the exit status. To give back a text, print it with ‹echo› and catch it with ‹$(…)›.`, "/syntax/functions/");
       else if (Number(value) > 255) mistake(line, `The exit status goes from 0 to 255, so ${value} becomes ${Number(value) % 256}.`, "/syntax/exit-status/");
       continue;
     }
@@ -474,20 +587,26 @@ export function scriptHints(script: string): ScriptHint[] {
 
     const text = name === "echo" || name === "printf";
     for (const [i, w] of c.words.entries()) {
-      if (/^\d*<<</.test(w.text)) continue;
+      if (/^\d*<<</.test(w.text) || w.filled) continue;
       const redirection = isRedirection(w.text);
-      withoutQuotes(w, redirection ? "redirection" : "argument");
+      withoutQuotes(w, redirection ? "redirection" : "argument", takesList([name, ...words].join(" ")));
       if (/\{-?\w+\.\.\$|\{\$\{?\w+\}?\.\./.test(bare(w.text))) mistake(w.line, "Braces such as ‹{1..$n}› are read before the variable, so they stay as they are. Count with ‹for ((i = 1; i <= n; i++))›.", "/syntax/brace-expansion/");
       if (/^(\d*[<>]+\s*)?["']~\//.test(w.text) && (redirection || TAKES_FILES.has(name))) mistake(w.line, `In quotes, ‹~› isn't your home folder. ${homePath(w.text)}`, "/syntax/quoting/");
-      if (text && /^'[^']*\$\{?[A-Za-z_]\w*[^']*'$/.test(w.text)) {
+      if ((text || TAKES_NAMES.has(name) || /^(mkdir|cd|curl)$/.test(name)) && /^'[^']*\$\{?[A-Za-z_]\w*[^']*'$/.test(w.text)) {
         const used = /\$\{?([A-Za-z_]\w*)/.exec(w.text)![1];
-        if (values.has(used)) mistake(w.line, `In single quotes, ‹$${used}› is printed as it is, not its value. Use double quotes.`, "/syntax/quoting/");
+        if (values.has(used)) mistake(w.line, `In single quotes, ‹$${used}› is ${text ? "printed" : "taken"} as it is, not its value. Use double quotes.`, "/syntax/quoting/");
       }
-      if (name === "find" && /^-i?(name|path)$/.test(words[i - 1] ?? "") && /[*?[]/.test(bare(w.text))) mistake(w.line, `Put the pattern in quotes: ‹${words[i - 1]} '${plain(w.text)}'›. Otherwise the shell may replace it by the names in this folder, before ‹find› sees it.`, "/commands/find/");
+      if (TAKES_NAMES.has(name) && /^(["'])(?:(?!\1)[^:])*\*(?:(?!\1)[^:])*\1$/.test(w.text.replace(/\$(\*|\{[^}]*\})/g, "")) && /\w/.test(w.text)) mistake(w.line, `In quotes, the star isn't replaced by file names: ‹${name}› looks for a file that is called ‹${plain(w.text)}›. Leave the star outside of the quotes.`, "/syntax/glob/");
+      if (name === "find" && /^-i?(name|path)$/.test(words[i - 1] ?? "") && /[*?[]/.test(bare(w.text))) mistake(w.line, `Put the pattern in quotes: ‹${words[i - 1]} ${/[$`]/.test(w.text) ? `"${plain(w.text)}"` : `'${plain(w.text)}'`}›. Otherwise the shell may replace it by the names in this folder, before ‹find› sees it.`, "/commands/find/");
       if (name === "tr" && /^\[.*\]$/.test(bare(w.text))) mistake(w.line, `Put ‹${w.text}› in quotes: otherwise the shell may replace it by a file with a one-letter name.`, "/commands/tr/");
     }
-    const format = name === "printf" ? /^"[^"]*\$\{?(\w+)/.exec(words[words[0] === "-v" ? 2 : 0] ?? "") : null;
-    if (format && !(values.get(format[1]) ?? []).some((v) => v.includes("%"))) tip(line, "The first text of ‹printf› is a pattern: a ‹%› in the variable would be taken for a placeholder. Write ‹printf '%s\\n' \"$…\"›.", "/commands/printf/");
+    const format = name === "printf" ? (words[words[0] === "-v" ? 2 : 0] ?? "") : "";
+    for (const m of /^"/.test(format) ? filledIn(format).matchAll(/(%[-+ 0#]*(?:\d*\.)?)?\$\{?([A-Za-z_]\w*|\d+)/g) : []) {
+      const known = values.get(m[2]) ?? [];
+      // Fine: a width such as %${width}s, a % that is meant as one, and colours.
+      if (m[1] || known.some((v) => v.includes("%")) || (known.length > 0 && known.every((v) => !/[$`]/.test(v) || /^"?\$\(tput /.test(v) || /^\$'/.test(v)))) continue;
+      tip(line, `The first text of ‹printf› is a pattern: a ‹%› in the variable would be taken for a placeholder. Write ‹%s› in its place, and ‹"$${m[2]}"› behind the text.`, "/commands/printf/");
+    }
     if ((name === "read" || name === "unset") && c.words.some((w) => /^\$[A-Za-z_]/.test(w.text))) {
       const w = c.words.find((o) => /^\$[A-Za-z_]/.test(o.text))!;
       mistake(w.line, `‹${name}› takes the name of the variable, without the ‹$›: ‹${name} ${w.text.slice(1)}›.`, name === "read" ? "/commands/read/" : "/commands/unset/");
@@ -496,39 +615,38 @@ export function scriptHints(script: string): ScriptHint[] {
     if (name === "cd" && !stopsAtErrors && !["&&", "||", "|", ")"].includes(c.after) && !["if", "while", "until", "elif", "!", "&&"].includes(c.before) && plain(words[0] ?? "") !== "" && !/^(-|\.\.|\/)$/.test(plain(words[0]))) {
       tip(line, "If this folder doesn't exist, the script goes on in the wrong one. Write ‹cd … || exit 1›.", "/commands/cd/");
     }
-    if (name === "trap" && /^"[^"]*\$/.test(words[0] ?? "")) tip(line, "In double quotes, the variable is filled in now, not when the ‹trap› runs. Use single quotes around the command.", "/syntax/trap/");
-    if (name === "xargs" && c.before === "|" && !words.some((w) => /^-\w*0|^--null|^-d|^--delimiter/.test(w))) {
+    if (name === "read" && /^\|&?$/.test(c.before) && keepsLoops) {
+      const behind = usedBehind(c.order, Infinity);
+      const lost = filledBy(c).find((n) => sets.some((s) => s.name === n && s.order === c.order) && behind.has(n));
+      if (lost) mistake(line, `After a ‹|›, ‹read› runs in a process of its own, so ‹${lost}› is lost right away. Write ‹read -r ${lost} < <(command)› or ‹${lost}=$(command)›.`, "/syntax/read-lines/");
+    }
+    if (name === "trap" && /^"/.test(words[0] ?? "") && /\$[\w({]/.test(filledIn(words[0]))) tip(line, "In double quotes, the variable is filled in now, not when the ‹trap› runs. Use single quotes around the command.", "/syntax/trap/");
+    if (name === "xargs" && c.before === "|" && !words.some((w) => /^-\w*0|^--null|^-d|^--delimiter|^-[Ii]|^--replace/.test(w))) {
       const from = all.commands[all.commands.indexOf(c) - 1];
       if (from?.text === "find" && !from.words.some((w) => w.text === "-print0")) tip(line, "‹xargs› splits the names at spaces. Write ‹find … -print0 | xargs -0 …›, or ‹find … -exec … {} +›.", "/commands/xargs/");
     }
-    if (name === "ssh" && !words.some((w) => /^-\w*n/.test(w) || /^</.test(w))) {
-      const start = inLoop(line);
-      if (start > 0) mistake(line, `‹ssh› reads the rest of the list that the loop in line ${start} goes through, so there is only one round. Write ‹ssh -n›.`, "/howto/run-on-several-servers/");
+    if (name === "ssh" && !/^\|&?$/.test(c.before) && !words.some((w) => /^-\w*n/.test(w) || /^\d*</.test(w))) {
+      const round = c.rounds.filter((r) => r.read).at(-1);
+      const shared = round && (round.piped || round.redirections.some((r) => /^<(?!&)/.test(r))) && !round.read!.words.some((w) => /^-\w*u|^\d*<&/.test(w.text));
+      if (shared) mistake(line, `‹ssh› reads the rest of the list that the loop in line ${round.line} goes through, so there is only one round. Write ‹ssh -n›.`, "/howto/run-on-several-servers/");
     }
     const defined = all.functions.get(name);
-    if (defined !== undefined && !c.inFunction && defined > line) mistake(line, `‹${name}› is only defined further down, in line ${defined}. A function must be defined before the line that calls it.`, "/syntax/functions/");
+    // ls() { command ls -l "$@"; } puts something around a command that is there already.
+    const around = defined !== undefined && (TAKES_FILES.has(name) || new RegExp(`\\b(command|builtin)\\s+${name.replace(/\W/g, "\\$&")}(\\s|$)`, "m").test(script));
+    if (defined !== undefined && !around && !c.inFunction && !c.elsewhere && defined > line) mistake(line, `‹${name}› is only defined further down, in line ${defined}. A function must be defined before the line that calls it.`, "/syntax/functions/");
   }
   // cat list | while read …: what the loop sets is gone behind it.
-  for (const [i, l] of lines.entries()) {
-    if (!/\|\s*while\b.*\bread\b/.test(l) && !(/\|\s*\\?$/.test(l) && /^\s*while\b.*\bread\b/.test(lines[i + 1] ?? ""))) continue;
-    let depth = 0;
-    let stop = lines.length;
-    for (let j = /\bwhile\b/.test(l) ? i : i + 1; j < lines.length; j++) {
-      depth += (lines[j].match(/(^|[;|]\s*|\s)(do)(\s|;|$)/g) ?? []).length - (lines[j].match(/(^|;)\s*done\b/g) ?? []).length;
-      if (/(^|;)\s*done\b/.test(lines[j]) && depth <= 0) {
-        stop = j;
-        break;
-      }
-    }
-    if (/\bdone\b[^;]*\)/.test(lines[stop] ?? "")) continue; // all of it is inside of $( … )
-    const inside = lines.slice(i + (/\bdo\b/.test(l) ? 0 : 1), stop + 1).join("\n");
-    // Up to the end of the function, or until the variable gets a new value.
-    const next = lines.findIndex((l, j) => j > stop && /^(\}|\s*(function\s+)?[\w-]+\s*\(\))/.test(l));
-    const last = next < 0 ? lines.length : next + 1;
-    const behind = all.words.filter((w) => w.line > stop + 1 && w.line <= last)
-      .flatMap((w) => namesUsed(w.text).filter((name) => !all.assignments.some((a) => a.line > stop + 1 && a.line < w.line && a.text.startsWith(`${name}=`))));
-    const lost = [...inside.matchAll(/(?:^|[;\s(])([A-Za-z_]\w*)(?:\+?=(?!=)|\+\+|\s*[-+]=)/g)].map((m) => m[1]).find((n) => behind.includes(n));
-    if (lost && !script.includes("lastpipe")) mistake(i + 1, `After a ‹|›, the loop runs in a process of its own: what it does to ‹${lost}› is lost behind ‹done›. Write ‹done < <(command)› or ‹done < file› instead of the pipe.`, "/syntax/read-lines/");
+  for (const r of all.rounds) {
+    if (!r.piped || !r.read || !keepsLoops) continue;
+    const behind = usedBehind(r.to, r.end);
+    const lost = sets.find((s) => s.order > r.read!.order && s.order <= r.to && behind.has(s.name));
+    if (lost) mistake(r.line, `After a ‹|›, the loop runs in a process of its own: what it does to ‹${lost.name}› is lost behind ‹done›. Write ‹done < <(command)› or ‹done < file› instead of the pipe.`, "/syntax/read-lines/");
+  }
+  // A here-document that goes on to the end of the script.
+  for (const { text, line, order } of all.endless) {
+    const almost = lines.findIndex((l, i) => i >= line && l.trim() === text && l !== text) + 1;
+    if (order && almost > 0) mistake(almost, `Only a line with nothing but ‹${text}› ends the text that begins in line ${line}, without a space in front of it or behind it. Like this, the rest of the script belongs to the text.`, "/syntax/here-document/");
+    else mistake(line, `The text that begins here has no end: there must be a line with nothing but ‹${text}›. Without it, the rest of the script belongs to the text.`, "/syntax/here-document/");
   }
 
   // ---- for loops
@@ -547,10 +665,12 @@ export function scriptHints(script: string): ScriptHint[] {
   // ---- lists of which only the first element is taken
   for (const w of all.words) {
     if (/^\$?\(\(/.test(w.text)) continue;
-    for (const m of w.text.replace(/'[^']*'/g, "").matchAll(/\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))(?!\[)/g)) {
+    const text = filledIn(w.text);
+    for (const m of text.matchAll(/\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))(?!\[)/g)) {
       const name = m[1] ?? m[2];
-      if (arrays.has(name) && !(values.get(name) ?? []).some((v) => !v.startsWith("(") && v !== "")) mistake(w.line, `‹${name}› is a list, and ‹$${name}› is only its first element. All of them: ‹${elements(name)}›.`, "/syntax/arrays/");
+      if (arrays.has(name) && !(values.get(name) ?? []).some((v) => !v.startsWith("(") && v !== "")) mistake(lineAt(w, m.index), `‹${name}› is a list, and ‹$${name}› is only its first element. All of them: ‹${elements(name)}›.`, "/syntax/arrays/");
     }
+    for (const m of text.matchAll(/\$([A-Za-z_]\w*)(\[[^\]\s]+\])/g)) if (arrays.has(m[1])) mistake(lineAt(w, m.index), `Without braces, ‹$${m[1]}${m[2]}› is the first element with the text ‹${m[2]}› behind it. Write ‹\${${m[1]}${m[2]}}›.`, "/syntax/arrays/");
   }
 
   // ---- tests
@@ -558,6 +678,11 @@ export function scriptHints(script: string): ScriptHint[] {
   for (const t of all.tests) {
     const words = t.words.map((w) => w.text);
     const first = words[0] ?? "";
+    // [ "$1"=5 ] and [ -z"$1" ] are one single text.
+    const only = words.filter((w) => w !== "!");
+    const glued = t.closed && only.length === 1 ? (/[!=]?=~?/.exec(bare(only[0]).replace(/\$\{[^}]*\}/g, ""))?.[0] ?? /^-[a-z](?=["$])/.exec(only[0])?.[0]) : undefined;
+    if (glued) mistake(t.line, `There must be ${glued.startsWith("-") ? `a space behind ‹${glued}›` : `spaces around the ‹${glued}›`}. Without ${glued.startsWith("-") ? "it" : "them"}, this is one single text, and the test is always true.`, "/syntax/test/");
+    if (words.includes("===")) mistake(t.line, "Bash has no ‹===›. To compare two texts, write ‹=›.", "/syntax/compare-strings/");
     if (t.open === "[") {
       if (!t.closed && words.some((w) => /.\]$/.test(w) && !/\[/.test(w))) {
         const w = t.words.find((o) => /.\]$/.test(o.text) && !/\[/.test(o.text))!;
@@ -566,10 +691,14 @@ export function scriptHints(script: string): ScriptHint[] {
       }
       if (!t.closed && (words.includes("&&") || words.includes("||"))) mistake(t.line, `‹${words.includes("&&") ? "&&" : "||"}› doesn't work inside of ‹[ ]›. Write ‹[ … ] ${words.includes("&&") ? "&&" : "||"} [ … ]›, or use ‹[[ ]]›.`, "/syntax/test/");
       const redirect = t.words.find((w) => /^[<>]/.test(w.text) && !/^[<>]\(/.test(w.text));
-      if (redirect) mistake(redirect.line, `In ‹[ ]›, ‹${redirect.text[0]}› is a redirection${redirect.text[0] === ">" ? ": this creates a file" : ""}. For numbers, write ‹${redirect.text[0] === ">" ? "-gt" : "-lt"}›, or use ‹(( ))›.`, "/syntax/compare-numbers/");
+      if (redirect) {
+        const [sign, equal] = redirect.text;
+        mistake(redirect.line, `In ‹[ ]›, ‹${sign}› is a redirection${sign === ">" ? `: this creates a file${equal === "=" ? " called ‹=›" : ""}` : ""}. For numbers, write ‹-${sign === ">" ? "g" : "l"}${equal === "=" ? "e" : "t"}›, or use ‹(( ))›.`, "/syntax/compare-numbers/");
+      }
       for (const w of t.words) {
+        if (glued) break;
         const single = words.length === 2 && /^-[nz]$/.test(first) && w === t.words[1] && first === "-n";
-        if (single && unquoted(w.text).some((v) => !/^\$(\(\(|[?#$!-]|\{#)/.test(v))) mistake(w.line, `Without quotes, ‹[ -n ${w.text} ]› is always true, also when it is empty. Write ‹[ -n "${plain(w.text)}" ]›.`, "/howto/check-if-a-variable-is-set/");
+        if (single && unquoted(w.text).some((v) => !/^\$(\(\(|[?#$!-]|\{#)/.test(v.text))) mistake(w.line, `Without quotes, ‹[ -n ${w.text} ]› is always true, also when it is empty. Write ‹[ -n "${plain(w.text)}" ]›.`, "/howto/check-if-a-variable-is-set/");
         else withoutQuotes(w, "test");
         if (/[*?]/.test(bare(w.text).replace(/\$[?*]|\$\{[^}]*\}/g, "")) && /^-[a-zA-Z]$/.test(first) && w !== t.words[0]) mistake(w.line, `‹[ ]› takes one name. If ‹${plain(w.text)}› matches several files, the test ends with an error.`, "/syntax/file-tests/");
       }
@@ -581,14 +710,28 @@ export function scriptHints(script: string): ScriptHint[] {
       if (/^["']~\//.test(w.text)) mistake(w.line, `In quotes, ‹~› isn't your home folder. ${homePath(w.text)}`, "/syntax/quoting/");
       if (/^\\?[<>]$/.test(w.text) && (t.open === "[[" || w.text.startsWith("\\")) && /^-?\d+$/.test(plain(next))) mistake(w.line, `‹${w.text.replace("\\", "")}› compares texts here, so 10 comes before 9. For numbers, write ‹${w.text.endsWith(">") ? "-gt" : "-lt"}›, or use ‹(( ))›.`, "/syntax/compare-numbers/");
       if (t.open === "[[" && w.text === "=~" && /^(["']).*[\^$*+?|()[\].].*\1$/.test(next) && !next.includes("$(") && !/^"\$\{?\w+\}?"$/.test(next)) mistake(w.line, "In quotes, the regular expression is taken as plain text. Leave out the quotes, or put it in a variable: ‹pattern='…'; [[ $x =~ $pattern ]]›.", "/syntax/regex-match/");
-      if (t.open === "[[" && /^(==?|!=)$/.test(w.text) && /^(["'])[^"'$]*[*?][^"'$]*\1$/.test(next)) mistake(w.line, `In quotes, ‹*› and ‹?› are ordinary characters, so only the text ‹${plain(next)}› itself fits. Leave the star outside of the quotes.`, "/syntax/compare-strings/");
+      if (t.open === "[[" && /^(==?|!=)$/.test(w.text) && /^(["'])[^"'$]*[*?][^"'$]*\1$/.test(next) && /\w/.test(next)) mistake(w.line, `In quotes, ‹*› and ‹?› are ordinary characters, so only the text ‹${plain(next)}› itself fits. Leave the star outside of the quotes.`, "/syntax/compare-strings/");
+      const left = words[i - 1] ?? "";
+      if (/^-(eq|ne|lt|le|gt|ge)$/.test(w.text) && t.open === "[" && /^[A-Za-z_]\w*$/.test(left) && values.has(left)) mistake(w.line, `‹${left}› is only a text here, not the value of the variable. Write ‹"$${left}"›.`, "/syntax/compare-numbers/");
       if (/^(-eq|-ne|-lt|-le|-gt|-ge)$/.test(w.text) && /^(["']?)[A-Za-z][^$]*\1$/.test(next) && t.open === "[") mistake(w.line, `‹${w.text}› compares numbers, and ‹${next}› is a text. For texts, write ‹${w.text === "-ne" ? "!=" : "="}›.`, "/syntax/compare-strings/");
     }
   }
-  for (const [i, l] of lines.entries()) {
-    const code = l.replace(/(^|\s)#.*/, "");
-    const never = /("?\$\{?\w+\}?"?)\s*!=\s*("[^"]*"|[^\s\]|]+)\s*(?:\]\]?)?\s*\|\|\s*(?:\[\[?\s*)?\1\s*!=\s*("[^"]*"|[^\s\]]+)/.exec(code);
-    if (never && never[2] !== never[3]) mistake(i + 1, `This is always true: ‹${never[1]}› can't be both, so one of the two is always different. You probably mean ‹&&›.`, "/syntax/and-or/");
+  // [ "$x" != a ] || [ "$x" != b ], in one or two pairs of brackets.
+  const unequal: Array<{ line: number; left: string; right: string; joined: boolean }> = [];
+  for (const t of all.tests) {
+    const pieces: string[][] = [[]];
+    for (const { text } of t.words) if (text === "||" && t.open === "[[") pieces.push([]);
+    else pieces.at(-1)!.push(text);
+    pieces.forEach((p, i) => {
+      const fits = p.length === 3 && /^(!=|-ne)$/.test(p[1]) && /\$/.test(p[0]);
+      // A variable or a pattern can be the same as something else.
+      const fixed = fits && !/[$`]/.test(p[2]) && !(t.open === "[[" && /[*?[]/.test(bare(p[2])));
+      unequal.push({ line: t.line, left: fixed ? plain(p[0]) : "", right: plain(p[2] ?? ""), joined: i > 0 || t.before === "||" });
+    });
+  }
+  for (const [i, u] of unequal.entries()) {
+    const other = unequal[i - 1];
+    if (u.joined && u.left && other?.left === u.left && other.right !== u.right) mistake(other.line, `This is always true: ‹${u.left}› can't be both, so one of the two is always different. You probably mean ‹&&›.`, "/syntax/and-or/");
   }
   for (const line of all.elseIfs) tip(line, "‹else if› begins a new ‹if› that needs a ‹fi› of its own. ‹elif› doesn't.", "/syntax/if/");
   if (stopsAtErrors) {
@@ -602,17 +745,18 @@ export function scriptHints(script: string): ScriptHint[] {
   const taken = new Set([...values.keys(), ...arrays]);
   if (!othersSet) {
     for (const w of all.words) {
-      for (const name of namesUsed(w.text)) {
+      for (const { name, at } of namesUsed(w.text)) {
         if (taken.has(name) || /^[A-Z_][A-Z0-9_]*$/.test(name)) continue;
         const meant = [...taken].find((other) => looksLike(name, other));
-        if (meant) mistake(w.line, `‹$${name}› is never set. Do you mean ‹$${meant}›?`, "/syntax/variables/");
+        if (meant) mistake(lineAt(w, at), `‹$${name}› is never set. Do you mean ‹$${meant}›?`, "/syntax/variables/");
       }
     }
   }
 
   // ---- old spelling
   for (const w of all.words) {
-    if (unquotedOrDouble(w.text).includes("`")) tip(w.line, "‹`…`› is the old way to write ‹$(…)›. The new one is easier to read, and can be put inside another one.", "/syntax/command-substitution/");
+    const at = filledIn(w.text).indexOf("`");
+    if (at >= 0) tip(lineAt(w, at), "‹`…`› is the old way to write ‹$(…)›. The new one is easier to read, and can be put inside another one.", "/syntax/command-substitution/");
   }
 
   // ---- what the command explainer warns about, line by line
@@ -643,6 +787,3 @@ export function scriptHints(script: string): ScriptHint[] {
   for (const h of hints.values()) h.lines = h.lines.filter((l) => !meant.has(l));
   return [...hints.values()].filter((h) => h.lines.length > 0).sort((a, b) => a.lines[0] - b.lines[0]);
 }
-
-/** The word without what's in single quotes. */
-const unquotedOrDouble = (word: string) => word.replace(/\\./g, "").replace(/"(?:[^"`]|`[^`]*`)*"|'[^']*'/g, (q) => (q[0] === "'" ? "" : q));

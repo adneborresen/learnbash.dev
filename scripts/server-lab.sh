@@ -5,6 +5,7 @@
 # an emulated machine can be.
 #
 #   server-lab.sh start [VERSION]    start it: 24.04 (the usual one) or 26.04. Stopped before? Then it goes on with its disks
+#                                    (LAB_MEMORY: its memory in MB, 1536 if you say nothing)
 #   server-lab.sh run [COMMAND]      run a command as ada, or the lines of standard input; sudo asks for no password
 #   server-lab.sh wait               wait until it answers again, after a restart
 #   server-lab.sh console [LINES]    the end of its console, for example what the start says
@@ -25,7 +26,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)/build/server-lab
 dir=$root/$name
 
 usage() {
-  sed -n '7,14s/^# *//p' "$0"
+  sed -n '7,15s/^# //p' "$0"
   exit "${1:-0}"
 }
 
@@ -36,8 +37,12 @@ fail() {
 
 in_box() { docker exec -i "$box" "$@"; }
 
+is_running() { [ "$(docker inspect -f '{{.State.Running}}' "$box" 2> /dev/null)" = true ]; }
+
+# Hands on standard input: "run 'cat > file' < file" copies a file. Whoever has nothing to say gives it /dev/null.
 by_ssh() {
-  timeout "${LAB_TIMEOUT:-300}" docker exec -i "$box" ssh -i /lab/key -p 2222 -o LogLevel=ERROR \
+  # Without --foreground, a program that reads the terminal is stopped, and waits for ever.
+  timeout --foreground "${LAB_TIMEOUT:-300}" docker exec -i "$box" ssh -i /lab/key -p 2222 -o LogLevel=ERROR \
     -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10 ada@127.0.0.1 "$@"
 }
 
@@ -45,10 +50,13 @@ wait_for_it() {
   local try
   for try in $(seq 120); do
     sleep 3
-    docker inspect "$box" > /dev/null 2>&1 || fail "it isn't running"
-    if LAB_TIMEOUT=20 by_ssh true 2> /dev/null; then
+    if ! is_running; then
+      docker logs --tail 5 "$box" >&2 2>&1 || true
+      fail "it isn't running"
+    fi
+    if LAB_TIMEOUT=20 by_ssh true < /dev/null 2> /dev/null; then
       # "degraded" means that some service failed. That's no reason to stop here.
-      LAB_TIMEOUT=900 by_ssh 'cloud-init status --wait > /dev/null 2>&1; systemctl is-system-running --wait; uptime' || true
+      LAB_TIMEOUT=900 by_ssh 'cloud-init status --wait > /dev/null 2>&1; systemctl is-system-running --wait; uptime' < /dev/null || true
       return
     fi
   done
@@ -64,6 +72,7 @@ prepare() {
     *) fail "version $version isn't known here: 24.04 or 26.04" ;;
   esac
   mkdir -p "$dir"
+  echo "$version" > "$dir/version"
   if ! docker image inspect "$image" > /dev/null 2>&1; then
     echo "Building the emulator ..." >&2
     docker build -q -t "$image" - > /dev/null << 'END'
@@ -110,8 +119,19 @@ END
 }
 
 start() {
-  [ -f "$dir/system.img" ] || prepare "${1:-24.04}"
-  docker rm -f "$box" > /dev/null 2>&1 || true
+  local version
+  if [ -f "$dir/system.img" ]; then
+    version=$(cat "$dir/version" 2> /dev/null) || version=24.04
+    [ "${1:-$version}" = "$version" ] || fail "'$name' has Ubuntu $version. Take another LAB_NAME for $1, or remove this one first"
+  else
+    prepare "${1:-24.04}"
+  fi
+  if is_running; then
+    echo "It's running already." >&2
+    wait_for_it
+    return
+  fi
+  docker rm "$box" > /dev/null 2>&1 || true
   docker run -d --name "$box" -v "$root":/lab -w "/lab/$name" "$image" sh -ec "
     rm -f serial.sock monitor.sock
     exec qemu-system-x86_64 -M q35 -cpu max -smp 2 -m ${LAB_MEMORY:-1536} -accel tcg,thread=multi -display none \
@@ -164,7 +184,7 @@ case $action in
     ;;
   monitor) send monitor.sock "$*"$'\n' ;;
   stop)
-    LAB_TIMEOUT=60 by_ssh 'sudo systemctl poweroff' > /dev/null 2>&1 || true
+    LAB_TIMEOUT=60 by_ssh 'sudo systemctl poweroff' < /dev/null > /dev/null 2>&1 || true
     timeout 180 docker wait "$box" > /dev/null 2>&1 || true
     docker rm -f "$box" > /dev/null 2>&1 || true
     ;;

@@ -6,7 +6,7 @@ import "./hub.css";
 import "./calculator.css";
 import "./explain.css";
 import "./regex.css";
-import { describeRegex, matchLine, parseRegex, RegexError, regexWarnings, replaceLine, replacementProblem, sedPart, shellQuote, type Flavour, type Match, type Regex } from "../site/regex.ts";
+import { describeRegex, matchLine, parseRegex, RegexError, regexWarnings, replaceLine, replacementProblem, sedCommand, shellQuote, type Flavour, type Match, type Regex } from "../site/regex.ts";
 import { regexUrl } from "../site/routes.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -57,8 +57,8 @@ for (const [what, re] of EXAMPLES) {
   $("examples").append(row);
 }
 
-/** A page that hangs is worse than one that stops looking. */
-const TIME_LIMIT = 1500;
+/** A page that hangs is worse than one that stops looking. In milliseconds, for all lines together. */
+const TIME_LIMIT = 500;
 const MAX_ROWS = 20;
 
 const plural = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
@@ -101,39 +101,41 @@ function showMatches(regex: Regex | undefined) {
   const replaced: HTMLElement[] = [];
   const all: Match[] = [];
   let found = 0;
+  let looked = 0;
   let stopped = "";
-  const start = performance.now();
+  const until = performance.now() + TIME_LIMIT;
   for (const line of lines) {
     let result: ReturnType<typeof matchLine> = { matches: [], found: false };
     let after = line;
     if (regex && !stopped) {
       try {
-        result = matchLine(regex, line, ignoreCase.checked);
-        if (replaces) after = replaceLine(regex, line, replacement.value, ignoreCase.checked);
+        result = matchLine(regex, line, ignoreCase.checked, until);
+        if (replaces) after = replaceLine(regex, line, replacement.value, ignoreCase.checked, until);
+        looked++;
       } catch (error) {
         if (!(error instanceof RegexError)) throw error;
         stopped = error.message;
+        result = { matches: [], found: false };
       }
-      if (performance.now() - start > TIME_LIMIT) stopped ||= "This takes too long, so the lines below weren't looked at.";
     }
     if (result.found) found++;
     all.push(...result.matches);
-    rows.push(lineWithMarks(line, result, regex !== undefined));
+    rows.push(lineWithMarks(line, result, regex !== undefined && !stopped));
     const row = document.createElement("span");
     row.className = after === line ? "line other" : "line";
     row.textContent = `${after}\n`;
     replaced.push(row);
   }
   $("lines").replaceChildren(...rows);
-  $("replaced").hidden = !replaces;
-  $("replaced-lines").replaceChildren(...(replaces ? replaced : []));
+  $("replaced").hidden = !replaces || stopped !== "";
+  $("replaced-lines").replaceChildren(...(replaces && !stopped ? replaced : []));
 
   let summary = "";
   if (regex) {
     summary = found === 0 ? "No line matches." : `${found} of ${plural(lines.length, "line matches", "lines match")}${all.length > 0 ? `, in ${plural(all.length, "place", "places")}` : ""}.`;
-    if (found > 0 && all.length === 0) summary += " There's nothing to mark: the pattern stands for a place in the line, not for text.";
+    if (found > 0 && all.length === 0) summary += " There's nothing to mark: the pattern fits there without taking any text.";
     else if (found === lines.length && matchLine(regex, "").found) summary += " The pattern also fits a line without any text, so every line matches.";
-    if (stopped) summary = `${stopped} ${summary}`;
+    if (stopped) summary = `${stopped} ${looked === 0 ? "So this page can't say whether a line matches." : `Of the ${plural(looked, "line", "lines")} before that, ${found} ${found === 1 ? "matches" : "match"}.`} grep in the terminal has no such limit.`;
   } else if (pattern.value === "") summary = "Type a pattern above, or choose one of those below.";
   else summary = "The pattern has an error, so nothing was looked at.";
   $("found").textContent = summary;
@@ -196,8 +198,10 @@ function showGroups(regex: Regex | undefined, matches: Match[]) {
 }
 
 function showParts(regex: Regex) {
+  const parts = describeRegex(regex);
+  if (ignoreCase.checked) parts.unshift({ text: "-i", meaning: "Capitals and small letters count as the same, everywhere in the pattern", depth: 0 });
   $("parts").replaceChildren(
-    ...describeRegex(regex).flatMap(({ text, meaning, depth }) => {
+    ...parts.flatMap(({ text, meaning, depth }) => {
       const dt = document.createElement("dt");
       const dd = document.createElement("dd");
       for (const e of [dt, dd]) e.style.setProperty("--depth", String(depth));
@@ -216,9 +220,10 @@ function showCommands(regex: Regex) {
   const commands: Array<[what: string, command: string]> = [
     ["The lines that match", `grep ${ext ? "-E " : ""}${i ? "-i " : ""}${regex.source.startsWith("-") ? "-e " : ""}${shellQuote(regex.source)} file.txt`],
     ["Only what was found", `grep -o${ext ? "E" : ""}${i ? "i" : ""} ${regex.source.startsWith("-") ? "-e " : ""}${shellQuote(regex.source)} file.txt`],
-    [replacement.value === "" ? "Delete it" : "Replace it", `sed ${ext ? "-E " : ""}${shellQuote(`s/${sedPart(regex.source)}/${sedPart(replacement.value)}/g${i ? "I" : ""}`)} file.txt`],
+    [replacement.value === "" ? "Delete it" : "Replace it", `sed ${ext ? "-E " : ""}${shellQuote(sedCommand(regex.source, replacement.value, `g${i ? "I" : ""}`))} file.txt`],
   ];
   if (ext) commands.push(["In a script", `${i ? "shopt -s nocasematch\n" : ""}pattern=${shellQuote(regex.source)}\nif [[ $line =~ $pattern ]]; then\n  echo "found: \${BASH_REMATCH[0]}"\nfi`]);
+  $("command-status").textContent = "";
   $("commands").replaceChildren(
     ...commands.map(([what, command]) => {
       const li = document.createElement("li");
@@ -232,7 +237,10 @@ function showCommands(regex: Regex) {
       button.textContent = "Copy";
       button.setAttribute("aria-label", `Copy: ${what}`);
       button.addEventListener("click", async () => {
-        button.textContent = (await copied(command)) ? "Copied" : "Not possible here";
+        const done = await copied(command);
+        button.textContent = done ? "Copied" : "Not possible here";
+        button.setAttribute("aria-label", `${button.textContent}: ${what}`);
+        $("command-status").textContent = done ? `Copied: ${what}` : "Copying isn't possible here.";
       });
       li.append(label, pre, button);
       return li;
@@ -250,7 +258,20 @@ async function copied(what: string): Promise<boolean> {
   }
 }
 
-for (const input of [pattern, flavour, ignoreCase, text, replacement]) input.addEventListener("input", show);
+/** Shows the result at once, unless the last one took a while: then it waits until nobody types any more. */
+let took = 0;
+let waiting: ReturnType<typeof setTimeout> | undefined;
+function showSoon() {
+  clearTimeout(waiting);
+  const work = () => {
+    const start = performance.now();
+    show();
+    took = performance.now() - start;
+  };
+  if (took < 50) work();
+  else waiting = setTimeout(work, 250);
+}
+for (const input of [pattern, flavour, ignoreCase, text, replacement]) input.addEventListener("input", showSoon);
 $("regex-form").addEventListener("submit", (e) => e.preventDefault());
 $("copy-link").addEventListener("click", async () => {
   const url = regexUrl({
@@ -274,10 +295,16 @@ function fromAddress() {
   replacement.value = state.get("with") ?? "";
   if (state.has("text")) text.value = state.get("text")!;
 }
-addEventListener("hashchange", () => {
+function open() {
   fromAddress();
   show();
   $("regex-form").scrollIntoView({ block: "start" });
+}
+addEventListener("hashchange", open);
+// The same example once more: the address stays the same, but the pattern may have been changed.
+$("examples").addEventListener("click", (e) => {
+  const link = (e.target as Element).closest("a");
+  if (link && link.hash === location.hash && !e.ctrlKey && !e.metaKey && !e.shiftKey) open();
 });
 text.value = SAMPLE;
 pattern.value = EXAMPLES[1][1];

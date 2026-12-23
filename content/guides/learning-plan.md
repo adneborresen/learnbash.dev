@@ -101,7 +101,7 @@ password, you've restored a file from your own backup, and "the website is down"
 
 | You work with | From the course | Read above all |
 |---|---|---|
-| Software, websites | parts 1 to 7 and 9 | [where commands come from](/guides/where-commands-come-from/), [`make`](/commands/make/), [scripts in containers and CI](/guides/scripts-in-containers-and-ci/), [web APIs](/guides/use-a-web-api/) |
+| Software, websites | parts 1 to 7 and 9 | [where commands come from](/guides/where-commands-come-from/), [`make`](/commands/make/), [Docker](/guides/docker-basics/), [scripts in containers and CI](/guides/scripts-in-containers-and-ci/), [web APIs](/guides/use-a-web-api/) |
 | Data | parts 1 to 5, 8, 10 and 11 | [regular expressions](/guides/regular-expressions/), [`awk`](/guides/awk-step-by-step/), [`jq`](/guides/jq-step-by-step/), [CSV and JSON](/guides/read-csv-and-json/) |
 | Science, on a shared cluster | parts 1 to 7 | [SSH keys](/guides/ssh-keys/), [`rsync`](/commands/rsync/), [`tmux`](/commands/tmux/), [several things at once](/guides/parallel/) |
 | Support, testing | parts 1 to 5, 12 and 16 | [read logs](/guides/read-logs/), [the website is down](/guides/website-is-down/), [`curl`](/commands/curl/) |

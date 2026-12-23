@@ -3,6 +3,8 @@
 import fs from "node:fs";
 import { describe, expect, test } from "vitest";
 import { explainCommand, type CommandData, type ExplainedPart } from "../src/site/explain.ts";
+import { loadDocs } from "../scripts/lib/docs.ts";
+import { commandData } from "../scripts/vite-plugin-docs.ts";
 import { cronWarnings, describeCron, nextRuns, parseCron, type CronJob } from "../src/site/cron.ts";
 import { commandWarnings } from "../src/site/explain-warnings.ts";
 import { describeChmod, describeMode, letters, modeWarnings, octal, parseMode } from "../src/site/file-mode.ts";
@@ -295,7 +297,7 @@ describe("explaining a command line", () => {
     ]);
     expect(notes("./deploy.sh --fast web1").slice(1)).toEqual([
       "--fast → An option for deploy.sh: what it does depends on that program.",
-      "web1 → An argument for deploy.sh: there, it's $1.",
+      "web1 → An argument for deploy.sh: there, it's $2.",
     ]);
     expect(notes("bash -x backup.sh -v").map((n) => n.split(" → ")[1])).toEqual([
       expect.stringContaining("Starts Bash"), expect.stringContaining("Prints each command"), "The script to run.", expect.stringContaining("An option for the script"),
@@ -324,6 +326,58 @@ describe("explaining a command line", () => {
     expect(notes("dd if=a.img of=/dev/sdb")[1]).toContain("read from");
     expect(notes("grep -rnh x .")[1]).toContain("-h: Leaves out the file names.");
     expect(notes("while read -r l; do :; done < <(head f)")).toContain("  head → Prints the first lines.");
+  });
+
+  test("options that belong to a part of the line, not to the first command", () => {
+    const all = commandData(loadDocs().docs);
+    // Each line, and what must be said about one of its words.
+    const cases: Array<[line: string, word: string, note: RegExp]> = [
+      ["docker run --rm alpine ls -l /etc", "-l", /one entry per line/],
+      ['docker run -it --entrypoint sh nginx -c "echo hi"', '"echo hi"', /whole command line, for the shell/],
+      ["git commit -C HEAD~1", "-C", /Takes the message/],
+      ["git -C /srv status", "-C", /Work in this folder/],
+      ["sudo A=1 make", "A=1", /Sets this variable for the command/],
+      ["kill -9 -1234", "-1234", /whole group of processes/],
+      ["ssh -4 -p 22 host", "host", /machine to log in to/],
+      ["ssh -4 -p 22 host", "-4", /Only over IPv4/],
+      ["grep -e foo f.txt", "f.txt", /Where to look/],
+      ["grep f.txt -e foo", "f.txt", /Where to look/],
+      ["pnpm -w add -D vite", "add", /Installs packages/],
+      ["iptables -A OUTPUT --dport 443", "--dport", /goes to this port/],
+      ["yum list installed", "installed", /Only those that are installed/],
+      ["ls ~ada", "~ada", /home folder of the user ada/],
+      ["nc -l 8080", "8080", /port to listen on/],
+      ["man 5 crontab", "5", /section of the manual/],
+      ["vim +12 f", "+12", /Goes to line 12/],
+      ["tail +5 f", "+5", /everything from line 5 on/],
+      ["echo ${!x}", "${!x}", /variable whose name is in x/],
+      ["echo ${x@Q}", "${x@Q}", /with quotes around it/],
+      ['echo "${a[${#a[@]}-1]}"', '"${a[${#a[@]}-1]}"', /element \$\{#a\[@\]\}-1 of the array a/],
+      ["echo ${date +%A}", "${date +%A}", /write \$\(…\)/],
+      ["echo ${!pre*}", "${!pre*}", /names of all variables that start with pre/],
+      ["cat <&3", "<&3", /input from file descriptor 3/],
+      ["exec 3<> f", "3<> f", /reading and writing/],
+      ["$ ls -l", "$", /The prompt/],
+      ["ada@pc:~$ cat f", "ada@pc:~$", /The prompt/],
+      ["gzip -d a.gz", "a.gz", /compressed file/],
+      ["head -20 f", "-20", /number of lines/],
+      ["curl --banana 5 https://x", "5", /^Perhaps the value of --banana, .* Otherwise: the address/],
+      ["grep --banana x f", "f", /Where to look/],
+      ["find . -banana 5", "5", /^Perhaps the value of -banana, which we don't know\.$/],
+      ["time A=1 env", "A=1", /for the next command only/],
+      ["awk '{print}' f -f p.awk", "'{print}'", /The awk program/],
+      ["% ls", "%", /The prompt/],
+      ["ps u -p 1", "u", /^With its user/],
+      ["exec <&-", "<&-", /Closes the input/],
+      ["tar -cQzf a.tgz docs", "a.tgz", /^ARCHIVE for -f/],
+      ["git status -C /tmp", "-C", /Look for it in man git/],
+      ["log::info() { local x=$1; }", "log::info()", /Defines a function/],
+    ];
+    for (const [line, word, note] of cases) expect(explainCommand(line, all).find((p) => p.text.trim() === word)?.note, `${word} in ${line}`).toMatch(note);
+    // Names that every JavaScript object has aren't commands.
+    for (const name of ["constructor", "toString", "__proto__"]) expect(notes(`${name} -x`)[0]).toMatch(/isn't in our reference/);
+    expect(notes("A=1 B=2 make").slice(0, 2)).toEqual([expect.stringContaining("Sets the variable A for the next command only"), expect.stringContaining("Sets the variable B for the next command only")]);
+    expect(notes('x=$(case $1 in a) echo A;; esac); echo "$x"')[0]).toMatch(/^x=\$\(case \$1 in a\) echo A;; esac\) → Sets the variable x/);
   });
 
   test("warnings: what can't be undone, code from elsewhere, silent mistakes", () => {
@@ -377,7 +431,41 @@ describe("explaining a command line", () => {
       ["git push --force", /history on the server/],
       ["sort a.txt > a.txt", /empties a\.txt/],
       ["cat a.txt | sort > a.txt", /empties a\.txt/],
-      ["sudo echo x > /etc/hosts", /sudo tee/],
+      ["sudo echo x > /etc/hosts", /sudo tee FILE/],
+      ["sudo echo x >> /etc/hosts", /sudo tee -a FILE/],
+      ["git -C /srv/app reset --hard origin/main", /aren't committed/],
+      ["git --no-pager -c a.b=c reset --hard", /aren't committed/],
+      ["git -C /srv/app clean -fdx", /with -n first/],
+      ["git clean --force -d", /with -n first/],
+      ["git push -uf origin main", /history on the server/],
+      ["git push origin +main", /history on the server/],
+      ["git checkout -f", /aren't committed/],
+      ["git switch --discard-changes main", /aren't committed/],
+      ["find . -exec rm {} \\;", /every file that find/],
+      ["find . -name '*.log' -exec rm -f {} + -print", /every file that find/],
+      ["find . -print0 | xargs -0 rm -f", /the list that comes through the pipe/],
+      ["sudo cp debian.iso /dev/sdb", /Writes over a whole disk/],
+      ["cat debian.iso | sudo tee /dev/sdb > /dev/null", /Writes over a whole disk/],
+      ["sudo sgdisk -l table.bak /dev/sdb", /divides a disk/],
+      ["sudo ls 2>> /var/log/x", /sudo tee -a FILE/],
+      ["curl -s https://x.example | php -- --install-dir=bin", /without showing it/],
+      ["sudo blkdiscard /dev/nvme0n1", /Writes over a whole disk/],
+      ["sudo badblocks -wsv /dev/sdb", /Writes over a whole disk/],
+      ["sudo sgdisk --zap-all /dev/sdb", /divides a disk/],
+      ["sudo mke2fs -t ext4 /dev/sdb1", /divides a disk/],
+      ["sudo lvremove /dev/vg/data", /a logical volume and everything on it/],
+      ["sudo zpool destroy tank", /whole pool/],
+      ["sudo zfs destroy -r tank/data", /part of the pool/],
+      ["sudo mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/sda /dev/sdb", /these disks is lost/],
+      ["curl -sS https://getcomposer.org/installer | php", /without showing it/],
+      ["curl -s https://x.example | ash", /without showing it/],
+      ["sudo ufw --force reset", /firewall off/],
+      ["sudo nft flush ruleset", /rules of the firewall/],
+      ["kubectl -n x delete namespace prod", /the namespace with everything/],
+      ["kubectl delete pods --all", /kubectl get pods shows/],
+      ["redis-cli FLUSHALL", /everything in this database/],
+      ["psql -c 'DROP DATABASE shop'", /whole table or database/],
+      ['mysql shop -e "delete from users;"', /every row/],
       ["for f in $(ls *.jpg); do echo $f; done", /split at spaces/],
       ["echo “hi”", /typographic/],
       ["ls –l", /long dash/],
@@ -394,6 +482,10 @@ describe("explaining a command line", () => {
       "echo ===== Done =====", "grep = settings.ini", "tr = ' ' < f", 'echo "It’s done"', "ls # the “big” ones", "sudo fdisk -l", "wipefs /dev/sdb1", "rm './*'", "git clean -nfd", "grep error app.log > error",
       "sudo shutdown -r now", "sudo shutdown -c", "sudo sfdisk -d /dev/sda > table.txt", "sudo parted -l", "sudo iptables -L -n", "docker ps -a",
       "shutdown --show", "sudo systemctl reboot", "docker network prune", "docker compose down", "sudo ufw --dry-run enable", "git restore --staged a.txt", "git checkout main", "sudo iptables -P INPUT ACCEPT", "mkswap /swapfile",
+      "git push --force-with-lease", "git push origin main", "git -C /srv/app status", "git clean -n", "git switch -c fix", "find . -ok rm {} \\;", "find . -exec rm -i {} \\;", "find . -exec grep -l x {} +", "ls | xargs -p rm",
+      "sudo cp /dev/sda disk.img", "echo x | tee a.txt", "sudo sgdisk -p /dev/sda", "sudo mkfs.ext4 -n /dev/sdb1", "mkfs.ext4 --help", "sudo mdadm --detail /dev/md0", "zfs list", "curl -s https://x.example | php -l", "sudo badblocks -sv /dev/sdb", "ufw --dry-run reset", "git clean --force --dry-run", "curl -s https://x.example | php -r 'echo 1;'",
+      "sudo ufw status", "sudo nft list ruleset", "kubectl delete pod web-1", "kubectl get pods --all-namespaces", "redis-cli get x", "psql -c 'SELECT 1'", "mysql -e 'DELETE FROM users WHERE id = 3'", "sudo ls >> ~/list.txt",
+      "echo It’s done", 'echo "Prix : 5 €"', 'echo "Be kind. —Unknown"', 'if [ "$name" == "Ada" || "$name" == "Bob" || "$name" == "Cy" ]; then echo x; fi',
     ]) expect(warn(line), line).toEqual([]);
   });
 

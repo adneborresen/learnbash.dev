@@ -113,7 +113,7 @@ if (canSaveOffline()) {
   void Promise.all([list.catch(() => undefined), savedList().catch(() => undefined)]).then(([now, saved]) => {
     if (now) $("offline-size").textContent = ` (about ${Math.ceil(now.bytes / 1e6)} MB)`;
     else save.hidden = true; // no connection
-    if (saved && (!now || saved.build === now.build)) report(all);
+    if (saved && (!now || (saved.build === now.build && saved.texts === now.texts))) report(all);
     else if (saved) {
       report("The copy saved here is from an earlier version of the site. It still works, and you can save the present one in its place.");
       save.textContent = "Update the saved copy";

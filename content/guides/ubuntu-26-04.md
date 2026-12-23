@@ -79,7 +79,8 @@ Below the first two you find a tip. Sometimes it's just right (`a similar argume
 
 ## Another order
 
-`ls` now lists names with a capital letter before all others. Before, it mixed them, as a dictionary does:
+`ls` now lists names with a capital letter before all others. Before, it mixed them, as a dictionary does, if `echo $LANG` says
+something like `en_US.UTF-8`. On most desktops it does. (With `C.UTF-8`, as on many servers, capitals always came first.)
 
 ```
 Before:        a  A  b  B

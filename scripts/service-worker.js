@@ -38,11 +38,22 @@ function save(event, cacheName, request, response) {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(cacheName);
-      await cache.put(request, copy);
-      // Now that the new snapshot is here as a whole.
-      if (cacheName === VM) for (const old of await cache.keys()) if (old.url !== request.url) await cache.delete(old);
+      if (cacheName !== VM) return cache.put(request, copy);
+      try {
+        await cache.put(request, copy);
+        await deleteOldSnapshots(cache, request.url);
+      } catch {
+        // Not enough space for both. Without the old one, the next visit can save it. Only a
+        // copy of the whole site (see above) still needs the old one.
+        const saved = await caches.match("/offline.json", { cacheName: SAVED });
+        await deleteOldSnapshots(cache, request.url, saved && (await saved.json()).vm);
+      }
     })().catch(() => {}),
   );
+}
+
+async function deleteOldSnapshots(cache, present, needed) {
+  for (const { url } of await cache.keys()) if (url !== present && new URL(url).pathname !== needed) await cache.delete(url);
 }
 
 /** From this version if possible. (The files are the same for everyone, whatever a "Vary" header says.) */

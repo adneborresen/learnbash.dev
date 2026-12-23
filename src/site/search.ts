@@ -1,6 +1,6 @@
 // The search dialog: opened with the button in the header or the "/" key.
 import "./search.css";
-import { searchPages, type SearchEntry } from "./search-rank.ts";
+import { respell, searchPages, type SearchEntry } from "./search-rank.ts";
 
 let dialog: HTMLDialogElement | undefined;
 let entries: SearchEntry[] | undefined;
@@ -57,7 +57,8 @@ function build(): HTMLDialogElement {
         return li;
       }),
     );
-    note.textContent = !entries ? "Loading…" : query === "" ? "Try: grep, $?, permission denied, loop over files" : results.length === 0 ? "Nothing found. Try another word, or fewer." : "";
+    const meant = entries && respell(entries, query);
+    note.textContent = !entries ? "Loading…" : query === "" ? "Try: grep, $?, permission denied, loop over files" : results.length === 0 ? "Nothing found. Try another word, or fewer." : meant ? `No page has “${query}”. These are for “${meant}”.` : "";
     select(0);
   };
 

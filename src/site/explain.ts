@@ -35,6 +35,8 @@ export interface ExplainedPart {
   url?: string;
   /** What's inside a $( ), <( ) or the like. */
   inside?: ExplainedPart[];
+  /** For the first part of each of these: where it begins in the text of the outer part. */
+  at?: number;
   /** For the name of a command: the command, without its folder. */
   command?: string;
 }
@@ -330,7 +332,7 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
   dirs: { "-v": "One folder per line, with its number.", "-c": "Empties the list." },
   renice: { "-n": "How nice the program should be: from -20 (first in line) to 19 (last).", "-p": "What follows are process IDs.", "-u": "What follows are users." },
   grep: {
-    "-x": "The whole line must match.", "-n": "Prints the line numbers.", "--exclude-dir NAME": "Leaves out folders with this name.", "-I": "Skips files that aren't text.",
+    "-NUM": "Also shows this many lines before and after each match.", "--color|--colour": "Marks what was found with a colour; =always also through a pipe.", "-x": "The whole line must match.", "-n": "Prints the line numbers.", "--exclude-dir NAME": "Leaves out folders with this name.", "-I": "Skips files that aren't text.",
     "-h": "Leaves out the file names.", "-H": "Prints the file name before each line.", "-m NUM": "Stops after this many matching lines.", "-a": "Treats every file as text.",
     "-s": "No messages about files that can't be read.", "-Z": "Ends each file name with a zero byte, for xargs -0.", "-f FILE": "Reads the patterns from a file, one per line.",
     "-b": "Prints the position of each match.", "-z": "Lines end with a zero byte.", "-P": "Perl-style regular expressions.",
@@ -341,8 +343,18 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
     "-c": "Uses the time of the last change to the file's details.", "-u": "Uses the time the file was last read.", "-X": "Sorts by extension.", "-v": "Sorts numbers in names by value.",
     "--block-size SIZE": "The unit for sizes.",
   },
-  find: { "-nouser": "Whose owner no longer exists.", "-nogroup": "Whose group no longer exists.", "-cnewer FILE": "Whose contents or details changed after this file did.", "-samefile FILE": "The same file under other names.", "-regex PATTERN": "Whose whole path matches this regular expression.", "-quit": "Stops the search." },
+  find: { "-fstype TYPE": "On this kind of file system, such as ext4.", "-uid NUM": "That belong to the user with this number.", "-gid NUM": "That belong to the group with this number.", "-inum NUM": "With this number (inode).", "-links NUM": "With this many names (hard links).", "-lname PATTERN": "Links that point to something like this.", "-iregex PATTERN": "Like -regex, but upper and lower case are the same.", "-regextype TYPE": "How the regular expression is written, such as posix-extended.", "-xtype TYPE": "Like -type, but for a link, what it points to. -xtype l finds broken links.", "-xdev|-mount": "Stays on the same file system.", "-daystart": "Counts days from midnight.", "-ls": "Prints details, like ls -l.", "-fprint FILE": "Writes the names to this file.", "-nouser": "Whose owner no longer exists.", "-nogroup": "Whose group no longer exists.", "-cnewer FILE": "Whose contents or details changed after this file did.", "-samefile FILE": "The same file under other names.", "-regex PATTERN": "Whose whole path matches this regular expression.", "-quit": "Stops the search." },
   lsof: { "-d LIST": "Only these file descriptors." },
+  tar: { "-u|--update": "Adds only files that are newer than those in the archive.", "-A|--concatenate": "Adds the contents of other archives.", "-m|--touch": "The files get the time of now, not the stored one.", "-P|--absolute-names": "Keeps the / at the start of names.", "-h|--dereference": "Packs the files that links point to, not the links.", "-k|--keep-old-files": "Doesn't replace files that are there already.", "-O|--to-stdout": "Prints the files instead of saving them.", "-T|--files-from FILE": "Packs what is listed in this file.", "-S|--sparse": "Saves space where files have long stretches of zeros.", "-W|--verify": "Reads the archive again and compares." },
+  scp: { "-3": "Copies between two other machines, through this one.", "-4": "Only over IPv4.", "-6": "Only over IPv6.", "-C": "Compresses what is sent, for slow connections.", "-l LIMIT": "No faster than this many kilobits a second.", "-O": "Uses the old protocol, for servers without SFTP.", "-J HOST": "Goes through this machine.", "-F FILE": "Reads the settings from this file instead of ~/.ssh/config.", "-o SETTING": "A setting, as in ~/.ssh/config.", "-q": "Without the progress.", "-v": "Reports every step, to find a problem." },
+  ps: { "-aux": "Works like aux without a dash: every process on the system, with its user." },
+  nc: { "-4": "Only over IPv4.", "-6": "Only over IPv6.", "-u": "UDP instead of TCP.", "-k": "Goes on waiting after a connection has ended.", "-n": "Looks up no names.", "-p PORT": "The port on this side.", "-q SECONDS": "Ends this long after the input has ended.", "-U": "A socket on this machine instead of a port.", "-N": "Ends the connection when the input has ended." },
+  dig: { "-4": "Only over IPv4.", "-6": "Only over IPv6.", "-t KIND": "Asks for this kind of entry, such as MX (mail) or TXT.", "-p PORT": "The port of the name server.", "-f FILE": "Asks for all names listed in this file." },
+  ping: { "-4": "Only over IPv4.", "-6": "Only over IPv6." },
+  split: { "-NUM": "This many lines for each piece." },
+  fold: { "-NUM": "This many characters for each line." },
+  fmt: { "-NUM": "At most this many characters for each line." },
+  awk: { "-i|--include FILE": "Loads this first. With inplace, the files themselves are changed (gawk)." },
   ulimit: { "-S": "The limit that the user may raise again.", "-H": "The limit that only root can raise.", "-a": "All limits.", "-n": "How many files may be open at once.", "-s": "The size of the stack.", "-u": "How many processes one user may have." },
   mount: { "--bind": "Makes a folder appear in a second place.", "-a": "Mounts everything listed in /etc/fstab." },
   sftp: { "-q": "Reports only errors.", "-b FILE": "Runs the commands in this file.", "-P PORT": "The port of the server.", "-i FILE": "Uses this private key." },
@@ -362,7 +374,7 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
     "--http-user USER": "The user name for the website.", "--http-password PASSWORD": "The password. It stays in the history.", "--ftp-user USER": "The user name for an FTP server.", "--ftp-password PASSWORD": "The password. It stays in the history.", "--max-redirect NUM": "Follows this many redirections to other addresses.", "--compression HOW": "auto accepts compressed answers.", "--certificate FILE": "Shows the server this certificate of yours.", "--private-key FILE": "The key that belongs to it.", "-K|--backup-converted": "Keeps the pages as they were, before -k changed them.",
   },
   ss: { "-w": "Shows raw sockets.", "-x": "Shows sockets on this machine (Unix).", "-e": "Shows more details.", "-m": "Shows how much memory they use.", "-i": "Shows details of TCP.", "-o": "Shows timers.", "-r": "Prints names instead of addresses.", "-K": "Closes the connections that fit, by force.", "-A KINDS": "Only these kinds, such as tcp,udp.", "-f KIND": "Only this kind, such as inet (IPv4) or unix.", "-Z": "Shows the SELinux marks of the programs.", "-O": "One line for each." },
-  ssh: { "-s": "Asks for a subsystem of the server, such as sftp.", "-F FILE": "Reads the settings from this file instead of ~/.ssh/config.", "-G": "Only prints the settings that apply to this server." },
+  ssh: { "-4": "Only over IPv4.", "-6": "Only over IPv6.", "-X": "Shows the windows of programs there on your screen.", "-Y": "Shows the windows of programs there on your screen, and trusts these programs.", "-x": "Shows no windows of programs there.", "-C": "Compresses what is sent, for slow connections.", "-c METHOD": "How to encrypt.", "-S FILE": "The socket of a shared connection.", "-M": "Shares this connection with later ones.", "-O WHAT": "Tells a shared connection what to do: check, stop or exit.", "-a": "Doesn't lend your keys to that machine.", "-b ADDRESS": "Uses this address of your machine.", "-V": "Prints the version and stops.", "-W HOST:PORT": "Connects the input and output with this address, as seen from there.", "-s": "Asks for a subsystem of the server, such as sftp.", "-F FILE": "Reads the settings from this file instead of ~/.ssh/config.", "-G": "Only prints the settings that apply to this server." },
   apt: { "--no-install-recommends": "Leaves out packages that are only recommended.", "--install-suggests": "Also installs packages that are only suggested.", "-q": "Fewer messages.", "-qq": "Only prints errors.", "--purge": "Removes the settings too.", "--only-upgrade": "Only updates packages that are installed already.", "--no-upgrade": "Leaves packages alone that are installed already.", "--fix-broken": "Repairs packages that are only half installed.", "-f": "Repairs packages that are only half installed.", "-m|--fix-missing|--ignore-missing": "Goes on if a package can't be downloaded.", "--reinstall": "Installs the package again.", "-s": "Only shows what would happen.", "-d|--download-only": "Only downloads the packages.", "-t|--target-release|--default-release NAME": "Takes the packages from this release, such as bookworm-backports.", "-o|--option NAME=VALUE": "Uses this setting only for this command.", "--auto-remove|--autoremove": "Also removes packages that were only needed by these.", "--allow-downgrades": "Also goes back to an older version.", "--allow-unauthenticated": "Also installs packages that nobody has signed. That is dangerous.", "--print-uris": "Only prints the addresses of the packages.", "--force-yes": "Goes on even when that is dangerous. Outdated.", "--assume-yes": "Answers yes to all questions, for scripts.", "--assume-no": "Answers no to all questions, which only shows the plan.", "-V|--verbose-versions": "With the full versions." },
   ionice: { "-c|--class CLASS": "The class: 3 only uses the disk when nobody else does.", "-n|--classdata LEVEL": "The level in the class: from 0 (first) to 7 (last).", "-p|--pid PID": "Changes this running process.", "-t|--ignore": "Runs the command also if that fails." },
   taskset: { "-c|--cpu-list": "The processors are a list, such as 0,2.", "-p|--pid": "Works on a program that is running: its process ID comes last.", "-a|--all-tasks": "All parts of the program." },
@@ -405,8 +417,8 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
   date: { "-f FILE": "Reads the dates from a file, one per line." },
   local: { "-n": "The variable is another name for the one given.", "-r": "It can't be changed any more.", "-a": "It's a list.", "-A": "It's a lookup table.", "-i": "It holds whole numbers." },
   readonly: { "-p": "Lists all of them.", "-a": "It's a list.", "-A": "It's a lookup table.", "-f": "What follows are functions." },
-  rsync: { "--include PATTERN": "Copies what matches this, although a later --exclude would leave it out.", "-m": "Leaves out folders in which nothing is copied.", "--ignore-existing": "Skips files that are already there.", "--remove-source-files": "Deletes each file here once it is copied.", "--link-dest FOLDER": "Files that are the same in this older copy become hard links to it and take no space." },
-  curl: { "--fail-with-body": "Counts an error from the server as a failure, and still prints the answer.", "-G": "Puts the data into the address, behind a ?.", "--data-urlencode DATA": "Data to send; special characters are written as %20 and the like." },
+  rsync: { "-r|--recursive": "With everything inside folders.", "-l|--links": "Copies links as links.", "-p|--perms": "Keeps the permissions.", "-t|--times": "Keeps the times.", "-g|--group": "Keeps the group.", "-o|--owner": "Keeps the owner, if you are root.", "-D": "With device files and other special files.", "-H|--hard-links": "Keeps hard links.", "-A|--acls": "Keeps the additional permissions (ACL).", "-X|--xattrs": "Keeps additional details about files (extended attributes).", "-x|--one-file-system": "Stays on the same file system.", "-u|--update": "Skips files that are newer there.", "-c|--checksum": "Compares the contents, not only size and time.", "-S|--sparse": "Saves space where files have long stretches of zeros.", "-W|--whole-file": "Copies whole files, not only what changed in them.", "-L|--copy-links": "Copies the files that links point to.", "-R|--relative": "Keeps the whole path of the names.", "-b|--backup": "Keeps a copy of what it replaces or deletes.", "--backup-dir FOLDER": "Puts these copies here.", "-q|--quiet": "Reports only errors.", "-4": "Only over IPv4.", "-6": "Only over IPv6.", "--files-from FILE": "Copies what is listed in this file.", "--exclude-from FILE": "Leaves out what is listed in this file.", "--chown USER:GROUP": "What the copies belong to.", "--chmod MODE": "The permissions of the copies.", "--bwlimit SPEED": "No faster than this.", "--numeric-ids": "Keeps the numbers of users and groups, not their names.", "--inplace": "Writes into the existing files.", "--delete-after": "Deletes there what is gone here, after copying.", "--delete-excluded": "Also deletes there what is left out.", "--rsync-path COMMAND": "What to start there, such as sudo rsync.", "--max-size SIZE": "Skips larger files.", "--include PATTERN": "Copies what matches this, although a later --exclude would leave it out.", "-m": "Leaves out folders in which nothing is copied.", "--ignore-existing": "Skips files that are already there.", "--remove-source-files": "Deletes each file here once it is copied.", "--link-dest FOLDER": "Files that are the same in this older copy become hard links to it and take no space." },
+  curl: { "-4|--ipv4": "Only over IPv4.", "-6|--ipv6": "Only over IPv6.", "-x|--proxy ADDRESS": "Goes through this proxy.", "-T|--upload-file FILE": "Uploads this file.", "-c|--cookie-jar FILE": "Stores the cookies in this file.", "-b|--cookie DATA": "Sends these cookies, or those in this file.", "--data-binary DATA": "Sends this exactly as it is. An @ in front means a file.", "--data-raw DATA": "Sends this, also if it starts with an @.", "--json DATA": "Sends this as JSON.", "-F|--form NAME=VALUE": "Sends a form. An @ in front of the value means a file.", "--cacert FILE": "Accepts certificates that are signed by this one.", "-E|--cert FILE": "Shows the server this certificate of yours.", "--key FILE": "The key that belongs to it.", "--resolve HOST:PORT:ADDRESS": "Uses this address for the name, without looking it up.", "-#|--progress-bar": "Shows the progress as a simple bar.", "-k|--insecure": "Accepts any certificate. Then nobody checks who answers.", "-A|--user-agent TEXT": "Says that it is this browser or program.", "-e|--referer ADDRESS": "Says that you come from this page.", "-m|--max-time SECONDS": "Gives up after this time.", "--connect-timeout SECONDS": "Gives up if there is no connection after this time.", "--retry NUM": "Tries again this often.", "-C|--continue-at POSITION": "Goes on with a download. A dash works out where.", "-w|--write-out FORMAT": "Prints this afterwards, such as %{http_code}.", "-N|--no-buffer": "Prints everything as soon as it comes.", "-r|--range FROM-TO": "Only this part, in bytes.", "-R|--remote-time": "The file gets the time it has on the server.", "-J|--remote-header-name": "With -O: uses the name that the server suggests.", "-K|--config FILE": "Reads options from this file.", "-n|--netrc": "Takes the password from ~/.netrc.", "-Z|--parallel": "Several downloads at the same time.", "--http1.1": "Speaks this version of HTTP.", "--http2": "Speaks this version of HTTP, if the server can.", "--compressed": "Asks for a compressed answer, and unpacks it.", "--fail-with-body": "Counts an error from the server as a failure, and still prints the answer.", "-G": "Puts the data into the address, behind a ?.", "--data-urlencode DATA": "Data to send; special characters are written as %20 and the like." },
 };
 MORE_OPTIONS.sh = MORE_OPTIONS.bash;
 MORE_OPTIONS.zgrep = MORE_OPTIONS.grep;
@@ -639,6 +651,18 @@ const VARIABLES: Record<string, string> = {
   LINENO: "the current line number",
 };
 
+/** What the letter in ${name@Q} does. */
+const CHANGED: Record<string, string> = {
+  Q: ", with quotes around it, so that Bash can read it again", U: " in capitals", u: " with a capital first letter", L: " in small letters", E: ", with codes such as \\n turned into what they stand for",
+  P: ", with the codes of a prompt such as \\w filled in", A: ", written as the command that would set it", a: ": only what kind of variable it is", K: ", with keys and values", k: ", with keys and values",
+};
+
+/** What a table says about a word from the line. A command may be called "constructor", like something that every object has. */
+const lookUp = <T>(table: Record<string, T>, word: string): T | undefined => (Object.hasOwn(table, word) ? table[word] : undefined);
+
+/** A prompt that was copied along: $, % (on a Mac), ada@web:~$ or [root@web ~]#. A # alone starts a comment. */
+const PROMPT = /^(?:[$%]|(?:[\w.-]+@[\w.-]+:[^\n$#]{0,80}|\[[\w.-]+@[\w.-]+ [^\]\n]{1,80}\])[$#])[ \t]+(?=\S)/;
+
 const isSpace = (c: string | undefined) => c === " " || c === "\t";
 const isWordEnd = (c: string | undefined) => c === undefined || /[\s;&|<>()]/.test(c);
 
@@ -649,7 +673,8 @@ function describeVariable(expression: string): string {
   let m = /^\$\{?([A-Za-z_]\w*|[0-9]+|[?@*#$!_-])\}?$/.exec(expression);
   if (m) {
     const name = m[1];
-    if (VARIABLES[name]) return VARIABLES[name];
+    const known = lookUp(VARIABLES, name);
+    if (known) return known;
     if (/^\d+$/.test(name)) return `argument number ${name}`;
     return `the value of the variable ${name}`;
   }
@@ -657,6 +682,10 @@ function describeVariable(expression: string): string {
   if (m) return m[2] ? `how many elements the array ${m[1]} has` : `the length of ${m[1]}`;
   m = /^\$\{!([A-Za-z_]\w*)\[[@*]\]\}$/.exec(expression);
   if (m) return `all indexes (or keys) of the array ${m[1]}`;
+  m = /^\$\{!(\d+)\}$/.exec(expression);
+  if (m) return `the value of the variable whose name is in argument number ${m[1]}`;
+  m = /^\$\{!([A-Za-z_]\w*)([*@]?)\}$/.exec(expression);
+  if (m) return m[2] ? `the names of all variables that start with ${m[1]}` : `the value of the variable whose name is in ${m[1]}`;
   m = /^\$\{([A-Za-z_]\w*)\[([^\]]*)\]\}$/.exec(expression);
   if (m) return m[2] === "@" || m[2] === "*" ? `all elements of the array ${m[1]}` : `the element ${m[2]} of the array ${m[1]}`;
   m = /^\$\{([A-Za-z_]\w*|[0-9]+|[@*])(\[[^\]]*\])?(:?[-=?+]|%%?|##?|\/\/?|\^\^?|,,?|:)([\s\S]*)\}$/.exec(expression);
@@ -698,7 +727,12 @@ function describeVariable(expression: string): string {
       }
     }
   }
-  return "the value of a variable, changed on the way";
+  m = /^\$\{([A-Za-z_]\w*)\[(.*)\]\}$/.exec(expression);
+  if (m) return `the element ${m[2]} of the array ${m[1]}`;
+  m = /^\$\{([A-Za-z_]\w*|[0-9]+|[@*])(?:\[[^\]]*\])?@([QUuLEPAaKk])\}$/.exec(expression);
+  if (m) return `the value of ${m[1]}${CHANGED[m[2]]}`;
+  if (/^\$\{(\$|[A-Za-z_]\w*[\s.])/.test(expression)) return "an error, because no variable can have such a name. For the output of a command, write $(…)";
+  return "a value (how it's changed on the way isn't in our reference)";
 }
 
 /** For the pattern of grep and the s/…/…/ of sed: the page that shows what it finds. Nothing for plain text, and for what the shell still changes. */
@@ -716,6 +750,20 @@ function patternUrl(c: Command, word: string): string | undefined {
   if (!m || (m[1] !== "/" && quoted.includes(`\\${m[1]}`))) return undefined;
   const [re, replacement] = [m[2], m[3]].map((part) => part.replaceAll("\\/", "/"));
   return regexUrl({ re, basic: !has("-E", "-r", "--regexp-extended"), ignoreCase: /[Ii]/.test(quoted.slice(quoted.lastIndexOf(m[1]))), replacement });
+}
+
+const IN_CONTAINER = "the program in the container";
+
+/** ps aux: letters without a dash. */
+function describePs(letters: string): string {
+  const has = (l: string) => letters.includes(l);
+  const which = has("a") && has("x") ? "Every process on the system (a and x)" : has("a") ? "The processes of all users that belong to a terminal (a)" : has("x") ? "All your processes, also those without a terminal (x)" : "";
+  const details: Record<string, string> = {
+    u: "with its user (u)", j: "with the numbers of its parent and its group (j)", l: "with its parent and priority (l)", f: "drawn as a tree (f)", e: "with its variables (e)",
+    w: has("w") && /w.*w/.test(letters) ? "with the whole command line (ww)" : "with more of the command line (w)", h: "without the headings (h)", r: "only if it's running right now (r)", c: "with only the name of the program (c)",
+  };
+  const list = Object.keys(details).filter(has).map((l) => details[l]);
+  return `${capital([which, ...list].filter(Boolean).join(", "))}. An old spelling without a dash.`;
 }
 
 interface Command {
@@ -742,6 +790,10 @@ interface Command {
   toolAt: number;
   /** The find that runs this command, until \\; or +. */
   outer?: Command;
+  /** An option that we don't know: the next word may be its value. */
+  unsure?: string;
+  /** docker run --entrypoint: the program that gets the words after the image. */
+  entry?: string;
 }
 
 class Reader {
@@ -761,7 +813,7 @@ class Reader {
     this.src = src;
     this.data = data;
     this.own = own;
-    for (const m of src.matchAll(/(?:^|[;&|({\n]|\s)(?:function\s+)?([A-Za-z_][\w-]*)\s*\(\s*\)/g)) own.set(m[1], "function");
+    for (const m of src.matchAll(/(?:^|[;&|({\n]|\s)(?:function\s+)?([A-Za-z_][\w.:-]*)\s*\(\s*\)/g)) own.set(m[1], "function");
     for (const m of src.matchAll(/\balias\s+([\w.-]+)=/g)) own.set(m[1], "alias");
   }
 
@@ -780,8 +832,10 @@ class Reader {
     this.i += length;
   }
 
-  private nested(text: string): ExplainedPart[] {
-    return new Reader(text, this.data, this.own).read();
+  private nested(text: string, at: number): ExplainedPart[] {
+    const parts = new Reader(text, this.data, this.own).read();
+    if (parts.length > 0) parts[0].at = at;
+    return parts;
   }
 
   /** The end of the word that starts at `from`. */
@@ -800,7 +854,7 @@ class Reader {
       else if (c === "`") i = this.after("`", i + 1);
       else if (c === "$" && (s[i + 1] === "(" || s[i + 1] === "{")) i = this.groupEnd(i + 1);
       else if ((c === "<" || c === ">") && s[i + 1] === "(" && i === from) i = this.groupEnd(i + 1);
-      else if (c === "(" && /[A-Za-z_\]]\+?=$/.test(s.slice(from, i))) i = this.groupEnd(i);
+      else if (c === "(" && /^[A-Za-z_]\w*(\[[^\]]*\])?\+?=$/.test(s.slice(from, i))) i = this.groupEnd(i);
       else if (c === "(" && i > from && /[?*+@!]/.test(s[i - 1])) i = this.groupEnd(i); // extglob
       else if (isWordEnd(c)) break;
       else i++;
@@ -831,6 +885,8 @@ class Reader {
     const close = start === "(" ? ")" : "}";
     const commands = start === "(" && s[open + 1] !== "("; // not a calculation
     const docs: string[] = [];
+    /** Open case statements, by the depth they started at: there, a ) ends a pattern. */
+    const cases: number[] = [];
     let depth = 0;
     let i = open;
     while (i < s.length) {
@@ -859,6 +915,11 @@ class Reader {
       }
       if (c === "'" ) { i = this.after("'", i + 1); continue; }
       if (c === '"') { i = this.quoteEnd(i); continue; }
+      if (commands && /[ce]/.test(c) && isWordEnd(s[i - 1])) {
+        if (cases.length > 0 && /^esac(?!\w)/.test(s.slice(i, i + 5))) cases.pop();
+        else if (/^case[ \t]+[^\n]+?[ \t\n]in\s/.test(s.slice(i, i + 300)) && /(^|[;&|({\n!]|\b(do|then|else|elif|if|while|until))\s*$/.test(s.slice(Math.max(open + 1, i - 20), i))) cases.push(depth);
+      }
+      if (c === close && depth === cases.at(-1)) { i++; continue; }
       if (c === start) depth++;
       if (c === close && --depth === 0) return i + 1;
       i++;
@@ -876,6 +937,8 @@ class Reader {
     }
     if (c === "\\" && s[this.i + 1] === "\n") return this.push(2, "The command goes on on the next line.");
     if (c === "\n") return this.newline();
+    const prompt = !this.command && (this.i === 0 || s[this.i - 1] === "\n") ? PROMPT.exec(s.slice(this.i, this.i + 200)) : null;
+    if (prompt) return this.push(prompt[0].length, "The prompt. The terminal shows it; it isn't part of the command, so leave it out.");
     if (c === "#" && (this.i === 0 || isWordEnd(s[this.i - 1]))) {
       const end = s.indexOf("\n", this.i);
       const text = s.slice(this.i, end < 0 ? s.length : end);
@@ -937,7 +1000,7 @@ class Reader {
     const errors = fd === "2";
     if (fd.startsWith("{")) {
       const name = fd.slice(1, -1);
-      this.push(length, target === "-" ? `Closes the file whose number is in the variable ${name}.` : `Opens ${target ? short(target) : "a file"} for ${kind === "<" ? "reading" : "writing"} and puts the number that Bash gives it into the variable ${name}.${kind === ">" ? " What was in the file is replaced." : ""}`, this.page(kind.startsWith("<") ? "redirect-input" : "redirect-output"));
+      this.push(length, target === "-" ? `Closes the file whose number is in the variable ${name}.` : `Opens ${target ? short(target) : "a file"} for ${kind === "<" ? "reading" : kind === "<>" ? "reading and writing" : "writing"} and puts the number that Bash gives it into the variable ${name}.${kind === ">" ? " What was in the file is replaced." : ""}`, this.page(kind.startsWith("<") ? "redirect-input" : "redirect-output"));
       return true;
     }
     if (kind === "<<" || kind === "<<-") {
@@ -956,7 +1019,13 @@ class Reader {
       return true;
     }
     const outPage = this.page(errors || kind.startsWith("&") ? "redirect-errors" : "redirect-output");
-    if (kind === ">&" || kind === "<&") {
+    if (kind === "<&") {
+      const input = fd === "" || fd === "0";
+      const of = /^\d+$/.test(target) ? (target === "0" ? "the input" : `file descriptor ${target}`) : `the open file whose number is in ${target.replace(/"/g, "")}`;
+      this.push(length, target === "-" ? `Closes ${input ? "the input" : `file descriptor ${fd}`}.` : input ? `Reads the input from ${of}.` : `Makes file descriptor ${fd} a second name for ${of}.`, this.page("redirect-input"));
+      return true;
+    }
+    if (kind === ">&") {
       if (/^\d$/.test(target)) {
         const to = target === "1" ? "the same place as the output" : target === "2" ? "where the error messages go" : `file descriptor ${target}`;
         this.push(length, `Sends ${from} to ${to}.`, this.page("redirect-errors"));
@@ -966,7 +1035,9 @@ class Reader {
       return true;
     }
     if (kind === "<" || kind === "<>") {
-      this.push(length, `Reads the input from ${target ? short(target) : "a file"} instead of the keyboard.`, this.page("redirect-input"));
+      const file = target ? short(target) : "a file";
+      const own = fd !== "" && fd !== "0"; // read -u 3 or <&3 reads from it
+      this.push(length, kind === "<" && !own ? `Reads the input from ${file} instead of the keyboard.` : `Opens ${file} for reading${kind === "<>" ? " and writing" : ""}${own ? ` as file descriptor ${fd}` : ", as the input"}.`, this.page("redirect-input"));
       return true;
     }
     const what = kind.startsWith("&") ? "the output and the error messages" : from;
@@ -1023,9 +1094,9 @@ class Reader {
       const m = /^function\s+([^\s({]+)\s*(\(\s*\))?/.exec(rest);
       if (m) return this.push(m[0].length, `Defines a function: from now on, ${m[1]} runs the commands in the braces.`, this.page("functions"));
     }
-    const fn = /^([A-Za-z_][\w-]*)\s*\(\s*\)/.exec(rest);
+    const fn = /^([A-Za-z_][\w.:-]*)\s*\(\s*\)/.exec(rest);
     if (fn) return this.push(fn[0].length, `Defines a function: from now on, ${fn[1]} runs the commands in the braces.`, this.page("functions"));
-    if (KEYWORDS[word]) return this.push(word.length, ...this.keyword(word));
+    if (Object.hasOwn(KEYWORDS, word)) return this.push(word.length, ...this.keyword(word));
     const assignment = /^([A-Za-z_]\w*)(\[[^\]]*\])?(\+?=)([\s\S]*)$/.exec(word);
     if (assignment) return this.assignment(word, assignment);
     this.startCommand(word);
@@ -1033,8 +1104,13 @@ class Reader {
 
   private assignment(word: string, [, name, index, op, value]: RegExpExecArray): void {
     // "NAME=value command" sets it for that command only.
-    const after = this.src.slice(this.i + word.length);
-    const forOne = /^[ \t]+[^\s;&|<>()#]/.test(after) && !/^[ \t]+[A-Za-z_]\w*\+?=/.test(after);
+    let at = this.i + word.length;
+    for (;;) {
+      while (isSpace(this.src[at])) at++;
+      if (!/^[A-Za-z_]\w*(\[[^\]]*\])?\+?=/.test(this.src.slice(at, at + 200))) break;
+      at = this.wordEnd(at);
+    }
+    const forOne = isSpace(this.src[this.i + word.length]) && !isWordEnd(this.src[at]) && this.src[at] !== "#";
     const target = index ? `the element ${index.slice(1, -1)} of ${name}` : `the variable ${name}`;
     let note: string;
     if (value.startsWith("(")) note = op === "+=" ? `Adds elements to the array ${name}.` : `Makes ${name} an array (a list) with these elements.`;
@@ -1052,14 +1128,18 @@ class Reader {
     this.parts[at].command = this.command!.name;
   }
 
+  private fresh(name: string, shown = name): Command {
+    return { name, shown, info: lookUp(this.data.commands, name), positional: 0, noMoreOptions: false, seen: new Set(), runsAfter: lookUp(WRAPPERS, name), tools: Object.hasOwn(TOOLS, name) ? [TOOLS[name]] : [], toolAt: 0 };
+  }
+
   private explainCommandName(word: string): void {
     const plain = word.replace(/^\\/, "").replace(/^(['"])(.*)\1$/, "$2");
     const shown = plain.replace(/^.*\/(?=[^/]+$)/, "");
     // A function of your own with that name comes first.
     const same = !this.own.has(shown) && Object.hasOwn(SAME_AS, shown) ? SAME_AS[shown] : undefined;
     const name = same?.[1] ?? shown;
-    const info = this.data.commands[name];
-    this.command = { name, shown, info, positional: 0, noMoreOptions: false, seen: new Set(), runsAfter: WRAPPERS[name], tools: Object.hasOwn(TOOLS, name) ? [TOOLS[name]] : [], toolAt: 0 };
+    this.command = this.fresh(name, shown);
+    const { info } = this.command;
     if (/[$`]/.test(word)) return this.push(word.length, `Runs the command that ${this.describeExpansions(word)} names.`, undefined, this.substitutions(word));
     this.command.script = plain.includes("/") && !/^\/(usr\/)?(local\/)?s?bin\//.test(plain);
     if (this.command.script) return this.push(word.length, `Runs the program or script ${plain}.`, this.page("shebang"));
@@ -1084,7 +1164,7 @@ class Reader {
     const semicolon = /^(\\;|';'|";")$/.test(word);
     const tmux = [c, outer].find((x) => x?.name === "tmux");
     if (tmux && semicolon) {
-      this.command = { ...tmux, tools: tmux.tools.slice(0, 1), sub: undefined, positional: 0, toolAt: 0, runsAfter: undefined };
+      this.command = { ...tmux, tools: tmux.tools.slice(0, 1), sub: undefined, unsure: undefined, positional: 0, toolAt: 0, runsAfter: undefined };
       return this.push(word.length, "The end of this command of tmux; another one follows.");
     }
     if (outer?.name === "parallel" && /^:::[:+]{0,2}$/.test(word)) {
@@ -1103,19 +1183,26 @@ class Reader {
       const line = (flag === "-c" || flag === "--command") && LINE_AFTER_C.has(c.name) ? quotedLine(word) : undefined;
       if (line) {
         c.pending = undefined;
-        return this.push(word.length, line.note, undefined, this.nested(line.text));
+        return this.push(word.length, line.note, undefined, this.nested(line.text, 1));
       }
       const stands = word === "-" ? dashAfter(c, flag, arg) : undefined;
       if (stands) {
         c.pending = undefined;
         return this.push(word.length, `${arg} for ${flag}: ${lower(stands)}`);
       }
+      if (flag === "--entrypoint") c.entry = word.replace(/["']/g, "") || undefined;
       const second = /^(\S+) (\S+)$/.exec(arg ?? "");
       c.pending = second ? { ...c.pending, arg: second[2] } : undefined;
       if (second) return this.push(word.length, `${second[1]} for ${flag}: ${this.value(word, lower(text))}`, undefined, this.substitutions(word));
       return this.push(word.length, `${arg ?? "Value"} for ${flag}: ${this.value(word, lower(text))}`, undefined, this.substitutions(word));
     }
     if (c.name === "((") return this.push(word.length);
+    // docker run IMAGE -v: from here on, everything is for the program in the container.
+    if (/^(docker|podman|docker-compose)$/.test(c.name) && c.tools.length > 1 && c.runsAfter !== undefined && c.positional >= c.runsAfter && (c.entry || /^-./.test(word))) {
+      const inside = c.entry && this.fresh(c.entry.replace(/^.*\//, ""));
+      this.command = inside || { ...this.fresh(IN_CONTAINER), script: true };
+      return this.argument(word);
+    }
     if (c.name === "find") {
       const sign: Record<string, string> = {
         "!": "Not: turns the next test round.", "\\!": "Not: turns the next test round. The backslash keeps it from the shell.",
@@ -1136,25 +1223,32 @@ class Reader {
     if (/^-./.test(word) && !c.noMoreOptions && !permissions && !/^-\d+$/.test(word)) return this.option(word);
     if (/^-\d+$/.test(word) && !c.noMoreOptions) {
       if (c.name === "head" || c.name === "tail") return this.push(word.length, `Short for -n ${word.slice(1)}: the number of lines.`);
-      if (c.name === "kill") return this.push(word.length, `The signal to send, by number${word === "-9" ? ": 9 is KILL, which can't be refused" : ""}.`);
-      if (/^(printf|seq|expr|test|\w+\.sh)$/.test(c.name) || !this.options(c).some((o) => o.flags.some((f) => /^-\d/.test(f) || f === "-NUM"))) {
-        c.positional++;
-        return this.push(word.length, c.name === "nice" ? "How nice the command should be: higher lets others go first." : this.value(word, this.role(c, word)));
+      if (c.name === "nice") return this.push(word.length, "How nice the command should be: higher lets others go first.");
+      if (c.name === "kill" && c.seen.size === 0) {
+        c.seen.add(word);
+        return this.push(word.length, `The signal to send, by number${word === "-9" ? ": 9 is KILL, which can't be refused" : ""}.`);
       }
-      return this.option(word);
+      if (c.name === "kill") return this.push(word.length, word === "-1" ? "Every process that you may signal." : `The whole group of processes with the number ${word.slice(1)}.`);
+      // A number below zero, not an option.
+      if (!/^(printf|seq|expr|test|exit|return|echo|let|renice|set)$/.test(c.name) && !c.script && !this.own.has(c.name)) return this.option(word);
     }
     if (/^\+/.test(word) && c.info?.options.some((o) => o.flags.some((f) => f.startsWith("+")))) return this.option(word);
+    const goTo = /^\+(\d*)(\/?)(.*)$/.exec(word);
+    if (goTo && !c.noMoreOptions) {
+      if (/^(vim?|view|nvim|nano|less|more|emacs)$/.test(c.name)) return this.push(word.length, goTo[2] ? `Goes to the first place with ${short(goTo[3])}.` : goTo[3] ? "A command for after opening the file." : goTo[1] ? `Goes to line ${goTo[1]}.` : "Goes to the last line.");
+      if (c.name === "tail" && goTo[1]) return this.push(word.length, `An old spelling of -n ${word}: everything from line ${goTo[1]} on. Some systems take it for the name of a file.`);
+    }
     // "tar czf": the first word is a bundle of options without a dash.
     if (c.name === "tar" && c.positional === 0 && c.seen.size === 0 && /^[A-Za-z]+$/.test(word)) return this.option(`-${word}`, word);
-    if (c.name === "ps" && /^[auxef]+$/.test(word)) {
+    if (c.name === "ps" && /^[auxefjlwhrc]+$/.test(word)) {
       c.positional++;
-      return this.push(word.length, "Every process on the system (a and x), with its user (u). An old spelling without a dash.");
+      return this.push(word.length, describePs(word));
     }
     if (c.runsAfter !== undefined && c.positional >= c.runsAfter && !this.isRunning(c)) {
       const line = TAKES_LINES.has(c.name) && /\s/.test(word) ? quotedLine(word) : undefined;
       if (line) {
         c.positional++;
-        return this.push(word.length, line.note, undefined, this.nested(line.text));
+        return this.push(word.length, line.note, undefined, this.nested(line.text, 1));
       }
       if (c.name === "screen" && word.startsWith("/dev/")) {
         c.runsAfter = undefined;
@@ -1162,8 +1256,8 @@ class Reader {
         c.seen.add("/dev");
         return this.push(word.length, "The device to talk to, for example a small computer on a USB cable.");
       }
-      if (c.name === "env" && /^[A-Za-z_]\w*=/.test(word)) return this.push(word.length, "Sets this variable for the command that follows.");
-      if (c.name === "time" && (["{", "for", "select", "case", "[["].includes(word) || Object.hasOwn(KEYWORDS, word))) {
+      if (/^(env|sudo)$/.test(c.name) && /^[A-Za-z_]\w*=/.test(word)) return this.push(word.length, "Sets this variable for the command that follows.");
+      if (c.name === "time" && (["{", "for", "select", "case", "[["].includes(word) || Object.hasOwn(KEYWORDS, word) || /^[A-Za-z_]\w*=/.test(word))) {
         this.command = undefined;
         return this.commandWord(word);
       }
@@ -1171,11 +1265,21 @@ class Reader {
       this.command!.outer = outer;
       return;
     }
+    // grep -r FOLDER -e PATTERN: also when the option comes after the word.
+    if (c.positional === 0 && /^(e?grep|zgrep|sed)$/.test(c.name) && this.follows(/^(-[A-Za-z]*[ef]$|--(regexp|file|expression)(=|$))/)) c.seen.add("-e");
     const dd = c.name === "dd" && /^(\w+)=/.exec(word)?.[1];
     if (dd && Object.hasOwn(DD, dd)) return this.push(word.length, DD[dd]);
     if (c.name === "date" && /^["']?\+/.test(word)) return this.push(word.length, "How to print the date: % and a letter stand for a part of it, such as %Y for the year.", undefined, this.substitutions(word));
     // git commit, docker run: the first word says what to do.
     const subs = c.positional === c.toolAt ? c.tools.at(-1)?.subs : undefined;
+    const flag = c.unsure;
+    c.unsure = undefined;
+    // cp -Z a b: the last word is no value, there must be something to work on.
+    if (flag && !(subs && Object.hasOwn(subs, word)) && (!this.isLast(word) || c.name === "find" || !lookUp(ROLES, c.name))) {
+      const role = c.name === "find" || subs || !lookUp(ROLES, c.name) ? "" : this.role(c, word);
+      if (role) c.positional++;
+      return this.push(word.length, this.value(word, `Perhaps the value of ${flag}, which we don't know.${role && !role.startsWith("The text ") ? ` Otherwise: ${lower(role).replace(/^A /, "a ")}` : ""}`), undefined, this.substitutions(word));
+    }
     if (subs && Object.hasOwn(subs, word)) {
       const sub = subs[word];
       const tool = typeof sub === "string" ? { text: sub } : sub;
@@ -1197,7 +1301,7 @@ class Reader {
       const line = quotedLine(word);
       if (line || (c.name === "trap" && Object.hasOwn(special, word))) {
         c.positional++;
-        return this.push(word.length, line?.note ?? special[word], undefined, line && this.nested(line.text));
+        return this.push(word.length, line?.note ?? special[word], undefined, line && this.nested(line.text, 1));
       }
     }
     const role = this.role(c, word);
@@ -1206,18 +1310,40 @@ class Reader {
     this.push(word.length, role, url, this.substitutions(word));
   }
 
+  /** Is this word the last one of its command? */
+  private isLast(word: string): boolean {
+    return /^([ \t]*($|[\n;&|<>)])|[ \t]+(#|\d+[<>]|\\;|';'|";"))/.test(this.src.slice(this.i + word.length));
+  }
+
+  /** Does the command have this option further on? */
+  private follows(option: RegExp): boolean {
+    let at = this.i;
+    for (;;) {
+      while (isSpace(this.src[at])) at++;
+      const end = this.wordEnd(at);
+      const word = this.src.slice(at, end);
+      if (end === at || /^(--|\\;|';'|";"|\+)$/.test(word)) return false; // the last three end find -exec
+      if (option.test(word)) return true;
+      at = end;
+    }
+  }
+
   private role(c: Command, word: string): string {
-    const roles = ROLES[c.name];
+    const roles = lookUp(ROLES, c.name);
     let role: string | undefined;
-    const isLast = /^([ \t]*($|[\n;&|<>)])|[ \t]+(#|\d+[<>]|\\;|';'|";"))/.test(this.src.slice(this.i + word.length));
+    const isLast = this.isLast(word);
     if (roles) {
       let index = c.positional;
+      if (/^ch(mod|own|grp)$/.test(c.name) && c.seen.has("--reference")) index += 1;
       // grep -e PATTERN and -f FILE: every other word is a file. Same for sed and awk -f.
       if (["grep", "sed", "awk"].includes(c.name) && (c.seen.has("-e") || c.seen.has("-f"))) index += 1;
       // cp -t FOLDER: the folder came first. (For rsync, -t means something else.)
       const toFolder = c.name !== "rsync" && (c.seen.has("-t") || c.seen.has("--target-directory"));
       role = roles.args?.[index] ?? (roles.last && isLast && c.positional > 0 && !toFolder ? roles.last : roles.rest);
     }
+    if (/^(gzip|bzip2|xz|zstd)$/.test(c.name) && ["-d", "--decompress", "--uncompress", "-t", "--test", "-l", "--list"].some((o) => c.seen.has(o))) role = "The compressed file.";
+    if (c.name === "nc" && c.seen.has("-l")) role = /^\d+$/.test(word) ? "The port to listen on." : "The address to listen on.";
+    if (c.name === "man" && !isLast && /^\d\w{0,3}$/.test(word)) role = "The section of the manual: 1 is for commands, 5 for files, 8 for the administration of the system.";
     if (c.name === "chmod" && c.positional === 0 && !c.seen.has("--reference")) role = `The permissions to set. ${describeChmod(word) ?? ""}`.trim();
     if (LINE_AFTER_C.has(c.name) && c.name.endsWith("sh") && c.seen.has("-c")) role = c.positional === 0 ? "The name for error messages: $0 in the command line before." : `The argument $${c.positional} in the command line before.`;
     if (this.isRunning(c) && isLast) role = "The process ID of the program.";
@@ -1230,7 +1356,8 @@ class Reader {
     const index = c.positional - c.toolAt + (/^python3?$/.test(c.name) && (c.seen.has("-m") || c.seen.has("-c")) ? 1 : 0);
     if (tool.args || tool.rest) role = tool.args?.[index] ?? tool.rest ?? "";
     else if (c.tools.length > 1) role = "";
-    if (!roles && (c.script || this.own.has(c.name))) role = `An argument for ${c.name}${c.positional < 9 ? `: there, it's $${c.positional + 1}` : ""}.`;
+    if (c.name === IN_CONTAINER) role = "An argument for the program in the container.";
+    else if (!roles && (c.script || this.own.has(c.name))) role = `An argument for ${c.name}${c.positional < 9 ? `: there, it's $${c.positional + 1}` : ""}.`;
     if (word === "-") {
       if (Object.hasOwn(DASH, c.name)) return DASH[c.name];
       if (/^(ba|da|z|k|a)?sh$/.test(c.name) && c.seen.has("-s")) return "The end of the options: what follows is for the script.";
@@ -1262,6 +1389,7 @@ class Reader {
     const inDouble = /^"[\s\S]*"$/.test(word);
     if (/[$`]/.test(word.replace(/\\./g, ""))) {
       const what = this.describeExpansions(word);
+      if (what.startsWith("an error")) return `${capital(what)}.`;
       if (inDouble) return /\$@|\$\{@|\$\{!?\w+\[@\]/.test(word) ? `${capital(what)}. In double quotes, each one stays a word of its own, also with spaces in it.` : `${capital(what)}, kept together by the double quotes.`;
       const risky = splits && !/\$\(\(|\$[#?$]|\$\{#/.test(word) && !/"/.test(word);
       return `${capital(what)}.${risky ? " Without quotes, it's split at spaces and * is expanded." : ""}`;
@@ -1269,7 +1397,10 @@ class Reader {
     if (inDouble) return "In double quotes: one piece of text, spaces included.";
     const bare = word.replace(/\\./g, "").replace(/'[^']*'|"[^"]*"/g, "");
     if (splits && /\{[^{}]*(,|\.\.)[^{}]*\}/.test(bare)) return "Braces: Bash turns this into several words, one for each possibility.";
-    if (/^~/.test(word)) return "~ is your home folder.";
+    if (/^~(\/|$)/.test(word)) return "~ is your home folder.";
+    if (/^~[+-](\/|$)/.test(word)) return word[1] === "+" ? "~+ is the current folder." : "~- is the folder you were in before.";
+    const user = /^~([A-Za-z_][\w.-]*)(\/|$)/.exec(word)?.[1];
+    if (user) return `~${user} is the home folder of the user ${user}.`;
     if (splits && /[*?]|\[[^\]]+\]/.test(bare)) return `A pattern: Bash replaces it by all matching names${/\*/.test(bare) ? " (* stands for any text)" : ""}.`;
     if (/\\ /.test(word)) return "The backslash makes the space part of the name.";
     return "";
@@ -1319,11 +1450,11 @@ class Reader {
         i += new Reader(word.slice(i), this.data).groupEnd(1) - 1;
       } else if (opens) {
         const end = i + new Reader(word.slice(i), this.data).groupEnd(1);
-        inside.push(...this.nested(word.slice(i + 2, word[end - 1] === ")" ? end - 1 : end)));
+        inside.push(...this.nested(word.slice(i + 2, word[end - 1] === ")" ? end - 1 : end), i + 2));
         i = end - 1;
       } else if (word[i] === "`") {
         const end = word.indexOf("`", i + 1);
-        inside.push(...this.nested(word.slice(i + 1, end < 0 ? word.length : end)));
+        inside.push(...this.nested(word.slice(i + 1, end < 0 ? word.length : end), i + 1));
         i = end < 0 ? word.length : end;
       }
     }
@@ -1340,12 +1471,15 @@ class Reader {
   private options(c: Command): OptionInfo[] {
     const known = c.tools.map((t) => optionList(t.options));
     const page = (c.info?.options ?? []).flatMap((o) => {
+      if (c.name === "git" && c.sub && o.flags.includes("-C")) return [];
       const text = onlyFor(c.sub, o.text);
       return text ? [{ ...o, text }] : [];
     });
     // git -c NAME=VALUE commit: before the subcommand, "With switch, …" comes last.
     const later = page.filter((o) => !c.sub && Object.hasOwn(c.tools[0]?.subs ?? {}, /^With ([\w-]+)/.exec(o.text)?.[1] ?? ""));
-    return [...known.slice(1).reverse().flat(), ...page.filter((o) => !later.includes(o)), ...moreOptions(c.name), ...(known[0] ?? []), ...later];
+    // git -C FOLDER commit, but git commit -C COMMIT: after the subcommand, the letters of git itself mean something else.
+    const general = c.sub && /^(git|docker|podman)$/.test(c.name) ? [] : (known[0] ?? []);
+    return [...known.slice(1).reverse().flat(), ...page.filter((o) => !later.includes(o)), ...moreOptions(c.name), ...general, ...later];
   }
 
   private option(word: string, written = word): void {
@@ -1358,6 +1492,8 @@ class Reader {
     const eq = word.indexOf("=");
     const flag = word.startsWith("--") && eq > 0 ? word.slice(0, eq) : word;
     c.seen.add(flag);
+    if (flag === "--entrypoint" && flag !== word) c.entry = word.slice(eq + 1).replace(/["']/g, "") || undefined;
+    if (c.script || this.own.has(c.name)) c.positional++; // there, it counts as well: $1
     const exact = find(flag);
     if (exact) {
       if (flag !== word) return this.push(written.length, `${exact.text} Here: ${short(word.slice(eq + 1))}.`, page);
@@ -1377,12 +1513,20 @@ class Reader {
     // Several one-letter options together (-la), the last one perhaps with its value (-n5).
     if (!word.startsWith("--") && options.length > 0 && !ONE_DASH.has(c.name)) {
       const notes: string[] = [];
+      // tar -xmf: one letter that we don't know doesn't hide the others.
+      const letters = [...word.slice(1)];
+      const mostly = /^-[A-Za-z]+$/.test(word) && letters.filter((l) => find(`-${l}`)).length * 2 > letters.length;
       let i = 1;
       for (; i < word.length; i++) {
         const value = word.slice(i + 1);
         const o = (value && options.find((x) => x.attached && x.flags.includes(`-${word[i]}`))) || find(`-${word[i]}`);
-        if (!o) break;
+        if (!o && !mostly) break;
         c.seen.add(`-${word[i]}`);
+        if (!o) {
+          notes.push(`-${word[i]}: Isn't in our reference.`);
+          if (value === "") c.unsure = `-${word[i]}`;
+          continue;
+        }
         if (o.arg || o.attached) {
           // "tar xfz a.tgz": without a dash, the value is always the next word.
           if (value === "" || written !== word) c.pending = { ...o, flag: `-${word[i]}` };
@@ -1401,6 +1545,7 @@ class Reader {
     if (this.own.has(c.name)) return this.push(written.length, `An option for ${c.name}: what it does depends on how that is written.`);
     if (c.script) return this.push(written.length, `An option for ${c.name}: what it does depends on that program.`);
     const where = Object.hasOwn(this.data.commands, c.name) ? "that isn't in our reference" : "";
+    if (flag === word && /[A-Za-z]/.test(word) && options.length > 0) c.unsure = word;
     this.push(written.length, `An option of ${c.shown}${where ? ` ${where}` : ""}. Look for it in man ${c.shown}.`, c.info?.url);
   }
 

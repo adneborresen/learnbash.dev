@@ -2,7 +2,7 @@
 title: mv
 description: Moves files and folders to another place, or gives them a new name.
 category: Files and folders
-keywords: [rename file, move file, rename folder, move folder, change file name, "cannot move to a subdirectory of itself"]
+keywords: [rename, move, rename file, move file, rename folder, move folder, change file name, "cannot move to a subdirectory of itself"]
 usage: mv [OPTION]... SOURCE... DEST
 options:
   - flags: ["-i", "--interactive"]

@@ -52,6 +52,7 @@
   <section aria-labelledby="commands-title" id="commands-section">
     <h2 id="commands-title">On the command line</h2>
     <ul id="commands" class="commands"></ul>
+    <p id="command-status" class="visually-hidden" role="status"></p>
     <p id="library-note" class="muted" hidden>Bash leaves this to the library of the system. The signs with a backslash, such as <code>\b</code>, <code>\w</code> and <code>\1</code>, work there on most Linux systems, but not on all, and not on a Mac.</p>
   </section>
 
@@ -79,6 +80,9 @@
     </table></div>
     <p>And without <code>-E</code>, <code>grep</code> and <code>sed</code> take <code>+ ? | ( ) { }</code> for ordinary characters. There,
       it is the backslash that makes them special: <code>\+</code>, <code>\(…\)</code>.</p>
+    <p>Which letters a range such as <code>[a-z]</code> contains depends on the language settings. This page takes exactly a to
+      z, like the terminal here. With settings such as <code>en_US.UTF-8</code>, é can belong to it too.
+      <code>LC_ALL=C grep …</code> makes it exactly a to z everywhere.</p>
 
     <h2>Go on</h2>
     <ul>

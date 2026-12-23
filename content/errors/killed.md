@@ -2,7 +2,7 @@
 title: "Killed"
 description: Something ended the program by force. If it wasn't you, Linux probably did it because the memory ran out.
 category: Running commands
-keywords: ["exit code 137", "zsh: killed", "Killed: 9", "out of memory", "OOM killer", "oom-kill", "process killed", "Terminated", "exit code 143", "Segmentation fault (core dumped)", SIGKILL]
+keywords: ["exit code 137", "zsh: killed", "Killed: 9", "out of memory", "OOM killer", "oom-kill", "process killed", "Terminated", "exit code 143", SIGKILL]
 related: [commands/kill, commands/free, commands/dmesg, guides/server-is-slow, guides/processes-and-signals]
 exercises: [it-wont-listen, who-is-hungry]
 ---

@@ -3,7 +3,7 @@ title: Shell scripts in containers and CI
 description: "What is different about shell scripts in a Dockerfile, a container's start script and a CI pipeline: sh instead of Bash, signals, secrets, exit statuses."
 category: Write better scripts
 keywords: [docker entrypoint, dockerfile RUN, exec "$@", CMD shell form, github actions bash, gitlab ci script, pipeline script, bash not found in container, container ignores ctrl+c]
-related: [guides/bash-sh-zsh, guides/strict-mode, commands/exec, syntax/trap, guides/run-a-script-as-a-service]
+related: [guides/docker-basics, guides/bash-sh-zsh, guides/strict-mode, commands/exec, syntax/trap, guides/run-a-script-as-a-service]
 exercises: [stop-at-the-first-error, failure-in-the-middle, works-here-not-there]
 setup: |
   mkdir -p app scripts

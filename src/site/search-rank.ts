@@ -47,8 +47,11 @@ function commandOf(entries: SearchEntry[], query: string): SearchEntry | undefin
   return name ? entries.find((e) => e.kind === "Command" && e.title === name) : undefined;
 }
 
-/** Without the marks, and without the space that a name leaves behind. */
-const message = (text: string) => text.toLowerCase().replace(/[`‘’'"]/g, "").replace(/\s+/g, " ").replace(/ (?=[:.])/g, "").trim();
+/** Without the marks, and without what a name leaves behind: "env: 'python': No such file" becomes "env: no such file". */
+const message = (text: string) => text.toLowerCase().replace(/[`‘’'"]/g, "").replace(/\s+/g, " ").replace(/ (?=[:.])/g, "").replace(/:(?:\s*:)+/g, ":").trim();
+
+/** Reasons that so many programs and mistakes have in common that the words before them say more. One word alone, such as "Killed", says little too. */
+const COMMON = /^(no such file or directory|permission denied|operation not permitted|\S+)$/;
 
 /**
  * The page about a pasted error message, such as "bash: gti: command not
@@ -56,24 +59,30 @@ const message = (text: string) => text.toLowerCase().replace(/[`‘’'"]/g, "")
  * have the words of other systems. Names in quotes differ every time.
  */
 function errorOf(entries: SearchEntry[], query: string): SearchEntry | undefined {
-  if (!query.includes(": ")) return undefined;
   const lines = [message(query), message(query.replace(/`[^`']*'|‘[^’]*’|'[^']*'(?=\W|$)|"[^"]*"/g, " "))];
-  const longest = (phrases: (e: SearchEntry) => string[], length = 0) => {
-    let best: SearchEntry | undefined;
-    for (const e of entries) {
-      if (e.kind !== "Error message") continue;
-      for (const phrase of phrases(e)) if (phrase.length > length && lines.some((l) => l.includes(phrase))) [best, length] = [e, phrase.length];
-    }
+  const place = (phrase: string) => Math.max(...lines.map((l) => l.indexOf(phrase)));
+  const errors = entries.filter((e) => e.kind === "Error message");
+  // Without the last ")": "Permission denied (publickey,password)" is meant as well.
+  const titleOf = (e: SearchEntry) => message(e.title.replace(/^\w+: /, "")).replace(/\)$/, "");
+  // Several words: "126" or "date" alone would be found everywhere.
+  const keywords = (e: SearchEntry) => e.words.split(" · ").map(message).filter((k) => /\S \S/.test(k) && k.length >= 10);
+  const longest = (phrases: (e: SearchEntry) => string[], pages = errors): { page: SearchEntry; phrase: string } | undefined => {
+    let best: { page: SearchEntry; phrase: string } | undefined;
+    for (const page of pages) for (const phrase of phrases(page)) if (phrase.length > (best?.phrase.length ?? 0) && place(phrase) >= 0) best = { page, phrase };
     return best;
   };
-  const title = longest((e) => [message(e.title.replace(/^\w+: /, ""))]);
-  // A keyword of another page can say more: "cannot change locale" in a message that ends with "No such file or
-  // directory", the reason that many programs add. Anywhere else, only if it's clearly longer than the title.
-  // Several words: "126" or "date" alone would be found everywhere.
-  const words = (e: SearchEntry) => e.words.split(" · ").map(message).filter((k) => /\S \S/.test(k) && k.length >= 10);
-  const said = title ? message(title.title.replace(/^\w+: /, "")) : "";
-  const reason = /^(no such file or directory|permission denied|operation not permitted)$/.test(said);
-  return longest(words, reason ? 15 : said.length + 2) ?? title;
+  const title = longest((e) => [titleOf(e)].filter((t) => !COMMON.test(t))) ?? longest((e) => [titleOf(e)]);
+  const pasted = query.includes(": ");
+  if (!title) return pasted ? longest(keywords)?.page : undefined;
+  // A keyword of another page can say more than the title: if it contains it ("systemctl: command not found"), or if it
+  // stands before a common reason, as "cannot change locale" does in a message that ends with "No such file or directory".
+  const said = title.phrase;
+  const more = longest((e) => keywords(e).filter((k) => k.length > said.length && k.includes(said) || (COMMON.test(said) && k.length >= 15 && place(k) < place(said))));
+  // On equal terms, the page with the title.
+  const own = longest(keywords, [title.page]);
+  const best = more && more.phrase.length > (own?.phrase.length ?? 0) ? more : title;
+  // Words that aren't clearly a message have to be all about the page: "docker permission denied" isn't "permission denied".
+  return pasted || best.phrase.length >= lines[0].length * 0.8 ? best.page : undefined;
 }
 
 /** "folder?" is the word folder and "$PATH" is path, but $? and || stay what they are. */
@@ -84,9 +93,55 @@ const wordsOf = (text: string): string[] =>
     .map((w) => (/[a-z]/.test(w) ? w.replace(/^[$?.,:;!"'`“”‘’()]+|[?.,:;!"'`“”‘’()]+$/g, "") : w.replace(/^(\$[({])[)}]$/, "$1")))
     .filter(Boolean);
 
+/** Whether two words differ by one letter: missing, added, another one (but not the first: "sound" isn't "found"), or swapped with its neighbour. */
+function almost(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const rest = (x: string, n: number) => x.slice(i + n);
+  return (i > 0 && rest(a, 1) === rest(b, 1)) || rest(a, 1) === rest(b, 0) || rest(a, 0) === rest(b, 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && rest(a, 2) === rest(b, 2));
+}
+
+/** All words of the site, with how much they count: more in titles. */
+const vocabularies = new WeakMap<SearchEntry[], { text: string; words: Map<string, number> }>();
+function vocabulary(entries: SearchEntry[]) {
+  let known = vocabularies.get(entries);
+  if (!known) {
+    const words = new Map<string, number>();
+    const add = (text: string, weight: number) => {
+      for (const w of text.toLowerCase().match(/[a-z]{4,}/g) ?? []) words.set(w, (words.get(w) ?? 0) + weight);
+    };
+    for (const e of entries) {
+      add(e.title, 5);
+      add(e.words, 2);
+      add(e.text, 1);
+    }
+    known = { text: entries.map((e) => `${e.title}\n${e.words}\n${e.text}\n${e.options ?? ""}`).join("\n").toLowerCase(), words };
+    vocabularies.set(entries, known);
+  }
+  return known;
+}
+
+/** The query with its typing mistakes corrected ("chmd" is chmod), if there is a word that isn't on any page and nearly one that is. */
+export function respell(entries: SearchEntry[], query: string): string | undefined {
+  if (query.includes(": ")) return undefined; // a message
+  const { text, words } = vocabulary(entries);
+  let changed = false;
+  const corrected = wordsOf(query).map((word) => {
+    if (!/^[a-z]{4,}$/.test(word) || text.includes(word)) return word;
+    // "directorys" is found as directory.
+    if (word.endsWith("s") && text.includes(word.slice(0, -1))) return word;
+    const near = [...words].filter(([w]) => almost(word, w)).sort((a, b) => b[1] - a[1])[0];
+    if (!near) return word;
+    changed = true;
+    return near[0];
+  });
+  return changed ? corrected.join(" ") : undefined;
+}
+
 export function searchPages(entries: SearchEntry[], query: string, limit = 12): SearchEntry[] {
   const command = commandOf(entries, query);
-  const found = rankPages(entries, query, limit);
+  const found = rankPages(entries, (!command && respell(entries, query)) || query, limit);
   const error = errorOf(entries, query);
   if (error) return [error, ...found.filter((e) => e !== error)].slice(0, limit);
   if (!command) return found;
@@ -130,6 +185,7 @@ function rankBy(entries: SearchEntry[], all: string[], words: string[], mayMiss:
     if (name === phrase || name === core) score += 60;
     // "delete a folder" also finds the keyword "delete folder", best as a keyword of its own.
     else if (all.length > 1 && extra.split(" · ").some((k) => k === phrase || k === core)) score += 55;
+    else if (all.length === 1 && /[a-z]/.test(phrase) && extra.split(" · ").includes(phrase)) score += 20;
     else if (all.length > 1 && [phrase, core].some((p) => p.includes(" ") && (title.includes(p) || extra.includes(p)))) score += 30;
     found.push({ entry, score: score + KIND_BONUS[entry.kind] - missing * 10 });
   }

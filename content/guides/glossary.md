@@ -222,4 +222,4 @@ try what's behind them.
 - **Virtual machine**: A complete computer, simulated by a program. The Linux machine on this site is one, inside
   your browser.
 - **Container**: Programs with their own files and network, separated from the rest, but running on the same kernel.
-  Docker is the best-known tool for it.
+  [Docker](/guides/docker-basics/) is the best-known tool for it.

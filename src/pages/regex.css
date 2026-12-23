@@ -2,7 +2,7 @@
 .regex .field { margin: 12px 0 0; }
 .regex .field label { display: block; margin-bottom: 4px; }
 .regex .field input, .regex .field textarea { width: 100%; }
-.regex .field textarea { overflow-x: auto; white-space: pre; font-family: var(--mono); font-size: 0.95rem; }
+.regex .field textarea { overflow-x: auto; white-space: pre; font-family: var(--mono); font-size: 16px; } /* smaller, and iOS zooms in */
 /* An underscore in a pattern must not vanish in the underline. */
 .regex td a { text-underline-offset: 4px; }
 .regex #pattern { font-size: 1.1rem; }

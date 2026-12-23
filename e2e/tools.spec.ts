@@ -210,7 +210,21 @@ test("playground: look for mistakes in a script", async ({ page }) => {
   // The number of the line leads there.
   await page.getByRole("button", { name: "Go to line 6" }).click();
   await expect(editor).toBeFocused();
-  expect(await editor.evaluate((t: HTMLTextAreaElement) => t.value.slice(t.selectionStart, t.selectionEnd))).toBe('echo "$cuont copies"');
+  await expect(page.locator(".code-numbers mark")).toHaveText("6");
+  expect(await editor.evaluate((t: HTMLTextAreaElement) => t.value.slice(t.selectionStart))).toBe('echo "$cuont copies"\n');
+  // Typing there doesn't replace the line.
+  await page.keyboard.type(": ");
+  await expect(editor).toHaveValue(/^: echo "\$cuont copies"$/m);
+  await expect(page.locator(".code-numbers mark")).toHaveCount(0);
+
+  // A command changes the file: the numbers of the lines aren't right any more.
+  await look.click();
+  await expect(page.locator("#hints")).toBeVisible();
+  await expect(page.locator(".file-status")).toHaveText("Saved");
+  await page.locator("#term").click();
+  await page.keyboard.type("sed -i 2,4d script.sh\n");
+  await expect(editor).not.toHaveValue(/count=3/);
+  await expect(page.locator("#hints")).toBeHidden();
 });
 
 test("playground: the learner's own script survives examples, links and reloads", async ({ page }) => {
@@ -307,8 +321,12 @@ test("search: opened with /, finds pages, Enter goes there", async ({ page }) =>
   await expect(box).toBeFocused();
   await box.fill("not found");
   await expect(page.getByRole("option").first()).toContainText("command not found");
+  await box.fill("chmd");
+  await expect(page.getByRole("option").first()).toContainText("chmod");
+  await expect(page.locator(".search-note")).toHaveText("No page has “chmd”. These are for “chmod”.");
   await box.fill("grep");
   await expect(page.getByRole("option").first()).toContainText("grep");
+  await expect(page.locator(".search-note")).toBeEmpty();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/commands\/grep\/$/);
   // "/" in a text field is just a slash.
@@ -414,6 +432,22 @@ test("regular expressions: what a pattern finds, its parts and its mistakes", as
   await expect(page.locator("#warnings")).toContainText("Write [0-9].");
   await page.getByLabel("Regular expression").fill("([0-9]+");
   await expect(page.locator("#regex-problem")).toContainText("( is never closed");
+  // The same example once more, although the address already has it.
+  await page.getByRole("link", { name: "[0-9]+", exact: true }).click();
+  await expect(page.getByLabel("Regular expression")).toHaveValue("[0-9]+");
+  await expect(page.locator("#regex-problem")).toBeEmpty();
+
+  // In brackets, sed's / can't have a backslash: another sign takes its place.
+  await page.getByLabel("Regular expression").fill("^[^/]*/");
+  await page.getByLabel("Replace with").fill("");
+  await expect(page.locator("#commands pre").nth(2)).toHaveText("sed -E 's|^[^/]*/||g' file.txt");
+
+  // Too many possibilities: the page gives up, and stays usable.
+  await page.getByLabel("Text to look through").fill("ab ".repeat(20_000));
+  await page.getByLabel("Regular expression").fill("(a|b| )*(a|b| )*x");
+  await expect(page.locator("#found")).toContainText("can't say whether a line matches", { timeout: 15_000 });
+  await page.getByLabel("Regular expression").fill("b a");
+  await expect(page.locator("#found")).toHaveText("1 of 1 line matches, in 19999 places.", { timeout: 15_000 });
 });
 
 test("quiz: answers are explained and remembered", async ({ page }) => {
