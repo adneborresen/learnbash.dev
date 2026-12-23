@@ -75,7 +75,8 @@ Build outputs land in `build/`: `build/image/` (kernel, initramfs, `packages.txt
   `tests/script-hints.test.ts` cover it.
 - `dev/` – developer pages (engine playground).
 - `docs/` – how to write content (`authoring.md`), the plans of the course, the practice exercises
-  and the documents, and measurements from the first prototype (`spike-results.md`).
+  and the documents, what still needs a person or a decision (`next-steps.md`), and measurements from the first prototype
+  (`spike-results.md`).
 - `scripts/` – build scripts and the Node VM harness.
 - `challenges/` and `practice/` – the exercises, one folder each (see docs/authoring.md).
 - `content/` – the reference, the guides, the how-to answers, the quiz questions and the questions of
