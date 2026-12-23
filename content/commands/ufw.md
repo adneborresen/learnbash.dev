@@ -13,8 +13,8 @@ related: [commands/ss, commands/nc, commands/ssh, guides/first-hour-on-a-server,
 exercises: []
 ---
 
-`ufw` belongs to Ubuntu and can be installed on Debian. It isn't on this practice machine, so the output here
-comes from another one.
+`ufw` belongs to Ubuntu and can be installed on Debian. It isn't on this practice machine. The output comes from
+an Ubuntu server.
 
 ## Switch it on without locking yourself out
 
@@ -85,6 +85,9 @@ put it at the top:
 sudo ufw insert 1 deny from 203.0.113.50
 ```
 
+If the rule is already there, further down, this only says `Skipping inserting existing rule`, and it stays where it
+is. Delete it first.
+
 ## Remove a rule
 
 Repeat the rule with `delete` in front:
@@ -100,7 +103,8 @@ sudo ufw status numbered
 sudo ufw delete 3
 ```
 
-After each deletion the numbers change, so look again before the next one.
+After each deletion the numbers change, so look again before the next one. A number stands for one line only: the
+line with `(v6)` for the same port is still there.
 
 `sudo ufw disable` switches the firewall off and keeps the rules. `sudo ufw reset` also removes all rules, after
 saving a copy in `/etc/ufw`.
@@ -118,7 +122,11 @@ From another machine, `nc -zv web01.example.com 8080` shows whether the port can
 sudo journalctl -k --since '10 min ago' | grep 'UFW BLOCK'
 ```
 
-`DPT=` in these lines is the port, `SRC=` the address it came from.
+```
+Dec 23 12:43:36 web01 kernel: [UFW BLOCK] IN=v0 … SRC=192.0.2.50 DST=192.0.2.10 … PROTO=TCP SPT=58650 DPT=8080 …
+```
+
+`DPT=` is the port, `SRC=` the address it came from.
 
 ## In scripts
 
@@ -127,8 +135,9 @@ sudo journalctl -k --since '10 min ago' | grep 'UFW BLOCK'
 
 ## Usual mistakes
 
-- **Locked out.** SSH wasn't allowed. Most providers have a console in their control panel that works without
-  the network. Log in there and run `sudo ufw allow OpenSSH`.
+- **Locked out.** SSH wasn't allowed: a new login gets no answer, while connections that are already open go on. Most
+  providers have a console in their control panel that works without the network. Log in there with your name and
+  password, and run `sudo ufw allow OpenSSH`. It works at once.
 - **"Status: inactive".** The rules are saved but don't work yet. `sudo ufw enable` switches them on, now and
   after every restart.
 - **A Docker container can be reached all the same.** Ports that Docker publishes go past `ufw`. Publish them only

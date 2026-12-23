@@ -101,7 +101,7 @@ total 3.0M
 - `truncate` only writes down the size. The file takes no space until something is written to it. Good for
   tests and for the disks of virtual machines.
 - `fallocate -l` reserves the space. If there isn't enough, it fails now with "No space left on device", and
-  not in the middle of the work later.
+  not in the middle of the work later. Delete the file then: on ext4, it has taken all the space there was.
 
 A swap file needs the second kind:
 

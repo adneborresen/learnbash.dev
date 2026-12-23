@@ -37,19 +37,21 @@ On Ubuntu and Debian:
 ```sh
 sudo apt install unattended-upgrades
 sudo dpkg-reconfigure -plow unattended-upgrades
-cat /etc/apt/apt.conf.d/20auto-upgrades
 ```
 
-Answer the question with "Yes". The file must then contain these two lines, with a `1`:
+Answer the question with "Yes". On an Ubuntu server, it's usually on already. This shows it:
+
+```sh
+cat /etc/apt/apt.conf.d/20auto-upgrades
+```
 
 ```
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 ```
 
-The first fetches the lists of packages every day, the second installs the updates. On an Ubuntu server, this is usually
-switched on already, so begin with the `cat`. If there's still a `0` after you've said "Yes", somebody has edited the
-file by hand. Correct it by hand too.
+The first line fetches the lists of packages every day, the second installs the updates. `"0"` means switched off. If it's
+still there after you've said "Yes", somebody has edited the file by hand. Correct it by hand too.
 
 This practice machine has neither `apt` nor systemd. The output comes from an Ubuntu server, unless there's a Run button.
 
@@ -129,8 +131,10 @@ Unattended-Upgrade::Package-Blacklist {
 ```
 
 The names in the blacklist are regular expressions that are compared with the beginning, so this one also stands for
-`postgresql-16`. Debian comes with a list called `Origins-Pattern` instead, with entries such as
-`"origin=Debian,codename=${distro_codename},label=Debian-Security";`.
+`postgresql-16`. They then get no security updates either, so don't forget them.
+
+Debian has a list called `Origins-Pattern` instead. There, the line for the ordinary updates is
+`"origin=Debian,codename=${distro_codename}-updates";`.
 
 ## By mail
 
@@ -139,7 +143,7 @@ Unattended-Upgrade::Mail "ada@example.com";
 Unattended-Upgrade::MailReport "only-on-error";
 ```
 
-This needs the command `mail` and a server that [can send mail](/howto/send-an-email/). `on-change` writes after each
+This needs the command `mail` or `sendmail`, and a server that [can send mail](/howto/send-an-email/). `on-change` writes after each
 update as well.
 
 ## Fedora and Red Hat
@@ -153,7 +157,8 @@ sudo systemctl enable --now dnf5-automatic.timer
 ```
 
 Red Hat, Rocky and AlmaLinux up to version 10 have `dnf` 4. There the package is called `dnf-automatic`, and the timer
-`dnf-automatic.timer`. Both read the same file. By default they only download the updates. These three settings install them:
+`dnf-automatic.timer`. Both read the same file. By default they only download the updates. These three settings install them.
+On Fedora, the file may not exist yet. Then these lines are all it needs:
 
 ```ini
 [commands]
@@ -169,10 +174,12 @@ With `upgrade_type = default`, you get all updates. `reboot` is `never` unless y
 
 - **Programs from other sources**, such as Docker's own repository or a PPA. They have to be added to the allowed origins. In
   `apt-cache policy`, `o=` and `a=` in the lines with `release` are the two names, for example `"Docker:noble"`. Think first: an
-  update of Docker restarts all containers.
+  update of Docker stops all containers, and only those with a restart policy come back by themselves.
 - **Containers.** The system in the image stays as old as the image: fetch a new one, and start the container again.
 - **What you've installed by hand**, in `/usr/local` or `/opt`, or with `pip` and `npm`.
-- **Programs that are running** keep the old version until they're restarted. On Ubuntu servers, `sudo needrestart` shows which.
+- **Programs that are running** keep the old version until they're restarted. From Ubuntu 24.04 on, most services are restarted
+  right after the update, so your site may be gone for a second. For the rest, and on older versions, `sudo needrestart` shows
+  which.
 - **The next release.** When yours reaches its end, security updates stop, and the log only says that there's nothing to upgrade.
   `sudo do-release-upgrade` takes Ubuntu to the next one. Do that by hand, after a backup.
 

@@ -105,7 +105,7 @@ sudo dmesg -T | grep -i 'killed process'
 ```
 
 ```
-[Thu Jul  2 03:12:44 2026] Out of memory: Killed process 2071 (node) total-vm:2316044kB, anon-rss:1784320kB, …
+[Wed Dec 23 12:38:17 2026] Out of memory: Killed process 10182 (python3) total-vm:1258880kB, anon-rss:1237248kB, …
 ```
 
 What to do then is on the page about [`Killed`](/errors/killed/).

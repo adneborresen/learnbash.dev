@@ -53,11 +53,12 @@ sudo journalctl -k | grep -i 'killed process'
 ```
 
 ```
-Out of memory: Killed process 2071 (node) total-vm:2316044kB, anon-rss:1784320kB, …
+[ 3193.855041] Out of memory: Killed process 10182 (python3) total-vm:1258880kB, anon-rss:1237248kB, …
 ```
 
 The name in brackets is the program that was killed, and `anon-rss` is the memory it used, here about
-1.8 GB.
+1.2 GB. If the line begins with `Memory cgroup out of memory`, it wasn't the machine that was full: a service or a
+container had reached a limit of its own. `systemctl status` then shows `failed (Result: oom-kill)`.
 
 See how much there is. The column that counts is `available`:
 

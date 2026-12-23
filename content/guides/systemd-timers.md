@@ -20,7 +20,8 @@ setup: |
 ---
 
 A timer is systemd's way to start something at certain times. It does the same as a line in a
-[crontab](/guides/cron/), and needs two small files instead of one line.
+[crontab](/guides/cron/), and needs two small files instead of one line. If you only look for the right `OnCalendar`,
+go on to [the table](#times-oncalendar).
 
 ## When is it worth it?
 
@@ -52,10 +53,11 @@ tar -czf "$file" -C /srv shop
 echo "wrote $file"
 ```
 
-systemd starts it in the folder `/`, with a short `PATH` and without your `.bashrc`. You can try that beforehand:
+systemd starts it in the folder `/`, with a short `PATH`, and without your `.bashrc` and your variables. You can try that
+beforehand:
 
 ```run
-env -i -C / PATH=/usr/bin:/bin /usr/local/bin/shop-backup
+env -i -C / PATH=/usr/local/bin:/usr/bin:/bin /usr/local/bin/shop-backup
 ```
 
 ```output
@@ -149,6 +151,8 @@ more than you'd think: log rotation, updates, certificates.
 
 If the job was in a crontab before, delete it there now. Otherwise it runs twice.
 
+`sudo systemctl disable --now shop-backup.timer` switches it off again. After that, you can delete the two files.
+
 ## Times: OnCalendar
 
 The full form is `Mon..Fri *-*-* 07:30:00`: days of the week, date, time. `*` means "each". You can leave out the
@@ -197,8 +201,8 @@ OnUnitActiveSec=15min
 
 This starts the service two minutes after the machine, and then again 15 minutes after each start of the service. If the
 machine has been running for longer when you switch on the timer, the first run comes at once.
-`OnUnitInactiveSec` counts from the end of the service instead. You need the first line too: with `OnUnitActiveSec`
-alone, there's never a first run to count from.
+`OnUnitInactiveSec` counts from the end of the service instead. You need the first line too. `OnUnitActiveSec`
+alone waits for a first run that never comes. A test by hand counts as one, so you only notice after the next restart.
 
 `Persistent=true` has no effect here. It only works with `OnCalendar`.
 
@@ -229,10 +233,10 @@ And `/usr/local/bin/alert` sends the last lines of the log
 ```sh
 #!/bin/bash
 curl -fsS -m 10 --retry 3 -o /dev/null https://ntfy.example.com/web01 \
-  --data-raw "$1 failed on $HOSTNAME: $(journalctl -u "$1" -n 5 -o cat)"
+  --data-raw "$1 failed on $HOSTNAME: $(journalctl -u "$1" -n 10 -o cat)"
 ```
 
-Make it executable, run `sudo systemctl daemon-reload`, and let the job fail once on purpose. Rename the folder that it packs, for
+The last five lines or so are from systemd and only say that it failed. Ten also hold what the script said. Make the file executable, run `sudo systemctl daemon-reload`, and let the job fail once on purpose. Rename the folder that it packs, for
 example, and start the service. The message has to arrive.
 
 ## Timers of your own
@@ -290,6 +294,9 @@ OnCalendar=
 OnCalendar=*-*-* 04:00
 ```
 
+The other lines still count. This timer has `RandomizedDelaySec=60m`, so it now runs between 4:00 and 5:00.
+`systemctl list-timers apt-daily-upgrade` shows when.
+
 ## Usual mistakes
 
 - **The service is enabled, or the timer only started.** The first gives `The unit files have no installation config`.
@@ -297,10 +304,13 @@ OnCalendar=*-*-* 04:00
 - **Edited, but the old time still counts.** `list-timers` shows it. Run `sudo systemctl daemon-reload` after each change to one
   of the files.
 - **`inactive (dead)` in the status of the service.** That's right between two runs. `failed` would be wrong.
-- **`Refusing to start, unit shop-backup.service to trigger not loaded`**: there's no service with the same name as the timer.
-  Compare the two with `ls /etc/systemd/system`.
+- **`Job failed`** when you start the timer, and in the journal `Refusing to start, unit shop-backup.service to trigger not
+  loaded`: there's no service with the same name as the timer, or it has a mistake. Compare the two names with
+  `ls /etc/systemd/system`.
 - **`has a bad unit file setting`**: there's a mistake in one of the files.
   `systemd-analyze verify /etc/systemd/system/shop-backup.timer` names the line, also if it's in the service.
+- **`HOME: unbound variable`**, or files in the wrong place. For a service that runs as root, `HOME` isn't set. Write full paths
+  in the script.
 - **`Neither a valid executable name nor an absolute path`**: `ExecStart=` needs the full path, not `./shop-backup`.
 - **`>>`, `|`, `&&` or `$(date)` in `ExecStart`.** systemd isn't a shell. Such things belong in the script. A `%` has a meaning
   too, as in a crontab: write `%%`.

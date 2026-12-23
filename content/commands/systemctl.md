@@ -33,34 +33,41 @@ exercises: []
 ---
 
 Debian, Ubuntu, Fedora, Red Hat and most other servers use systemd to run their services, and
-`systemctl` is how you talk to it. It isn't on this practice machine, so you can't try these here.
+`systemctl` is how you talk to it. This practice machine has no systemd. The output comes from an Ubuntu
+server.
 
 ## Is it running?
 
 ```sh
-systemctl status nginx
+sudo systemctl status nginx
 ```
 
 ```
 ● nginx.service - A high performance web server and a reverse proxy server
      Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)
-     Active: active (running) since Sun 2025-03-02 08:12:03 UTC; 3 days ago
-   Main PID: 812 (nginx)
-      Tasks: 3 (limit: 4613)
-     Memory: 5.4M
+     Active: active (running) since Wed 2026-12-23 11:40:34 UTC; 55s ago
+       Docs: man:nginx(8)
+   Main PID: 1965 (nginx)
+      Tasks: 3 (limit: 1709)
+     Memory: 2.4M (peak: 5.4M)
+        CPU: 984ms
      CGroup: /system.slice/nginx.service
-             ├─812 "nginx: master process /usr/sbin/nginx"
-             └─813 "nginx: worker process"
+             ├─1965 "nginx: master process /usr/sbin/nginx …"
+             ├─1967 "nginx: worker process"
+             └─1968 "nginx: worker process"
 
-Mar 02 08:12:03 web01 systemd[1]: Started nginx.service.
+Dec 23 11:40:33 web01 systemd[1]: Starting nginx.service - A high performance web server…
+Dec 23 11:40:34 web01 systemd[1]: Started nginx.service - A high performance web server…
 ```
 
 Two lines matter most:
 
 - **Active** says what it's doing now: `active (running)`, `inactive (dead)` for stopped, or `failed`.
+  `activating (auto-restart)` means that it has failed too, and is about to be started again.
 - **Loaded** says in the middle whether it starts with the system: `enabled` or `disabled`.
 
-The last lines are its newest messages. If it opens page by page, `q` closes it.
+The last lines are its newest messages. Without `sudo` they can be missing. If it opens page by page, `q`
+closes it.
 
 ## Start, stop, restart
 
@@ -72,8 +79,8 @@ sudo systemctl reload nginx
 ```
 
 `restart` stops the service and starts it again, which breaks off connections. `reload` only reads the
-settings again; not every service can do it. None of them prints anything when it works, so look at
-`status` afterwards.
+settings again; not every service can do it. None of them prints anything when it works. Many services
+print nothing either when they fail right after the start, so look at `status` afterwards.
 
 Check the settings before you restart. A mistake in them means the service stops and doesn't come
 back. Many programs have a test: `sudo nginx -t`, `sudo apachectl configtest`, `sudo sshd -t`.
@@ -95,11 +102,14 @@ systemctl --failed
 ```
 
 ```
-  UNIT         LOAD   ACTIVE SUB    DESCRIPTION
-● shop.service loaded failed failed Shop web application
+  UNIT          LOAD   ACTIVE SUB    DESCRIPTION
+● nginx.service loaded failed failed A high performance web server and a reverse proxy server
+…
+1 loaded units listed.
 ```
 
-Then read why: `sudo journalctl -u shop -n 50`.
+Then read why: `sudo journalctl -u nginx -n 50`. A service that systemd starts again and again isn't in this
+list: between two attempts, its state is `activating`.
 
 ## Your own service
 
@@ -130,7 +140,8 @@ sudo systemctl restart shop
 
 `systemctl cat nginx` shows the file of an installed service. To change one, use
 `sudo systemctl edit nginx`; it keeps your changes in a file of their own, so an update doesn't
-overwrite them.
+overwrite them. Write between the two comments at the top, with the heading, such as `[Service]`. What
+stands below the second comment is thrown away.
 
 ## In scripts
 
@@ -142,7 +153,10 @@ fi
 
 ## Usual mistakes
 
-- **It works until the next restart of the machine.** The service was started, but never enabled.
+- **It works until the next restart of the machine.** The service was started, but never enabled. (`ssh` on newer
+  Ubuntu servers says `disabled` and starts all the same: `ssh.socket` does that.)
+- **"Interactive authentication required"**, or a question for a password: you've left out `sudo`. Only looking
+  works without it.
 - **"Unit shop.service could not be found"**: the name is wrong. `systemctl list-unit-files --type=service`
   lists all services that are installed. SSH is called `ssh` on Debian and Ubuntu, `sshd` on Fedora and
   Red Hat.

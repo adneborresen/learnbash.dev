@@ -66,30 +66,30 @@ missing in older versions, is time spent on virtual machines of its own.
 
 ## Three kinds of slow
 
-These lines are from a web server with 4 processors.
+These lines are from a server with 2 processors.
 
 **Too much to calculate.** Nine processes want to run, `id` is 0, and nobody waits for a disk:
 
 ```
  r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
- 9  0      0 312480  84120 912340    0    0     0    24 5210 8344 93  7  0  0  0  0
+ 9  0  28500 1287328   5348  64316    0    0     0     0 1163  647 87 13  0  0  0  0
 ```
 
 `top` shows which program it is.
 
 **Not enough memory.** `si` and `so` show that the machine keeps moving memory to the disk and back. That
-makes the disk busy too, so `b` and `wa` are high, but they aren't the cause:
+makes the disk busy too, so `b` and `wa` go up as well, but they aren't the cause:
 
 ```
  r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
- 1  5 893204  61232   1204  48116 4216 3980  9120  4100 3307 6120  8 11 14 67  0  0
+ 1  1 566828  73012   1044  57536 17240 17688 17240 17688 2002 1080  1 13 51 35  0  0
 ```
 
 **A slow or busy disk.** `b` and `wa` are high, but nothing is swapped. Often it's a backup or a database:
 
 ```
  r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
- 1  4      0 298764  90212 934876    0    0   312 28340 2904 4410  5  6 31 58  0  0
+ 0  4  33580 1279948   1180  58256    0    0     0 19456  158   74  0  3  0 97  0  0
 ```
 
 What to do in each case is in [The server is slow: what to check](/guides/server-is-slow/).

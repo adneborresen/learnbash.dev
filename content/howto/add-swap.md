@@ -16,9 +16,10 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ```
 
 Swap is a place on the disk where Linux puts what's in memory but isn't needed at the moment. A server without any has to
-stop a program as soon as the memory is full. (This practice machine has no disk, so the output here is from another one.)
+stop a program as soon as the memory is full. (This practice machine has no disk. The output comes from an Ubuntu server.)
 
-- `fallocate` makes a file of 2 GB. Check with `df -h /` first that there's room.
+- `fallocate` makes a file of 2 GB. Check with `df -h /` first that there's room. If there isn't, `fallocate` fails, but
+  leaves a file that fills the disk to the last byte: delete it.
 - `chmod 600` lets only root read it. Everything that's in memory can end up in this file, passwords too.
 - `mkswap` prepares the file, and `swapon` starts using it.
 - The line in `/etc/fstab` switches it on again after a restart. Add it only once, and with `tee -a`: without the `-a`,
@@ -86,7 +87,8 @@ echo 'vm.swappiness = 10' | sudo tee /etc/sysctl.d/90-swappiness.conf
 sudo swapoff /swapfile
 ```
 
-This moves everything back, so there must be enough free memory. Then delete the line in `/etc/fstab`, and after that the
+This moves everything back into the memory, so compare `used` in the line `Swap` of `free -h` with `available` first. If
+there isn't enough room, Linux stops programs to make some. Then delete the line in `/etc/fstab`, and after that the
 file: `sudo rm /swapfile`.
 
 ## Usual mistakes
@@ -96,6 +98,6 @@ file: `sudo rm /swapfile`.
   careful with the name after `of=`, because `dd` overwrites it. Then go on with `chmod`.
 - **On Btrfs**, one command replaces the first three:
   `sudo btrfs filesystem mkswapfile --size 2G /swapfile`.
-- **`insecure permissions 0644`**: the `chmod 600` is missing.
+- **`insecure permissions 0644`**: the `chmod 600` is missing. The swap works, but everybody can read it.
 - **`swapon failed: Operation not permitted`** in a container, or on some cheap virtual servers: they share the kernel with
   others, so only the host can add swap.

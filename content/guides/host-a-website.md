@@ -25,8 +25,9 @@ Ubuntu server, unless there's a Run button.
 
 ## 1. Point the name to the server
 
-Ask the server for its addresses with `ip -brief address`, or look into your provider's control panel. Then create the
-records where you bought the domain, usually on a page called "DNS":
+Your provider's control panel shows the addresses of the server, and so does `ip -brief address` on the server itself. (If that
+one begins with `10.`, `172.16.` to `172.31.` or `192.168.`, it's only for the provider's own network. Take the one from the
+control panel.) Then create the records where you bought the domain, usually on a page called "DNS":
 
 | Type | Name | Value |
 |---|---|---|
@@ -63,6 +64,8 @@ nginx runs at once, and starts with the machine. `Nginx Full` stands for the por
 provider has a firewall in its control panel, open both there as well. `http://` and the name or the address of the
 server now show a page with the title "Welcome to nginx!".
 
+A fresh Debian has no `ufw`. Leave out the third line there, or [set it up first](/commands/ufw/).
+
 ## 3. A folder for the site
 
 ```sh
@@ -79,15 +82,15 @@ Your home folder is the wrong place. On Ubuntu, other users can't look into it, 
 Now copy the files, from **your own computer**. First only look, with `-n`:
 
 ```sh
-rsync -avn --delete --exclude=.git site/ ada@shop.example.com:/var/www/shop.example.com/
+rsync -avn --delete --exclude=.git --chmod=D755,F644 site/ ada@shop.example.com:/var/www/shop.example.com/
 ```
 
-If the list is right, run it without the `n`. The slash after `site` is important: without it, you get a folder `site` in the
+If the list is right, run it without the `n`. As long as the name isn't there yet, write the address: `ada@203.0.113.10:`. The slash after `site` is important: without it, you get a folder `site` in the
 folder. `--delete` removes what you've deleted at home. `--exclude` leaves out what isn't for visitors, such as
 `.git` or a file with passwords.
 
-`rsync -a` also takes the permissions along. If a file is private at home, visitors then get "403 Forbidden". `--chmod` sets
-them for the copy. You can try it here, with a folder instead of a server:
+`--chmod` sets the permissions of the copy. Without it, `rsync -a` takes them along from home, and visitors get "403
+Forbidden" for a file that's private there. You can try it here, with a folder instead of a server:
 
 ```run
 rsync -a --delete --exclude=.git --chmod=D755,F644 site/ www/
@@ -108,7 +111,7 @@ drwxr-xr-x 2 learner learner 60 Dec  1 09:00 images
 -rw-r--r-- 1 learner learner 19 Dec  1 09:00 main.css
 ```
 
-For a new version of the site, repeat this one command. nginx doesn't have to be restarted for it.
+For a new version of the site, repeat the same `rsync`. nginx doesn't have to be restarted for it.
 
 ## 4. Tell nginx about it
 
@@ -273,7 +276,7 @@ This warning comes from `nginx -t`, which still says that the test is successful
 ```
 
 Two files have the same `server_name`, and nginx uses only the first. Find them with
-`grep -r server_name /etc/nginx/sites-enabled`. Often one is a backup copy: nginx reads **every** file in that folder,
+`grep server_name /etc/nginx/sites-enabled/*`. (`grep -r` passes over links, and finds nothing there.) Often one is a backup copy: nginx reads **every** file in that folder,
 whatever it's called.
 
 ## A second site
@@ -320,8 +323,8 @@ If uploads fail with 413, nginx refuses everything above 1 MB. Add `client_max_b
 
 ## Usual mistakes
 
-- **`reload` without `nginx -t`.** The old settings stay, and you look for the mistake in the wrong place. Type both, joined with
-  `&&`.
+- **`Job for nginx.service failed`** after `reload`. There's a mistake in the settings. The site goes on with the old ones, until the
+  next restart: then nginx doesn't start. `sudo nginx -t` names the file and the line.
 - **Edited, but nothing changes.** Is `sites-enabled` really a link, or a copy? `ls -l` shows it. And the browser keeps old pages:
   `curl` doesn't.
 - **`failed (2: No such file or directory)` for a file in `sites-enabled`.** The link leads nowhere. Use the full path
@@ -331,4 +334,4 @@ If uploads fail with 413, nginx refuses everything above 1 MB. Add `client_max_b
 - **A site that is there twice**, with `www` and without. Create a record for each, put both into `server_name`, and give both to
   certbot: `-d shop.example.com -d www.shop.example.com`.
 - **On Fedora and Red Hat** there are no `sites-available` and `sites-enabled`. The file goes into `/etc/nginx/conf.d/`, and its name
-  has to end in `.conf`. [SELinux](/guides/selinux/) may refuse what the permissions allow.
+  has to end in `.conf`. Start nginx yourself: `sudo systemctl enable --now nginx`. [SELinux](/guides/selinux/) may refuse what the permissions allow.
