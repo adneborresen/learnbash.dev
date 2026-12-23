@@ -11,7 +11,7 @@ check: state
 ## Story
 
 Every Friday Tomás pays the suppliers, after Ms Okafor has signed the list. This week she sent it back:
-`~/invoices.csv` is no list, she says, it's a riddle. The amounts stand wherever a line happens to end,
+`~/invoices.csv` isn't a list, she says, but a riddle. The amounts stand wherever a line happens to end,
 some have cents and some don't, and at a glance `1240.5` looks smaller than `17.25`.
 
 ## Goal
@@ -77,8 +77,8 @@ the middle, it would appear again above every row.
 field. `NR > 1` skips a header, `NR == 1` is only the first line, and `{ print NR, $0 }` numbers the lines.
 In `END`, `NR` still has the number of the last line, so it tells you how many there were.
 
-**`printf`** in `awk` takes the format you know from Bash, with two differences: there is a comma after each
-part, and it calculates with decimals as well.
+**`printf`** in `awk` takes the format you know from Bash. The difference is that there's a comma after each
+part, and that a value can be a calculation, such as `$4 * 2`.
 
 | Place | Value | Result |
 |---|---|---|

@@ -18,4 +18,3 @@ fi
 total=$(( $(cat ~/north.txt) + $(cat ~/south.txt) ))
 echo "Total: $total pieces"
 EOF
-./stocktake.sh

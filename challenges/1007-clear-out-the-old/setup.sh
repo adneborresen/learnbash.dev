@@ -8,31 +8,31 @@ cd camera || exit 1
 awk -v now="$EPOCHSECONDS" '{
   file = $2 "/" strftime("%Y-%m-%d", now - $1 * 86400) "-" $3 ".jpg"
   print "picture " NR > file
-  close(file)
-  print "touch -d @" now - $1 * 86400 " " file
   print file > ("/run/learnbash/expected/" ($1 > 30 ? "old" : "new"))
-}' <<'EOF' | bash
+  same_day[$1] = same_day[$1] " " file
+}
+END { for (days in same_day) print "touch -d @" now - days * 86400 same_day[days] }' <<'EOF' | bash
 2 entrance 0812
 2 entrance 0813
+2 stockroom/day 1115
 6 entrance 1755
-13 entrance 0930
-21 entrance 1204
-26 entrance 1641
-34 entrance 0755
-38 entrance 1822
-52 entrance 1010
-4 stockroom/day 1115
-17 stockroom/day 1402
-41 stockroom/day 0948
-47 stockroom/day 1330
-9 stockroom/night 0204
-35 stockroom/night 2351
-63 stockroom/night 0317
-11 yard 0640
+6 stockroom/night 0204
+12 entrance 0930
+12 yard 0640
+19 entrance 1204
+19 stockroom/day 1402
+27 entrance 1641
 27 yard 1519
-33 yard 1207
-44 yard 0702
-58 yard 2045
+34 entrance 0755
+34 stockroom/night 2351
+34 yard 1207
+38 entrance 1822
+46 stockroom/day 0948
+46 stockroom/day 1330
+46 yard 0702
+55 entrance 1010
+55 yard 2045
+63 stockroom/night 0317
 EOF
 printf 'Pictures may be kept for 30 days at most.\nThese notes and the settings stay.\n' > README.txt
 printf 'name = entrance\nangle = 40\n' > entrance/camera.conf

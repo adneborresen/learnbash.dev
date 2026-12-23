@@ -38,8 +38,8 @@ nine permissions at once.
 The number has three digits: one for the owner, one for the group, one for the others. Each digit is a
 sum: **4** for read, **2** for write, **1** for execute, and 0 for nothing at all.
 
-For the lists, the owner's `rw-` is 4 + 2 = 6. Work out the digits for the group, `r--`, and for the others,
-`---`, in the same way.
+For the lists, the owner's `rw-` is 4 + 2 = 6. Work out the digits for the group, `r--`, and for the
+others, `---`, in the same way.
 
 ## Hint 3
 
@@ -53,9 +53,9 @@ chmod 640 ~/wages/*.csv
 
 ## Explanation
 
-`chmod` understands two languages. With **letters** you change something about the permissions a file has:
-`u+x` adds one, and the rest stays. With a **number** you set all of them, and it doesn't matter what was
-there before. That's why one command was enough for eight files that were all different.
+`chmod` understands two languages. With **letters** you change something about the permissions a file
+has: `u+x` adds one, and the rest stays. With a **number** you set all of them, and it doesn't matter
+what was there before. That's why one command was enough for eight files that were all different.
 
 Each digit stands for one group of three letters, and it's the sum of what is allowed: read is 4, write
 is 2, execute is 1.
@@ -85,7 +85,8 @@ The usual mistakes:
 
 - **One number for everything.** `chmod 640 ~/wages/*` also takes the `x` from the script, and
   `chmod 750 ~/wages/*` turns every list into a "program".
-- **A digit too few.** `chmod 64 file` means `064`: nothing for you, and reading and writing for the group.
+- **A digit too few.** `chmod 64 file` means `064`: nothing for you, and reading and writing for the
+  group.
 - **`chmod 777`**, because it makes every "Permission denied" go away. It lets every user and every
   program on the machine change the file. Work out which permission is missing, and for whom.
 

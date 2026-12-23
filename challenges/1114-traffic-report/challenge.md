@@ -6,6 +6,8 @@ concept: "Review: from a raw log to a report"
 introduces: []
 reuses: [awk, awk arrays, END, printf, "sed s", quantifiers, "[0-9]", "grep -v", "sort -k", "{ }", "|", ">", quoting]
 check: state
+other_ways:
+  all-in-awk: '`awk` can do the work of `grep` and `sed` here too: `!/…/` leaves out the bots, and `sub()` replaces text in a field, like `s` in `sed`.'
 ---
 
 ## Story
@@ -52,9 +54,9 @@ every step.
 
 ## Hint 2
 
-It matters where in the line something stands. Two of the products have `bot` in their names. `200` is a
-status, but also the size of an error page and a part of a product's name. And if you sort the report when
-the titles are already in it, they move as well.
+It matters where in the line something stands. `bot` is also a part of two products' names, and of
+what some people had searched for. `200` is a status, but also the size of an error page and a part of a
+product's name. And if you sort the report when the titles are already in it, they move as well.
 
 ## Hint 3
 
@@ -79,7 +81,7 @@ This is one way to do it. Every tool does the part it's best at:
 
 | Step | What it takes care of |
 |---|---|
-| `grep -v` | the bots are gone. The slash and the digit in the pattern save `tin-robot` and `water-bottle` |
+| `grep -v` | the bots are gone. The slash and the digit in the pattern save `tin-robot` and `water-bottle`, and everybody who had searched for a tin robot |
 | `sed` | `/cart?from=tv` and `/cart` become the same text, so `awk` counts them as one page |
 | `awk` | looks at the status where it stands, in field 9, and keeps two totals for each page |
 | `sort` | orders the lines by the second column. The titles haven't been through here, so they stay on top |
@@ -94,5 +96,5 @@ A log is made of text that looks alike everywhere. 32 requests on that evening h
 errors all the same. `grep 200` can't tell the difference, and a field in `awk` can. That is the best reason to
 think in fields as soon as a line has any.
 
-And was it worth it? The tin robot, which is in no other statistic, came second. As for the bots, only
-the honest ones can be left out. Some call themselves Firefox.
+And was it worth it? The tin robot came second, right behind the front page. As for the bots, remember that
+you can only leave out the honest ones. Some call themselves Firefox.

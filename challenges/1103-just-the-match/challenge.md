@@ -57,7 +57,7 @@ pattern decides where each result begins and where it ends:
 
 | Pattern, with `-E` | Prints |
 |---|---|
-| `jpg` | `jpg` and nothing else, once for each photo |
+| `jpg` | `jpg` and nothing else, again and again |
 | `[a-z0-9-]+\.jpg` | `blue-mug.jpg` |
 | `[a-z0-9/-]+\.jpg` | `/photos/small/blue-mug.jpg`, with the folders |
 | `[a-z0-9-]*\.jpg` | the names, and also the lone `.jpg` in the note at the bottom of the page |

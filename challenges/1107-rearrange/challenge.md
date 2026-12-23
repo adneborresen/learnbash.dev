@@ -6,6 +6,8 @@ concept: "Remembering parts of a match and putting them back"
 introduces: [groups]
 reuses: ["sed s", quantifiers, "[0-9]", "grep -o", ">", quoting]
 check: state
+other_ways:
+  two-groups: 'Only the year has to move, so two groups are enough: month and day together, and the year.'
 ---
 
 ## Story
@@ -33,8 +35,8 @@ Order 11-2044, placed 2026-11-30, arrives 2027-01-14: 40 desk lamps
 
 ## Hint 1
 
-The parts of a date only change places. So the new text can't be fixed: it has to contain what the
-pattern has just found, in another order.
+The parts of a date only change places. So the new text is a different one for each date: it's made of what
+the pattern has just found, in another order.
 
 First you need a pattern that fits the dates and nothing else. You can try it out with `grep -oE`.
 
@@ -51,10 +53,11 @@ This prints `blue mug`. You need three groups.
 
 ## Hint 3
 
-The month is group 1, the day group 2, the year group 3. Fill in the three dots:
+The month is group 1, the day group 2, the year group 3. Write the right group in place of `MONTH` and
+`DAY`:
 
 ```sh
-sed -E 's/([0-9]{2})-([0-9]{2})-([0-9]{4})/\3-...-.../g' ~/orders.txt > ~/orders-iso.txt
+sed -E 's/([0-9]{2})-([0-9]{2})-([0-9]{4})/\3-MONTH-DAY/g' ~/orders.txt > ~/orders-iso.txt
 ```
 
 Then look at the result with `cat`. A day over 12 shows you at once whether month and day are in the

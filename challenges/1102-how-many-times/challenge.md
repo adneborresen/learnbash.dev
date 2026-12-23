@@ -6,6 +6,8 @@ concept: "Saying how often a character may appear"
 introduces: [quantifiers]
 reuses: ["[0-9]", "^ $", "grep -E", ">", quoting]
 check: state
+other_ways:
+  whole-line-option: '`grep -x` only accepts a match that fills the whole line. Then the pattern needs no `^` and no `$`.'
 ---
 
 ## Story
@@ -45,11 +47,11 @@ as in `[a-z]+`.
 
 ## Hint 3
 
-The letters are `[A-Z]+`, the digits are `[0-9]{6}`. Put the sign for a dash that may be missing where
-the three dots are:
+The letters are `[A-Z]+`, the digits are `[0-9]{6}`. Where it says `DASH`, write a dash and the sign for
+something that may be missing:
 
 ```sh
-grep -E '^[A-Z]+...[0-9]{6}$' ~/typed.txt > ~/cards.txt
+grep -E '^[A-Z]+DASH[0-9]{6}$' ~/typed.txt > ~/cards.txt
 ```
 
 ## Explanation

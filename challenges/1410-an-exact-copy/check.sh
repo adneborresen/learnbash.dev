@@ -11,19 +11,25 @@ copy=website/help
 [ ! -e "$copy/help-pages" ] ||
   fail "The pages are one folder too deep, in ~/$copy/help-pages. A slash at the end of the first folder means \"what is in it\"."
 
-old="" missing=""
+# Lines from diff: "Only in FOLDER: NAME" and "Files A and B differ".
+old="" missing="" changed=""
 while read -r line; do
   name=${line#*: }
   case $line in
-    "Only in $copy"*) old=$name; break ;;
-    "Only in"*) missing=$name ;;
-    *) missing=changed ;;
+    "Only in $copy"*) old=${old:-$name} ;;
+    "Only in"*) missing=${missing:-$name} ;;
+    *) name=${line% differ} changed=${changed:-${name##* and "$copy/"}} ;;
   esac
 done < <(diff -rq "$EXPECTED/help-pages" "$copy")
-[ "$missing" != changed ] || fail "Some pages in ~/$copy still have the old text."
-[ "$missing" != .page-settings ] || fail "The hidden file .page-settings is missing in ~/$copy. The shell's * leaves it out."
-[ -z "$missing" ] || fail "Something from ~/help-pages is missing in ~/$copy: $missing"
-[ -z "$old" ] || fail "Everything new is there. But ~/$copy still has something that isn't in ~/help-pages any more: $old"
+if [ -n "$missing" ]; then
+  fail "Something from ~/help-pages is missing in ~/$copy: $missing"
+elif [ "$changed" = .page-settings ]; then
+  fail "The hidden file .page-settings in ~/$copy is still the old one. The shell's * leaves out names that begin with a dot."
+elif [ -n "$changed" ]; then
+  fail "~/$copy/$changed still has the old contents."
+elif [ -n "$old" ]; then
+  fail "Everything new is there. But ~/$copy still has something that isn't in ~/help-pages any more: $old"
+fi
 
 dates() { (cd "$1" && find . -type f -printf '%TY-%Tm-%Td %TH:%TM %P\n' | sort -k 3); }
 wrong=$(comm -13 <(dates "$EXPECTED/help-pages" | sort) <(dates "$copy" | sort) | head -n 1)

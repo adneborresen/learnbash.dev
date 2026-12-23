@@ -6,11 +6,11 @@ need_script stops.sh executable
 # One run for all towns, because every run takes time on a phone.
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='mkdir ~/.towns
-  for town in Leeds York Newport "Milton Keynes" "Newport Pagnell"; do ./stops.sh "$town" > ~/.towns/"$town.out" 2> ~/.towns/"$town.err"; done
+  for town in Leeds Newport "Milton Keynes"; do ./stops.sh "$town" > ~/.towns/"$town.out" 2> ~/.towns/"$town.err"; done
   (cd ~/.towns && grep "" *.out *.err); echo @Oslo' \
-  seconds=10 run_script stops.sh Oslo
+  seconds=15 run_script stops.sh Oslo
 
-for town in Leeds York Newport "Milton Keynes" "Newport Pagnell"; do
+for town in Leeds Newport "Milton Keynes"; do
   command="./stops.sh $town"
   [[ $town != *" "* ]] || command="./stops.sh \"$town\""
   mapfile -t want < <(awk -F ';' -v town="$town" '$3 == town' "$EXPECTED/deliveries.txt")

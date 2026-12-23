@@ -6,6 +6,8 @@ concept: "Telling sed which lines you mean"
 introduces: [sed addresses]
 reuses: ["sed s", "^ $", ">", quoting]
 check: state
+other_ways:
+  other-tools: 'The tools you had before can do it as well. For the agenda, you have to work out that lines 4 to 9 are the last 6 of the first 9.'
 ---
 
 ## Story

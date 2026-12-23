@@ -8,6 +8,8 @@ reuses: ["awk -F", "tail -n +", "|", head, quoting]
 check: answer
 answer_label: Parcels in 2026
 expected_answer: "9202"
+other_ways:
+  all-in-awk: '`NR` is the number of the line. The condition `NR > 1` leaves out the first one, so `tail` is not needed.'
 ---
 
 ## Story

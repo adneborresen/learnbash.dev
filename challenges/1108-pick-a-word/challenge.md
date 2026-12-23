@@ -51,7 +51,8 @@ Add a comma and the other word, and save the result to `~/arrivals.txt`.
 ## Explanation
 
 `awk` is a language of its own, made for tables. Like `sed`, it goes through its input line by line, and
-runs your program for each line. The program is what stands between the braces:
+runs your program for each line. The program stands between the single quotes, and in it, the braces hold
+what is to be done with a line:
 
 ```sh
 awk '{ print $3, $2 }' ~/clock.txt
@@ -89,3 +90,6 @@ prints field 2 before field 3 all the same.
 
 The output of many commands is lined up like this, for example that of `ls -l`. So
 `ls -l | awk '{ print $5, $9 }'` lists sizes and names, as long as there are no spaces in the names.
+
+There are several versions of `awk`: here and on many servers it is GNU `awk`, on Ubuntu usually `mawk`, and
+a Mac has one of its own. What this part shows works in all of them.

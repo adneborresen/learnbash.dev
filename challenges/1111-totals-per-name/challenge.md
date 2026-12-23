@@ -6,6 +6,8 @@ concept: "One total for each name: arrays in awk"
 introduces: [awk arrays]
 reuses: [awk, END, sort, "|", ">", quoting]
 check: state
+other_ways:
+  array-in-bash: 'The same idea with an array in Bash. It is longer, and much slower for a large file, but useful when a script goes on working with the totals.'
 ---
 
 ## Story

@@ -2,9 +2,10 @@
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
 # Six shops, open on a different number of days, mixed up. "York" is part of "New York", and the
-# average of Oslo ends in a zero (310.50).
+# average of Oslo ends in a zero (310.50). Four averages have to be rounded up. None lies exactly
+# between two cents, so every way of adding and rounding gives the same.
 awk 'BEGIN {
-  srand(8)
+  srand(12)
   shops = split("Oslo,New York,Bergen,York,Den Haag,Lisbon", shop, ",")
   split("0,410,560,95,700,240", base, ",")
   split("310.40,299.10,322.00", oslo, ",")

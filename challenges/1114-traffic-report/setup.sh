@@ -2,8 +2,8 @@
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
 # One evening of a web server: 404 requests in a shuffled, but fixed order.
-#   312 from people with status 200, for 11 pages, each with a different number of visits
-#    46 from people with another status, some of them with 200 bytes
+#   312 from people with status 200, for 10 pages, each with a different number of visits
+#    46 from people with another status, 32 of them with 200 bytes
 #    46 from bots, all with status 200; only bots read /robots.txt
 # Two pages have "bot" in their names, one has "200". Many addresses have a ?query.
 awk '

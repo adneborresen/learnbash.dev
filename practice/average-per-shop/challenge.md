@@ -19,7 +19,7 @@ date;shop;sales
 Work out the **average** of the daily sales for every shop, and save the result to `~/averages.txt`:
 
 - one line per shop: its name, a `;` and the average, without spaces around the `;`
-- the average always with two decimals
+- the average rounded to two decimals, always with both of them
 - sorted by the name of the shop, and no header line
 
 The result looks like this, with other names and numbers:

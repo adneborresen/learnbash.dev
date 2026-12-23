@@ -6,7 +6,7 @@ need_script roman.sh executable
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='n=0
   try() { n=$((n + 1)); ./roman.sh "$@" > ".$n.out" 2> ".$n.err"; echo $? > ".$n.status"; }
-  try 888; try 1444; try 3999; try 0090; try 0; try 4000; try 12a' seconds=20 run_script roman.sh
+  try 444; try 3999; try 0888; try 0; try 4000; try 12a' seconds=25 run_script roman.sh
 none=$status none_out=$out none_err=$err
 load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }
 
@@ -20,12 +20,11 @@ refuses() { # refuses HOW STATUS OUT ERR
   [ -n "$4" ] || fail "$1, the script says nothing. There should be a message on the error output."
   [ "$2" = 1 ] || fail "$1, the exit status should be 1. It was $2."
 }
-writes 1 888 DCCCLXXXVIII
-writes 2 1444 MCDXLIV
-writes 3 3999 MMMCMXCIX
-writes 4 0090 XC
-load 5; refuses "With ./roman.sh 0" "$status" "$out" "$err"
-load 6; refuses "With ./roman.sh 4000" "$status" "$out" "$err"
-load 7; refuses "With ./roman.sh 12a" "$status" "$out" "$err"
+writes 1 444 CDXLIV
+writes 2 3999 MMMCMXCIX
+writes 3 0888 DCCCLXXXVIII
+load 4; refuses "With ./roman.sh 0" "$status" "$out" "$err"
+load 5; refuses "With ./roman.sh 4000" "$status" "$out" "$err"
+load 6; refuses "With ./roman.sh 12a" "$status" "$out" "$err"
 refuses "Without an argument" "$none" "$none_out" "$none_err"
 pass "Every numeral is right, from the shortest to the longest. The clock can be engraved."

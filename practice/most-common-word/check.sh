@@ -9,6 +9,7 @@ word=${given//[!a-z]/}
 if [ "$word" = kettle ]; then
   [ "$count" = 18 ] && pass "kettle, 18 times. That is what they bought, after all."
   [ -n "$count" ] || fail "How often do they use that word? Enter the count as well."
+  [ "$count" != 16 ] || fail "kettle is right. 16 lines have that word in them, but some have it more than once."
   fail "kettle is right, but it doesn't occur $count times. Do all the ways to write it count?"
 fi
 [ -n "$word" ] || fail "Enter the word as well, for example: 7 mug"

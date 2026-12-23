@@ -12,7 +12,7 @@ problem=$(awk -F ';' '
   FILENAME == ARGV[1] { average[$1] = $2; next }
   FILENAME == ARGV[2] { if (FNR > 1) { sum[$2] += $3; days[$2]++ }; next }
   /^[ \t]*$/ { print "~/averages.txt has an empty line in it."; exit }
-  /^[ \t]*;/ { print "This line has no name of a shop before the ;: " $0 "  Where does a column end in ~/sales.csv?"; exit }
+  /^[ \t]*;/ { print "There is no name of a shop at the start of this line: " $0 "  Where does a column end in ~/sales.csv?"; exit }
   NF != 2 { print "A line should be the name of the shop, a ; and the average. This one is different: " $0; exit }
   !($1 in average) { print "This line doesn'\''t start with the exact name of a shop: " $0; exit }
   seen[$1]++ { print $1 " is in ~/averages.txt more than once."; exit }
@@ -26,4 +26,4 @@ problem=$(awk -F ';' '
 found=$(grep -c . "$file")
 [ "$found" = 6 ] || fail "~/averages.txt has $found of the 6 shops."
 [ "$(cut -d ';' -f 1 "$file")" = "$(cut -d ';' -f 1 "$wanted")" ] || fail "All six averages are right. The lines should be sorted by the name of the shop."
-fail "Almost: an average is off by a cent. Let printf do the rounding."
+fail "Almost: $(grep -vxFf "$wanted" "$file" | head -n 1) is off by a cent. Round the average to two decimals, only once and at the very end."

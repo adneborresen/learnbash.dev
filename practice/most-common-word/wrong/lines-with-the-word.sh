@@ -1,1 +1,1 @@
-grep -c kettle ~/reviews.txt
+grep -ci kettle ~/reviews.txt
