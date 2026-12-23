@@ -12,8 +12,8 @@ A web server may read websites and its own settings, but not your home folder: n
 `chmod 777`. If SELinux says no, the program gets the same `Permission denied` as always, and nothing in the message
 points to the real reason.
 
-It's on by default on Fedora, Red Hat, Rocky and Alma. Three lines solve the most common case there, files that were
-moved to a website:
+It's on by default on Fedora, Red Hat, Rocky and Alma. Three lines solve the most common case there: files were moved to
+a website, and visitors see `403 Forbidden`.
 
 ```sh
 getenforce                             # Enforcing: SELinux is on
@@ -37,8 +37,9 @@ for this page. The commands are the same on Red Hat; some labels and ports in th
 | `Permissive` | it only writes down what it would refuse |
 | `Disabled` | it's off, so the reason is somewhere else |
 
-What it refuses is in the log. In this example, the web server doesn't deliver a page, although everybody may read the
-file:
+What it refuses is in `/var/log/audit/audit.log`, and `ausearch` finds it there. In this example, the web server doesn't
+deliver a page, although everybody may read the file. Visitors see `403 Forbidden`, or, with some settings of nginx,
+`404 Not Found`:
 
 ```sh
 sudo ausearch -m avc -ts recent
@@ -53,8 +54,9 @@ tcontext=unconfined_u:object_r:user_home_t:s0 tclass=file permissive=0
 
 This is one long line. Read it as a sentence: the program `nginx` (`comm`), running as `httpd_t` (`scontext`), was
 refused `getattr`, a look at the file `/var/www/html/sale.html` (`path`), because that has the label `user_home_t`
-(`tcontext`). On Fedora and Red Hat, `sudo journalctl -t setroubleshoot` says the same in whole sentences, if the
-package `setroubleshoot-server` is installed.
+(`tcontext`). If there are many such lines, `-c nginx` shows only those of one program. On Fedora and Red Hat,
+`sudo journalctl -t setroubleshoot` says the same in whole sentences, if the package `setroubleshoot-server` is
+installed.
 
 If you aren't sure, switch it to permissive for a minute, try again, and switch it back on:
 
@@ -90,7 +92,7 @@ system_u:system_r:httpd_t:s0        652 ?        00:00:00 nginx
 Only the third part matters here, the type, which ends in `_t`. The rules say which type of process may do what with
 which type of file: `httpd_t` is a web server, nginx as well as Apache, and may read `httpd_sys_content_t`, the files
 of websites. There's no rule for `httpd_t` and `user_home_t`, the files in home folders. What no rule allows is
-refused.
+refused. (A dot behind the permissions in `ls -l`, as in `-rw-r--r--.`, only says that the file has a label.)
 
 So the question is always: is the **label** wrong, or is something allowed only after you **switch it on**?
 
@@ -154,7 +156,7 @@ sudo ausearch -m avc -ts recent | audit2why
         Was caused by:
         The boolean httpd_can_network_connect was set incorrectly.
         Description:
-        Determine whether httpd scripts and modules can connect to the network using TCP.
+        Allow httpd to can network connect
 
         Allow access by executing:
         # setsebool -P httpd_can_network_connect 1
@@ -165,7 +167,8 @@ sudo setsebool -P httpd_can_network_connect on
 ```
 
 `-P` keeps it after a restart. `getsebool -a | grep httpd` lists all switches for web servers, and
-`sudo semanage boolean -l | grep httpd` says what they do.
+`sudo semanage boolean -l | grep httpd` says what they do. Take the smallest that's enough: for a database,
+`httpd_can_network_connect_db` instead of the whole network.
 
 Read what it suggests before you type it. For the file that was moved, `audit2why` offers a switch that lets the web
 server read home folders. That would work, but the label was the mistake.
@@ -217,7 +220,8 @@ cat shop.te
 sudo semodule -i shop.pp
 ```
 
-Read `shop.te` before the last line. It allows exactly what was refused, whether that was a good idea or not. Often
+Read `shop.te` before the last line. It allows exactly what was refused, whether that was a good idea or not.
+`sudo semodule -r shop` removes the rule again. Often
 the next refusal follows, because the program now gets one step further. To collect them all at once, let only this
 service run without limits for a while: `sudo semanage permissive -a httpd_t`, and at the end `-d` instead of `-a`.
 
@@ -236,8 +240,9 @@ sudo fixfiles -F onboot
 sudo reboot
 ```
 
-The next start goes through all files, which takes minutes, on large disks much longer, and restarts once more. Don't
-interrupt it. When `ausearch` shows nothing surprising after that, change the file to `SELINUX=enforcing` and restart.
+`onboot` creates the file `/.autorelabel`. The next start sees it and goes through all files, which takes minutes, on
+large disks much longer. Then the machine restarts once more. Don't interrupt it. When `ausearch` shows nothing
+surprising after that, change the file to `SELINUX=enforcing` and restart.
 
 ## AppArmor on Ubuntu and Debian
 
@@ -276,6 +281,8 @@ sudo apparmor_parser -r /etc/apparmor.d/usr.bin.tcpdump
 The comma at the end belongs to it. The most common case on Ubuntu servers is MySQL, after its data was moved to
 another disk: the profile only knows `/var/lib/mysql`.
 
+If `journalctl -k` shows nothing, `auditd` may be installed. Then the messages are in `/var/log/audit/audit.log`.
+
 ## Usual mistakes
 
 - **`chmod 777`.** It changes nothing for SELinux, and opens the file to every user. Undo it.
@@ -285,6 +292,9 @@ another disk: the profile only knows `/var/lib/mysql`.
   takes it back. Use `semanage fcontext`.
 - **`setsebool` without `-P`**: it works until the restart.
 - **`semanage fcontext` without `restorecon`**: the rule is there, the files are as before.
-- **`ausearch` finds nothing in a script** or a cron job, because it reads from its input there. Add `--input-logs`.
-- **"It works when I start it by hand."** Your own shell isn't limited, a service is. That's a good sign that SELinux
-  is the reason.
+- **`<no matches>` in a cron job**, or in `ssh web01 'sudo ausearch …'`: there, `ausearch` reads from its input instead of
+  the log. Add `--input-logs`.
+- **"It works when I start it by hand."** Your own shell isn't limited, a service is. That fits SELinux, but look at the
+  other differences as well: a service often runs as another user and in another folder.
+- **Nobody can log in after the root password was reset from the boot menu.** The new `/etc/shadow` has no label, because
+  SELinux wasn't running yet. Before you leave that shell: `touch /.autorelabel`.

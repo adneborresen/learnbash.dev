@@ -2,7 +2,7 @@
 title: nmcli
 description: Sets up network connections with NetworkManager, on Fedora, Red Hat and most desktops. Wi-Fi, a fixed address, DNS servers.
 category: Network
-keywords: [networkmanager, connect to wifi terminal, wifi command line, static ip fedora, static ip red hat, set dns server linux, restart network connection, list wifi networks, nmtui, device unmanaged, network settings, ifcfg]
+keywords: [networkmanager, connect to wifi terminal, wifi command line, static ip fedora, static ip red hat, set dns server linux, restart network connection, list wifi networks, nmtui, device unmanaged, nmcli add connection, ifcfg]
 usage: nmcli [OPTION]... device|connection|general|radio [COMMAND]
 options:
   - flags: ["-a", "--ask"]
@@ -21,7 +21,7 @@ options:
     text: Show saved passwords instead of hiding them.
   - flags: ["-w", "--wait"]
     arg: SECONDS
-    text: Give up waiting after this time.
+    text: Wait no longer than this for a connection to go on or off.
   - flags: ["-c", "--colors"]
     arg: WHEN
     text: "Use colours: yes, no or auto."
@@ -57,8 +57,8 @@ servers, the password of a Wi-Fi. Each can have several, of which one is in use.
 switch them on. Before you set up anything yourself, there's often one called `Wired connection 1`, or named after the
 card.
 
-`nmcli device show enp0s5` shows what the device has right now: address, gateway, DNS. All words can be shortened,
-`nmcli d` and `nmcli c` do the same as the two lines above.
+`nmcli device show enp0s5` shows what the device has right now: address, gateway, DNS. `nmcli connection show office`
+shows what's saved. All words can be shortened, `nmcli d` and `nmcli c` do the same as the two lines above.
 
 ## Connect to a Wi-Fi
 
@@ -81,6 +81,8 @@ by itself from now on. In a script, `password "$wifi_password"` takes the place 
 - **`Secrets were required, but not provided`**: the password is wrong or missing. Run the line with `--ask` again.
 - **`No network with SSID '…' found`**: it's out of reach or hidden. For a hidden one, add `hidden yes`.
 - **The list is empty**: `nmcli radio` says whether Wi-Fi is switched off. `sudo nmcli radio wifi on` switches it on.
+  If `nmcli device` shows no `wifi` at all, the driver is missing, or on Fedora and Red Hat the package
+  `NetworkManager-wifi`.
 
 ## A fixed address
 
@@ -90,8 +92,9 @@ sudo nmcli connection modify office ipv4.method manual \
 sudo nmcli connection up office
 ```
 
-`modify` only saves. Nothing changes until `up`, and then a connection over SSH breaks off if the address is a new
-one. [Set a fixed IP address](/howto/set-a-fixed-ip-address/) explains how to choose one, and other ways to do it.
+`office` is the name from `nmcli connection`. `modify` only saves. Nothing changes until `up`, and then a connection
+over SSH breaks off if the address is a new one. [Set a fixed IP address](/howto/set-a-fixed-ip-address/) explains how to
+choose one, and other ways to do it.
 
 Back to an automatic address:
 
@@ -99,6 +102,21 @@ Back to an automatic address:
 sudo nmcli connection modify office ipv4.method auto ipv4.addresses '' ipv4.gateway '' ipv4.dns ''
 sudo nmcli connection up office
 ```
+
+## A new connection
+
+If the device has none yet, or if you want a second one to switch to, `add` makes it. The settings have the same names
+as with `modify`; without them, the address is automatic:
+
+```sh
+sudo nmcli connection add type ethernet con-name warehouse ifname enp0s5 \
+  ipv4.method manual ipv4.addresses 192.168.1.60/24 ipv4.gateway 192.168.1.1
+sudo nmcli connection up warehouse
+```
+
+`con-name` is the name you choose, `ifname` the device. The connection is also there after a restart. If a device has
+several, `connection.autoconnect no` keeps one from being switched on by itself.
+`sudo nmcli connection delete warehouse` removes it.
 
 ## Other DNS servers
 
@@ -132,13 +150,15 @@ take over the device. `sudo nmcli device disconnect enp0s5` keeps it off.
 ## Where it's saved
 
 As files in `/etc/NetworkManager/system-connections/`, one for each connection. Only root can read them, because they
-contain the passwords. After a change with an editor, `sudo nmcli connection reload` reads them again. Ubuntu has
+contain the passwords. After a change with an editor, `sudo nmcli connection reload` reads them again, and `up` applies them. Ubuntu has
 written them to `/etc/netplan/` since 23.10, with names that begin with `90-NM-`. Older versions of Red Hat have
 `ifcfg-…` files in `/etc/sysconfig/network-scripts/`.
 
-`nmcli -f NAME,FILENAME connection` shows which file belongs to which connection. **`nmtui`** changes the same
-settings in a window with menus, which is quicker if you do it once a year. On Fedora and Red Hat it may have to be
-installed: `sudo dnf install NetworkManager-tui`.
+`nmcli -f NAME,FILENAME connection` shows which file belongs to which connection. (On Ubuntu it's a copy below `/run`,
+made from the one in `/etc/netplan/`. Don't change the copy.)
+
+**`nmtui`** changes the same settings in a window with menus, which is quicker if you do it once a year. On Fedora and
+Red Hat it may have to be installed: `sudo dnf install NetworkManager-tui`.
 
 ## The device is unmanaged
 
@@ -151,7 +171,8 @@ lo      loopback  unmanaged  --
 Then something else looks after this network card, and `nmcli` answers `device is strictly unmanaged`. On an Ubuntu
 server that's `systemd-networkd`, which gets its settings from the files in `/etc/netplan/`. Leave it like that, and
 [change the address there](/howto/set-a-fixed-ip-address/#ubuntu-server-netplan). On Debian, the card may be listed in
-`/etc/network/interfaces`.
+`/etc/network/interfaces`. On Fedora and Red Hat, look for `unmanaged-devices` in the files below
+`/etc/NetworkManager/`. Take the card out there, then `sudo systemctl restart NetworkManager`.
 
 ## In scripts
 

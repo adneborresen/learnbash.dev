@@ -2,7 +2,7 @@
 title: "Read-only file system"
 description: The whole disk is mounted so that nothing can be written. By choice, or because Linux protects it after an error.
 category: Files and permissions
-keywords: ["cannot touch: Read-only file system", EROFS, "remount rw", "disk suddenly read-only", "errors=remount-ro", "mount read-write", "mac mkdir read-only file system", "ntfs read-only"]
+keywords: ["cannot touch: Read-only file system", EROFS, emergency_ro, "remount rw", "disk suddenly read-only", "errors=remount-ro", "mount read-write", "mac mkdir read-only file system", "ntfs read-only"]
 related: [commands/mount, commands/dmesg, commands/df, errors/permission-denied]
 exercises: []
 setup: |
@@ -85,8 +85,15 @@ sudo umount /dev/sdb1
 sudo fsck /dev/sdb1
 ```
 
-On Ubuntu 24.04, the same trouble looks different: `mount` still shows `rw`, and every program, even `cat`, only
-says `Input/output error`. The kernel's log has the lines above all the same.
+What `mount` shows in this case depends on the version. Ubuntu 26.04 leaves the `rw` and adds the real state at the
+end:
+
+```
+/dev/sdb1 on /srv/data type ext4 (rw,relatime,emergency_ro)
+```
+
+On Ubuntu 24.04 it's only `rw`, and every program, even `cat`, says `Input/output error`. The kernel's log has the
+lines above on both.
 
 For the disk the system runs from, start the machine from a rescue system. In a cloud, look at the
 provider's status page too: a lost connection to the storage has the same effect.
@@ -110,7 +117,8 @@ new.txt  orders-2025.txt
 ```
 
 This lasts until the next restart. After that, `/etc/fstab` decides: look for `ro` in the options of its
-line. If Linux refuses with an error, or you still can't write afterwards, the disk has a problem that needs `fsck`.
+line. If Linux refuses (`mount point not mounted or bad option`), or you still can't write afterwards, the disk has a
+problem that needs `fsck`.
 
 ## Usual mistakes
 

@@ -5,7 +5,7 @@ category: Archives and copies
 keywords: [write iso to usb, disk image, clone disk, create test file, bootable usb, copy raw data]
 usage: dd if=INPUT of=OUTPUT [bs=SIZE] [count=NUMBER] [OPERAND]...
 options: []
-related: [commands/lsblk, commands/cp, commands/df, commands/sha256sum]
+related: [commands/lsblk, commands/cp, commands/pv, commands/df, commands/sha256sum]
 exercises: []
 setup: |
   printf 'SHOPDATA1 header, then the records\n' > export.bin

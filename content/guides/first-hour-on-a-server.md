@@ -3,7 +3,7 @@ title: Your first hour on a server
 description: "What to look at on a server you've just been given, and what to set up on a new one: updates, users, SSH keys, firewall, backups."
 category: Work on servers
 keywords: [new server setup, secure linux server, vps setup, server checklist, hardening, inherit a server, ufw firewall, unattended upgrades, what is installed on this server]
-related: [guides/ssh-keys, guides/permissions, guides/read-logs, guides/backups, commands/systemctl]
+related: [guides/ssh-keys, guides/permissions, howto/install-updates-automatically, guides/read-logs, guides/backups, commands/systemctl]
 exercises: [who-am-i, where-things-live, go-live]
 setup: |
   allow_sudo
@@ -193,8 +193,9 @@ sudo dpkg-reconfigure -plow unattended-upgrades
 cat /etc/apt/apt.conf.d/20auto-upgrades
 ```
 
-Ubuntu servers often have it already. It's on when both lines of that file end in `"1";`. On Fedora and Red Hat
-it's `dnf-automatic`.
+Ubuntu servers often have it already. It's on when both lines of that file end in `"1";`. [Install
+updates automatically](/howto/install-updates-automatically/) shows how to test it and how to restart at night when a new kernel
+needs it, also for Fedora and Red Hat.
 
 ### 6. Name and time
 

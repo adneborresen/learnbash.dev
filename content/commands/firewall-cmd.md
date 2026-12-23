@@ -2,13 +2,15 @@
 title: firewall-cmd
 description: Sets up firewalld, the firewall of Fedora, Red Hat, Rocky and Alma, which decides which ports can be reached from outside.
 category: Network
-keywords: [firewalld, open port fedora, open port red hat, open port rocky linux, close port, allow service, "firewalld is not running", rich rule, port forwarding, firewall zones, rhel firewall, list open ports firewall]
+keywords: [firewalld, open port fedora, open port red hat, open port rocky linux, close port, "firewalld is not running", rich rule, port forwarding, firewall zones, allow ssh only from one ip, rhel firewall, list open ports firewall]
 usage: firewall-cmd [--permanent] [--zone=ZONE] OPTION...
 options:
   - flags: ["--state"]
     text: Show whether the firewall is running.
   - flags: ["--list-all"]
     text: Show everything a zone allows, with its services, ports and rules.
+  - flags: ["--list-all-zones"]
+    text: Show everything that each zone allows, also those that are not in use.
   - flags: ["--permanent"]
     text: Write the change to the saved rules, or list those; the running firewall stays as it is until a reload.
   - flags: ["--reload"]
@@ -48,6 +50,8 @@ options:
   - flags: ["--query-port"]
     arg: PORT/PROTOCOL
     text: Answer yes or no to whether a port was opened by its number, also with the exit status.
+  - flags: ["--get-zones"]
+    text: List the names of all zones.
   - flags: ["--get-active-zones"]
     text: Show which zones are in use, and for which network cards and addresses.
   - flags: ["--get-default-zone"]
@@ -75,6 +79,11 @@ options:
   - flags: ["--add-forward-port"]
     arg: RULE
     text: Pass on what arrives at one port to another port or another machine.
+  - flags: ["--remove-forward-port"]
+    arg: RULE
+    text: Stop passing on a port, with the rule written as --list-forward-ports shows it.
+  - flags: ["--list-forward-ports"]
+    text: Show which ports are passed on, and where to.
   - flags: ["--add-masquerade"]
     text: Let other machines go out with this machine's address, as a router does.
   - flags: ["-q", "--quiet"]
@@ -109,8 +118,10 @@ public (default, active)
   rich rules:
 ```
 
-Only what's listed gets in, here SSH and answers about addresses (`dhcpv6-client`). Everything else is turned away,
-with [`No route to host`](/errors/no-route-to-host/) at the other end. Your server's own programs may go out.
+Only what's listed gets in: here SSH, and the messages with which a router hands out IPv6 addresses
+(`dhcpv6-client`). On Red Hat there's often `cockpit` as well, a control panel for the browser at port 9090. `ping` is
+answered. Everything else is turned away, with [`No route to host`](/errors/no-route-to-host/) at the other end. Your
+server's own programs may go out.
 
 ## Open a service or a port
 
@@ -151,22 +162,24 @@ are already open stay open.
 
 ## Don't lock yourself out
 
-SSH is allowed from the beginning. It becomes dangerous if you change its port, its zone or its rule.
+SSH is allowed from the beginning. It becomes dangerous when you change who may use it, its port, or its zone. So set
+an alarm clock first. In this example, SSH is only for the office network from now on:
+
+```sh
+sudo systemd-run --on-active=5m firewall-cmd --reload
+sudo firewall-cmd --add-rich-rule='
+  rule family=ipv4 source address=192.168.1.0/24 service name=ssh accept'
+sudo firewall-cmd --remove-service=ssh
+```
+
+The first line loads the saved rules again after five minutes, whatever happens to you. The other two only change what's
+in force now. Log in from a **second** terminal. If that works, save it within the five minutes with
+`--runtime-to-permanent`. If not, wait: then everything is as before.
 
 - **SSH gets a new port:** open that one first (`--add-port=2222/tcp`), log in through it, then remove the old one.
   Where [SELinux](/guides/selinux/#a-program-on-an-unusual-port) is on, it has to know the new port too.
 - **firewalld isn't running yet**, and you don't know what it will allow: `sudo firewall-offline-cmd --list-all` looks
   at the saved rules, and `sudo firewall-offline-cmd --add-service=ssh` adds to them.
-
-Before a change you aren't sure about, set an alarm clock. The first line loads the saved rules again after five
-minutes, whatever happens to you:
-
-```sh
-sudo systemd-run --on-active=5m firewall-cmd --reload
-sudo firewall-cmd --remove-service=ssh
-```
-
-If you can still log in from a **second** terminal, save it within the five minutes. If not, wait.
 
 `--timeout=5m` opens something for five minutes only. It doesn't work with the `--remove-…` options.
 
@@ -178,8 +191,9 @@ A *rich rule* takes more conditions. This one lets a single machine use PostgreS
 sudo firewall-cmd --add-rich-rule='rule family=ipv4 source address=192.168.1.30 port port=5432 protocol=tcp accept'
 ```
 
-With `drop` at the end instead, and without the port, nothing from this address gets in, and it hears nothing either.
-`--remove-rich-rule` with the same text removes the rule.
+It only makes a difference if the port isn't open to everybody at the same time. With `drop` at the end instead, and
+without the port, nothing from this address gets in, and it gets no answer. `--remove-rich-rule` with the same text
+removes the rule. Rich rules need `--permanent` or `--runtime-to-permanent` as well, or they're gone after a restart.
 
 ## Zones
 
@@ -226,6 +240,8 @@ sudo firewall-cmd --add-forward-port=port=80:proto=tcp:toaddr=192.168.1.30:topor
 sudo firewall-cmd --add-masquerade
 ```
 
+The other machine then sees this machine's address instead of the visitors'.
+
 ## In scripts
 
 `sudo firewall-cmd -q --query-service=https` succeeds if the service is allowed now, and fails with 1 if not. Adding
@@ -236,7 +252,7 @@ something twice is harmless: there's a warning, and the exit status is 0.
 - **It says `success`, and the port is still closed.** After `--permanent`, `--reload` is missing. Or `--permanent`
   was missing, and the server has restarted since. Compare `--list-all` with `--permanent --list-all`.
 - **`FirewallD is not running`.** Then nothing is blocked by it either. `sudo systemctl enable --now firewalld` starts
-  it, now and with the system.
+  it, now and with the system. If the command itself isn't found: `sudo dnf install firewalld`.
 - **`Warning: ALREADY_ENABLED`**: the rule was there already, in the list you changed. The other list may still lack
   it.
 - **`INVALID_PORT: bad port`**: write `8080/tcp`, not `8080`. **`INVALID_SERVICE`**: there's no service with this

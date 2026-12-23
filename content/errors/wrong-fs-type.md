@@ -121,7 +121,8 @@ For a shared folder of Windows, it may say `mount(2) system call failed: No rout
 the kernel doesn't know the address of `nas`.
 
 `unknown filesystem type 'exfat'` is a little different: the kernel itself doesn't know this type. On Ubuntu servers in a
-cloud, the package `linux-modules-extra-$(uname -r)` adds `exfat` and others. On older systems, `exfat-fuse` helps. If it's a type that surely worked before, such as `vfat`, the kernel was perhaps just updated.
+cloud, the package `linux-modules-extra-$(uname -r)` adds `exfat` and others. On older systems, `exfat-fuse` helps. If
+it's a type that surely worked before, such as `vfat`, the kernel was perhaps just updated.
 Restart the machine, and it finds its parts again.
 
 ## The file system is damaged

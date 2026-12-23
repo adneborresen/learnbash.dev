@@ -3,7 +3,7 @@ title: "The website is down: what to check"
 description: "A checklist from the outside in: name, connection, web server, application, certificate. What each error means and where to look next."
 category: Work on servers
 keywords: [site not reachable, 502 bad gateway, 503 service unavailable, connection refused, nginx not starting, troubleshoot website, curl status code, dns not resolving, certificate expired]
-related: [commands/curl, commands/ss, commands/systemctl, errors/connection-refused, guides/read-logs]
+related: [commands/curl, commands/ss, commands/systemctl, errors/connection-refused, guides/host-a-website, guides/read-logs]
 exercises: [did-it-answer, is-anybody-listening, ask-the-server, is-the-site-up, site-says-forbidden, wrong-host]
 setup: |
   mkdir -p www/cgi-bin
@@ -77,8 +77,8 @@ dig +short shop.example.com @1.1.1.1
 ```
 
 Is it the address of your server? If there's no answer at all: has the domain been paid for
-(`whois example.com`, from the package `whois`)? Was a record changed lately? A change takes as long to arrive as the TTL of
-the old record says.
+(`whois example.com`, from the package `whois`)? Was a record changed lately? A change takes as long to arrive as
+the TTL of the old record says.
 
 ## 3. The way there
 
@@ -153,9 +153,9 @@ Often the answer is this plain. If not, the log of the application at the time o
 `sudo journalctl -u shop --since '10 min ago'`. Look for the [first error](/guides/read-logs/), not the
 last.
 
-Then go one step further. Does the database run? `systemctl status mariadb`. For PostgreSQL on Debian
-and Ubuntu, that always says `active (exited)`; there, `pg_lsclusters` shows whether it's `online` or `down`. Can
-the application reach it?
+Then go one step further. Does the database run? `systemctl status mariadb`. For PostgreSQL on Debian and
+Ubuntu, that always says `active (exited)`; there, `pg_lsclusters` shows whether it's `online` or
+`down`. Can the application reach it?
 
 ```run
 nc -zv localhost 5432 || echo "nothing listens on port 5432"
@@ -196,7 +196,8 @@ A site that worked yesterday doesn't break by itself. Ask, and look:
 
 - A new version of the application? Go back to the previous one first, and look for the bug
   afterwards.
-- A change in the configuration? `sudo find /etc/nginx -mtime -2 -ls` lists what was changed in the last two days.
+- A change in the configuration? `sudo find /etc/nginx -mtime -2 -ls` lists what was changed in the last
+  two days.
 - An update: `/var/log/apt/history.log`, `dnf history`
 - A restart, after which something doesn't start by itself: `uptime`, `systemctl --failed`,
   `systemctl is-enabled nginx`
