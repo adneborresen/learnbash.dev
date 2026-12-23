@@ -11,9 +11,10 @@ awk -F, '{ total += $3 } END { printf "%d sales, %.2f in total\n", NR, total }' 
 EOF
 chmod 755 /usr/local/bin/sum-sales
 
-# The sales of the last seven days. For the first three, somebody still started the script by hand.
-for n in 7 6 5 4 3 2 1; do printf '%(%F)T\n' $((EPOCHSECONDS - n * 86400)); done |
-  awk -v right="$EXPECTED/report.txt" '
+# The sales of the last seven days, and of today: when midnight passes before the check,
+# today is yesterday. For the first three, somebody still started the script by hand.
+for n in 7 6 5 4 3 2 1 0; do printf '%(%F)T\n' $((EPOCHSECONDS - n * 86400)); done |
+  awk -v right="$EXPECTED/" '
     function report(file) { printf "Sales of %s\n%d sales, %.2f in total\n", $1, sales, total > file }
     BEGIN {
       srand(30)
@@ -29,8 +30,8 @@ for n in 7 6 5 4 3 2 1; do printf '%(%F)T\n' $((EPOCHSECONDS - n * 86400)); done
         printf "%d,%s,%.2f\n", NR * 100 + i, product[1 + int(rand() * 7)], price > ("shop/data/" $1 ".csv")
       }
       if (NR <= 3) report("shop/reports/" $1 ".txt")
-      else printf "%s6: sum-sales: command not found\n%s7: reports/%s.txt: No such file or directory\n", script, script, $1 > "shop/daily-sales.log"
-      if (NR == 7) report(right)
+      else if (NR <= 7) printf "%s6: sum-sales: command not found\n%s7: reports/%s.txt: No such file or directory\n", script, script, $1 > "shop/daily-sales.log"
+      if (NR >= 7) report(right $1 ".txt")
     }'
 
 cat > shop/daily-sales.sh <<'EOF'

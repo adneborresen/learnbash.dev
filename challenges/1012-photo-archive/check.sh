@@ -4,6 +4,10 @@ cd "$LEARNER_HOME" || exit 1
 [ -d archive ] || fail "The folder ~/archive is gone. Press Reset to get it back."
 [ -d cards ] || fail "The folder ~/cards is gone. The previews and the notes in it should stay. Press Reset to get them back."
 
+for year in 2024 2025 2026; do
+  [ ! -f archive/$year ] || fail "~/archive/$year is a photo now, not a folder. The folder wasn't there, so mv took $year for the photo's new name. Press Reset to start again."
+done
+
 # Where is each photo now? The number inside tells which one it is.
 declare -A in_cards=() in_archive=()
 previews=0 texts=0 stray=""

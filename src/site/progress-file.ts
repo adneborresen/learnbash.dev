@@ -1,11 +1,18 @@
 // Moving progress to another browser: a small JSON file with what's solved,
-// opened hints and quiz answers. Opening it combines both; nothing is lost.
+// opened hints, quiz answers and the scripts the learner wrote. Opening it
+// combines both; nothing is lost.
+import { DRAFTS, mergeVersions, parseVersions } from "./drafts.ts";
 import { parseProgress, STORAGE_KEY, type ProgressData } from "./progress.ts";
 import { mergeQuiz, parseQuiz, QUIZ_KEY, type QuizData } from "./quiz-schedule.ts";
 
-type StorageLike = Pick<Storage, "getItem" | "setItem">;
+type StorageLike = Pick<Storage, "getItem" | "setItem" | "key" | "length">;
 
 const FORMAT = "learnbash-progress";
+
+function scripts(storage: StorageLike): Record<string, string[]> {
+  const names = Array.from({ length: storage.length }, (_, i) => storage.key(i) ?? "").filter((key) => key.startsWith(DRAFTS));
+  return Object.fromEntries(names.sort().map((key) => [key.slice(DRAFTS.length), parseVersions(storage.getItem(key))]));
+}
 
 export function writeExport(storage: StorageLike): string {
   const data = {
@@ -14,6 +21,7 @@ export function writeExport(storage: StorageLike): string {
     saved: new Date().toISOString(),
     progress: parseProgress(storage.getItem(STORAGE_KEY)),
     quiz: parseQuiz(storage.getItem(QUIZ_KEY)),
+    scripts: scripts(storage),
   };
   return JSON.stringify(data, null, 1);
 }
@@ -29,7 +37,7 @@ export function mergeProgress(a: ProgressData, b: ProgressData): ProgressData {
 
 /** Combines the file with what this browser has. Throws a message for the learner. */
 export function readExport(storage: StorageLike, text: string): { solved: number } {
-  let data: { format?: unknown; progress?: unknown; quiz?: unknown };
+  let data: { format?: unknown; progress?: unknown; quiz?: unknown; scripts?: unknown };
   try {
     data = JSON.parse(text);
   } catch {
@@ -41,6 +49,11 @@ export function readExport(storage: StorageLike, text: string): { solved: number
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(mergeProgress(parseProgress(storage.getItem(STORAGE_KEY)), progress)));
     storage.setItem(QUIZ_KEY, JSON.stringify(mergeQuiz(parseQuiz(storage.getItem(QUIZ_KEY)), quiz)));
+    for (const [name, versions] of Object.entries(data.scripts ?? {})) {
+      const theirs = parseVersions(JSON.stringify(versions));
+      // "exercise:file", as src/site/file-editor.ts names them
+      if (theirs.length > 0 && /^[\w-]+:[\w./-]+$/.test(name)) storage.setItem(DRAFTS + name, JSON.stringify(mergeVersions(parseVersions(storage.getItem(DRAFTS + name)), theirs)));
+    }
   } catch {
     throw new Error("This browser doesn't let the page save anything, so the file can't be opened here.");
   }

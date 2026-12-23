@@ -2,7 +2,7 @@
 . /usr/local/lib/learnbash/setup-lib.sh
 allow_sudo
 rm /usr/bin/nano   # on this machine there is only vi
-mkdir /etc/shop "$EXPECTED"
+mkdir -p /etc/shop "$EXPECTED"
 # db1.internal is there 7 times on 6 lines. db11 is another server, and two more lines contain 300.
 cat > /etc/shop/shop.conf <<'EOF'
 # Settings of the web shop. It reads them when it starts.

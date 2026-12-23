@@ -3,24 +3,36 @@ import "../site/common.ts";
 import "./playground.css";
 import { PLAYGROUND_EXAMPLES, PLAYGROUND_FILE, PLAYGROUND_SETUP } from "../content/playground.ts";
 import { FileEditor } from "../site/file-editor.ts";
-import { confirmClick, Machine } from "../site/machine.ts";
+import { confirmClick, disableWhile, Machine } from "../site/machine.ts";
 import { fromFragment, toFragment } from "../site/share-link.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const buttons = ["run", "share", "reset", "example"].map((id) => $<HTMLButtonElement>(id));
+const example = $<HTMLSelectElement>("example");
+const run = $<HTMLButtonElement>("run");
 const say = (text: string) => ($("playground-status").textContent = text);
 
-const editor = new FileEditor($("editor"), [PLAYGROUND_FILE], { draftKey: "playground" });
+const editor = new FileEditor($("editor"), [PLAYGROUND_FILE], {
+  draftKey: "playground",
+  onEdit() {
+    // The text isn't the one from the list or the link any more. With the link still
+    // in the address bar, a reload would show that one instead of the learner's.
+    example.value = "";
+    if (location.hash.startsWith("#script=")) history.replaceState(null, "", location.pathname);
+  },
+});
 const machine = new Machine();
-$("term").addEventListener("focusin", () => void editor.flush());
+$("term").addEventListener("focusin", () => machine.view.holdInput(editor.flush()));
 machine.view.term.onKey(({ domEvent }) => {
   if (domEvent.key === "Enter") editor.refreshSoon();
 });
 
-const setBusy = (busy: boolean) => buttons.forEach((b) => (b.disabled = busy));
+const starting = disableWhile([run, $<HTMLButtonElement>("share"), $<HTMLButtonElement>("reset"), example]);
+// Reset stays available while the script is saved: it's the way out when the machine hangs.
+const running = disableWhile([run]);
+starting(true);
 
 async function start() {
-  setBusy(true);
+  starting(true);
   say("");
   try {
     await machine.start(PLAYGROUND_SETUP, false);
@@ -29,7 +41,7 @@ async function start() {
     console.error(e);
     say("The Linux machine didn't start properly. Press Reset to try again.");
   }
-  setBusy(false);
+  starting(false);
 }
 
 async function openShared() {
@@ -50,8 +62,8 @@ if (session) {
   await openShared();
   addEventListener("hashchange", () => void openShared());
 
-  $("run").addEventListener("click", async () => {
-    setBusy(true);
+  run.addEventListener("click", async () => {
+    running(true);
     try {
       await editor.flush();
       const busy = await session.runningCommand();
@@ -66,16 +78,16 @@ if (session) {
       console.error(e);
       say("That didn't work. Press Reset to start over.");
     }
-    setBusy(false);
+    running(false);
   });
 
   $("share").addEventListener("click", async () => {
-    const fragment = await toFragment(editor.text);
-    history.replaceState(null, "", fragment);
+    const link = new URL(await toFragment(editor.text), location.href).href;
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(link);
       say("Link copied. The whole script is in the link.");
     } catch {
+      history.replaceState(null, "", link);
       say("The link is in the address bar now: copy it from there.");
     }
   });
@@ -86,11 +98,9 @@ if (session) {
     void start().then(() => editor.setText(script));
   });
 
-  const example = $<HTMLSelectElement>("example");
   for (const { title } of PLAYGROUND_EXAMPLES) example.append(new Option(title, title));
   example.addEventListener("change", () => {
     const chosen = PLAYGROUND_EXAMPLES.find((e) => e.title === example.value);
-    example.value = "";
     if (!chosen) return;
     editor.setText(chosen.script);
     $("shared").hidden = true;

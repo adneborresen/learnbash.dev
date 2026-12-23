@@ -41,6 +41,9 @@ export class TerminalView {
   private pending: number[] = [];
   private flushScheduled = false;
   private session?: VmSession;
+  /** What was typed while something has to happen first; see holdInput. */
+  private held?: string;
+  private holds = 0;
   private resizeTimer?: ReturnType<typeof setTimeout>;
   private observer: ResizeObserver;
 
@@ -63,7 +66,7 @@ export class TerminalView {
       if (e.key === "Tab" && e.shiftKey) return false;
       // xterm.js doesn't know this one; nano shows it for "Go To Line".
       if (e.ctrlKey && e.key === "/") {
-        if (e.type === "keydown") this.session?.sendInput(String.fromCharCode(31));
+        if (e.type === "keydown") this.input(String.fromCharCode(31));
         e.preventDefault();
         return false;
       }
@@ -98,7 +101,7 @@ export class TerminalView {
       leftover -= lines;
       const buffer = this.term.buffer.active;
       if (buffer.type === "alternate") {
-        this.session?.sendInput(`${ESC}[${lines < 0 ? "A" : "B"}`.repeat(Math.abs(lines)));
+        this.input(`${ESC}[${lines < 0 ? "A" : "B"}`.repeat(Math.abs(lines)));
       } else {
         const atTop = buffer.viewportY === 0;
         const atBottom = buffer.viewportY >= buffer.baseY;
@@ -124,15 +127,41 @@ export class TerminalView {
       this.pending = []; // drop output that belongs to the previous attempt
       this.term.reset();
     });
-    this.term.onData((data) => session.sendInput(data));
+    this.term.onData((data) => this.input(data));
     this.term.onResize(({ rows, cols }) => {
       clearTimeout(this.resizeTimer);
-      this.resizeTimer = setTimeout(() => void session.resize(rows, cols), 150);
+      this.resizeTimer = setTimeout(() => void session.resize(rows, cols).catch(console.error), 150);
     });
   }
 
   focus(): void {
     this.term.focus();
+  }
+
+  /** Every key goes this way. */
+  private input(data: string): void {
+    if (this.held !== undefined) this.held += data;
+    else this.session?.sendInput(data);
+  }
+
+  /**
+   * Keeps what is typed until `ready` settles, but not longer than 5 seconds:
+   * the editor's text must be on the machine before a command can use it.
+   */
+  holdInput(ready: Promise<unknown>): void {
+    this.held ??= "";
+    this.holds++;
+    let done = false;
+    const release = () => {
+      if (done) return;
+      done = true;
+      if (--this.holds > 0) return;
+      const typed = this.held;
+      this.held = undefined;
+      if (typed) this.session?.sendInput(typed);
+    };
+    ready.then(release, release);
+    setTimeout(release, 5000);
   }
 
   /** Builds the on-screen key bar into `container`. */
@@ -147,7 +176,7 @@ export class TerminalView {
       // Keep focus (and the phone keyboard) on the terminal.
       button.addEventListener("pointerdown", (e) => e.preventDefault());
       button.addEventListener("click", () => {
-        this.session?.sendInput(bytes);
+        this.input(bytes);
         this.term.focus();
       });
       container.append(button);

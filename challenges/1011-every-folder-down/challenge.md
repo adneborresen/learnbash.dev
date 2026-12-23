@@ -65,7 +65,7 @@ script. These concern patterns:
 |---|---|
 | `globstar` | `**` between slashes matches any number of folders, also none |
 | `nullglob` | a pattern without a match becomes nothing, not itself |
-| `dotglob` | `*` also matches names that begin with a dot |
+| `dotglob` | `*` and `**` also match names that begin with a dot |
 
 "Also none" is why `stock/reception.count`, directly in the folder, is counted as well.
 

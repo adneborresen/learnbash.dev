@@ -9,8 +9,12 @@ ln -s /proc/self/fd /dev/fd
 ln -s fd/0 /dev/stdin
 ln -s fd/1 /dev/stdout
 ln -s fd/2 /dev/stderr
-mount -t tmpfs -o mode=1777 tmpfs /tmp
-mount -t tmpfs -o mode=755 tmpfs /run
+# All files are in memory, and about 40 MB of it are free. Without these limits,
+# a large file would take all of it and the machine would stop answering; now it's
+# "No space left on device", as on any other machine.
+mount -o remount,size=48M /
+mount -t tmpfs -o mode=1777,size=10M tmpfs /tmp
+mount -t tmpfs -o mode=755,size=12M tmpfs /run
 hostname -F /etc/hostname
 # The machine's own network interface: servers on localhost can be reached.
 /bin/busybox ip link set lo up

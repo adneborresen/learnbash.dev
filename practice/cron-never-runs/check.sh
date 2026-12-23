@@ -38,11 +38,11 @@ for job in "${jobs[@]}"; do
   # shellcheck disable=SC2034 # used by run_script
   prepare=
   report=$sandbox/shop/reports/$day.txt
-  cmp -s "$report" "$EXPECTED/report.txt" && break
+  cmp -s "$report" "$EXPECTED/$day.txt" && break
 done
 problem=$({ cat "$sandbox/shop/daily-sales.log"; echo "$err"; echo "$out"; } 2> /dev/null | grep -m 1 .)
 problem=${problem##*daily-sales.sh: }
 [ -e "$report" ] || fail "Started by cron, the job still writes no report.${problem:+ It says: $problem}"
 [ -s "$report" ] || fail "Started by cron, the job writes an empty report.${problem:+ It says: $problem}"
-cmp -s "$report" "$EXPECTED/report.txt" || fail "Started by cron, the job writes a report, but it isn't complete.${problem:+ It says: $problem}"
+cmp -s "$report" "$EXPECTED/$day.txt" || fail "Started by cron, the job writes a report, but it isn't complete.${problem:+ It says: $problem}"
 pass "The report of tonight will be there in the morning, whoever starts the job."

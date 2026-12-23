@@ -11,7 +11,7 @@ options:
     arg: COMMAND
     text: Run this command after opening the file, such as 12 to go to line 12.
 related: [commands/nano, commands/less, commands/sed, commands/crontab]
-exercises: [get-me-out, write-something, move-and-delete, find-and-replace]
+exercises: [get-me-out, write-something, move-and-delete, find-and-replace, fix-the-config]
 setup: |
   cat > shop.conf <<'EOF'
   # web shop
@@ -93,7 +93,9 @@ To move a line, press `dd`, go to the new place and press `p`.
 | `:s/test/live/` | replaces the first match in this line |
 | `:%s/test/live/g` | replaces all matches in the whole file |
 
-`%` stands for all lines, `g` for every match in a line. It is the same way of writing as in `sed`.
+`%` stands for all lines, `g` for every match in a line. It is the same way of writing as in `sed`, also with
+another character between the parts if the text contains a slash: `:%s#and/or#or#`. In Vim the old text is a
+pattern, as in `sed`, where `.` and `*` have a special meaning. The `vi` on this machine takes it literally.
 
 ## Which vi is it?
 

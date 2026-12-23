@@ -61,8 +61,8 @@ them.
 
 - `ls` puts 10 before 9. `sort -n` doesn't.
 - `readlink` tells you where a link leads, and the number is the part behind the last `/`.
-- `cp -r` copies a folder with everything in it, and it fails if one file couldn't be copied. If the new folder doesn't
-  exist yet, it becomes a copy of the old one.
+- `cp -r` copies a folder with everything in it, and it fails if one file couldn't be copied. If the second folder
+  doesn't exist yet, it becomes a copy of the first one.
 - `ln -sf` replaces a link to a file. But if the link leads to a **folder**, `ln` goes into that folder and makes the
   new link there. With `-n` as well, it treats the link as what it is.
 

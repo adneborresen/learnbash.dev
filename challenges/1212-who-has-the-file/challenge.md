@@ -50,8 +50,8 @@ until the program ends. **`lsof`** shows which process has which file open right
 ```
 $ lsof /srv/shop/orders.csv
 COMMAND    PID    USER FD   TYPE DEVICE SIZE/OFF NODE NAME
-tail      1290 learner 3r   REG    0,2      312  911 /srv/shop/orders.csv
-till-demo 1874 learner 5w   REG    0,2      312  911 /srv/shop/orders.csv
+tail      1290 learner 3r   REG    0,2      148 1465 /srv/shop/orders.csv
+till-demo 1874 learner 5w   REG    0,2      148 1465 /srv/shop/orders.csv
 ```
 
 `FD` is the file descriptor. You already know the first three: `0` is the standard input, `1` the output,

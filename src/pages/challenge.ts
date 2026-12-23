@@ -13,7 +13,8 @@ import { setUpFeedback } from "./feedback-form.ts";
 import { reportUsage } from "./usage-report.ts";
 import { SetupError } from "../engine/vm-session.ts";
 import { FileEditor } from "../site/file-editor.ts";
-import { confirmClick, Machine } from "../site/machine.ts";
+import { showLoadError } from "../site/load-error.ts";
+import { confirmClick, disableWhile, Machine } from "../site/machine.ts";
 import { ProgressStore } from "../site/progress.ts";
 import { challengeIdFromPath, challengeUrl, HOME_URL, PRACTICE_URL, practiceIdFromPath, practiceUrl } from "../site/routes.ts";
 
@@ -96,7 +97,12 @@ async function runExercise(place: Place) {
     downloaded = true;
     reportUsage(id, "downloaded");
   });
-  const e = (await exercises[id]()).default;
+  const loaded = await exercises[id]().catch((error) => void console.error(error));
+  if (!loaded) {
+    void loading.then(() => showLoadError("The exercise couldn't be loaded. Check your connection and try again."));
+    return;
+  }
+  const e = loaded.default;
   renderText(e);
   setUpHints(e);
   let lastCheck = "";
@@ -105,24 +111,23 @@ async function runExercise(place: Place) {
   const check = $<HTMLButtonElement>("check");
   const reset = $<HTMLButtonElement>("reset");
   const answer = $<HTMLInputElement>("answer");
-  let busy = true;
-
   let editor: FileEditor | undefined;
   if (e.edit.length > 0) {
     $("workspace").classList.add("with-editor");
     $("editor").hidden = false;
     editor = new FileEditor($("editor"), e.edit, { draftKey: id });
     // What's typed in the editor is on the machine before a command can use it.
-    $("term").addEventListener("focusin", () => void editor!.flush());
+    $("term").addEventListener("focusin", () => machine.view.holdInput(editor!.flush()));
     machine.view.term.onKey(({ domEvent }) => {
       if (domEvent.key === "Enter") editor!.refreshSoon();
     });
   }
 
-  const setBusy = (value: boolean) => {
-    busy = value;
-    check.disabled = reset.disabled = value || !machine.session;
-  };
+  // Reset stays available during a check: it's the way out when the machine hangs.
+  const checking = disableWhile([check]);
+  const starting = disableWhile([check, reset]);
+  starting(true);
+  let attempt = 0;
 
   const feedback = (text: string, kind: "" | "pass" | "fail" = "") => {
     const el = $("feedback");
@@ -138,13 +143,17 @@ async function runExercise(place: Place) {
     if (justNow) box.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   if (progress.isSolved(id)) showSolved(false);
+  addEventListener("pageshow", (event) => {
+    if (event.persisted) progress.reload(); // back from the browser's memory, perhaps hours later
+  });
 
   // Counted once per visit, in order: opened, downloaded, started. A visit that
   // stops in between without an error (the tab was closed, or the phone ran out
   // of memory) shows up as the difference between two of these counts.
   let started = false;
   async function start() {
-    setBusy(true);
+    starting(true);
+    attempt++;
     try {
       await machine.start(e.setup, !editor);
       if (!started) reportUsage(id, "started");
@@ -160,7 +169,7 @@ async function runExercise(place: Place) {
         "fail",
       );
     } finally {
-      setBusy(false);
+      starting(false);
     }
   }
 
@@ -174,13 +183,15 @@ async function runExercise(place: Place) {
 
   $("check-form").addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (busy) return;
-    setBusy(true);
+    if (check.disabled) return;
+    checking(true);
+    const checked = attempt;
     feedback("Checking…");
     reportUsage(id, "checked");
     try {
       await editor?.flush();
       const r = await session.check(e.checkScript, answer.value.trim());
+      if (checked !== attempt) return;
       if (r.passed) {
         feedback(r.message || "Correct!", "pass");
         if (!progress.isSolved(id)) reportUsage(id, "solved");
@@ -190,24 +201,23 @@ async function runExercise(place: Place) {
         feedback(r.message || "Not yet. Have another look.", "fail");
       }
     } catch (err) {
+      if (checked !== attempt) return; // Reset was pressed in the meantime
       console.error(err);
       feedback("The check didn't finish. If the terminal seems stuck, press Reset.", "fail");
     } finally {
-      setBusy(false);
-      editor?.refreshSoon(0);
+      if (checked === attempt) {
+        checking(false);
+        editor?.refreshSoon(0);
+      }
     }
   });
 
   // Reset throws away the learner's work, so it asks for a second click.
-  confirmClick(
-    reset,
-    () => {
-      feedback("");
-      reportUsage(id, "reset");
-      void start();
-    },
-    () => !busy,
-  );
+  confirmClick(reset, () => {
+    feedback("");
+    reportUsage(id, "reset");
+    void start();
+  });
 }
 
 function renderPlace(place: Place) {

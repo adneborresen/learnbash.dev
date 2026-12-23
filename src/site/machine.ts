@@ -3,6 +3,7 @@
 // Used by the exercise pages, the documents and the playground.
 import { TerminalView } from "../engine/terminal-view.ts";
 import type { VmSession } from "../engine/vm-session.ts";
+import { showLoadError } from "./load-error.ts";
 import "./machine.css";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -17,7 +18,6 @@ export class Machine {
   constructor() {
     this.view = new TerminalView($("term"));
     this.view.renderKeyBar($("keys"));
-    $("retry").addEventListener("click", () => location.reload());
     this.setUpScreenReader($<HTMLButtonElement>("screen-reader"));
     this.guardCtrlW();
   }
@@ -36,20 +36,19 @@ export class Machine {
           bar.value = loaded / total;
           text.textContent = `Downloading Linux… ${Math.floor((100 * loaded) / total)}%`;
         },
-        onDownloaded,
+        onDownloaded: () => {
+          bar.removeAttribute("value"); // indeterminate while starting
+          text.textContent = "Starting Linux…";
+          onDownloaded();
+        },
       });
-      bar.removeAttribute("value"); // indeterminate while starting
-      text.textContent = "Starting Linux…";
       this.view.attach(session);
       if (import.meta.env.DEV) (window as unknown as { lbSession: VmSession }).lbSession = session;
       this.session = session;
       return session;
     } catch (e) {
       console.error(e);
-      text.textContent =
-        "Linux couldn't be loaded. Check your connection and try again. (It needs a recent browser with WebAssembly.)";
-      bar.hidden = true;
-      $("retry").hidden = false;
+      showLoadError("Linux couldn't be loaded. Check your connection and try again. (It needs a recent browser with WebAssembly and about 200 MB of free memory.)");
       return undefined;
     }
   }
@@ -99,16 +98,16 @@ export class Machine {
   async start(setup: string | undefined, focus = true): Promise<void> {
     await this.session!.start({ setup, rows: this.view.rows, cols: this.view.cols });
     $("loading").hidden = true;
-    if (focus && hasFinePointer) this.view.focus();
+    // Not away from something else the learner has gone to in the meantime.
+    if (focus && hasFinePointer && (document.activeElement ?? document.body) === document.body) this.view.focus();
   }
 }
 
 /** A button that throws away work asks for a second click within a few seconds. */
-export function confirmClick(button: HTMLButtonElement, action: () => void, enabled: () => boolean = () => true): void {
+export function confirmClick(button: HTMLButtonElement, action: () => void): void {
   let disarm: ReturnType<typeof setTimeout> | undefined;
   const label = button.textContent!;
   button.addEventListener("click", () => {
-    if (!enabled()) return;
     if (!disarm) {
       button.textContent = "Click again to start over";
       disarm = setTimeout(() => {
@@ -122,4 +121,19 @@ export function confirmClick(button: HTMLButtonElement, action: () => void, enab
     button.textContent = label;
     action();
   });
+}
+
+/**
+ * Buttons that can't be used for a moment. A button loses the keyboard focus
+ * when it's disabled; whoever used it with the keyboard gets it back.
+ */
+export function disableWhile(buttons: Array<HTMLButtonElement | HTMLSelectElement>): (busy: boolean) => void {
+  let focused: HTMLElement | undefined;
+  return (busy) => {
+    if (busy) focused = buttons.find((b) => b === document.activeElement) ?? focused;
+    for (const b of buttons) b.disabled = busy;
+    if (busy) return;
+    if ((document.activeElement ?? document.body) === document.body) focused?.focus({ preventScroll: true });
+    focused = undefined;
+  };
 }

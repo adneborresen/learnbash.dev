@@ -3,6 +3,7 @@
 // terminal that opens at the bottom of the page.
 import "../site/common.ts";
 import "./doc.css";
+import { showLoadError } from "../site/load-error.ts";
 import type { Machine } from "../site/machine.ts";
 import { setUpReport } from "./feedback-form.ts";
 
@@ -19,7 +20,11 @@ const say = (text: string) => (note.textContent = text);
 function openTerminal(): Promise<Machine | undefined> {
   drawer.hidden = false;
   document.body.classList.add("drawer-open");
-  machine ??= startMachine();
+  machine ??= startMachine().catch((e) => {
+    console.error(e);
+    showLoadError();
+    return undefined;
+  });
   return machine;
 }
 
@@ -48,6 +53,7 @@ async function startMachine(): Promise<Machine | undefined> {
 let queue: Promise<void> = Promise.resolve();
 
 async function run(command: string, button: HTMLButtonElement) {
+  const focused = document.activeElement === button;
   button.disabled = true;
   try {
     const m = await openTerminal();
@@ -66,6 +72,8 @@ async function run(command: string, button: HTMLButtonElement) {
     say("That didn't work. Press Start over to try again.");
   } finally {
     button.disabled = false;
+    // Disabling it took the keyboard focus away.
+    if (focused && document.activeElement === document.body) button.focus({ preventScroll: true });
   }
 }
 

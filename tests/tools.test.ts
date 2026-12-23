@@ -10,7 +10,8 @@ import { highlightBash, tokenize } from "../src/site/highlight.ts";
 import { ofTheDay } from "../src/site/of-the-day.ts";
 import { advise, isOver, type Answer } from "../src/site/placement.ts";
 import { mergeProgress, readExport, writeExport } from "../src/site/progress-file.ts";
-import { STORAGE_KEY } from "../src/site/progress.ts";
+import { Drafts, parseVersions } from "../src/site/drafts.ts";
+import { ProgressStore, STORAGE_KEY } from "../src/site/progress.ts";
 import { answered, mergeQuiz, nextQuestion, parseQuiz, QUIZ_KEY } from "../src/site/quiz-schedule.ts";
 import { searchPages, type SearchEntry } from "../src/site/search-rank.ts";
 import { fromFragment, toFragment } from "../src/site/share-link.ts";
@@ -407,13 +408,17 @@ describe("a script in a link", () => {
   });
 });
 
-describe("moving progress", () => {
-  class MemoryStorage {
-    items = new Map<string, string>();
-    getItem = (key: string) => this.items.get(key) ?? null;
-    setItem = (key: string, value: string) => void this.items.set(key, value);
+class MemoryStorage {
+  items = new Map<string, string>();
+  getItem = (key: string) => this.items.get(key) ?? null;
+  setItem = (key: string, value: string) => void this.items.set(key, value);
+  key = (i: number) => [...this.items.keys()][i] ?? null;
+  get length() {
+    return this.items.size;
   }
+}
 
+describe("moving progress", () => {
   test("a file from one browser is combined with what another one has", () => {
     const from = new MemoryStorage();
     from.setItem(STORAGE_KEY, JSON.stringify({ solved: { a: "2026-01-02", b: "2026-01-03" }, hints: { a: 1 } }));
@@ -431,6 +436,76 @@ describe("moving progress", () => {
     expect(to.items.size).toBe(0);
     expect(() => readExport(to, '{"format":"learnbash-progress","progress":{"solved":{"a":5}}}')).not.toThrow();
     expect(mergeProgress({ solved: {}, hints: {} }, { solved: {}, hints: {} })).toEqual({ solved: {}, hints: {} });
+  });
+
+  test("the learner's scripts come along, next to the ones that are there", () => {
+    const [from, to] = [new MemoryStorage(), new MemoryStorage()];
+    new Drafts("greet:greet.sh", from).record("echo from the laptop");
+    new Drafts("greet:greet.sh", to).record("echo from the desktop");
+    new Drafts("other:other.sh", from).record("echo other");
+    readExport(to, writeExport(from));
+    expect(new Drafts("greet:greet.sh", to).versions()).toEqual(["echo from the desktop", "echo from the laptop"]);
+    expect(new Drafts("other:other.sh", to).versions()).toEqual(["echo other"]);
+    readExport(to, writeExport(from)); // once more changes nothing
+    expect(new Drafts("greet:greet.sh", to).versions()).toHaveLength(2);
+    expect(() => readExport(to, '{"format":"learnbash-progress","scripts":{"a:b":7,"../x":["y"]}}')).not.toThrow();
+    expect([...to.items.keys()].filter((k) => k.startsWith("learnbash:draft"))).toHaveLength(2);
+  });
+
+  test("the latest answer to a quiz question counts, also when it was wrong", () => {
+    const now = new Date("2026-05-01T12:00:00Z");
+    const known = answered(answered({}, "q", true, new Date("2026-04-01T12:00:00Z")), "q", true, new Date("2026-04-10T12:00:00Z"));
+    const missed = answered(known, "q", false, now);
+    expect(mergeQuiz(known, missed)).toEqual(missed);
+    expect(mergeQuiz(missed, known)).toEqual(missed);
+  });
+
+  test("two tabs don't undo each other's progress", () => {
+    const storage = new MemoryStorage();
+    const [one, two] = [new ProgressStore(storage), new ProgressStore(storage)];
+    one.markSolved("a");
+    two.markSolved("b");
+    one.markSolved("c");
+    const fresh = new ProgressStore(storage);
+    for (const id of ["a", "b", "c"]) expect(fresh.isSolved(id), id).toBe(true);
+  });
+});
+
+describe("scripts kept in the browser", () => {
+  test("what is written replaces itself, and nothing earlier", () => {
+    const storage = new MemoryStorage();
+    const first = new Drafts("x:a.sh", storage);
+    for (const text of ["e", "ec", "echo", "echo one"]) first.record(text);
+    expect(first.versions()).toEqual(["echo one"]);
+
+    const nextVisit = new Drafts("x:a.sh", storage);
+    nextVisit.record("e"); // a letter typed by accident
+    expect(nextVisit.versions()).toEqual(["e", "echo one"]);
+    nextVisit.resume("echo one");
+    nextVisit.record("echo one, changed");
+    expect(nextVisit.versions()).toEqual(["echo one, changed", "e"]);
+  });
+
+  test("emptying the file, or closing it, starts another version", () => {
+    const drafts = new Drafts("x:a.sh", new MemoryStorage());
+    drafts.record("echo one");
+    drafts.record(" \n");
+    drafts.record("echo two");
+    drafts.close();
+    drafts.record("echo three");
+    expect(drafts.versions()).toEqual(["echo three", "echo two", "echo one"]);
+    for (let i = 0; i < 9; i++) {
+      drafts.close();
+      drafts.record(`echo number ${i}`);
+    }
+    expect(drafts.versions()).toHaveLength(5);
+  });
+
+  test("without storage, or with something odd in it, there is nothing", () => {
+    const blocked = new Drafts("x:a.sh", { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } });
+    expect(() => blocked.record("echo")).not.toThrow();
+    expect(blocked.versions()).toEqual([]);
+    for (const raw of ["", "{}", "7", '[1,null,""]', "echo"]) expect(parseVersions(raw), raw).toEqual([]);
   });
 });
 

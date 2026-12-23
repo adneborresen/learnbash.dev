@@ -19,13 +19,22 @@ learner_cwd() {
   readlink "/proc/$pid/cwd"
 }
 
-# Prints the command that is running in the learner's terminal; fails when
-# the shell itself is waiting at its prompt.
+# Prints the command that is running in the learner's terminal (for a script
+# started with "bash NAME", the script's name); fails when the shell itself is
+# waiting at its prompt.
 running_command() {
-  local shell group
+  local shell own front name word words
   shell=$(pgrep -t ttyS0 -x bash -o) || return 1
-  group=$(ps -o tpgid= -p "$shell") || return 1
-  ps -o comm= -p "${group//[[:space:]]/}" | grep -vx bash
+  read -r own front < <(ps -o pgid=,tpgid= -p "$shell") || return 1
+  [ "$own" != "$front" ] || return 1
+  name=$(ps -o comm= -p "$front") || return 1
+  if [[ $name == @(bash|sh|-bash) ]]; then
+    mapfile -d '' -t words 2>/dev/null < "/proc/$front/cmdline"
+    for word in "${words[@]:1}"; do
+      [[ $word == -* ]] || { name=${word##*/}; break; }
+    done
+  fi
+  printf '%s\n' "$name"
 }
 
 # ------------------------------------------------------------- answer box

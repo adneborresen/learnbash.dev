@@ -3,24 +3,35 @@
 import "../site/common.ts";
 import "./home.css";
 import challenges from "virtual:challenge-index";
-import { markSolved } from "../site/exercise-list.ts";
+import { keepShowing, markSolved } from "../site/exercise-list.ts";
 import { ProgressStore } from "../site/progress.ts";
 import { challengeUrl } from "../site/routes.ts";
 
 const progress = new ProgressStore();
-markSolved(progress);
-
-const ids = challenges.map((c) => c.id);
-const done = progress.solvedCount(ids);
-const next = challenges.find((c) => !progress.isSolved(c.id));
-
 const parts = [...document.querySelectorAll<HTMLDetailsElement>("details.part")];
-for (const part of parts) {
-  const inPart = challenges.filter((c) => c.module === part.dataset.part).map((c) => c.id);
-  const solved = progress.solvedCount(inPart);
-  if (solved > 0) part.querySelector(".count")!.textContent = `${solved} of ${inPart.length} solved`;
-  part.classList.toggle("complete", solved === inPart.length);
-}
+const nextOne = () => challenges.find((c) => !progress.isSolved(c.id));
+
+keepShowing(progress, () => {
+  markSolved(progress);
+  for (const part of parts) {
+    const inPart = challenges.filter((c) => c.module === part.dataset.part).map((c) => c.id);
+    const solved = progress.solvedCount(inPart);
+    if (solved > 0) part.querySelector(".count")!.textContent = `${solved} of ${inPart.length} solved`;
+    part.classList.toggle("complete", solved === inPart.length);
+  }
+  const done = progress.solvedCount(challenges.map((c) => c.id));
+  if (done === 0) return;
+  document.getElementById("summary")!.textContent = `You've solved ${done} of ${challenges.length}.`;
+  const start = document.getElementById("start") as HTMLAnchorElement;
+  const next = nextOne();
+  if (next) {
+    start.href = challengeUrl(next.id);
+    start.textContent = `Continue: ${next.title} →`;
+  } else {
+    start.href = "/practice/";
+    start.textContent = "Course complete! Go on to the practice exercises →";
+  }
+});
 
 // Only the part to work on is open, or the one a link points to.
 function openLinkedPart(): boolean {
@@ -32,18 +43,6 @@ function openLinkedPart(): boolean {
 }
 addEventListener("hashchange", openLinkedPart);
 if (!openLinkedPart()) {
-  const current = parts.find((p) => p.dataset.part === next?.module);
+  const current = parts.find((p) => p.dataset.part === nextOne()?.module);
   if (current) current.open = true;
-}
-
-if (done > 0) {
-  document.getElementById("summary")!.textContent = `You've solved ${done} of ${challenges.length}.`;
-  const start = document.getElementById("start") as HTMLAnchorElement;
-  if (next) {
-    start.href = challengeUrl(next.id);
-    start.textContent = `Continue: ${next.title} →`;
-  } else {
-    start.href = "/practice/";
-    start.textContent = "Course complete! Go on to the practice exercises →";
-  }
 }

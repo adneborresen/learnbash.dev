@@ -4,6 +4,7 @@ cd "$LEARNER_HOME" || exit 1
 cat > print-labels.sh <<'EOF'
 #!/bin/bash
 # Prints the address labels for today's parcels.
+echo -n > ~/labels.log        # empty until a printer is chosen
 until [[ $printer == [12] ]]; do
   read -r -p "Which printer? Type 1 for the office, 2 for the warehouse: " printer || exit 1
 done

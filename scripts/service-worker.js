@@ -5,18 +5,24 @@
 //   - Pages and vm.json: from the network, the saved copy only when offline.
 //     A new version of the site is therefore always seen at once.
 //   - /api/ and everything else: not touched.
+// A page only works with the files of its own version of the site, so both are
+// kept per version ("build"): the present one, and the one that was saved as a
+// whole on /progress/ (src/site/offline.ts), until it's saved there again.
 const BUILD = "__BUILD__";
 const VM = "learnbash-vm"; // only the current snapshot, it's large
 const ASSETS = `learnbash-assets-${BUILD}`;
-const PAGES = "learnbash-pages";
+const PAGES = `learnbash-pages-${BUILD}`;
+const SAVED = "learnbash-saved";
 
 self.addEventListener("install", () => self.skipWaiting());
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const names = await caches.keys();
-      await Promise.all(names.filter((n) => n.startsWith("learnbash-assets-") && n !== ASSETS).map((n) => caches.delete(n)));
+      const saved = await caches.match("/offline.json", { cacheName: SAVED });
+      const keep = [BUILD, saved && (await saved.json()).build];
+      const old = (name) => /^learnbash-(assets|pages)-/.test(name) && !keep.includes(name.split("-").at(-1));
+      await Promise.all((await caches.keys()).filter(old).map((name) => caches.delete(name)));
       await self.clients.claim();
     })(),
   );
@@ -37,11 +43,20 @@ function save(event, cacheName, request, response) {
   );
 }
 
-/** The files are the same for everyone, whatever a "Vary" header says about the request. */
-const find = (request) => caches.match(request, { ignoreVary: true });
+/** From this version if possible. (The files are the same for everyone, whatever a "Vary" header says.) */
+const find = async (request, cacheName) =>
+  (await caches.match(request, { cacheName, ignoreVary: true })) ?? caches.match(request, { ignoreVary: true });
+
+/** vm.json says which snapshot to load: the one that is saved here, also when a newer one has been announced. */
+async function findVm(key) {
+  for (const name of [PAGES, ...(await caches.keys())]) {
+    const response = await caches.match(key, { cacheName: name, ignoreVary: true });
+    if (response && (await caches.match(`/vm/${(await response.clone().json()).state}`, { cacheName: VM, ignoreVary: true }))) return response;
+  }
+}
 
 async function fromCache(event, cacheName) {
-  const saved = await find(event.request);
+  const saved = await find(event.request, cacheName);
   if (saved) return saved;
   const response = await fetch(event.request);
   save(event, cacheName, event.request, response);
@@ -56,7 +71,7 @@ async function fromNetwork(event) {
     save(event, PAGES, key, response);
     return response;
   } catch (error) {
-    const saved = await find(key);
+    const saved = await (key.url.endsWith("/vm.json") ? findVm(key) : find(key, PAGES));
     if (saved) return saved;
     if (event.request.mode !== "navigate") throw error;
     return new Response(

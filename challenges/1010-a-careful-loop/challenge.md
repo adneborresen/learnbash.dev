@@ -13,7 +13,7 @@ edit: [fix-endings.sh]
 
 Customers still write letters, and the shop types them in. Until last week this was done on an old
 computer that saved every file with the ending `.TXT`, in capitals. To Linux, that isn't the same as
-`.txt`, and the search on the shop's own web pages only knows `.txt`.
+`.txt`, and the program that searches the letters only knows `.txt`.
 
 Thulani has written `~/fix-endings.sh` to rename them all. It worked for his three test files. With the
 real letters it prints one error after the other.
@@ -74,7 +74,7 @@ Each part prevents one kind of accident:
 | Part | Without it |
 |---|---|
 | `-print0` and `-d ''` | a line break splits a name in two |
-| `IFS=` | spaces at the beginning or the end are lost |
+| `IFS=` | spaces at the beginning or the end are lost, here those of a folder called `"  spring"` |
 | `-r` | backslashes disappear |
 | `"$letter"` in quotes | the name is split at its spaces after all |
 

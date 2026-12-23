@@ -1,2 +1,4 @@
+./previews.sh > previews.log &
+sleep 1; kill %1
 ./previews.sh &
-jobs > ~/running.txt
+sleep 1; jobs > running.txt

@@ -15,6 +15,7 @@ while IFS= read -r line; do
     fail "Line $number of ~/cold-room.txt contains \"${BASH_REMATCH[1]}\". That was meant as a command, but vi was still writing text. Take it out again."
   fi
   if ((${#line} > 9)) && [ "$line" != "$new" ] && [[ $new == *"$line" ]]; then
+    grep -vxFf "$file" "$old" > /dev/null || fail "Only the end of your entry is in the log: \"$line\". It should be: $new"
     fail "Only the end of your entry is in the log: \"$line\". vi wasn't in insert mode yet, so it took the letters before that for commands. Press Reset to get the log back."
   fi
 done < "$file"

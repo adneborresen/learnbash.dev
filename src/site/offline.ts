@@ -11,27 +11,50 @@ export async function offlineList(): Promise<OfflineList> {
   return response.json();
 }
 
+/** What was saved here with saveOffline(), if anything. */
+export async function savedList(): Promise<OfflineList | undefined> {
+  return (await caches.match("/offline.json", { cacheName: "learnbash-saved" }))?.json();
+}
+
 export async function saveOffline(list: OfflineList, onProgress: (done: number, total: number) => void): Promise<void> {
   await navigator.storage?.persist?.().catch(() => false);
+  const pages = `learnbash-pages-${list.build}`;
   const jobs: Array<[cache: string, url: string]> = [
     ...list.assets.map((url): [string, string] => [`learnbash-assets-${list.build}`, url]),
-    ...list.pages.map((url): [string, string] => ["learnbash-pages", url]),
-    ["learnbash-pages", "/vm/vm.json"],
+    ...list.pages.map((url): [string, string] => [pages, url]),
+    [pages, "/vm/vm.json"],
     ["learnbash-vm", list.vm],
   ];
-  let done = 0;
-  const next = async (): Promise<void> => {
-    for (let job = jobs.shift(); job; job = jobs.shift()) {
-      const [name, url] = job;
-      const cache = await caches.open(name);
-      const unchanging = name !== "learnbash-pages";
-      if (!unchanging || !(await cache.match(url, { ignoreVary: true }))) {
-        const response = await fetch(url);
+  const stop = new AbortController(); // the first failure ends the other downloads too
+  const save = async (name: string, url: string) => {
+    const cache = await caches.open(name);
+    if (name !== pages && (await cache.match(url, { ignoreVary: true }))) return; // never changes
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const response = await fetch(url, { signal: stop.signal });
         if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-        await cache.put(url, response);
+        return await cache.put(url, response);
+      } catch (e) {
+        if (stop.signal.aborted || attempt === 3) throw e;
+        await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
       }
-      onProgress(++done, done + jobs.length);
     }
   };
-  await Promise.all(Array.from({ length: 6 }, next));
+  const total = jobs.length;
+  let done = 0;
+  const next = async (): Promise<void> => {
+    for (let job = jobs.shift(); job && !stop.signal.aborted; job = jobs.shift()) {
+      await save(...job);
+      if (!stop.signal.aborted) onProgress(++done, total);
+    }
+  };
+  try {
+    await Promise.all(Array.from({ length: 6 }, next));
+  } catch (e) {
+    stop.abort();
+    throw e;
+  }
+  // Now that all of it is here, the service worker keeps it, and earlier copies can go.
+  await (await caches.open("learnbash-saved")).put("/offline.json", new Response(JSON.stringify(list)));
+  for (const name of await caches.keys()) if (/^learnbash-(assets|pages)-/.test(name) && !name.endsWith(list.build)) await caches.delete(name);
 }

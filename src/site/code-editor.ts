@@ -89,6 +89,12 @@ export class CodeEditor {
   }
 
   private syncScroll(): void {
+    // Scrollbars that take up space make the text area's view smaller. The colours and
+    // numbers need the same size, or they can't be scrolled as far.
+    const bar = (size: number) => `${Math.max(0, size)}px`;
+    this.colours.style.height = `calc(100% - ${bar(this.textarea.offsetHeight - this.textarea.clientHeight)})`;
+    this.colours.style.width = `calc(100% - ${bar(this.textarea.offsetWidth - this.textarea.clientWidth)})`;
+    this.numbers.style.marginBottom = bar(this.textarea.offsetHeight - this.textarea.clientHeight);
     this.colours.scrollTop = this.textarea.scrollTop;
     this.colours.scrollLeft = this.textarea.scrollLeft;
     this.numbers.scrollTop = this.textarea.scrollTop;

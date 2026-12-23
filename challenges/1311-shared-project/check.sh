@@ -25,7 +25,7 @@ while IFS='|' read -r number letters group path; do
   if [ -z "$path" ] && ((mode & 7)); then fail "/srv/fair is $letters, so people outside the group get in as well."; fi
   if [[ $letters == d* ]]; then
     ((~mode & 8#070)) && fail "The folder $here is $letters. The group needs r, w and x there, to add and delete files."
-    ((mode & 8#1000)) && fail "The folder $here is $letters. With the t at the end, only the owner of a file can delete it, not the others in the group."
+    ((mode & 8#1000)) && fail "The folder $here is $letters. With the ${letters: -1} at the end, only the owner of a file can delete it, not the others in the group."
     ((mode & 8#2000)) || unset_bit=${unset_bit:-$here}
   else
     ((~mode & 8#060)) && fail "$here is $letters, so the group fair can't read and change it."

@@ -11,11 +11,15 @@ const topic = $<HTMLSelectElement>("quiz-topic");
 for (const t of new Set(questions.map((q) => q.topic))) topic.append(new Option(t, t));
 
 let data: QuizData = {};
-try {
-  data = parseQuiz(localStorage.getItem(QUIZ_KEY));
-} catch {
-  // No storage: the quiz works, but starts again next time.
+/** Reads the answers again before each change: another tab may have added some. */
+function reload() {
+  try {
+    data = parseQuiz(localStorage.getItem(QUIZ_KEY));
+  } catch {
+    // No storage: the quiz works, but starts again next time.
+  }
 }
+reload();
 /** The last few questions asked, so a missed one doesn't return at once. */
 let recent: string[] = [];
 
@@ -36,6 +40,7 @@ function ask(focus: boolean) {
     label: q.topic,
     focus,
     onAnswer(right) {
+      reload();
       data = answered(data, q.id, right);
       try {
         localStorage.setItem(QUIZ_KEY, JSON.stringify(data));

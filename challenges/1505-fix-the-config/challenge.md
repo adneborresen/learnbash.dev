@@ -12,8 +12,8 @@ show_solution: false
 ## Story
 
 The shop's database has moved to another machine, from `db1` to `db2`, and this morning the shop can't find it any
-more. Where to look for it is written in `/etc/shop/shop.conf` on the web server. Minh has sent you a list of
-what has to change there, and of two older mistakes to correct on the same occasion.
+more. The address is in the shop's settings, in `/etc/shop/shop.conf` on the web server. Minh has sent you a list
+of what has to change there. It contains two older mistakes, too.
 
 As before, there is only `vi` on the web server. The file belongs to `root`, and you may use `sudo`.
 
@@ -30,7 +30,7 @@ Make these four corrections in `/etc/shop/shop.conf`:
   # 2027-02-08 Minh: the database is on db2 now
   ```
 
-All other settings stay exactly as they are. The file still belongs to `root`, and nobody else can change it.
+All other lines stay exactly as they are. So do the owner of the file, `root`, and its permissions.
 
 ## Hint 1
 

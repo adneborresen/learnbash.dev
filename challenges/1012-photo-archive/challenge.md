@@ -52,14 +52,15 @@ there before, and `~/cards` only previews and text files.
 
 ## Explanation
 
-Every step of this task is one you know. What makes it a real one is that each step has a way to go wrong
-without an error message:
+Every step of this task is one you know. What makes it a real one is that each step can go wrong in its
+own way, and most of them without an error message:
 
-| Step | What would have gone wrong quietly |
+| Step | What goes wrong easily |
 |---|---|
 | Choosing the files | previews in the archive; the photos ending in `.JPG` forgotten |
 | Taking in the names | `Ngozi's phone` and `team dinner.JPG` fall apart |
 | Finding the year | the folder's name used, which isn't the year of the photo |
+| Making the folders | without a folder `2026`, `mv` calls the photo `2026`, and the next one replaces it |
 | Moving | a photo replaced by another one with the same name |
 
 The last one is the worst, because `mv` doesn't ask and doesn't tell. If you only count the photos in the

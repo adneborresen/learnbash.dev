@@ -5,13 +5,14 @@ import "./hub.css";
 import challenges from "virtual:challenge-index";
 import practice from "virtual:practice-index";
 import { PARTS } from "../content/parts.ts";
+import { keepShowing } from "../site/exercise-list.ts";
 import { ProgressStore } from "../site/progress.ts";
 import { readExport, writeExport } from "../site/progress-file.ts";
-import { canSaveOffline, offlineList, saveOffline } from "../site/offline.ts";
+import { canSaveOffline, offlineList, savedList, saveOffline } from "../site/offline.ts";
 import { printCertificate } from "../site/certificate.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-let progress = new ProgressStore();
+const progress = new ProgressStore();
 
 function stat(name: string, solved: number, total: number): HTMLElement {
   const div = document.createElement("div");
@@ -75,7 +76,7 @@ function show() {
     }),
   );
 }
-show();
+keepShowing(progress, show);
 
 const status = (text: string) => ($("move-status").textContent = text);
 
@@ -96,7 +97,7 @@ $<HTMLInputElement>("import").addEventListener("change", async (e) => {
   if (!file) return;
   try {
     const { solved } = readExport(localStorage, await file.text());
-    progress = new ProgressStore();
+    progress.reload();
     show();
     status(`Done: ${solved} solved ${solved === 1 ? "exercise" : "exercises"} in the file, combined with what was here.`);
   } catch (err) {
@@ -107,13 +108,22 @@ $<HTMLInputElement>("import").addEventListener("change", async (e) => {
 if (canSaveOffline()) {
   const save = $<HTMLButtonElement>("save-offline");
   const report = (text: string) => ($("offline-status").textContent = text);
+  const all = "Saved. The whole site works in this browser without a connection.";
   const list = offlineList();
-  list.then(({ bytes }) => ($("offline-size").textContent = ` (about ${Math.ceil(bytes / 1e6)} MB)`), () => ($("offline").hidden = true));
+  void Promise.all([list.catch(() => undefined), savedList().catch(() => undefined)]).then(([now, saved]) => {
+    if (now) $("offline-size").textContent = ` (about ${Math.ceil(now.bytes / 1e6)} MB)`;
+    else save.hidden = true; // no connection
+    if (saved && (!now || saved.build === now.build)) report(all);
+    else if (saved) {
+      report("The copy saved here is from an earlier version of the site. It still works, and you can save the present one in its place.");
+      save.textContent = "Update the saved copy";
+    } else if (!now) $("offline").hidden = true;
+  });
   save.addEventListener("click", async () => {
     save.disabled = true;
     try {
       await saveOffline(await list, (done, total) => report(`Saving… ${Math.floor((100 * done) / total)}%`));
-      report("Saved. The whole site now works in this browser without a connection.");
+      report(all);
     } catch (e) {
       console.error(e);
       report("That didn't work. There may not be enough space, or the connection was lost.");
@@ -138,7 +148,7 @@ forget.addEventListener("click", () => {
   }
   for (const key of Object.keys(localStorage)) if (key.startsWith("learnbash:")) localStorage.removeItem(key);
   if ("caches" in window) void caches.keys().then((names) => names.forEach((n) => void (n.startsWith("learnbash-") && caches.delete(n))));
-  progress = new ProgressStore();
+  progress.reload();
   show();
   forget.disabled = true;
   forget.textContent = "Deleted";

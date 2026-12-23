@@ -75,8 +75,8 @@ awk -F : '$3 >= 1000 && $3 <= 60000' /etc/passwd | wc -l
 | 7 | `/bin/bash` | the program that starts when the user logs in |
 
 Most lines belong to programs. Each has its own user, so that a program with a security hole can only do
-damage to its own files. Many of them have `/sbin/nologin` as their last field, which means that nobody
-can log in under that name.
+damage to its own files. Many of them have `/sbin/nologin` as their last field (`/usr/sbin/nologin` on
+Debian and Ubuntu), which means that nobody can log in under that name.
 
 What were the traps? `frank` is the franking machine, although he has a home folder and Bash like
 everybody else. Gwen has `nologin` until she comes back from leave. And `nobody` has the number 65534,

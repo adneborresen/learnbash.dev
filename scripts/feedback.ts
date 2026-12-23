@@ -21,12 +21,15 @@ console.table(
          FROM feedback f WHERE kind = 'rating' GROUP BY challenge ORDER BY down DESC, challenge`),
 );
 
+/** Older messages may contain control characters, which could change what this terminal shows. */
+const plain = (value: unknown) => String(value).replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, "");
+
 console.log(`\nLatest ${limit} messages:`);
 for (const r of query(
   `SELECT created_at, challenge, kind, rating, comment, hints, last_check, device FROM feedback
    WHERE kind != 'rating' ORDER BY id DESC LIMIT ${limit}`,
 )) {
   console.log(`\n${r.created_at}  ${r.challenge}  ${r.kind}${r.rating ? ` (${r.rating})` : ""}  ${r.device ?? ""}  hints: ${r.hints ?? "?"}`);
-  if (r.last_check) console.log(`  last check: ${r.last_check}`);
-  console.log(`  ${String(r.comment).replace(/\n/g, "\n  ")}`);
+  if (r.last_check) console.log(`  last check: ${plain(r.last_check)}`);
+  console.log(`  ${plain(r.comment).replace(/\n/g, "\n  ")}`);
 }

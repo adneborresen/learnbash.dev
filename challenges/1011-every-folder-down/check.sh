@@ -12,6 +12,7 @@ want="Shelves: 4, items: 4321"
 if [ "$out" != "$want" ]; then
   about="In a folder with 4 shelves at 4 different depths, it should print: $want  It printed: ${out:-nothing}"
   case $out in
+    "Shelves: 0, items: 0") fail "$about  If the loop gets the names through a pipe, what it counts is lost after done." ;;
     "Shelves: 1, items: 1") fail "$about  That is only the file directly in the folder." ;;
     "Shelves: 1, items: 20") fail "$about  That is only the file exactly one folder down. Is ** switched on?" ;;
     "Shelves: 2, items: 21") fail "$about  Those are the files in the folder and one level below, but it goes on further down." ;;

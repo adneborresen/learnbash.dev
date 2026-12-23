@@ -99,7 +99,7 @@ The learner is user `learner` (home `/home/learner`), with an Ubuntu-like `~/.ba
 Also installed: `tar`, `gzip`, `patch`, `bc`, `jq`, `rsync`, `curl`, `ssh`/`scp`/`ssh-keygen`, `ss`,
 `lsof`, `flock`, `column`, `useradd` and friends, `crontab`, `man` (with pages for most of these),
 `tree`, `nano`, `tmux`, `xz`, `tput` and BusyBox's `vi`. Not installed: `git`, `python`, `vim`, `systemctl`, `apt`.
-`sudo` refuses unless setup calls `allow_sudo`. About 7 MB of disk space is free.
+`sudo` refuses unless setup calls `allow_sudo`. About 12 MB is free in the home folder and 10 MB in `/tmp`.
 
 ### setup.sh
 

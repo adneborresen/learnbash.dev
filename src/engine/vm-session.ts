@@ -49,6 +49,9 @@ function homePath(file: string): string {
   return `'${file}'`;
 }
 
+/** Ctrl+E and Ctrl+U: to the end of the line, and delete all of it. */
+const CLEAR_LINE = String.fromCharCode(5, 21);
+
 /** The UTF-8 bytes of a text as a string with one character per byte, which is what v86 and btoa take. */
 function utf8(text: string): string {
   let bytes = "";
@@ -56,6 +59,7 @@ function utf8(text: string): string {
   return bytes;
 }
 
+const WAS_RESET = "the VM was reset";
 const CTRL_L = String.fromCharCode(12); // bash: clear the screen, redraw the prompt
 
 export class VmSession {
@@ -65,6 +69,8 @@ export class VmSession {
   private vm: V86Like;
   private snapshot: Snapshot;
   private queue: Promise<unknown> = Promise.resolve();
+  /** Counts the starts: a request made before the last one is about a machine that's gone. */
+  private starts = 0;
   private resetListeners: Array<() => void> = [];
 
   constructor(vm: V86Like, snapshot: Snapshot) {
@@ -93,8 +99,11 @@ export class VmSession {
    * setup. Used for the first start, for Reset and after a page reload.
    */
   start(options: StartOptions = {}): Promise<void> {
+    // At once, also what is still waiting for its turn: a machine that hangs
+    // would keep each request for 45 seconds, and Reset is the way out of that.
+    this.starts++;
+    this.agent.cancelAll(WAS_RESET);
     return this.enqueue(async () => {
-      this.agent.cancelAll("the VM was reset");
       // Decompress on every start instead of keeping a ~60 MB pristine copy:
       // costs a few hundred ms but keeps memory low on phones.
       const t0 = performance.now();
@@ -133,9 +142,9 @@ export class VmSession {
     });
   }
 
-  /** Types a command (or several lines) into the learner's shell. */
+  /** Types a command (or several lines) into the learner's shell, in place of what is half typed there. */
   typeLines(text: string): void {
-    this.sendInput(`${text.replace(/\n+$/, "").replace(/\n/g, "\r")}\r`);
+    this.sendInput(`${CLEAR_LINE}${text.replace(/\n+$/, "").replace(/\n/g, "\r")}\r`);
   }
 
   /** The program in the foreground of the terminal; undefined at the prompt. */
@@ -198,7 +207,11 @@ ${script ? 'bash -n -- "$f" || exit 4' : ""}`,
 
   /** Runs operations one at a time so a Check can't interleave with a Reset. */
   private enqueue<T>(op: () => Promise<T>): Promise<T> {
-    const next = this.queue.then(op, op);
+    const { starts } = this;
+    const next = this.queue.then(() => {
+      if (starts !== this.starts) throw new Error(WAS_RESET);
+      return op();
+    });
     this.queue = next.catch(() => undefined);
     return next;
   }

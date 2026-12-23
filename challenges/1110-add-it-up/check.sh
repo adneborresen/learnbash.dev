@@ -9,6 +9,7 @@ case $given in
   8474) fail "8474 parcels were sent in 2025. The numbers for 2026 are in the last field." ;;
   9128) fail "9128 is 74 too few: that is the number for Australia, the first country. Only the header line has to be left out." ;;
   41) fail "41 is only the number for the last country. Each value has to be added to those before it." ;;
+  74) fail "74 is only the number for the first country. Add up all of them." ;;
   1604) fail "1604 is the largest single number. Add up all countries." ;;
   36 | 37) fail "$given is a number of lines. Add up the values in the last field." ;;
   17676 | 21727) fail "$given has the numbers for both years in it. Only those for 2026 count." ;;

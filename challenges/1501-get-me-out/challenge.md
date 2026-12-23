@@ -61,7 +61,7 @@ In **`vi`**, the same key does different things, depending on the mode:
 | normal mode, where `vi` starts | a command | <kbd>Esc</kbd> |
 | insert mode | text | `i`, `o` and a few others |
 
-That's why `hello` wasn't written. The first four letters moved the cursor, and the fifth one, `o`, opened a
+That's why `hello` wasn't written. The first four letters only move the cursor, and the fifth one, `o`, opened a
 new line for you to write in. Typing at random in normal mode really does change the text.
 
 The way out is always the same, whatever has happened before:
@@ -81,8 +81,8 @@ What usually goes wrong:
 - **`:q!` is in the middle of the text.** `vi` was in insert mode. Press <kbd>Esc</kbd> first, then type it
   again. The letters in the text don't matter, as they are thrown away too.
 - **Nothing helps, so you press <kbd>Ctrl</kbd>+<kbd>Z</kbd>.** That only pauses `vi`. `fg` brings it back.
-- **You close the terminal.** That works, but Vim leaves a file such as `.notice.txt.swp` behind, and next
-  time it asks you what to do about it.
+- **You close the terminal.** That works too. But if you had changed something, Vim leaves a file such as
+  `.notice.txt.swp` behind, and next time it asks you what to do about it.
 
 The `~` signs at the left edge aren't part of the file. They mark the rows of the screen below its last line.
 
@@ -92,4 +92,4 @@ People who don't know `vi` rarely start it themselves. It is started for them: o
 that's where the next challenge takes place.
 
 There are several versions of `vi`. On most computers it is Vim or a small edition of it, on this machine it's
-the one from BusyBox. Everything in this part works in both.
+the one from BusyBox. Unless it says otherwise, everything in this part works in both.

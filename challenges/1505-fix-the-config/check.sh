@@ -14,8 +14,15 @@ if ! same_text "$file" "$after"; then
   line=$(grep -vxFf "$file" "$EXPECTED/stay.txt" | head -n 1)
   [ -z "$line" ] || fail "This line isn't on Minh's list, but it has changed or is missing: $line"
   line=$(grep -vxFf "$after" "$file" | grep -vxFf "$old" | grep -v -e db1.internal -e db2.internal | head -n 1)
-  [[ $line != "#"* ]] || fail "Minh's note should read exactly: $note  But there is: $line"
-  [ -z "$line" ] || fail "This line shouldn't be in the file: $line"
+  [[ $line =~ ^#\ *debug ]] && fail "\"$line\" is a note now, but it is still in the file. Minh wants the line removed."
+  if [[ $line == "#"* || $line == *Minh* ]] && ! grep -qxF "$note" "$file"; then
+    fail "Minh's note should read exactly: $note  But there is: $line"
+  fi
+  [ -z "$line" ] || fail "This line shouldn't be in the file: \"$line\""
+  line=$(awk 'NR == FNR { n[$0]++; next } ($0 in n) && --n[$0] < 0 { print "\"" $0 "\""; exit }' "$after" "$file")
+  [ "$line" = '""' ] && fail "There is an empty line in the file that wasn't there before."
+  [ "$line" = '"debug = off"' ] && fail "\"debug = off\" is in the file twice now. The line \"debug = on\" should be removed, not changed."
+  [ -z "$line" ] || fail "This line is in the file once too often: $line"
   # Then the four corrections.
   missing=()
   [ "$(head -n 1 "$file")" = "$note" ] || missing+=("Minh's note isn't the first line.")
@@ -23,10 +30,10 @@ if ! same_text "$file" "$after"; then
   ((left == 0)) || missing+=("the old name db1.internal is still there, $left of 7 times.")
   ! grep -qx "debug = on" "$file" || missing+=("the line \"debug = on\" is still there.")
   grep -qx "timeout = 30" "$file" || missing+=("timeout = 30 isn't there.")
-  ((${#missing[@]} == 0)) || fail "$((4 - ${#missing[@]})) of 4 corrections are saved. Look again: ${missing[0]}"
+  ((${#missing[@]} == 0)) || fail "$((4 - ${#missing[@]})) of 4 corrections saved. Look again: ${missing[0]}"
   line=$(grep -vxFf "$file" "$after" | head -n 1)
-  [ -z "$line" ] || fail "All four corrections are there, but one line should be different: $line"
-  fail "All four corrections are there, but a line is in the file too often, or the order has changed."
+  [ -z "$line" ] || fail "All four corrections are there, but one line should read exactly: $line"
+  fail "All four corrections are there, but the order of the lines has changed."
 fi
 
 read -r letters owner < <(stat -c '%A %U:%G' "$file")

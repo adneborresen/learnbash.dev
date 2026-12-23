@@ -35,10 +35,13 @@ export function answered(data: QuizData, id: string, right: boolean, now = new D
   return { ...data, [id]: { box, due: new Date(now.getTime() + INTERVALS[box] * DAY).toISOString() } };
 }
 
-/** Of two browsers' answers, the one that comes back later is the more recent. */
+/** When a question was answered last: its box says how long ago that is, counted from the day it's due. */
+const answeredAt = (card: Card): number => Date.parse(card.due) - INTERVALS[Math.min(card.box, INTERVALS.length - 1)] * DAY;
+
+/** Of two browsers' answers, the more recent one counts. */
 export function mergeQuiz(a: QuizData, b: QuizData): QuizData {
   const merged = { ...a };
-  for (const [id, card] of Object.entries(b)) if (!merged[id] || card.due > merged[id].due) merged[id] = card;
+  for (const [id, card] of Object.entries(b)) if (!merged[id] || answeredAt(card) > answeredAt(merged[id])) merged[id] = card;
   return merged;
 }
 

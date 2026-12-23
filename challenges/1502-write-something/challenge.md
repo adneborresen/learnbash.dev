@@ -35,7 +35,8 @@ without opening a new line below.
 ## Hint 2
 
 `i` changes to insert mode: from then on, everything you type is put in **before** the cursor. With
-<kbd>Enter</kbd>, what follows moves down to the next line.
+<kbd>Enter</kbd>, what follows moves down to the next line. If a line gets longer than your screen, the whole text
+moves to the left while you type, and comes back with the next line.
 
 When the text is right, go back with <kbd>Esc</kbd>. Instead of leaving with `:q!`, which throws everything
 away, you now want to save first. That is `w` for "write", and it can be combined with `q`.
