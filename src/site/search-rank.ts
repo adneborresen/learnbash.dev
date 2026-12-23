@@ -1,7 +1,9 @@
 // Finds pages for what someone types. Works on a small list with every page
 // of the site (scripts/vite-plugin-search.ts), so it needs no server.
 
-export type SearchKind = "Command" | "Bash syntax" | "Error message" | "Guide" | "How do I …?" | "Course" | "Practice" | "Word" | "Page";
+import { EXPLAIN_URL } from "./routes.ts";
+
+export type SearchKind = "Command" | "Bash syntax" | "Error message" | "Guide" | "How do I …?" | "Course" | "Practice" | "Word" | "Page" | "Explain";
 
 export interface SearchEntry {
   title: string;
@@ -16,7 +18,7 @@ export interface SearchEntry {
 
 /** Reference pages answer a question directly; exercises come after them. */
 const KIND_BONUS: Record<SearchKind, number> = {
-  Command: 5, "Bash syntax": 5, "Error message": 4, Guide: 4, "How do I …?": 5, Page: 3, Word: 3, Course: 1, Practice: 0,
+  Command: 5, "Bash syntax": 5, "Error message": 4, Guide: 4, "How do I …?": 5, Page: 3, Word: 3, Explain: 0, Course: 1, Practice: 0,
 };
 
 const isWordChar = (ch: string | undefined) => ch !== undefined && /[a-z0-9]/.test(ch);
@@ -38,7 +40,23 @@ function fit(text: string, word: string): number {
 /** Common words that say nothing about the topic. */
 const NOISE = new Set(["a", "an", "the", "to", "of", "in", "on", "how", "do", "does", "i", "is", "what", "bash", "linux", "command", "and", "with", "my", "me"]);
 
+/** The page of the command in a pasted command line, such as "sudo ls -la /srv". */
+function commandOf(entries: SearchEntry[], query: string): SearchEntry | undefined {
+  const line = query.replace(/^\s*\$\s+/, "").trim(); // the prompt, copied along
+  const name = /^(?:sudo\s+)?([a-z0-9_-]+)(?=\s.*(?:\s-|[|><$;&*~/="'.])|\s+-)/.exec(line)?.[1];
+  return name ? entries.find((e) => e.kind === "Command" && e.title === name) : undefined;
+}
+
 export function searchPages(entries: SearchEntry[], query: string, limit = 12): SearchEntry[] {
+  const command = commandOf(entries, query);
+  const found = rankPages(entries, query, limit);
+  if (!command) return found;
+  const line = query.trim();
+  const explain: SearchEntry = { title: line, url: `${EXPLAIN_URL}#${encodeURIComponent(line)}`, kind: "Explain", text: "See what each part of this command line does.", words: "" };
+  return [command, explain, ...found.filter((e) => e !== command)].slice(0, limit);
+}
+
+function rankPages(entries: SearchEntry[], query: string, limit: number): SearchEntry[] {
   const all = query.toLowerCase().split(/\s+/).filter(Boolean);
   const meaningful = all.filter((w) => !NOISE.has(w));
   const words = meaningful.length > 0 ? meaningful : all;

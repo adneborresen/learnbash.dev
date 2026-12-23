@@ -277,6 +277,15 @@ describe("search", () => {
     expect(titles("the")).toEqual(expect.any(Array));
     expect(titles("qwerty")).toEqual([]);
   });
+
+  test("a pasted command line leads to its command and to the explainer", () => {
+    for (const line of ["rm -rf build", "sudo rm -r ~/old", "$ rm *.tmp"]) {
+      const [first, second] = searchPages(entries, line);
+      expect(first.title, line).toBe("rm");
+      expect(second, line).toMatchObject({ title: line, url: `/explain/#${encodeURIComponent(line)}` });
+    }
+    expect(titles("find files by name")).not.toContain("find files by name");
+  });
 });
 
 describe("quiz schedule", () => {
