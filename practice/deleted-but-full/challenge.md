@@ -15,7 +15,7 @@ The shop's disk, `/srv/shop`, is nearly full. A colleague writes:
 > complains: `df` says more than 80% used. I've counted twice, and all files together aren't even
 > 300 KB. Is the disk broken?
 
-It isn't. Repair it. In the end:
+The disk is fine, and it really is nearly full. Get the space back. In the end:
 
 - less than half of `/srv/shop` is used,
 - all three services of the shop run: `~/bin/shopctl status` lists them,

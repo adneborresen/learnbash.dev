@@ -64,7 +64,8 @@ ssh-copy-id ada@web01
 ```
 
 It asks for your password once more, and adds the key to the file `~/.ssh/authorized_keys` on the
-server. That file has one public key per line, and whoever has a matching private key gets in.
+server. That file has one public key per line, and whoever has a matching private key gets in. The
+`ssh` that comes with Windows has no `ssh-copy-id`: use WSL, or do it by hand.
 
 If you can't log in with a password, somebody who can has to add the line for you, or you paste the
 key into the form of your hosting provider. By hand, it's this, on the server:
@@ -164,6 +165,9 @@ PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin prohibit-password
 ```
+
+`prohibit-password` still lets root in with a key. Once you have a user of your own who may use
+`sudo`, write `PermitRootLogin no` instead.
 
 Check it and load it, still with the first connection open:
 

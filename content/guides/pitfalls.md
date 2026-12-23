@@ -109,7 +109,8 @@ if [ grep -q fig fruit.txt ]; then echo "there are figs"; fi
 -bash: [: syntax error: `-q' unexpected
 ```
 
-`[` is a command itself, not a part of `if`. **Right:** `if grep -q fig fruit.txt; then`.
+`[` is a command itself, not a part of `if`. **Right:** `if grep -q fig fruit.txt; then`. Like any
+command it needs spaces around it: `[$n = 5]` looks for a command called `[3` if `n` is 3.
 
 ### 8. `A && B || C` as if and else
 
@@ -292,5 +293,5 @@ and `readonly` do the same. **Right:** two lines, `local data` and `data=$(cat g
 ## A habit that prevents most of them
 
 Quote variables, prefer `[[ ]]` and `(( ))`, begin scripts with `set -euo pipefail`, and put `echo`
-in front of anything that deletes until you've seen the list. Then run ShellCheck: it reports
-sixteen of the twenty examples on this page.
+in front of anything that deletes until you've seen the list. Then run
+[ShellCheck](/guides/test-your-scripts/): in a script, it reports sixteen of these twenty mistakes.

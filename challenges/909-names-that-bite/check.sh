@@ -2,6 +2,7 @@
 . /usr/local/lib/learnbash/check-lib.sh
 need_script sort-messages.sh executable
 
+# shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='rm -rf messages refunds; mkdir messages refunds
   for name in "-v" "-- hello.txt" "-big parcel-.txt" "order 7.txt"; do echo "my refund" > "messages/$name"; done
   for name in "-r" "-opening hours.txt" "a mug.txt"; do echo "hello" > "messages/$name"; done' run_script sort-messages.sh

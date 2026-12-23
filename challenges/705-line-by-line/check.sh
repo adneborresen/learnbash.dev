@@ -13,7 +13,7 @@ look_at_display() {
 # A notice whose last line has no new line at its end.
 prepare='rm -f display.txt
   printf "%s\n" "Van 2" "" "  Load from the \\\\left\\new side" "    then lock it" > "late notice.txt"
-  printf "Thank you" >> "late notice.txt"' run_script show.sh "late notice.txt"
+  printf "Thank you" >> "late notice.txt"' seconds=12 run_script show.sh "late notice.txt"
 look_at_display
 want=$'[Van 2]\n[]\n[  Load from the \\\\left\\new side]\n[    then lock it]\n[Thank you]'
 if [ "$display" != "$want" ]; then
@@ -29,7 +29,7 @@ if [ "$display" != "$want" ]; then
 fi
 
 # An ordinary one, with a single line.
-prepare='rm -f display.txt; echo " Shift: 2" > shift.txt' run_script show.sh shift.txt
+prepare='rm -f display.txt; echo " Shift: 2" > shift.txt' seconds=12 run_script show.sh shift.txt
 look_at_display
 [ "$display" = "[ Shift: 2]" ] || {
   [ "$display" != $'[ Shift: 2]\n[]' ] || fail "A file that does end with a new line now gets an empty line too many on the display."

@@ -188,7 +188,8 @@ Unpack into an empty folder, never over the original, and compare:
 
 ```run
 mkdir restore
-latest=$(ls backup/shop-*.tar.gz | tail -n 1)
+archives=(backup/shop-*.tar.gz)
+latest=${archives[-1]}
 tar -xzf "$latest" -C restore
 diff -r --exclude=cache shop restore/shop
 ```

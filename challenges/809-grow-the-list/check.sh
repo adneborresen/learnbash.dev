@@ -16,6 +16,7 @@ for i in "${!want[@]}"; do
   fail "With a list of 6 products, 4 of them without a photo, line $((i + 1)) should be: ${want[i]}  It is: ${got[i]:-empty}${err:+  Bash says: ${err%%$'\n'*}}"
 done
 [ "${#got[@]}" = 5 ] || fail "With 4 photos missing there should be 5 lines. There are ${#got[@]}, and the last one is: ${got[-1]}"
-[ "$full" = $'Photos missing: 0\n' ] ||
+full=${full%$'\n'}
+[ "$full" = "Photos missing: 0" ] ||
   fail "If every product has a photo, the only line should be: Photos missing: 0  The script printed: ${full//$'\n'/ | }"
 pass "The number first, then the names. Ioana sees at a glance what's waiting."

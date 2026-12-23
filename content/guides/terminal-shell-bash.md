@@ -80,7 +80,7 @@ once:
 - a **programming language**: variables, `if`, loops, functions. A file with such lines is a
   *script*.
 
-zsh, the standard on macOS, is a close relative. `sh` is the small common denominator that all of
+zsh, the standard on macOS, is a close relative. `sh` is the small common denominator that both of
 them understand. The [guide to Bash, sh and zsh](/guides/bash-sh-zsh/) explains what differs.
 
 ## Which shell am I using?

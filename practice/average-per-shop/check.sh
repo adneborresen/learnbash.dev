@@ -7,11 +7,12 @@ unchanged sales.csv || fail "~/sales.csv has changed. Press Reset to get it back
 [ -s "$file" ] || fail "~/averages.txt is empty. Was there an error message in the terminal?"
 same_text "$file" "$wanted" && pass "Six shops, six averages, in order."
 
-grep -qE '^(shop|date)?;' "$file" && fail "The header of ~/sales.csv is in the result, as if it were a shop."
+grep -qE '^(shop|date);' "$file" && fail "The header of ~/sales.csv is in the result, as if it were a shop."
 problem=$(awk -F ';' '
   FILENAME == ARGV[1] { average[$1] = $2; next }
   FILENAME == ARGV[2] { if (FNR > 1) { sum[$2] += $3; days[$2]++ }; next }
   /^[ \t]*$/ { print "~/averages.txt has an empty line in it."; exit }
+  /^[ \t]*;/ { print "This line has no name of a shop before the ;: " $0 "  Where does a column end in ~/sales.csv?"; exit }
   NF != 2 { print "A line should be the name of the shop, a ; and the average. This one is different: " $0; exit }
   !($1 in average) { print "This line doesn'\''t start with the exact name of a shop: " $0; exit }
   seen[$1]++ { print $1 " is in ~/averages.txt more than once."; exit }

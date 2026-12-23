@@ -27,7 +27,8 @@ Then change `~/import.sh` so that its scratch folder is gone after **every** run
 - after a failure, such as `./import.sh lists/rossi.txt`, where a price is missing, or with a list that
   doesn't exist. The script still stops at the same place with the same message and exit status, and
   leaves `~/catalogue.txt` as it was.
-- if someone stops it with Ctrl+C or it is stopped by a shutdown
+- if someone stops it with Ctrl+C, or a shutdown does. (It is too quick for you to try this by hand. The
+  check does it.)
 
 Look into `/tmp` with `ls /tmp` before and after each try. You can remove the three folders from earlier
 runs with `rm -r /tmp/tmp.*`, but you don't have to. Leave `~/check-prices` alone.
@@ -66,6 +67,9 @@ every way out:
 | it came to an `exit` | no | yes |
 | someone pressed Ctrl+C, or the machine is shutting down | no | yes |
 | it was killed by force (`kill -9`), or the power failed | no | no |
+
+That Ctrl+C counts, too, is a kindness of Bash. In a script for another shell (`#!/bin/sh`), the trap may
+not run then.
 
 The exit status stays what it was. Farid's script still ends with 4 when `check-prices` does. Two things
 can spoil that: an `exit` inside the trap, and, with `set -e`, a command in the trap that fails. This is

@@ -7,6 +7,8 @@ introduces: ["${ :-}"]
 reuses: ["$1", variables, quoted variables, "[[ ]]"]
 check: state
 edit: [reserve.sh]
+other_ways:
+  directly-in-the-text: "The defaults can stand in the middle of the text. That's short, and good enough when each value is used only once."
 ---
 
 ## Story

@@ -9,7 +9,8 @@ given=${given//,/}
 given=${given#+}
 case $given in
   19168.88) pass "19168.88 in total, refunds included." ;;
-  19168.9 | 19168 | 19169 | 19168.90) fail "Very close, but this is rounded. Enter the total with two decimals." ;;
+  19168.9 | 19168.90) fail "Very close, but this is rounded: awk's print shows only six digits. Enter the total with both decimals." ;;
+  19168 | 19169) fail "Very close, but this is rounded. Enter the total with two decimals." ;;
   20286.81) fail "That is the total of the payments without the refunds. The negative amounts belong to it, too." ;;
   21404.74) fail "Negative amounts are refunds. They should make the total smaller, not larger." ;;
 esac

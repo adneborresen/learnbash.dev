@@ -76,6 +76,7 @@ for no visible reason, look for a `grep`, a `diff` or a test in the place where 
 | in a pipe, but not at the end | no |
 | in `$( )` as part of another command: `echo "Rows: $(…)"` | no |
 | in `$( )` in an assignment: `rows=$(…)` | yes |
+| the same with `local` in front: `local rows=$(…)` | no |
 
 The same goes for a whole function: after `if my_function`, none of the commands in it can stop the
 script.

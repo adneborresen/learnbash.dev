@@ -30,6 +30,7 @@ One page to keep next to you. Print it with the print command of your browser. T
 | Command | Does |
 |---|---|
 | `mkdir -p A/B` | Make folders, with the ones above them |
+| `touch FILE` | Make an empty file, or set its date to now |
 | `cp A B`, `cp -r DIR B`, `cp -a DIR B` | Copy a file, a folder, a folder with dates and permissions |
 | `mv A B` | Move or rename |
 | `rm FILE`, `rm -r DIR`, `rm -i *.log` | Delete for good; `-i` asks first |
@@ -45,7 +46,7 @@ One page to keep next to you. Print it with the print command of your browser. T
 |---|---|
 | `grep -in WORD FILE`, `grep -r WORD DIR` | Find lines, with numbers in any case; in a whole folder |
 | `grep -v WORD`, `grep -c WORD` | Lines without it; how many lines have it |
-| `sort`, `sort -n`, `sort -t, -k2 -n` | Sort as text, as numbers, by the second field |
+| `sort`, `sort -n`, `sort -t, -k2,2n` | Sort as text, as numbers, by the second field |
 | `uniq -c` | Count neighbouring repeats (sort first) |
 | `cut -d, -f1,3` | Keep fields 1 and 3, separated by commas |
 | `tr a-z A-Z`, `tr -d '\r'` | Exchange characters, delete them |
@@ -54,6 +55,7 @@ One page to keep next to you. Print it with the print command of your browser. T
 | `wc -l` | Count lines |
 | `diff -u OLD NEW` | Show what changed |
 | `jq -r '.name' FILE` | Take a value out of JSON |
+| `A \| xargs CMD` | Give the words that A prints to CMD as arguments |
 
 ## Input and output
 
@@ -168,6 +170,19 @@ With `f=/srv/shop/photo.old.jpg`:
 | `systemctl status NAME` | Is the service running? |
 | `journalctl -u NAME -e` | The end of its log |
 | `free -h`, `uptime` | Memory, load |
+| `whoami`, `hostname`, `date +%F` | Who, where, and today as `2026-03-05` |
+
+## In a script
+
+| Written | Does |
+|---|---|
+| `#!/usr/bin/env bash` | The first line: run this file with Bash |
+| `chmod +x FILE`, `./FILE` | Make it a program, start it |
+| `set -euo pipefail` | Stop at errors, at names that aren't set, at failures in a pipe |
+| `bash -n FILE`, `bash -x FILE` | Check the syntax, show each command as it runs |
+| `read -rp 'Name? ' name` | Ask the person at the keyboard |
+| `echo "…" >&2`, `exit 1` | Print an error message, end with a failure |
+| `trap 'rm -f "$tmp"' EXIT` | Clean up, however the script ends |
 
 ## A script to start from
 

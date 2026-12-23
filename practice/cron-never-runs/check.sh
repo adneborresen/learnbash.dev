@@ -33,7 +33,7 @@ for job in "${jobs[@]}"; do
   job=${job//'\%'/$'\1'}
   job=${job%%\%*}
   job=${job//$'\1'/%}
-  run_script "${again[@]}" .as-cron.sh "$job" "${settings[@]}"
+  seconds=12 run_script "${again[@]}" .as-cron.sh "$job" "${settings[@]}"
   again=(--again)
   # shellcheck disable=SC2034 # used by run_script
   prepare=

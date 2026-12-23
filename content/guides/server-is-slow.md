@@ -97,8 +97,9 @@ ps -eo pid,user,%cpu,etime,args --sort=-%cpu | grep -m 1 recount
 `etime` is how long it has been running. A process at 100% for three days is usually a mistake. One
 that started a minute ago may be doing its job.
 
-`top` updates itself, and that's easier to judge. Press `P` to sort by processor, `M` by memory, `c`
-to see whole command lines, `q` to leave.
+The percentage in `ps` is an average since the program was started. One that was quiet for days and
+went wild ten minutes ago still shows a small number there. `top` shows the last few seconds. In it,
+press `P` to sort by processor, `M` by memory, `c` to see whole command lines, `q` to leave.
 
 What to do with it:
 

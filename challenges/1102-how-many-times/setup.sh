@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
-# 44 entries, 18 of them card numbers. 2O4523 has the letter O in it.
+# 44 entries, 17 of them card numbers. 2O4523 has the letter O in it.
 cat > typed.txt <<'EOF'
 LYON-204518
 lyon-204519

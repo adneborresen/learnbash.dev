@@ -19,7 +19,7 @@ complaint() {
   printf '%s' "${line:+  The first error message: ${line#*post.sh: }}"
 }
 
-prepare=$fresh run_script post.sh lyon porto leeds
+prepare=$fresh seconds=12 run_script post.sh lyon porto leeds
 look_in_branches
 tried="After ./post.sh lyon porto leeds"
 case $there in
@@ -32,7 +32,7 @@ esac
 [ "$out" = $'Posted: lyon\nPosted: porto\nPosted: leeds' ] ||
   fail "All three branches have the notice. The script should also print one line for each, in the same order: Posted: lyon, Posted: porto, Posted: leeds. It printed: ${out//$'\n'/, }"
 
-prepare=$fresh run_script post.sh "the hague" cork
+prepare=$fresh seconds=12 run_script post.sh "the hague" cork
 look_in_branches
 tried='After ./post.sh "the hague" cork'
 [ "$there" = "cork, the hague" ] || {

@@ -46,7 +46,7 @@ is already taken.
 
 ## Hint 3
 
-One date has the same name on three devices, so the second name you think of may be taken too. Go on
+One name occurs on three devices, so the second name you think of may be taken too. Go on
 until you find a free one. At the end, the archive should have 31 photos, 27 new ones and the 4 that were
 there before, and `~/cards` only previews and text files.
 

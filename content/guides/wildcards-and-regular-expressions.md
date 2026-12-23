@@ -90,8 +90,8 @@ grep '\blamp\b' orders.txt
 1041 lamp   shipped
 ```
 
-Always put a regular expression in single quotes. Otherwise Bash may take its `*` or `$` for its
-own.
+When you give a regular expression to a command, always put it in single quotes. Otherwise Bash may
+take its `*` or `$` for its own.
 
 ## How often?
 
@@ -206,8 +206,8 @@ in it. Don't quote the pattern in either: quotes make it plain text. [`case`](/s
 
 `[[:space:]]` means any white space, `[[:digit:]]` any digit, `[[:alpha:]]` any letter.
 
-`\d` for a digit is from other languages. It works with `grep -P` only, which isn't available
-everywhere.
+`\d` for a digit comes from other languages. GNU `grep` knows it only with `-P`, `sed` and `awk` don't
+at all. `[0-9]` works everywhere.
 
 ## Usual mistakes
 

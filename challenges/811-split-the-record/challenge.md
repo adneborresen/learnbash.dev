@@ -89,9 +89,8 @@ Some details that help with real files:
   first two fields matter, write `IFS=";" read -r number company rest`.
 - **Fields in an array:** `IFS=";" read -r -a fields` puts them into `${fields[0]}`, `${fields[1]}` and so
   on.
-- **Tabs are different.** Bash treats several spaces or tabs in a row as one separator, even if `IFS`
-  contains only a tab. An empty field disappears, and the following ones move up. Use `cut` for such
-  tables.
+- **Tabs are different.** Bash takes several tabs in a row for one separator, as it does with spaces. So
+  with `IFS=$'\t'`, a tab, an empty field disappears, and the following ones move up. Use `cut` for such tables.
 - **Real CSV files** may have the separator inside quotes, as in `20413,"Rossi, Tea and Co",…`. `read`
   and `cut` don't understand that.
 

@@ -68,7 +68,8 @@ the script even starts. That's why a name with a space needs quotes there:
 ./welcome.sh "Ada Lovelace" London   # $1 is Ada Lovelace, $2 is London
 ```
 
-An argument you don't give is simply empty: `./welcome.sh Priya` prints `Your order ships to .`
-without any error. Part 9 shows how a script can check its arguments first.
+An argument you don't give is simply empty: `./welcome.sh Priya` prints
+`Welcome, Priya! Your order ships to .` without any error. Part 9 shows how a script can check its
+arguments first.
 
 Now one script does the work of many, and nobody has to edit it between two invoices.

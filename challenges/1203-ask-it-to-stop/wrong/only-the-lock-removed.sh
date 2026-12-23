@@ -1,0 +1,1 @@
+rm ~/newsletter/sending.lock

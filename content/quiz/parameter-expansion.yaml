@@ -7,9 +7,10 @@ questions:
     options:
       - backup.tar backup
       - backup backup.tar
-      - backup.tar.gz backup
+      - .gz .tar.gz
     explain: |
-      `%` cuts the shortest match from the end, `%%` the longest.
+      `%` cuts off the shortest piece at the end that matches `.*`, `%%` the longest. You get what is left, not
+      what was cut off.
     more: /syntax/string-operations/
   - id: remove-prefix
     code: |
@@ -20,37 +21,32 @@ questions:
       - var/log/app.log
       - /var/log
     explain: |
-      `##` cuts the longest match from the beginning: everything up to the last `/`. `${p%/*}` gives the
-      folder.
+      `##` cuts the longest piece that matches `*/` from the beginning: everything up to the last `/`. With one
+      `#`, only the first `/` would go. `${p%/*}` gives the folder.
     more: /syntax/string-operations/
   - id: default-value
     code: |
       a=""
-      echo "${a:-none} ${a-none}."
+      echo "[${a:-none}] [${a-none}]"
     options:
-      - none .
-      - none none.
-      - " none."
+      - "[none] []"
+      - "[none] [none]"
+      - "[] [none]"
+      - "[] []"
     explain: |
-      `:-` uses the default when the variable is unset *or empty*. Without the colon, only when it's unset,
-      and `a` is set.
+      `:-` uses the default when the variable is unset *or empty*. Without the colon, it's only used when the
+      variable is unset, and `a` is set: to an empty text. In most scripts, `:-` is what you want.
     more: /syntax/default-values/
   - id: default-doesnt-store
     code: |
-      echo "${city:-Oslo}"
-      echo "[$city]"
+      echo "[${city:-Oslo}] [$city]"
     options:
-      - |
-        Oslo
-        []
-      - |
-        Oslo
-        [Oslo]
-      - |
-
-        []
+      - "[Oslo] []"
+      - "[Oslo] [Oslo]"
+      - "[] []"
     explain: |
-      `:-` only uses the default once. `${city:=Oslo}` also stores it in the variable.
+      `:-` only puts the default in this one place, and `city` stays unset. To keep it, write
+      `city=${city:-Oslo}`, or `${city:=Oslo}`, which also stores it.
     more: /syntax/default-values/
   - id: replace-one-or-all
     code: |
@@ -61,7 +57,8 @@ questions:
       - a+b+c a+b-c
       - a+b+c a+b+c
     explain: |
-      One slash replaces the first match, two slashes replace all of them.
+      One slash after the name replaces the first match, two slashes replace all of them. It's like `sed`
+      without and with `g`. The variable itself doesn't change.
     more: /syntax/string-operations/
   - id: replace-is-a-pattern
     code: |
@@ -72,7 +69,8 @@ questions:
       - 1x2x3
       - 1*2*3
     explain: |
-      `*` is a wildcard here and matches everything. For a real star write `${s//\*/x}`.
+      `*` is a wildcard here, as in file names, and matches the whole text. For a real star write
+      `${s//\*/x}`, which gives `1x2x3`.
     more: /syntax/string-operations/
   - id: substring-negative
     code: |
@@ -95,7 +93,7 @@ questions:
       - "2"
       - "8"
     explain: |
-      `${#s}` counts characters, the space included.
+      `${#s}` counts characters, and the space is one of them. For the number of words, use `wc -w <<< "$s"`.
     more: /syntax/string-operations/
   - id: upper-first
     code: |
@@ -110,18 +108,43 @@ questions:
       doesn't have these.
     more: /syntax/string-operations/
   - id: stop-when-unset
-    question: What happens?
+    question: "`DIR` isn't set. What does this script do?"
     code: |
       rm -rf "${DIR:?}/cache"
       echo "done"
     options:
-      - "The script stops with an error, nothing is deleted"
+      - It deletes nothing and stops with an error
       - It deletes /cache and prints done
-      - It prints done
+      - It deletes nothing and prints done
     prove: |
       out=$(bash -c 'echo rm -rf "${DIR:?}/cache"; echo done' 2> /dev/null)
-      [ -z "$out" ] && echo "The script stops with an error, nothing is deleted"
+      [ -z "$out" ] && echo "It deletes nothing and stops with an error"
     explain: |
-      `${DIR:?}` makes an empty or missing value an error. Without it, the command would be `rm -rf /cache`,
-      and with `"$DIR/"` even `rm -rf /`.
+      `${DIR:?}` makes an empty or missing value an error, and the script ends before `rm` starts. With `$DIR`,
+      the command would be `rm -rf /cache`. And `rm -rf "$DIR"/*` would delete everything on the machine that
+      you may delete.
     more: /syntax/default-values/
+  - id: change-extension
+    code: |
+      f=notes.txt
+      echo "$f.md ${f%.txt}.md"
+    options:
+      - notes.txt.md notes.md
+      - notes.md notes.md
+      - notes.txt.md notes.txt.md
+    explain: |
+      A variable is only filled in; `.md` is added to the end of it. `${f%.txt}` takes the old ending off first.
+      So `mv "$f" "${f%.txt}.md"` renames a file.
+    more: /syntax/parameter-expansion/
+  - id: substring
+    code: |
+      day=2027-03-15
+      echo "${day:5:2}"
+    options:
+      - "03"
+      - "-0"
+      - "3-"
+    explain: |
+      Start after 5 characters and take 2. Counting starts at 0, so the character with the number 5 is the first
+      one after the dash.
+    more: /syntax/string-operations/

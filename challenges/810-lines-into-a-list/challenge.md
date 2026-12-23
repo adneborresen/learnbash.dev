@@ -7,6 +7,8 @@ introduces: [mapfile]
 reuses: [arrays, "$( )", "<", "<( )", "$@", quoted variables, "*"]
 check: state
 edit: [cards.sh]
+other_ways:
+  loop-that-adds: "The same list without `mapfile`, which also works with the old Bash on macOS. The part after `||` keeps a last line that has no line break."
 ---
 
 ## Story
@@ -72,7 +74,7 @@ meaning. An empty line becomes an empty item.
 |---|---|
 | `guests=($(cat guests.txt))` | one per word, and each `*` turns into the names of your files |
 | `guests=("$(cat guests.txt)")` | one, with everything in it |
-| `mapfile guests < guests.txt` | five, each with its line break |
+| `mapfile guests < guests.txt` | five, but with their line breaks |
 | `mapfile -t guests < guests.txt` | five |
 
 Without `-t`, the result looks almost right. The line break ends up on the card, and the `]` moves to

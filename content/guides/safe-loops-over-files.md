@@ -6,7 +6,6 @@ keywords: [for each file, iterate over files, loop through directory, process al
 related: [syntax/for-loop, syntax/glob, commands/find, commands/xargs, guides/filenames-with-spaces]
 exercises: [every-file, rename-them-all, awkward-names, a-careful-loop, every-folder-down]
 setup: |
-  [ -e /dev/fd ] || ln -s /proc/self/fd /dev/fd
   mkdir -p photos/2025 photos/2026/march
   printf 'aaaa' > 'photos/desk lamp.jpg'
   printf 'bb' > photos/bookend.jpg
@@ -115,7 +114,7 @@ The names are collected before the loop starts, so the new files don't join in.
 
 ## In all folders below
 
-For one command per file, `find` needs no loop:
+For a single command, `find` needs no loop:
 
 ```run
 find photos -name '*.jpg' -exec wc -c {} + | sort -n
@@ -176,7 +175,8 @@ photos/bookend.jpg
 photos/desk lamp.jpg
 ```
 
-It needs Bash 4, so it doesn't work with the old version on macOS.
+Folders whose name starts with a dot are left out. It needs Bash 4, so it doesn't work with the old
+version on macOS.
 
 ## From a list
 
@@ -212,7 +212,8 @@ echo "${#images[@]} images, the first is ${images[0]}"
 ```
 
 Now you can say "nothing to do" before you start, count them, and hand them over with
-`"${images[@]}"`. For the output of `find`: `mapfile -d '' images < <(find … -print0)`.
+`"${images[@]}"`. For the output of `find`, since Bash 4.4:
+`mapfile -d '' images < <(find … -print0)`.
 
 ## When something fails half-way
 
@@ -241,5 +242,5 @@ In a script, end with `(( failed == 0 ))`, so that the exit status says whether 
   isn't needed for it.
 - **`find … | xargs rm`** without `-print0` and `-0`: deletes the wrong files when a name contains a
   space.
-- **Deleting while you list.** For `rm`, first run the same line with `echo` or `-print`, read the
-  list, and only then delete.
+- **`rm` at the first try.** Run the same line with `echo` or `-print` first, read the list, and only
+  then delete.

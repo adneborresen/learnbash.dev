@@ -58,7 +58,7 @@ This is a pattern you'll use again and again. Only the first part changes with t
 To the tools, the ninth word is the code: the time and its `+0100` are two words, and
 `"GET /cart HTTP/1.1"` is three. `cut -d ' ' -f 9` picks the same field here.
 
-It is important to look in the right place. Searching for ` 404 ` or `500` anywhere in the line also
+It is important to look in the right place. Searching for `404` or `500` anywhere in the line also
 finds sizes and pages: `/products/500` is a product, not an error.
 
 `awk` can count on its own, with one counter for each code:

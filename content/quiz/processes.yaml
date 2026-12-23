@@ -2,7 +2,7 @@ topic: Processes
 questions:
   - id: background-order
     code: |
-      { sleep 0.2; echo background; } &
+      { sleep 1; echo background; } &
       echo first
       wait
     options:
@@ -14,7 +14,8 @@ questions:
         first
       - first
     explain: |
-      `&` starts the command and goes on at once. `wait` stays until it's done.
+      `&` starts the command and goes on at once, so `first` is printed while the other one still sleeps. `wait`
+      then waits until it's done.
     more: /syntax/background/
   - id: wait-status
     code: |
@@ -26,34 +27,39 @@ questions:
       - "0"
       - "1"
     explain: |
-      `$!` is the process id of the last command started in the background. `wait` with that id returns its
-      exit status.
+      `$!` is the process ID of the last command started in the background. `wait` with that ID returns the
+      command's exit status. `wait` alone waits for all of them, but returns 0.
     more: /commands/wait/
   - id: kill-default
-    question: Which signal does `kill PID` send?
+    question: Which signal does this `kill` send?
     code: |
-      bash -c 'trap "echo TERM; exit" TERM; kill $$; sleep 1'
+      sleep 100 &
+      kill $!
     options:
-      - TERM
-      - KILL
-      - INT
+      - TERM, which asks the program to end
+      - KILL, which ends the program at once
+      - INT, which Ctrl+C sends too
+    prove: |
+      sleep 100 &
+      { kill $!; wait $!; } 2> /dev/null
+      [ "$(kill -l $?)" = TERM ] && echo "TERM, which asks the program to end"
     explain: |
-      `TERM` asks the program to end, and it can clean up first. `kill -KILL` ends it at once; use it when
-      asking didn't help.
+      In spite of its name, `kill` only asks: with `TERM`, a program can save its work and clean up.
+      `kill -KILL` (or `kill -9`) ends it at once. Use that only when asking didn't help.
     more: /guides/processes-and-signals/
   - id: killed-status
     code: |
       sleep 10 &
-      kill -KILL $!
-      wait $! 2> /dev/null
+      { kill -KILL $!; wait $!; } 2> /dev/null
       echo "$?"
     options:
       - "137"
       - "9"
       - "1"
     explain: |
-      A process ended by a signal has the status 128 plus the signal's number. `KILL` is 9, that makes 137.
-      Programs stopped for lack of memory show it too.
+      When a signal ended the process, the status is 128 plus the signal's number. `KILL` is 9, and that makes
+      137. You see the same number when the system stops a program because the memory is full. (The braces
+      only hide Bash's own message, `Killed`.)
     more: /errors/killed/
   - id: timeout-status
     code: |
@@ -61,11 +67,11 @@ questions:
       echo "$?"
     options:
       - "124"
+      - "143"
       - "0"
-      - "5"
     explain: |
-      `timeout` ends the command when the time is over and returns 124, so a script can tell it from an
-      ordinary failure.
+      `timeout` ends the command when the time is over and then returns a number of its own, 124. So a script can
+      tell “too slow” from an ordinary failure. If the command ends in time, you get the command's own status.
     more: /commands/timeout/
   - id: sequence-with-ampersand
     code: |
@@ -76,6 +82,51 @@ questions:
       - "1"
       - "127"
     explain: |
-      Starting something in the background always succeeds. Whether the command itself failed, only `wait`
-      can say.
+      `$?` is 0 because Bash started the command and didn't wait for it. Whether the command itself failed, only
+      `wait $!` can say.
     more: /syntax/background/
+  - id: ctrl-z-pauses
+    question: The command is running, and you press Ctrl+Z. What happens to it?
+    code: sleep 100
+    options:
+      - It's paused until you type fg or bg
+      - It ends, as with Ctrl+C
+      - It goes on in the background
+    prove: |
+      { sleep 2; printf 'sleep 100\n'
+        until pgrep -f '^sleep 100' > /dev/null; do sleep 0.5; done
+        sleep 1; printf '\032'; sleep 2; printf 'jobs\n'; sleep 1; printf 'kill %%1\nexit\nexit\n'; sleep 1; } |
+        timeout 60 script -qc 'bash --norc -i' /dev/null | grep -q 'Stopped.*sleep 100' && echo "It's paused until you type fg or bg"
+    explain: |
+      The prompt is back, but the command hasn't ended: it stands still, and `jobs` shows it as `Stopped`. `fg`
+      brings it back to the front, `bg` lets it go on in the background.
+    more: /commands/jobs/
+  - id: grep-finds-itself
+    question: No program called `nginx` is running. What does this usually show?
+    code: ps aux | grep nginx
+    options:
+      - one line, the grep command itself
+      - nothing at all
+      - "an error: no such process"
+    prove: |
+      for _ in {1..20}; do
+        out=$(ps aux | grep nginx)
+        [[ $out == *"grep nginx"* && $out != *$'\n'* ]] && echo "one line, the grep command itself" && break
+      done
+    explain: |
+      `grep nginx` is running too when `ps` makes its list, and its own line contains the word `nginx`. So one
+      line doesn't prove that the program runs. `pgrep -a nginx` doesn't find itself.
+    more: /commands/ps/
+  - id: kill-by-name
+    question: Several programs called `firefox` are running. What happens?
+    code: kill firefox
+    options:
+      - An error, because kill needs a process ID
+      - All of them are asked to end
+      - Only the one started last is asked to end
+    prove: |
+      kill firefox 2>&1 | grep -q 'must be process or job IDs' && echo "An error, because kill needs a process ID"
+    explain: |
+      `kill` takes numbers: the process IDs that `ps` and `pgrep` show. To end programs by their name, use
+      `pkill firefox`. Look with `pgrep -a firefox` first, because `pkill` stops all that match.
+    more: /commands/pkill/

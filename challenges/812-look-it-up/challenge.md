@@ -7,6 +7,8 @@ introduces: ["declare -A"]
 reuses: [arrays, "$1", "[[ ]]", if, exit, ">&2", quoting]
 check: state
 edit: [dial.sh]
+other_ways:
+  all-in-one-table: "All entries in one go. The result of the lookup is saved in `code`, so the script asks the table only once."
 ---
 
 ## Story

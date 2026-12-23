@@ -146,8 +146,9 @@ printf '<%s>\n' before "$empty" after
 <after>
 ```
 
-Double quotes switch off steps 5 and 6, but not step 4: `$` still works in them. That's why the
-advice is always the same: write `"$name"`. [Quoting](/guides/quoting/) has the whole story.
+Double quotes switch off steps 3, 5 and 6, and the `~` in step 4. But `$` still works in them.
+That's why the advice is always the same: write `"$name"`. [Quoting](/guides/quoting/) has the whole
+story.
 
 ## Wildcards are matched last
 

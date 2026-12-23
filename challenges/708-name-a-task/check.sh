@@ -3,7 +3,7 @@
 need_script coupons.sh executable
 
 # Besides the script itself, the function is tried out on its own.
-prepare='( . ./coupons.sh > /dev/null 2>&1; type -t coupon_end; coupon_end ) > .function 2>&1' run_script coupons.sh
+prepare='( . ./coupons.sh > /dev/null 2>&1; type -t coupon_end; coupon_end ) > .function 2>&1' seconds=12 run_script coupons.sh
 function=$(<"$sandbox/.function")
 
 end=$'Valid until 30 June. One coupon per order.\n- - - - - - - 8< - - - - - - -\n'

@@ -6,7 +6,6 @@ keywords: [parse csv bash, parse json bash, jq tutorial, comma separated values,
 related: [commands/jq, commands/awk, syntax/read-lines, commands/cut, commands/curl]
 exercises: [split-the-record, read-the-json, pick-from-the-json, pass-a-value]
 setup: |
-  [ -e /dev/fd ] || ln -s /proc/self/fd /dev/fd
   printf 'item,stock,price\ndesk lamp,4,30\nbookend,0,12\npen tray,17,8\n' > stock.csv
   printf 'id,item,price\n7,"Lamp, blue",30\n8,Bookend,12\n' > export.csv
   cat > orders.json <<'EOF'
@@ -212,7 +211,8 @@ order 1043: 1 x pen tray
 One call of `jq` is enough for the whole file. Calling it three times for each order would be slow.
 
 Tabs have a catch: `read` treats several in a row as one, so an empty field in the middle moves the
-others to the left. If fields can be empty, write a word instead: `[.id, .item // "-", .pieces]`.
+others to the left. If a value can be missing, write something in its place:
+`[.id, .item // "-", .pieces]`.
 
 ### From JSON to CSV
 

@@ -13,8 +13,8 @@ setup: |
   touch inbox/-r inbox/letter.txt
 ---
 
-A file name on Linux may contain any character except `/`. Bash uses spaces to separate words. Those
-two facts meet as soon as somebody sends you `Invoice March (final).pdf`.
+A file name on Linux may contain nearly any character, also a space. Bash uses spaces to separate
+words. Those two facts meet as soon as somebody sends you `Invoice March (final).pdf`.
 
 ```run
 ls photos/desk lamp.jpg
@@ -115,8 +115,8 @@ find photos -name '*.jpg' -exec wc -c {} +
 1 total
 ```
 
-`xargs` splits its input at spaces, like Bash. Give it names that end in a zero byte, the one
-character no name can contain. `find -print0` writes them that way and `xargs -0` reads them:
+`xargs` splits its input at spaces, like Bash. Give it names that end in a zero byte, which no
+name can contain. `find -print0` writes them that way and `xargs -0` reads them:
 
 ```run
 find photos -name '*lamp*' | xargs ls
@@ -190,8 +190,13 @@ Then match it with a wildcard and let `rm` ask:
 rm -i photos/new*
 ```
 
-If nothing matches safely, go by the file's number: `ls -i` shows it, and
-`find . -inum 4711 -delete` removes exactly that file.
+If no wildcard fits that file alone, go by its number, which `ls -i` shows. Look first, then delete:
+
+```sh
+ls -i photos
+find photos -maxdepth 1 -inum 4711
+find photos -maxdepth 1 -inum 4711 -delete
+```
 
 ## Get rid of the spaces
 

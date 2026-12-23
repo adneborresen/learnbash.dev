@@ -14,8 +14,17 @@ EOF
 mapfile -t want <<<"${want%$'\n'}"
 mapfile -t lines <<<"$out"
 complaint=${err%%$'\n'*} complaint=${complaint#*stock-list.sh: }
-show() { # quotes make spaces at the ends visible
-  if [ -n "$1" ]; then printf '"%s"' "$1"; else printf 'empty'; fi
+# Where only the spaces differ, each one is shown as a dot: a web page would
+# show several spaces as one, and its letters aren't all equally wide.
+mismatch() { # mismatch PLACE EXPECTED ACTUAL
+  local a b
+  read -r -a a <<<"$2"
+  read -r -a b <<<"$3"
+  if [ "${a[*]}" = "${b[*]}" ]; then
+    fail "$1 has the right text, but not the right spaces. With a · for each space, it should be: ${2// /·}  It is: ${3// /·}"
+  fi
+  [ -n "$3" ] || fail "$1 should be \"$2\". It is empty.${complaint:+  Bash says: $complaint}"
+  fail "$1 should be \"$2\". It is \"$3\".${complaint:+  Bash says: $complaint}"
 }
 for i in "${!want[@]}"; do
   line=${lines[i]-}
@@ -23,8 +32,7 @@ for i in "${!want[@]}"; do
   [ "$line" != "${want[i]}" ] || continue
   if [ "$i" = 0 ]; then place="The title line"; else place="With another list, the line for ${want[i]%%  *}"; fi
   [ "$i" != 2 ] || place="With another list, the line for Paper cup 100% paper"
-  note=${complaint:+  Bash says: $complaint}
-  fail "$place should be $(show "${want[i]}"). It is $(show "${lines[i]-}").$note"
+  mismatch "$place" "${want[i]}" "${lines[i]-}"
 done
 [ "${#lines[@]}" = 5 ] || fail "The list has 4 products, so there should be 5 lines with the title. There are ${#lines[@]}."
 pass "Two straight columns. Nobody will take 1250 for 125 again."

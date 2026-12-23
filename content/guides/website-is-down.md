@@ -53,6 +53,7 @@ What you get tells you where to go on:
 | 502, 503, 504 | The web server runs, the application behind it doesn't | 5 |
 | 500 | The application runs and has an error | 5 |
 | 403, 404 | Wrong path, or missing permissions | 5 |
+| 301, 302 | It sends visitors to another address, such as `https://` | Ask again with `curl -L`, which goes there |
 | 200 | It works. For you | 8 |
 
 ## 2. The name

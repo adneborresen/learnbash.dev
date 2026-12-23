@@ -1,0 +1,10 @@
+cat > ~/test-discount.sh <<'EOF'
+#!/bin/bash
+source ~/discount.sh
+check() {
+  [[ $(discount "$1") == "$2" ]] || { echo "$1 is wrong" >&2; exit 1; }
+}
+check 1 0; check 9 0; check 10 5; check 49 5; check 50 5; check 200 10
+echo "All tests passed"
+EOF
+chmod +x ~/test-discount.sh

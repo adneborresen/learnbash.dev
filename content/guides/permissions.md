@@ -82,7 +82,8 @@ uid=1000(learner) gid=1000(learner) groups=1000(learner)
 uid=1001(noor) gid=1001(noor) groups=1001(noor),…(shop)
 ```
 
-root, the administrator, isn't stopped by any of this.
+root, the administrator, isn't stopped by any of this. Only to run a file, even root needs an `x`
+somewhere among the nine letters.
 
 ## Change it: chmod
 

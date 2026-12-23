@@ -1,0 +1,26 @@
+# shellcheck shell=bash
+. /usr/local/lib/learnbash/check-lib.sh
+# still_running NAME: the process that setup started is still there.
+still_running() {
+  local pid name
+  read -r pid < "$EXPECTED/$1"
+  { read -r name < "/proc/$pid/comm"; } 2> /dev/null && [ "$name" = "$1" ]
+}
+still_running newsletter-form || fail "newsletter-form isn't running any more, so nobody can subscribe on the website. Press Reset to get it back, and stop only newsletter-send."
+
+# After the request it finishes a mail first, which takes a second.
+for ((i = 0; i < 8; i++)); do
+  still_running newsletter-send || break
+  sleep 0.25
+done
+cd "$LEARNER_HOME/newsletter" || fail "The folder ~/newsletter is gone. Press Reset to get it back."
+if still_running newsletter-send; then
+  [ -e sending.lock ] || fail "The lock file is gone, but newsletter-send is still running and sends one mail after the other."
+  fail "newsletter-send is still running and sends one mail after the other."
+fi
+if [ ! -s continue-at.txt ]; then
+  fail "newsletter-send has stopped, but nobody knows where to continue: there is no ~/newsletter/continue-at.txt. It was ended by force and had no chance to write it. Press Reset and ask it to stop."
+fi
+[ ! -e sending.lock ] || fail "newsletter-send has stopped, but ~/newsletter/sending.lock is still there."
+read -r address < continue-at.txt
+pass "The newsletter has stopped properly. It can go on later with ${address%%@*}."

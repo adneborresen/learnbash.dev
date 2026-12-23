@@ -9,7 +9,8 @@ questions:
       - .secret a.txt
       - "*"
     explain: |
-      `*` doesn't match names that begin with a dot. `.*` does, and `ls -A` shows all of them.
+      `*` doesn't match names that begin with a dot: they are hidden, for `ls` too. `.*` matches them, and
+      `ls -A` shows everything.
     more: /syntax/glob/
   - id: no-match-stays
     code: |
@@ -20,8 +21,9 @@ questions:
       - nothing, just an empty line
       - "an error: no such file"
     explain: |
-      When nothing matches, Bash leaves the pattern as it is. That's why a loop over `*.pdf` should check
-      whether the file exists, or `shopt -s nullglob` be set.
+      When nothing matches, Bash leaves the pattern as it is. So a loop over `*.pdf` runs once, with a file
+      that doesn't exist. Check with `[ -e "$f" ]`, or use `shopt -s nullglob`. (zsh, the usual shell on
+      macOS, stops with an error instead.)
     more: /syntax/glob/
   - id: question-mark
     code: |
@@ -67,18 +69,19 @@ questions:
       - 1 2 3
       - "{1..$n}"
     explain: |
-      Bash expands braces before variables. At that moment `$n` isn't a number yet, so the braces stay. Use
-      `for ((i = 1; i <= n; i++))` or `seq "$n"`.
+      Bash looks at the braces before the variables. At that moment `$n` isn't a number yet, so the braces stay.
+      Then `$n` is filled in. To count, use `for ((i = 1; i <= n; i++))` or `seq "$n"`.
     more: /syntax/brace-expansion/
-  - id: brace-prefix
+  - id: brace-empty-part
     code: |
-      echo {a,b}{1,2}
+      echo cp notes.txt{,.bak}
     options:
-      - a1 a2 b1 b2
-      - a1 b2
-      - a b 1 2
+      - cp notes.txt notes.txt.bak
+      - cp notes.txt .bak
+      - cp notes.txt{,.bak}
     explain: |
-      Two braces next to each other give every combination, the last one changing fastest.
+      What touches the braces is repeated for each part. The first part is empty, so the first name stays as
+      it is. Without the `echo`, this is a short way to make a copy before you change a file.
     more: /syntax/brace-expansion/
   - id: sorted-as-text
     code: |
@@ -89,8 +92,8 @@ questions:
       - 1 2 10
       - 10 2 1
     explain: |
-      File names are sorted as text: `10` starts with `1`, so it comes before `2`. Leading zeros (`01`, `02`,
-      `10`) give the order you expect.
+      File names are sorted as text, not as numbers: `10` starts with `1`, so it comes before `2`. Leading
+      zeros (`01`, `02`, `10`) give the order you expect.
     more: /syntax/glob/
   - id: dash-name
     code: |
@@ -104,8 +107,8 @@ questions:
       touch -- -n
       [ "$(echo *; echo x)" = x ] && echo "nothing, not even a line break"
     explain: |
-      `*` becomes `-n`, and `echo` takes that as its option “no line break at the end”. Names that start with
-      a dash are read as options. `./*` avoids it.
+      `*` becomes `-n`, and `echo` takes that as its option “no line break at the end”. A command can't tell a
+      name that starts with a dash from an option. `echo ./*` prints `./-n`, because that starts with a dot.
     more: /guides/filenames-with-spaces/
   - id: slash-not-matched
     code: |
@@ -120,3 +123,30 @@ questions:
       `*` never matches a `/`, so it doesn't look into folders. `*/*.md` looks one folder down; `**/*.md`
       looks everywhere after `shopt -s globstar`.
     more: /syntax/glob/
+  - id: quoted-folder-star
+    code: |
+      dir="my files"
+      mkdir "$dir"
+      touch "$dir/a.txt"
+      for f in "$dir"/*.txt; do echo "$f"; done
+    options:
+      - my files/a.txt
+      - my files/*.txt
+      - a.txt
+    explain: |
+      The quotes keep the folder's name together, with its space. The `*` is outside of them, so it still finds
+      files. In `"$dir/*.txt"` it would be an ordinary character. The names come with the folder in front.
+    more: /syntax/glob/
+  - id: capitals-count
+    question: What does this print on Linux?
+    code: |
+      touch Notes.txt notes.txt
+      ls | wc -l
+    options:
+      - "2"
+      - "1"
+      - "0"
+    explain: |
+      On Linux, `Notes.txt` and `notes.txt` are two different files. On most Macs and on Windows they are the
+      same one, so a script that works there may not find its file on a server.
+    more: /guides/first-ten-commands/

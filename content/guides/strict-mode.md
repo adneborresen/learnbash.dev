@@ -131,8 +131,8 @@ diff said 2
 
 ## Where `set -e` doesn't stop
 
-It's off wherever Bash is testing a result: after `if`, `while` and `!`, and in everything on the
-left of `&&` or `||`. That's sensible, but it reaches further than you'd think. **It's also off
+It's off wherever Bash is testing a result: after `if`, `while`, `until` and `!`, and in everything
+on the left of `&&` or `||`. That's sensible, but it reaches further than you'd think. **It's also off
 inside a function that is called there:**
 
 ```run

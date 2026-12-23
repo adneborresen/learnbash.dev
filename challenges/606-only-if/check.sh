@@ -15,5 +15,6 @@ if [[ $out != *"Door open."* ]]; then
   err=${err%%$'\n'*}
   fail "Badge 3318 is in ~/badges.txt, but the door stays closed for it.${err:+ Bash says: ${err#*door.sh: }}"
 fi
+[ "$log" != 3318 ] || fail "The door opens for badge 3318, but the earlier lines in ~/door-log.txt are gone. Add the number to them with >>, as the script did before."
 [ "$log" = $'start\n3318' ] || fail "The door opens for badge 3318, but its number isn't added to ~/door-log.txt."
 pass "The door only opens, and the log only gets a line, for badges on the list."

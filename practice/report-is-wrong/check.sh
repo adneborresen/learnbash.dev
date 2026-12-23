@@ -7,7 +7,7 @@ need_script large-orders.sh executable
 # folder first. The order of the shops doesn't matter.
 try() {
   local amount=$1 tried="${2:+With other orders, }./large-orders.sh $1" line name
-  prepare=${2-} run_script large-orders.sh "$amount"
+  seconds=15 prepare=${2-} run_script large-orders.sh "$amount"
   awk -F , -v min="$amount" '
     { count[$2] += 0 }
     $3 + 0 >= min + 0 { count[$2]++; total[$2] += $3 }

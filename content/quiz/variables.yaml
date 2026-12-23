@@ -29,14 +29,21 @@ questions:
   - id: subshell-variable
     code: |
       n=1
-      (n=2)
+      (n=2; echo "$n")
       echo "$n"
     options:
-      - "1"
-      - "2"
-      - "12"
+      - |
+        2
+        1
+      - |
+        2
+        2
+      - |
+        1
+        1
     explain: |
-      Round brackets run the commands in a copy of the shell. What changes there is gone when it ends.
+      Round brackets run the commands in a copy of the shell. Inside, `n` is 2. The copy ends with the bracket,
+      and the `n` outside was never changed.
     more: /syntax/subshell/
   - id: pipe-loses-variable
     code: |
@@ -73,8 +80,8 @@ questions:
       - "[blue]"
       - "[$colour]"
     explain: |
-      Programs you start only see variables that are exported. After `export colour`, the second line prints
-      `[blue]`.
+      The new `bash` is another program, and those only see variables that are exported. After `export colour`,
+      it would print `[blue]`.
     more: /syntax/environment-variables/
   - id: just-for-one-command
     code: |
@@ -108,7 +115,8 @@ questions:
 
         ]
     explain: |
-      `$(…)` removes all line breaks at the end of the output. Those in the middle stay.
+      `$(…)` removes all line breaks at the end of the output. That's why you can write `echo "$(date)."` and get
+      the full stop on the same line. Line breaks in the middle stay.
     more: /syntax/command-substitution/
   - id: copy-not-link
     code: |
@@ -125,23 +133,41 @@ questions:
     more: /syntax/variables/
   - id: tilde-in-quotes
     code: |
-      dir="~/logs"
-      [ "$dir" = "$HOME/logs" ] && echo same || echo different
+      HOME=/home/ada
+      echo "~/logs" ~/logs
     options:
-      - different
-      - same
+      - ~/logs /home/ada/logs
+      - /home/ada/logs /home/ada/logs
+      - ~/logs ~/logs
     explain: |
-      `~` is only replaced when it's outside quotes, at the start of a word. In quotes it stays a tilde, and
-      `cd "$dir"` looks for a folder called `~`. Write `dir=~/logs` or `dir="$HOME/logs"`.
+      `~` is only replaced when it's outside quotes, at the start of a word. In quotes it stays a tilde. So after
+      `dir="~/logs"`, `cd "$dir"` looks for a folder called `~`. Write `dir=~/logs` or `dir="$HOME/logs"`.
     more: /syntax/quoting/
-  - id: single-letter-positional
+  - id: value-with-space
+    question: What happens?
     code: |
-      set -- a b c d e f g h i j
-      echo "$10"
+      name=Ada Lin
     options:
-      - a0
-      - j
-      - "$10"
+      - Bash looks for a command called Lin
+      - The variable name gets the value Ada Lin
+      - The variable name gets the value Ada
+    prove: |
+      { name=Ada Lin; } 2>&1 | grep -q 'Lin: command not found' && echo "Bash looks for a command called Lin"
     explain: |
-      Bash reads `$1` followed by a `0`. From the tenth argument on, braces are needed: `${10}`.
-    more: /syntax/positional-parameters/
+      The space ends the value. What follows is taken for a command, and `name=Ada` would only count for that one
+      command. Afterwards `name` isn't set. Use quotes: `name="Ada Lin"`.
+    more: /syntax/variables/
+  - id: dollar-on-the-left
+    question: What happens?
+    code: |
+      $name=Ada
+    options:
+      - "An error: command not found"
+      - The variable name gets the value Ada
+      - Nothing, without a message
+    prove: |
+      { $name=Ada; } 2>&1 | grep -q 'command not found' && echo "An error: command not found"
+    explain: |
+      `$name` means “the value of name”. Bash puts that value in and looks for a command, here `=Ada`. The `$` is
+      for reading a variable. To set it, write `name=Ada`.
+    more: /syntax/variables/

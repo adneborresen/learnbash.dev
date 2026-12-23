@@ -7,5 +7,3 @@ grep "^$order " ~/orders.txt | cut -d " " -f 2- | sort > "$scratch"
 ~/print-slip "$order" "$scratch"
 rm "$scratch"
 EOF
-./slip.sh 1041
-cat ~/slips/1041.txt

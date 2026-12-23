@@ -4,7 +4,7 @@ title: One at a time
 module: robust-scripts
 concept: "flock: only one copy of a job may run"
 introduces: ["flock"]
-reuses: ["||", exit, ">&2", "$?", "mktemp", "|| exit"]
+reuses: ["||", "{ }", exit, ">&2", "$?", "mktemp", "|| exit"]
 check: state
 edit: [update-stock.sh]
 ---

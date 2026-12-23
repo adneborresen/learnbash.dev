@@ -74,7 +74,7 @@ comes before or after. In `LYON-2045187` there are seven digits, and the first s
 `[0-9]{6}`. Only the `$` says that the line has to end there. (`grep -x` does the same as `^` and `$`
 together: the pattern must fit the whole line.)
 
-**Never is a number too.** With `[A-Z]*` instead of `[A-Z]+`, `-204521` would count as a card number,
+**`*` accepts none at all.** With `[A-Z]*` instead of `[A-Z]+`, `-204521` would count as a card number,
 because "any number of letters" includes none.
 
 **Without `-E`, nothing is found.** Plain `grep` takes `+`, `?` and `{ }` for ordinary characters, and

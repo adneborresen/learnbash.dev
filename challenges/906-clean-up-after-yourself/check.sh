@@ -44,7 +44,9 @@ left() {
 
 read -r bad < "$sandbox/bad.status"
 read -r missing < "$sandbox/missing.status"
-[ "$bad" != 0 ] && [ "$missing" != 0 ] || fail "The script cleans up, but after a failure it ends with status 0 now. Whoever starts it believes that the import worked."
+if [ "$bad" = 0 ] || [ "$missing" = 0 ]; then
+  fail "The script cleans up, but after a failure it ends with status 0 now. Whoever starts it believes that the import worked."
+fi
 [ "$bad" = 4 ] || fail "The script cleans up. But when check-prices fails with status 4, the script should end with 4 as well, as before. It ends with $bad."
 if [ -s "$sandbox/bad.out" ]; then fail "The import of a list with a missing price fails, but the script still prints: $(head -n 1 "$sandbox/bad.out")"; fi
 pass "However it ends, nothing stays behind in /tmp."

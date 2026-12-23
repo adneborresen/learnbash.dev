@@ -11,7 +11,9 @@ says=$out$'\n'${err:+$err$'\n'}
 try() { # try CALL EXPECTED [NOTE]
   local said=${says%%@*}
   said=${said%$'\n'} says=${says#*@$'\n'}
-  [ "$said" = "$2" ] || fail "$1 should print: $2  It printed: ${said:-nothing}${3:+  $3}"
+  [ "$said" != "$2" ] || return 0
+  [ "${said%%$'\n'*}" != "$2" ] || fail "The first line of $1 is right, but it should be the only one. After it comes: ${said#*$'\n'}"
+  fail "$1 should print: $2  It printed: ${said:-nothing}${3:+  $3}"
 }
 try './reserve.sh bench 4 10' "Reserved: 4 x bench, for 10 days" "Numbers that are given come before the defaults."
 try './reserve.sh bench' "Reserved: 1 x bench, for 7 days"

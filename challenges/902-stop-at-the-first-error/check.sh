@@ -17,7 +17,9 @@ prepare='rm -rf deliveries; mkdir -p site deliveries/{none,no-prices,no-products
     echo "$status $sold $list" > $d.result
   done' seconds=15 run_script update-site.sh some
 
-if [ "$out" != "Site updated." ] || [ "$status" != 0 ]; then
+# updated: "Site updated." is a line of the output.
+updated() { [[ $'\n'$out$'\n' == *$'\n'"Site updated."$'\n'* ]]; }
+if ! updated || [ "$status" != 0 ]; then
   err=${err%%$'\n'*}
   fail "Everything is there and one product is sold out: the script should print Site updated. and end with 0. It printed: ${out:-nothing}  It ended with $status.${err:+ Bash says: ${err#*update-site.sh: }}"
 fi
@@ -40,7 +42,7 @@ load no-products
 
 load none
 [ "$list" != old ] || fail "It stops when a file is missing. But with a complete delivery and nothing sold out, it stops as well: grep reports \"nothing found\" with status 1."
-if [ "$out" != "Site updated." ] || [ "$status" != 0 ]; then
+if ! updated || [ "$status" != 0 ]; then
   fail "A complete delivery with nothing sold out should end with Site updated. and status 0. It printed: ${out:-nothing}  It ended with $status."
 fi
 [ "$sold" = empty ] || fail "When nothing is sold out, ~/site/sold-out.txt should be empty. It isn't."

@@ -140,6 +140,8 @@ PS4='+ line $LINENO: ' bash -x count.sh invoices 2>&1 | head -n 3
 + line 4: for f in "$dir"/*.txt
 ```
 
+For root, Bash ignores a `PS4` that comes from outside. With `sudo`, set it inside the script.
+
 ## 4. Look at the values
 
 If the trace is too much, print the one value you doubt. Put it in brackets, so that empty values

@@ -22,8 +22,8 @@ compare "In the output of ./closing-round.sh," Kitchen "Cold store" "Loading bay
 
 # The same script with one more room at the beginning of its list.
 code=$(< "$LEARNER_HOME/closing-round.sh")
-list=$'(^|\n)[ \t]*((declare|readonly|local)( -[a-zA-Z]+)* )?rooms\\+?=\\('
-[[ $code =~ $list ]] || fail "The output is right, but the script has no array called rooms yet. It should begin with: rooms=("
+list=$'(^|\n)[ \t]*((declare|typeset|local|readonly|export)( -[a-zA-Z]+)* )?rooms\\+?=\\('
+[[ $code =~ $list ]] || fail "The output is right. The check would now add a room, but it finds no list in the script that begins with: rooms=("
 printf '%s\n' "${code/"${BASH_REMATCH[0]}"/"${BASH_REMATCH[0]}\"Wine cellar\" "}" > "$sandbox/closing-round.sh"
 run_script --again closing-round.sh
 compare "With one more room in the array, \"Wine cellar\"," "Wine cellar" Kitchen "Cold store" "Loading bay" Office

@@ -21,4 +21,4 @@ problem=$(awk '
     else if (found == FNR) print "~/status.txt has " found " of the " codes " different status codes."
   }' "$wanted" "$file")
 [ -z "$problem" ] || fail "$problem"
-pass "Seven different codes. 412 requests went well, and 11 were the server's fault."
+pass "Seven different codes. Of the 572 requests, 11 ended in an error of the server."

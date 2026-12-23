@@ -3,40 +3,48 @@ questions:
   - id: numbers-to-letters
     code: |
       touch f
-      chmod 640 f
+      chmod 750 f
       stat -c %A f
     options:
-      - "-rw-r-----"
-      - "-rw-r--r--"
-      - "-rwxr-----"
+      - "-rwxr-x---"
+      - "-rwxrw----"
+      - "-rw-r-x---"
     explain: |
-      4 is read, 2 is write, 1 is execute. 6 for the owner (read and write), 4 for the group (read), 0 for
-      everybody else.
+      4 is read, 2 is write, 1 is execute, and the numbers are added. 7 is everything, for the owner. 5 is
+      4 + 1, read and execute, for the group. 0 is nothing for everybody else.
     more: /guides/permissions/
   - id: folder-without-x
+    question: You aren't root. What happens?
     code: |
       mkdir d
       echo hi > d/f
       chmod 644 d
-      cat d/f 2> /dev/null || echo "no way in"
+      cat d/f
     options:
-      - no way in
-      - hi
+      - "An error: Permission denied"
+      - It prints hi
+      - "An error: No such file or directory"
+    prove: |
+      mkdir d
+      echo hi > d/f
+      chmod 644 d
+      cat d/f 2>&1 | grep -q 'Permission denied' && echo "An error: Permission denied"
     explain: |
-      A folder needs `x` to be entered. With `r` alone you may see the names, but not open the files.
+      You may read the file, but not get to it: a folder needs `x` before you can use what is inside. With `r`
+      alone you only see the names. That's why folders usually have 755 and files 644.
     more: /guides/permissions/
   - id: delete-read-only
     code: |
       echo hi > f
       chmod 444 f
-      rm -f f
-      ls | wc -l
+      rm -f f && echo deleted
     options:
-      - "0"
-      - "1"
+      - deleted
+      - "an error: Permission denied"
+      - nothing, the file stays
     explain: |
-      Deleting changes the *folder*, not the file. If you may write in the folder, you can delete a
-      read-only file.
+      Deleting changes the *folder*, not the file. If you may write in the folder, you can delete a read-only
+      file in it. Without `-f`, `rm` asks first when you use it in a terminal.
     more: /guides/permissions/
   - id: link-follows-name
     code: |
@@ -50,7 +58,8 @@ questions:
       - one
       - "an error: no such file"
     explain: |
-      A symbolic link only remembers the name. It leads to whatever has that name now.
+      A symbolic link only remembers the name `a`, not the file. It leads to whatever has that name now. If you
+      hadn't created a new `a`, it would lead nowhere.
     more: /commands/ln/
   - id: hard-link-keeps
     code: |
@@ -63,7 +72,8 @@ questions:
       - "an error: no such file"
       - an empty file
     explain: |
-      A hard link is a second name for the same content. It exists as long as one name is left.
+      A hard link is a second name for the same file. `rm` only removes one name, and the content stays as long
+      as another one is left. With `ln -s`, `b` would lead nowhere now.
     more: /commands/ln/
   - id: mv-into-folder
     code: |
@@ -108,8 +118,9 @@ questions:
       - "750"
       - "027"
     explain: |
-      New files start from 666, and `umask` takes away rights: 2 for the group, 7 for others. That leaves 640.
-      Files never get `x` by themselves.
+      `umask` says what to take away: nothing from the owner, 2 (write) from the group, everything from
+      others. New files start with 666, so 640 is left. They don't get `x` by themselves; new folders start
+      with 777 and would have 750.
     more: /commands/umask/
   - id: dot-dot
     code: |
@@ -133,6 +144,53 @@ questions:
       - "an error: File exists"
       - nothing
     explain: |
-      `-p` creates what's missing and doesn't mind what's there already. That makes scripts safe to run
-      twice.
+      `-p` creates the folders that are missing and doesn't mind those that are there already. So a script can
+      run twice. Without `-p`, the second line would fail with “File exists”.
     more: /commands/mkdir/
+  - id: bash-without-x
+    code: |
+      echo 'echo hi' > hello.sh
+      chmod 644 hello.sh
+      bash hello.sh
+    options:
+      - hi
+      - "an error: Permission denied"
+      - nothing
+    explain: |
+      `x` is needed when you start the file itself, with `./hello.sh`. Here you start `bash`, and it only
+      reads the file. For that, `r` is enough.
+    more: /errors/permission-denied/
+  - id: link-relative-path
+    question: What happens?
+    code: |
+      mkdir links
+      echo hi > a.txt
+      ln -s a.txt links/b.txt
+      cat links/b.txt
+    options:
+      - "An error: No such file or directory"
+      - It prints hi
+      - It prints a.txt
+    prove: |
+      mkdir links
+      echo hi > a.txt
+      ln -s a.txt links/b.txt
+      cat links/b.txt 2>&1 | grep -q 'No such file or directory' && echo "An error: No such file or directory"
+    explain: |
+      The path in a link is looked up from the folder the link is in: here `links/a.txt`, which doesn't exist.
+      `ln -s ../a.txt links/b.txt` is right, or use a path that begins with `/`.
+    more: /commands/ln/
+  - id: sudo-redirect
+    question: Only root may write to `/etc/motd`, and you may use `sudo`. What happens?
+    code: |
+      sudo echo hello > /etc/motd
+    options:
+      - "An error: Permission denied"
+      - hello is written to the file
+      - hello is printed on the screen
+    prove: |
+      bash -c 'sudo echo hello > /etc/motd' 2>&1 | grep -q '/etc/motd: Permission denied' && echo "An error: Permission denied"
+    explain: |
+      `sudo` only applies to `echo`. The file is opened by your own shell, before `sudo` starts, and your
+      shell may not write there. `echo hello | sudo tee /etc/motd` works: `tee` opens the file.
+    more: /commands/sudo/

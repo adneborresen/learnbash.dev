@@ -50,7 +50,7 @@ file. `touch` then made a new, empty file with the old name, which nobody has op
 So the service must open its log again, after the renaming:
 
 ```sh
-~/bin/orders reopen                                    # now
+~/bin/orders reopen                                  # now
 echo "$HOME/bin/orders reopen" >> ~/bin/rotate-logs  # and every night, as the last line
 ```
 

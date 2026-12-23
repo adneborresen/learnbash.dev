@@ -43,7 +43,7 @@ Reading the dates of a plain `ls -l` goes wrong easily, for two reasons:
 
 - `ls -l` shows minutes, not seconds. Two of these files were changed at 17:42 on the same day.
 - For files that are more than about six months old, it shows the year instead of the time.
-  `Nov 28  2025` looks newer than `Nov 26 17:42` if you only read the first part.
+  `Nov 28  2025` looks newer than any file of 26 November if you only read the first part.
 
 The usual slip is `ls -tr`. The `r` reverses the order, so the **oldest** file comes first. That is
 useful without `head`: in `ls -ltr` the newest file is at the bottom, right above your prompt.

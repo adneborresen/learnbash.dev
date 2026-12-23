@@ -42,8 +42,8 @@ ls -l /srv/catalogue
 ```
 
 ```
--rw-rw-r-- 1 noor noor 40 … desk lamp.txt
--rw-rw-r-- 1 kim  kim  31 … mugs.txt
+-rw-rw-r-- 1 noor noor 37 … desk lamp.txt
+-rw-rw-r-- 1 kim  kim  28 … mugs.txt
 drwxr-xr-x 2 kim  kim  80 … pictures
 ```
 
@@ -66,7 +66,7 @@ It has to be set on every folder that exists already, `pictures` included. That'
 
 New files also have to be writable for the group. Here they are, because Kim and Noor have
 `umask 002` in their settings (`~/.profile`). With the usual `022`, new files would be read-only for the
-group. That's also what you get with `sudo -u kim`, without the `i`: your own `umask` counts then.
+group. That's also what you get with `sudo -u kim`, without the `i`: her settings aren't read then.
 
 Usual mistakes:
 

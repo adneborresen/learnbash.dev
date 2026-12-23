@@ -78,16 +78,16 @@ One `+` is a command of the script, `++` a command inside `$( )`. Lines without 
 output. The trace goes to the error output, so `2> trace.txt` saves it.
 
 Read it like this: go backwards from the wrong result to the first line that isn't as you expected.
-`shipping=15` is wrong, but the reason is further up: `' Norway'` with a space isn't `Norway`. The space was
-there in the file all the time, where nobody notices it.
+`shipping=15` is wrong, but the reason is further up: `' Norway'` with a space isn't `Norway`. The space
+was there in the file all the time, where nobody notices it.
 
 `total` has the same space in front, and yet the free shipping always worked, because `(( ))` ignores
 spaces. That one case was right made the mistake harder to find.
 
 **Repair the cause, not the symptom.** Another line for `" Norway"` in the `case` would have made Ingrid
-happy, and left the customers in Sweden to complain next. `cut -d " " -f 2` works for both of them and gives `New` for
-New Zealand. Before you repair something, say in one sentence what was wrong. Then test a case that
-nobody has complained about.
+happy, and left the customers in Sweden to complain next. `cut -d " " -f 2` works for both of them, and
+gives `New` for New Zealand. Before you repair something, say in one sentence what was wrong. Then test a
+case that nobody has complained about.
 
 To trace only a part of a long script, write `set -x` before it and `set +x` after it. Take care with
 scripts that contain passwords: the trace shows those, too.

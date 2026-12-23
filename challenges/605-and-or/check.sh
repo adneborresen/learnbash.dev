@@ -17,4 +17,12 @@ prepare="$yesterday; echo 'mug 8.50' > new-prices.txt; rm -f banners/today.txt" 
 prices=$(cat "$sandbox/website/prices.txt" 2>&1) banner=$(cat "$sandbox/website/banner.txt" 2>&1)
 [ "$prices" = "mug 8.50" ] || fail "On a morning with correct prices, check-prices.sh succeeds, but the new prices don't get to the website."
 [ "$banner" = standard ] || fail "On a morning without a banner for today, the website should get the standard one. It still has yesterday's."
+
+# An ordinary day. Without a standard banner, cp complains if the script asks for it.
+prepare="$yesterday; echo 'mug 8.80' > new-prices.txt; echo today > banners/today.txt; rm -f banners/standard.txt" run_script open-shop.sh
+prices=$(cat "$sandbox/website/prices.txt" 2>&1) banner=$(cat "$sandbox/website/banner.txt" 2>&1)
+if [ "$prices" != "mug 8.80" ] || [ "$banner" != today ]; then
+  fail "On a day with correct prices and a banner for today, both should get to the website. They don't."
+fi
+[[ $err != *standard.txt* ]] || fail "There was a banner for today, but the script copies the standard one as well. Copy it only if copying today's banner fails."
 pass "Prices only go online when they are right, and there is always a banner."

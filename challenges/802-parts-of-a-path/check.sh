@@ -19,8 +19,10 @@ try() { # try FOLDER FILE CONTENTS
   [ -f "$sandbox/$place/small-$file" ] ||
     fail "$call should create the file $folder/small-$file. It isn't there. The script said: ${said:-nothing}"
   [ "$(cat "$sandbox/$place/small-$file")" = "$3" ] || fail "After $call, the file $folder/small-$file isn't a copy of the photo."
-  [ "$said" = "Made small-$file in $folder" ] ||
-    fail "$call makes the right copy. It should print: Made small-$file in $folder  It printed: ${said:-nothing}"
+  [ "$said" != "Made small-$file in $folder" ] || return 0
+  [ "${said%%$'\n'*}" != "Made small-$file in $folder" ] ||
+    fail "The first line of $call is right, but it should be the only one. After it comes: ${said#*$'\n'}"
+  fail "$call makes the right copy. It should print: Made small-$file in $folder  It printed: ${said:-nothing}"
 }
 try shelf cup.jpg cup
 try "$deep" "tea tray.v3.final.jpg" tray

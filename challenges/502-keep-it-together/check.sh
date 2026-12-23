@@ -29,11 +29,12 @@ if [ ! -f "$copy" ]; then
   fail "Her folder is there. The copy of contract.txt in it is still missing."
 fi
 same_text "$copy" "$EXPECTED/contract.txt" || fail "The contract in her folder differs from ~/contract.txt. Copy it again."
+shopt -s nullglob dotglob
 for piece in "${pieces[@]}"; do
   path=${piece/#"~"/"$LEARNER_HOME"}
   [ -d "$path" ] || fail "Her folder is right. An earlier attempt left the file $piece behind. Remove it with rm."
-  content=$(ls -A "$path" | head -n 1)
-  [ -n "$content" ] && fail "Her folder is right. An earlier attempt left $piece behind, with $content in it. First remove what is in it, then the folder: rm $piece/$content  and  rmdir $piece"
+  inside=("$path"/*)
+  ((${#inside[@]} == 0)) || fail "Her folder is right. An earlier attempt left $piece behind, with ${inside[0]##*/} in it. First remove what is in it, then the folder: rm $piece/${inside[0]##*/}  and  rmdir $piece"
 done
 ((${#pieces[@]} == 0)) || fail "Her folder is right. An earlier attempt left ${pieces[*]} behind. Remove the empty folders with rmdir, for example: rmdir ${pieces[0]}"
 pass "One customer, one folder. Her name stayed in one piece."

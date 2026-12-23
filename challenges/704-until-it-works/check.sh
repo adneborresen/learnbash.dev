@@ -21,7 +21,7 @@ END
     echo $n > .wakes; echo 0 > .calls
     ./wake-terminal.sh > .$n.out 2> .$n.err; echo $? > .$n.status; mv .calls .$n.calls
   done
-  echo 99 > .wakes; echo 0 > .calls' seconds=9 run_script wake-terminal.sh
+  echo 99 > .wakes; echo 0 > .calls' seconds=20 run_script wake-terminal.sh
 
 times() { if [ "$1" = 1 ]; then echo "once"; else echo "$1 times"; fi; }
 

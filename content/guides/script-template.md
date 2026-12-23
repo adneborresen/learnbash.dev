@@ -183,7 +183,8 @@ when `verbose` is empty, and with `set -e` a failing function ends the script.
 All the work is in a function, and the last line calls it. That has three advantages. Functions can
 be in any order, because all of them are known before `main` runs. Variables can be `local`. And
 Bash has read all the work before it starts, so it isn't disturbed if somebody saves a new version
-while the script is running.
+of the file meanwhile. (Afterwards it goes on reading, and would run what the new version has below
+the last line. `main "$@"; exit` rules that out too.)
 
 `main "$@"` passes the arguments on, each one whole.
 

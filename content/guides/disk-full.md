@@ -33,7 +33,8 @@ Filesystem      Size  Used Avail Use% Mounted on
 Look for `100%`, or close to it, in the column `Use%`. The last column says which part of the folder
 tree is affected. If `/var` is a disk of its own, cleaning up in `/home` helps nothing.
 
-`df -h /srv/shop` shows only the disk that this folder is on.
+`df -h /srv/shop` shows only the disk that this folder is on. Often `Avail` is already 0 while `Used`
+is smaller than `Size`: ext4 keeps 5% back for root.
 
 ## 2. Is it space, or the number of files?
 
@@ -106,8 +107,8 @@ installed, `sudo ncdu -x /` does all of this in one comfortable screen.
 The journal, `apt clean` and old kernels are the safe ones: nobody misses them. They often give you
 enough room to work on the rest calmly.
 
-Read before you confirm with `docker system prune`: stopped containers are removed. With
-`--volumes`, unused volumes too, and those may contain data.
+Read before you confirm with `docker system prune`: all stopped containers are removed. With
+`--volumes`, volumes without a name that no container uses go too, and those may contain data.
 
 Don't delete in `/var/lib/mysql`, `/var/lib/postgresql` or `/usr`. A file there that you don't know
 is needed.
@@ -189,9 +190,11 @@ find shop -xdev -type f -printf '%h\n' |
 ```
 
 Usual finds are sessions, thumbnails, caches and mail that couldn't be delivered. `rm *` fails with
-very many files ([argument list too long](/errors/argument-list-too-long/)). `find` doesn't:
+very many files ([argument list too long](/errors/argument-list-too-long/)). `find` doesn't. Look at
+what it finds before you add `-delete`:
 
 ```sh
+find shop/cache/thumbs -type f -mtime +7 | head
 find shop/cache/thumbs -type f -mtime +7 -delete
 ```
 

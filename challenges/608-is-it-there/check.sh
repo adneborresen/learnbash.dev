@@ -4,8 +4,14 @@ need_script archive.sh executable
 
 complaint() {
   local line=${err%%$'\n'*}
-  printf '%s' "${line:+  Bash says: ${line#*archive.sh: }}"
+  printf '%s' "${line:+  The error: ${line#*archive.sh: }}$tilde"
 }
+
+# "~/archive" in quotes is an easy mistake, and its error messages don't explain it.
+tilde=
+if grep -q "^[^#]*[\"']~/" "$LEARNER_HOME/archive.sh"; then
+  tilde="  In quotes, ~ doesn't stand for your home folder. Write ~/archive without them."
+fi
 
 # A machine without ~/archive.
 prepare='rm -rf archive; echo 318 > "invoice 0318.txt"' run_script archive.sh "invoice 0318.txt"
@@ -19,7 +25,7 @@ prepare='rm -rf archive; echo 318 > "invoice 0318.txt"' run_script archive.sh "i
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='rm -rf archive; mkdir -p archive invoices-2025; echo 317 > invoice-0317.txt; rm -f lost.txt
   for n in invoices-2025 lost.txt; do ./archive.sh "$n" 2>&1; echo @; done' seconds=10 run_script archive.sh invoice-0317.txt
-[[ $out$err != *"File exists"* ]] || fail "It works on a new machine. But when the folder ~/archive is already there, mkdir complains. Only create it if it isn't there."
+[[ $out$err != *"File exists"* ]] || fail "It works on a new machine. But when the folder ~/archive is already there, mkdir complains.${tilde:-  Only create it if it isn't there.}"
 folder=${out%%@*} rest=${out#*@$'\n'}
 missing=${rest%%@*} file=${rest#*@$'\n'}
 folder=${folder%$'\n'} missing=${missing%$'\n'}

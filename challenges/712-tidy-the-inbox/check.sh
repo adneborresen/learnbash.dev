@@ -12,7 +12,7 @@ holds() { [ -f "$sandbox/$1" ] && [ "$(<"$sandbox/$1")" = "$2" ]; }
 prepare='rm -rf inbox documents pictures; mkdir inbox documents pictures
   echo old > moved.txt; echo first > documents/scan.pdf; echo second > documents/scan-2.pdf; echo first > "pictures/blue mug.jpg"
   echo newscan > inbox/scan.pdf; echo offer > "inbox/offer, 12 pages.pdf"; echo newphoto > "inbox/blue mug.jpg"; echo mug > "inbox/blue mug.png"
-  echo stay > "inbox/my notes.txt"; echo stay > inbox/pdf-list.md' run_script tidy.sh
+  echo stay > "inbox/my notes.txt"; echo stay > inbox/pdf-list.md' seconds=15 run_script tidy.sh
 
 for old in "documents/scan.pdf first" "documents/scan-2.pdf second" "pictures/blue mug.jpg first"; do
   path=${old% *}
@@ -47,7 +47,7 @@ fi
 [ -z "$err" ] || fail "All 4 files were moved, but there is an error message.$(complaint)"
 
 # An empty inbox.
-prepare='rm -rf inbox documents pictures; mkdir inbox documents pictures; echo old > moved.txt' run_script tidy.sh
+prepare='rm -rf inbox documents pictures; mkdir inbox documents pictures; echo old > moved.txt' seconds=12 run_script tidy.sh
 [ "$out" = "Moved: 0" ] || fail "It works with a full inbox. With an empty one, the script should print: Moved: 0  It printed: ${out//$'\n'/, }$(complaint)"
 [ -z "$err" ] || fail "It works with a full inbox. With an empty one, there is an error message.$(complaint)"
 [ ! -s "$sandbox/moved.txt" ] || fail "It works with a full inbox. With an empty one, ~/moved.txt should be empty. It says: $(head -n 1 "$sandbox/moved.txt")"

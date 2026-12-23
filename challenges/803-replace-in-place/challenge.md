@@ -4,7 +4,7 @@ title: Replace in a value
 module: data-in-bash
 concept: "Replacing text inside a variable"
 introduces: ["${ //}"]
-reuses: ["${ :-}", "$1", tr, "sed s", echo, quoted variables]
+reuses: ["${ ##}", "$1", tr, "sed s", echo, quoted variables]
 check: state
 edit: [link.sh]
 ---

@@ -3,21 +3,22 @@
 need_script shop.sh executable
 
 # One run for all words. Each gives a record: state before, word, exit status,
-# state after, output, error output. The last one is ./shop.sh without a word.
+# state after, output, error output. The error output goes through a pipe, so
+# that a script can also write to /dev/stderr. The last one is ./shop.sh open.
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='mkdir -p website
   try() {
     echo "$1" > website/state.txt
-    ./shop.sh "$2" > .out 2> .err
+    e=$(./shop.sh "${@:2}" 2>&1 > .out)
     s=$?
-    mapfile -t after < website/state.txt; mapfile -t o < .out; mapfile -t e < .err
-    echo "$1|$2|$s|${after[*]}|${o[*]}|${e[*]}"
+    mapfile -t after < website/state.txt; mapfile -t o < .out; mapfile -t e <<< "$e"
+    echo "$1|${2-}|$s|${after[*]}|${o[*]}|${e[*]}"
   }
-  try closed open; try open close; try open closed; try closed state; try closed opened
-  echo closed > website/state.txt' seconds=15 run_script shop.sh
+  try open close; try open closed; try closed state; try closed opened; try closed
+  echo closed > website/state.txt' seconds=15 run_script shop.sh open
 mapfile -t records <<<"$out"
 mapfile -t after < "$sandbox/website/state.txt"
-records[5]="closed||$status|${after[*]}|${records[5]-}|${err//$'\n'/ }"
+opened="closed|open|$status|${after[*]}|${records[5]-}|${err//$'\n'/ }"
 
 known() { # known RECORD STATE_AFTER OUTPUT
   local before word status after output error
@@ -37,10 +38,10 @@ unknown() { # unknown RECORD
   [ "${error% }" = "Unknown command:${word:+ $word}" ] || fail "For ./shop.sh $shown, the error output should say: Unknown command: $word  It says: $error"
   [ "$status" = 1 ] || fail "./shop.sh $shown should end with exit status 1. It ended with $status."
 }
-known "${records[0]}" open "The shop is open."
+known "$opened" open "The shop is open."
+known "${records[0]}" closed "The shop is closed."
 known "${records[1]}" closed "The shop is closed."
-known "${records[2]}" closed "The shop is closed."
-known "${records[3]}" closed closed
+known "${records[2]}" closed closed
+unknown "${records[3]}"
 unknown "${records[4]}"
-unknown "${records[5]}"
 pass "The shop does what it's told, and nothing else."

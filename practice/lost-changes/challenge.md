@@ -32,7 +32,7 @@ Something writes that file again and again. First find out which file it really 
 
 ## Hint 2
 
-`crontab -l` names a script. Read it: it makes the file from several others, so your change belongs into
+`crontab -l` names a script. Read it: it makes the file from several others, so your change belongs in
 one of those. `grep -n free_shipping_from ~/settings.d/*` shows two places. The comment in the script
 says which of them counts.
 
@@ -60,7 +60,7 @@ grep -n free_shipping_from ~/settings.d/*
 ```
 
 The script says that the last value counts, so it is the one in `80-christmas.conf`. That also
-explains the 60: Dana's own file says 50. Change it there to 40, run the script once, and the
+explains the 60: Dana's own file, `10-shop.conf`, says 50. Change it there to 40, run the script once, and the
 result is right at once and after every later run:
 
 ```sh
@@ -77,7 +77,7 @@ Usual mistakes:
 - **`sed -i` on `~/shop/settings.conf`.** It writes a new file and puts it in the place of the link. Then
   your value stays, and so does everything else: no price and no rate will ever arrive again.
   Nobody notices that until much later.
-- **Switching off the job.** The same, for all files at once.
+- **Switching off the job.** Then your value stays too, and no change from anybody arrives any more.
 
 Many files under `/etc` are made this way, on every server. A good script says so in the first
 line of the result: "Made by collect-settings. Changes here will be lost." Here that line was

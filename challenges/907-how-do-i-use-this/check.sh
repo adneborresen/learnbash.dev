@@ -11,8 +11,8 @@ prepare='echo start > refunds.txt
 
 good=$out good_status=$status complaint=${err%%$'\n'*}
 for n in 0 1 2 4; do
-  call=("./refund.sh without arguments" "./refund.sh 1041" "./refund.sh 1041 12.50" "" "./refund.sh 1041 12.50 broken handle, which are four arguments,")
-  call=${call[n]}
+  calls=("./refund.sh without arguments" "./refund.sh 1041" "./refund.sh 1041 12.50" "" "./refund.sh 1041 12.50 broken handle, which are four arguments,")
+  call=${calls[n]}
   out=$(<"$sandbox/$n.out") err=$(<"$sandbox/$n.err") status=$(<"$sandbox/$n.status")
   [[ $out != *noted* ]] || fail "$call still notes a refund. It should only show how the script is used."
   if [[ $err != *[Uu]sage:*"refund.sh ORDER AMOUNT REASON"* ]]; then

@@ -33,8 +33,8 @@ questions:
       - "It's '$name'"
       - It's Ada
     explain: |
-      Inside double quotes, a single quote is an ordinary character. It quotes nothing, so `$name` is
-      still replaced.
+      Inside double quotes, a single quote is an ordinary character: it's printed, and it quotes nothing. So
+      `$name` is still replaced. Only the outer quotes count.
     more: /syntax/quoting/
   - id: escaped-dollar
     code: |
@@ -56,8 +56,8 @@ questions:
       - one two three
       - "onetwo three"
     explain: |
-      Quotes don't separate words, only spaces do. Quoted and unquoted parts that touch each other
-      form a single word.
+      Spaces separate words, quotes don't. Quoted and unquoted parts that touch each other form a single
+      word. That's why `"$dir"/*.txt` works.
     more: /syntax/quoting/
   - id: quoted-star
     code: |
@@ -68,8 +68,8 @@ questions:
       - a.txt b.txt
       - '"*.txt"'
     explain: |
-      In quotes, `*` is an ordinary character. That's what you want for `find -name '*.txt'`, and what
-      you don't want for `rm "*.txt"`.
+      In quotes, `*` is an ordinary character. `rm "*.txt"` looks for a single file with that name. For
+      `find . -name '*.txt'` the quotes are right: `find` should get the pattern itself.
     more: /syntax/glob/
   - id: how-many-arguments
     question: How many arguments does `count` receive?
@@ -118,8 +118,9 @@ questions:
       - "0"
       - "2"
     explain: |
-      An unquoted variable that is empty disappears. In quotes it stays, as an empty argument. That's why
-      `[ $empty = x ]` fails with an error and `[ "$empty" = x ]` doesn't.
+      Without quotes, an empty variable disappears. In quotes it stays, as an empty argument. So a command
+      such as `cp $file backup/` misses an argument when `file` is empty, and its error message says
+      something else.
     more: /syntax/word-splitting/
   - id: apostrophe-in-single-quotes
     code: |
@@ -132,3 +133,30 @@ questions:
       A single quote can't be inside single quotes, not even with a backslash. So the text ends, `\'` adds
       the character, and a new quoted text begins. `"It's late"` is easier to read.
     more: /syntax/quoting/
+  - id: nested-quotes
+    code: |
+      file="my report.txt"
+      echo "$(basename "$file" .txt)"
+    options:
+      - my report
+      - my
+      - my report.txt
+    explain: |
+      The quotes inside `$(…)` are separate from those outside, so `"$file"` is one argument, with its space.
+      You need no backslashes. Without the inner quotes, `basename` would get `my` and `report.txt`.
+    more: /syntax/command-substitution/
+  - id: quotes-in-a-value
+    question: How many arguments does `count` receive?
+    code: |
+      count() { echo $#; }
+      args='"one two" three'
+      count $args
+    options:
+      - "3"
+      - "2"
+      - "1"
+    explain: |
+      Quotes that come out of a variable are ordinary characters. The value is split at the spaces into
+      `"one`, `two"` and `three`. To keep several arguments, use an array: `args=("one two" three)` and
+      `count "${args[@]}"`.
+    more: /syntax/word-splitting/

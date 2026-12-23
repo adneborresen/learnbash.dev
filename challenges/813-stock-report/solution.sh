@@ -18,7 +18,7 @@ for item in "$@"; do
     total=$(echo "$total + ${count[$item]} * ${price[$item]}" | bc)
   fi
 done
-echo "Total value: $total EUR"
+printf 'Total value: %.2f EUR\n' "$total"
 
 if (( ${#unknown[@]} > 0 )); then
   echo "Not in the list: ${#unknown[@]}"

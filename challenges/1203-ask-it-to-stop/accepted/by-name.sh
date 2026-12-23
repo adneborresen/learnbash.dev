@@ -1,0 +1,1 @@
+pkill newsletter-send

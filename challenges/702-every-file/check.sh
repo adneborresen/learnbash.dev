@@ -31,7 +31,7 @@ complaint() {
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='rm -rf new-products; mkdir new-products
   for f in "blue mug.txt" kettle.txt "tea set, 6 cups.txt" jug.txt kettle.jpg "jug.txt.old"; do echo "about: $f" > "new-products/$f"; done' \
-  run_script add-returns.sh
+  seconds=12 run_script add-returns.sh
 look_at_texts
 [ -z "$others" ] || fail "The line was also added to \"$others\". Only files whose names end in .txt should get it."
 [ "$added" = 4 ] || {
@@ -41,7 +41,7 @@ look_at_texts
 }
 
 # A day without.
-prepare='rm -rf new-products; mkdir new-products; echo "about: tray.jpg" > new-products/tray.jpg' run_script add-returns.sh
+prepare='rm -rf new-products; mkdir new-products; echo "about: tray.jpg" > new-products/tray.jpg' seconds=12 run_script add-returns.sh
 [ ! -e "$sandbox/new-products/*.txt" ] || fail "All 4 texts get the line. But when there are no .txt files, the script makes one that is called *.txt. Test whether the file exists before you write to it."
 look_at_texts
 [ -z "$others" ] || fail "When there are no .txt files, the line is added to $others instead."

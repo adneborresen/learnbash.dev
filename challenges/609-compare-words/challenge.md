@@ -11,10 +11,10 @@ edit: [courier.sh]
 
 ## Story
 
-Couriers collect parcels at the back door, and not everyone who asks for parcels is a courier. So
-there is a word of the day in `~/todays-word.txt`. At the loading bay, Amara types what the courier
-says: `./courier.sh lantern`. The script reads today's word, but never compares anything. Everyone
-gets parcels.
+Couriers collect parcels at the loading bay, and not everyone who asks for parcels is a courier. So
+there is a word of the day in `~/todays-word.txt`. Amara types what the visitor says:
+`./courier.sh lantern`. The script reads today's word, but never compares anything. Everyone gets
+parcels.
 
 ## Goal
 

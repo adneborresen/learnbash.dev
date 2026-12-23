@@ -10,6 +10,7 @@ same_text "$file" "$EXPECTED/labels.txt" && pass "Twenty-one people and five com
 lines=$(awk 'END { print NR }' "$file")
 [ "$lines" = 26 ] || fail "~/labels.txt has $lines lines. The address book has 26."
 line=$(grep -m 1 , "$file") && fail "There is still a comma in ~/labels.txt: $line"
+cmp -s <(sort "$file") <(sort "$EXPECTED/labels.txt") && fail "Every name is right, but the lines are in another order than in ~/contacts.txt."
 # The first line that differs, and the line of the address book it comes from.
 number=$(cmp "$EXPECTED/labels.txt" "$file" 2>&1 | sed -n 's/.* line \([0-9]*\)$/\1/p')
 [ -n "$number" ] || fail "~/labels.txt isn't complete. Look at its last line."

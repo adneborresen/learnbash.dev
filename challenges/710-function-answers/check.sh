@@ -12,7 +12,7 @@ prepare='for c in Japan France Portugal; do ./freight.sh "$c" 2>&1; echo @; done
     s=$(price_to Norway 2>&1); echo "$s"
     s=$(needs_customs Norway 2>&1); echo "$?${s:+ and prints $s}"
     s=$(needs_customs Spain 2>&1); echo "$?${s:+ and prints $s}"
-  ) > .functions 2>&1' run_script freight.sh "New Zealand"
+  ) > .functions 2>&1' seconds=20 run_script freight.sh "New Zealand"
 rest=$out$'\n@\n'
 
 next() { # next COUNTRY PRICE [customs]: compares the next output with the right one

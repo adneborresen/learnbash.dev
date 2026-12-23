@@ -49,7 +49,7 @@ Why `printf`? A plain `print sum` shows `19168.9`. `awk` calculates exactly enou
 numbers that aren't whole with six digits only. The larger the amount, the fewer decimals remain, and
 that is easy to miss. `"%.2f\n"` asks for two decimals.
 
-The refunds need nothing special either. `awk` reads `-47.10` as the number it is, and adding it makes
+The refunds need nothing special either. `awk` reads `-80.50` as the number it is, and adding it makes
 the sum smaller.
 
 Without `awk`, you can build one long sum and let the calculator `bc` work it out:

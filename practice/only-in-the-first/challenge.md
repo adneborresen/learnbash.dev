@@ -24,8 +24,8 @@ result would be the single line `B-2`.
 
 ## Hint 1
 
-You know a command that compares two **sorted** lists and separates the lines into three groups. One
-of these groups is what you want.
+One command compares two **sorted** lists and separates the lines into three groups. One of these
+groups is what you want.
 
 ## Hint 2
 

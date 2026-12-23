@@ -162,7 +162,7 @@ desk lamp
 lamp shade
 ```
 
-`sed` has no such option. Use double quotes, and be sure the value contains no `/` or `&`:
+`sed` has no such option. Use double quotes, and be sure the value contains no `/`, `&` or `\`:
 
 ```run
 new="floor lamp"

@@ -49,8 +49,8 @@ echo is a shell builtin
 echo is /bin/echo
 ```
 
-[`which`](/commands/which/) only knows programs. It doesn't see built-ins and functions, nor, in
-Bash, aliases, so its answer can be wrong. Prefer `type`.
+[`which`](/commands/which/) only looks for programs. On most systems it doesn't see built-ins,
+functions and aliases, so its answer can be wrong. Prefer `type`.
 
 ## The list of folders: `PATH`
 

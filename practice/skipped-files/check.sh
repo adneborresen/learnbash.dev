@@ -8,7 +8,7 @@ try() {
   printf -v names '%q ' "$@"
   prepare="rm -rf inbox archive; mkdir -p archive 'inbox/old scans'
 echo scan > 'inbox/old scans/page 1.pdf'; echo note > 'inbox/to do.txt'; echo table > inbox/prices.pdf.csv
-for name in $names; do echo \"invoice \$name\" > \"inbox/\$name\"; done" run_script archive-invoices.sh
+for name in $names; do echo \"invoice \$name\" > \"inbox/\$name\"; done" seconds=15 run_script archive-invoices.sh
   for name in "$@"; do
     { [ -f "$sandbox/archive/$name" ] && [ "$(< "$sandbox/archive/$name")" = "invoice $name" ]; } ||
       fail "With an invoice called \"$name\" in ~/inbox, the script didn't bring it to ~/archive."

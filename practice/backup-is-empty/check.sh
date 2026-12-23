@@ -12,9 +12,10 @@ name=shop-$(date +%F).tar.gz
 fresh="rm -f 'backups/$name'"
 
 # Everything there is gets packed.
-prepare=$fresh run_script backup.sh
+seconds=12 prepare=$fresh run_script backup.sh
 archive=$sandbox/backups/$name
 [ -s "$archive" ] || fail "After ./backup.sh there is no archive ~/backups/$name.${err:+ It said: ${err%%$'\n'*}}"
+rm -rf /run/learnbash/unpacked   # from an earlier check
 mkdir /run/learnbash/unpacked
 tar -xzf "$archive" -C /run/learnbash/unpacked 2> /dev/null || fail "~/backups/$name can't be unpacked with tar -xzf."
 top=$(find /run/learnbash/unpacked -name customers.csv -printf '%h\n' | head -n 1)
@@ -39,8 +40,8 @@ nothing_there() {
   [[ $out != *"Backup finished"* ]] || fail "When $1, ./backup.sh fails, but still prints: Backup finished"
   [ ! -e "$sandbox/backups/$name" ] || fail "When $1, ./backup.sh reports the problem, but leaves an archive behind that looks like a backup."
 }
-prepare="$fresh; rm -rf disk2/shop-data/* disk2/shop-data/.[!.]*" run_script backup.sh
+seconds=12 prepare="$fresh; rm -rf disk2/shop-data/* disk2/shop-data/.[!.]*" run_script backup.sh
 nothing_there "~/shop/data is empty"
-prepare="$fresh; rm -rf disk2/shop-data shop/data" run_script backup.sh
+seconds=12 prepare="$fresh; rm -rf disk2/shop-data shop/data" run_script backup.sh
 nothing_there "~/shop/data doesn't exist"
 pass "Everything is in the archive, and a backup without data doesn't pass for one any more."

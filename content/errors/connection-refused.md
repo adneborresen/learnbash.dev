@@ -117,7 +117,7 @@ Look at the address in front of the port in the output of `ss`:
 | `192.0.2.10:8080` | Those who use exactly this address |
 
 To be reached from outside, a website has to listen on `0.0.0.0`, a setting often called `host` or
-`bind`, or behind a web server such as nginx that does.
+`bind`, or be behind a web server such as nginx that does.
 
 A database that listens only on `127.0.0.1` is set up that way on purpose. Don't open it to the internet:
 reach it through `ssh`. While this runs, port 5432 of your own computer leads to that of the server:

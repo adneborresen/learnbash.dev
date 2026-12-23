@@ -141,7 +141,7 @@ If a new kernel came with it, restart: `sudo reboot`. On Debian and Ubuntu, the 
 Don't work as root. One slip there has no limits, and in the logs everybody is the same person.
 
 ```sh
-adduser ada
+adduser ada                                 # Fedora: then also passwd ada
 usermod -aG sudo ada                        # Fedora: the group is wheel
 ```
 
@@ -157,8 +157,8 @@ ssh-copy-id ada@203.0.113.10
 ```
 
 When you can log in with the key, switch off passwords and the login of root. The [guide to SSH
-keys](/guides/ssh-keys/) has the exact lines. This is the one step that stops nearly all attacks,
-because nearly all of them guess passwords.
+keys](/guides/ssh-keys/#6-switch-passwords-off) has the exact lines. This is the one step that stops
+nearly all attacks, because nearly all of them guess passwords.
 
 ### 4. Close the doors you don't need
 

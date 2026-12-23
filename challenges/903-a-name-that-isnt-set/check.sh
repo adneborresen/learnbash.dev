@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/check-lib.sh
 need_script forget.sh executable
+# shellcheck disable=SC2016 # runs in the copy of the home folder
 customers='rm -rf customers; mkdir -p customers/{anna,berg,"anna berg",sato}; for c in customers/*/; do echo data > "$c/address.txt"; done'
 
 # are_left NAME...: these customers still have their folder.

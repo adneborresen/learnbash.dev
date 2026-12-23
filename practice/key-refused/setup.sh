@@ -46,7 +46,7 @@ Host backup01
     IdentityFile ~/.ssh/shop_key
 
 Host *
-    ConnectTimeout 10
+    ConnectTimeout 30
     IdentitiesOnly yes
 EOF
 cat > servers.txt <<'EOF'

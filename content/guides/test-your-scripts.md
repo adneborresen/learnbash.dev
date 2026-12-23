@@ -171,9 +171,10 @@ The last line gives the test an exit status, so other programs can use the resul
 **See each test fail once.** A test that can't fail proves nothing. Break the script on purpose:
 
 ```run
+cp prices.sh prices.good
 sed -i 's/ + 50//' prices.sh
 bash test-prices.sh | grep -v ok
-sed -i 's/ + \$2))/ + $2) + 50)/' prices.sh
+mv prices.good prices.sh
 bash test-prices.sh | tail -n 1
 ```
 
@@ -229,7 +230,7 @@ its own, and every line in it must succeed:
 
 ```sh
 @test "adds tax" {
-  run ./prices.sh 1000
+  run bash prices.sh 1000
   [ "$status" -eq 0 ]
   [ "$output" = "1250" ]
 }
@@ -251,7 +252,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck *.sh
       - run: bash test-prices.sh
 ```

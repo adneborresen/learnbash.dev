@@ -16,6 +16,8 @@ try() { # try ARGUMENTS CUT_OFF ROUNDED
     "${2%.*}") fail "./unit-price.sh $1 says $said. The cents are missing: it should be $2." ;;
     "${2%?}") fail "./unit-price.sh $1 says $said. It should show two decimals: $2 EUR each" ;;
   esac
+  [ "${said#"$2 EUR each"$'\n'}" = "$said" ] ||
+    fail "The first line of ./unit-price.sh $1 is right, but it should be the only one. After it comes: ${said#*$'\n'}"
   fail "./unit-price.sh $1 should print: $2 EUR each  It printed: ${said:-nothing}"
 }
 try "28.80 12" 2.40 2.40

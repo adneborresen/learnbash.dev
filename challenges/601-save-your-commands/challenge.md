@@ -73,8 +73,8 @@ If a new script doesn't start, the message tells you what is missing:
 | `cannot execute: required file not found` | A typing mistake in the `#!` line (older versions of Bash say `bad interpreter`) |
 
 Without a `#!` line, a script often still works when you start it from Bash, because Bash then runs
-the file itself. Started by another program, it may fail or run in a simpler shell that doesn't know
-everything Bash knows. So always write the line.
+the file itself. Started by another program, it may fail or run in `sh`, a simpler shell that doesn't
+know everything Bash knows. So always write the line, and write `bash` in it, not `sh`.
 
 You will also meet `#!/usr/bin/env bash`. It looks for `bash` in your `PATH`, which helps on the few
 systems where Bash isn't in `/bin`. And the `.sh` at the end of the name is only for people: Linux

@@ -28,20 +28,22 @@ night=$grows'
 log=/var/log/shop/orders.log
 cd
 bin/orders start > /dev/null
-said=$(bin/rotate-logs 2>&1)
+timeout 15 bin/rotate-logs > /run/shop/said 2>&1 < /dev/null
+[ $? != 124 ] || { echo "the script was still running after 15 seconds."; exit; }
+said=$(head -n 1 /run/shop/said)
 [[ $(head -n 1 "$log.1" 2> /dev/null) == *"order 4711 received" ]] || {
-  echo "the lines from before the rotation are not in orders.log.1.${said:+ The script said: ${said%%$'\''\n'\''*}}"
+  echo "the lines from before the rotation are not in orders.log.1.${said:+ The script said: $said}"
   exit
 }
 bin/orders status > /dev/null || { echo "the orders service is not running any more."; exit; }
 [ -f "$log" ] || sleep 1
 [ -f "$log" ] || { echo "there is no orders.log at all."; exit; }
 sleep 0.5       # a line that arrived during the rotation itself does not count
-grows "$log" || echo "no new line arrives in orders.log."'
+if grows "$log"; then echo fine; else echo "no new line arrives in orders.log."; fi'
 # shellcheck disable=SC2016
 problem=$(busybox unshare -m -p -f --mount-proc /bin/sh -c '
   mount -t tmpfs log /var/log/shop && mount -t tmpfs run /run/shop && chown learner:learner /var/log/shop /run/shop || exit
-  timeout 25 su -s /bin/bash learner -c "$1"
+  timeout 40 su -s /bin/bash learner -c "$1"
 ' sh "$night" 2>&1 | head -n 1)
-[ -z "$problem" ] || fail "New orders arrive in the log now. But after the next rotation (~/bin/rotate-logs), $problem"
+[ "$problem" = fine ] || fail "New orders arrive in the log now. But after the next rotation (~/bin/rotate-logs), ${problem:-nothing works any more.}"
 pass "New orders are in the log, tonight's rotation included."

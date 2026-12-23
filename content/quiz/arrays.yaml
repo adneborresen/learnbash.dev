@@ -7,9 +7,10 @@ questions:
     options:
       - red
       - red green blue
-      - "3"
+      - (red green blue)
     explain: |
-      The bare name means the first element, `${a[0]}`. All of them are `"${a[@]}"`.
+      The name alone means the first element, `${a[0]}`. All of them are `"${a[@]}"`. (In zsh, the usual
+      shell on macOS, `$a` is all of them.)
     more: /syntax/arrays/
   - id: array-from-zero
     code: |
@@ -20,19 +21,20 @@ questions:
       - red 3
       - green 2
     explain: |
-      Counting starts at 0, so `${a[1]}` is the second element. `${#a[@]}` is how many there are.
+      Counting starts at 0, so `${a[1]}` is the second element, not the first. `${#a[@]}` is how many there
+      are. (In zsh, counting starts at 1.)
     more: /syntax/arrays/
   - id: array-length-confusion
     code: |
-      a=(red green blue)
+      a=(green blue)
       echo "${#a}"
     options:
-      - "3"
-      - "1"
-      - "14"
+      - "5"
+      - "2"
+      - "10"
     explain: |
-      It looks right, but it's the length of the first element, `red`. With `green` in front it would print
-      5. The number of elements is `${#a[@]}`.
+      Without `[@]`, the name means the first element, and `green` has 5 characters. The number of elements
+      is `${#a[@]}`. The mistake is hard to see when the two numbers happen to be the same.
     more: /syntax/arrays/
   - id: array-keeps-spaces
     code: |
@@ -43,8 +45,8 @@ questions:
       - "3"
       - "1"
     explain: |
-      `"${files[@]}"` in quotes gives one word per element, also when there are spaces inside. Without quotes
-      it would be three.
+      `"${files[@]}"` in quotes gives one word for each element, also when there are spaces inside. Without
+      the quotes, `my notes.txt` would be split, and there would be three.
     more: /syntax/arrays/
   - id: array-append
     code: |
@@ -57,20 +59,21 @@ questions:
       - x y z w
       - x y z
     explain: |
-      `a+=(…)` adds elements. Without the brackets, `a+=w` adds text to the first element.
+      `a+=(…)` adds elements. Without the brackets, `a+=w` adds text to the first element. To get
+      `x y z w`, write `a+=(w)`.
     more: /syntax/arrays/
   - id: array-gap
     code: |
       a=(a b c)
       unset 'a[1]'
-      echo "${#a[@]} ${a[2]}"
+      echo "${#a[@]} [${a[2]}]"
     options:
-      - 2 c
-      - 2 b
-      - 3 c
+      - 2 [c]
+      - 2 []
+      - 3 [c]
     explain: |
-      `unset` removes the element but doesn't move the others: `c` keeps the number 2. `a=("${a[@]}")`
-      numbers them again.
+      `unset` removes the element but doesn't move the others: two are left, and `c` still has the number 2.
+      `a=("${a[@]}")` numbers them again.
     more: /syntax/arrays/
   - id: mapfile-lines
     code: |
@@ -81,8 +84,8 @@ questions:
       - "3"
       - "1"
     explain: |
-      `mapfile` makes one element per line, whatever is in it. `lines=($(…))` would split at spaces and give
-      three.
+      `mapfile` makes one element of each line, also when there are spaces in it. `lines=($(…))` would split
+      at the space too and give three.
     more: /commands/mapfile/
   - id: associative-needs-declare
     code: |
@@ -94,8 +97,9 @@ questions:
       - "3"
       - an empty line
     explain: |
-      Without `declare -A price`, this is an ordinary array. `apple` and `pear` are taken for (unset)
-      numbers, so both mean element 0.
+      Without `declare -A price`, this is an ordinary array, and what is in the square brackets is
+      calculated. `apple` and `pear` are variables that aren't set, so both count as 0. The second line
+      replaces what the first one stored in element 0.
     more: /syntax/associative-arrays/
   - id: array-keys
     code: |
@@ -106,16 +110,30 @@ questions:
       - "3"
       - lamp=3
     explain: |
-      With `!`, you get the names (keys) instead of the values.
+      With `!`, you get the keys, here the names of the products. `"${stock[@]}"` without the `!` gives the
+      values, and `${stock[$x]}` looks up the value of a key.
     more: /syntax/associative-arrays/
   - id: array-slice
     code: |
-      a=(a b c d e)
-      echo "${a[@]:1:2}"
+      a=(a b c d e f)
+      echo "${a[@]:2:3}"
     options:
-      - b c
-      - a b
+      - c d e
+      - c d
       - b c d
     explain: |
-      From element 1 (the second), two elements.
+      The first number is where to start: element 2 is `c`, because counting starts at 0. The second number is
+      how many elements you get, not the one to stop at.
     more: /syntax/arrays/
+  - id: array-from-output
+    code: |
+      colours=$(printf 'red\ngreen\n')
+      echo "${#colours[@]}"
+    options:
+      - "1"
+      - "2"
+      - "0"
+    explain: |
+      `$(…)` alone gives one piece of text, here with a line break inside. It counts as an array with one
+      element. `mapfile -t colours < <(…)` makes an element of each line.
+    more: /commands/mapfile/

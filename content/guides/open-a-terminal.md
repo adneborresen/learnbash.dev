@@ -58,9 +58,9 @@ sudo apt update && sudo apt upgrade
 ```
 
 **Where are my files?** Linux sees the drives of Windows under `/mnt`: `C:\Users\Ada` is
-`/mnt/c/Users/Ada`. Windows sees the files of Linux in Explorer under `\\wsl.localhost\Ubuntu`, and
-`explorer.exe .` opens the current folder there. Keep what you work on in your Linux home folder:
-it's much faster than `/mnt/c`.
+`/mnt/c/Users/Ada`. Windows sees the files of Linux in Explorer under `\\wsl.localhost\Ubuntu`
+(`\\wsl$\Ubuntu` in older versions), and `explorer.exe .` opens the current folder there. Keep what
+you work on in your Linux home folder: it's much faster than `/mnt/c`.
 
 **Line endings.** Some Windows editors end lines in a way that Bash doesn't understand. A script
 saved like that fails with [bad interpreter](/errors/bad-interpreter/) or
@@ -78,8 +78,9 @@ you can install WSL, use that.
 Press Cmd+Space, type `terminal` and press Enter. What starts isn't Bash but its relative zsh, which
 has been the standard on Macs since 2019. For single commands you will hardly notice.
 
-macOS also has Bash, but version 3.2 from 2007. It lacks associative arrays, `mapfile`, `${name^^}`
-and more. For a current one, install [Homebrew](https://brew.sh) and then:
+macOS also has Bash, but an old one: version 3.2, first released in 2006. It lacks associative
+arrays, `mapfile`, `${name^^}` and more. For a current one, install [Homebrew](https://brew.sh) and
+then:
 
 ```sh
 brew install bash

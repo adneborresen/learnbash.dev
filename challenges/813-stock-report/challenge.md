@@ -7,6 +7,8 @@ introduces: []
 reuses: ["declare -A", IFS, while read, arrays, "+=", "${ :-}", printf, bc, "$@", exit, chmod]
 check: state
 edit: [stock-report.sh]
+other_ways:
+  search-for-each-item: "No tables, but a search in the file for every item. That's fine for a few items, and slower for many."
 ---
 
 ## Story
@@ -97,6 +99,13 @@ done
 
 One loop does three jobs: it prints what it can print at once, adds up what is needed later, and collects
 what goes wrong. After it, the total and the list of unknown items are complete.
+
+```sh
+printf 'Total value: %.2f EUR\n' "$total"
+```
+
+`bc` prints a plain `0` if there was nothing to add up. With `%.2f`, that becomes `0.00`, and all other
+totals stay as they are.
 
 You could also search the file with `grep "^$item;"` for each item. That is a good solution for a few
 items. With hundreds, it starts hundreds of programs, while the tables are read once and then answer at

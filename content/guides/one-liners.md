@@ -32,7 +32,7 @@ setup: |
 
 Each line solves one job. Change the names and use it, or take it apart to learn from it: run the
 part before the first `|`, then add one part at a time. The [explainer](/explain/) takes any of them
-apart for you.
+apart for you. They're written for Linux: on macOS, some options of `find`, `sed` and `ps` differ.
 
 ## Files and folders
 

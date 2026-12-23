@@ -82,6 +82,9 @@ Always put the variable in double quotes. With `invoice 0318.txt`, an unquoted `
 becomes `[ -f ]`, which is worse, because there is no message. With nothing behind it, `-f` is only a
 piece of text, and `[` says yes to any text that isn't empty.
 
+The `~` is different: leave it outside the quotes. In `[ -d "~/archive" ]` it is an ordinary
+character. The test then looks in a folder that is really called `~`, and there is none.
+
 It also helps to end the target of `cp` with a slash: `cp "$1" ~/archive/`. Then `cp` refuses to
 make a file called `archive` if the folder is missing, instead of quietly replacing one invoice with
 the next.

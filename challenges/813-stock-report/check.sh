@@ -13,8 +13,17 @@ first_status=${rest%%$'\n'*} second=""
 [[ $rest != *$'\n'* ]] || second=${rest#*$'\n'}
 note=${err:+  The error output says: ${err%%$'\n'*}}
 
-show() { # quotes make the spaces visible
-  if [ -n "$1" ]; then printf '"%s"' "$1"; else printf 'empty'; fi
+# Where only the spaces differ, each one is shown as a dot: a web page would
+# show several spaces as one, and its letters aren't all equally wide.
+mismatch() { # mismatch PLACE EXPECTED ACTUAL
+  local a b
+  read -r -a a <<<"$2"
+  read -r -a b <<<"$3"
+  if [ "${a[*]}" = "${b[*]}" ]; then
+    fail "$1 has the right text, but not the right spaces. With a · for each space, it should be: ${2// /·}  It is: ${3// /·}"
+  fi
+  [ -n "$3" ] || fail "$1 should be \"$2\". It is empty.$note"
+  fail "$1 should be \"$2\". It is \"$3\".$note"
 }
 want=("Wine glass            1036" "Fork                     0" "Salad bowl              14" "Total value: 4716.60 EUR"
   "Not in the list: 3" "- Oak" "- Plate" "- Big jug")
@@ -23,7 +32,7 @@ about=("the first item" "an item with an empty number in the list" "an item with
 mapfile -t got <<<"${first%$'\n'}"
 for i in "${!want[@]}"; do
   [ "${got[i]-}" = "${want[i]}" ] ||
-    fail "A request for 6 items, 3 of them unknown: line $((i + 1)), ${about[i]}, should be $(show "${want[i]}"). It is $(show "${got[i]-}").$note"
+    mismatch "A request for 6 items, 3 of them unknown: line $((i + 1)), ${about[i]}," "${want[i]}" "${got[i]-}"
 done
 [ "${#got[@]}" = 8 ] || fail "A request for 6 items, 3 of them unknown, should give 8 lines. After them came: ${got[8]:-an empty line}"
 [ "$first_status" = 1 ] || fail "The report is right. With 3 unknown items, the exit status should be 1. It was $first_status."
@@ -31,7 +40,7 @@ done
 want=("Oak board               60" "Total value: 1134.00 EUR")
 mapfile -t got <<<"$second"
 for i in 0 1; do
-  [ "${got[i]-}" = "${want[i]}" ] || fail "A request for one item, 60 pieces at 18.90: line $((i + 1)) should be $(show "${want[i]}"). It is $(show "${got[i]-}").$note"
+  [ "${got[i]-}" = "${want[i]}" ] || mismatch "A request for one item, 60 pieces at 18.90: line $((i + 1))" "${want[i]}" "${got[i]-}"
 done
 [ "${#got[@]}" = 2 ] || fail "If every item was found, the report should end after the total value. After it came: ${got[2]:-an empty line}"
 [ "$status" = 0 ] || fail "If every item was found, the exit status should be 0. It was $status."

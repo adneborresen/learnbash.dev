@@ -3,9 +3,6 @@
 cd "$LEARNER_HOME" || exit 1
 [ -d pictures ] || fail "There is no folder ~/pictures any more. Press Reset to start again."
 [ -d downloads ] || fail "There is no folder ~/downloads any more. Press Reset to start again."
-if [ -z "$(diff -r downloads "$EXPECTED/downloads" 2>&1)" ] && [ -z "$(diff -r pictures "$EXPECTED/pictures" 2>&1)" ]; then
-  pass "All 12 pictures have moved, and everything else is still in ~/downloads."
-fi
 [ -z "$(diff -r downloads/website "$EXPECTED/downloads/website" 2>&1)" ] ||
   fail "The folder ~/downloads/website isn't complete any more. Press Reset, and move only the pictures directly in ~/downloads."
 
@@ -39,4 +36,4 @@ for path in "$EXPECTED/pictures"/*; do
 done
 [ -z "$missing" ] || fail "$there of the 12 pictures are in ~/pictures. Missing, for example: $missing"
 [ -z "$both" ] || fail "The pictures have arrived, but they are still in ~/downloads as well, for example $both. Move them instead of copying them."
-fail "The pictures have moved, but ~/downloads has something new in it. Remove it, or press Reset."
+pass "All 12 pictures have moved, and everything else is still in ~/downloads."

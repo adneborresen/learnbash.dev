@@ -26,12 +26,14 @@ A script that uses the rest only works in the shell it was written for.
 
 ## What is `sh` on this machine?
 
+`/bin/sh` is only a link. `readlink -f` shows where it leads:
+
 ```run
-ls -l /bin/sh | cut -d' ' -f 10-
+readlink -f /bin/sh
 ```
 
 ```output
-…/bin/sh -> /bin/busybox
+/bin/busybox
 ```
 
 Here it's BusyBox. On Debian and Ubuntu it's dash, on Fedora, Arch and macOS it's Bash in a mode
@@ -75,7 +77,7 @@ People call these *bashisms*. If your script begins with `#!/bin/sh`, avoid them
 | `<<< "text"` | `printf '%s\n' "text" \|` |
 | `<(command)` | A temporary file |
 | `&> file` | `> file 2>&1` |
-| `source file` | `. file` |
+| `source file` | `. ./file` |
 | `function f { … }` | `f() { … }` |
 | `echo -e 'a\nb'` | `printf 'a\nb\n'` |
 | `read -p 'Name? ' n` | `printf 'Name? '; read -r n` |
@@ -93,7 +95,7 @@ sh -c 'echo {1..3}'
 {1..3}
 ```
 
-Everything that both have in common is a lot: variables, `if`, `for`, `while`, `case`, functions,
+What both have in common is a lot: variables, `if`, `for`, `while`, `case`, functions,
 pipes, redirections, `$( )`, `$(( ))`, `${v:-default}`, `${v%.*}`. For many scripts that's enough.
 
 `checkbashisms` (in the Debian package `devscripts`) and [ShellCheck](/guides/test-your-scripts/)
@@ -136,6 +138,7 @@ echo "${BASH_VERSINFO[0]}"
 | 4.3 (2014) | `declare -n`, `${a[-1]}` in assignments, `wait -n` |
 | 4.4 (2016) | `${v@Q}`, `mapfile -d` |
 | 5.0 (2019) | `$EPOCHSECONDS`, `$EPOCHREALTIME` |
+| 5.3 (2025) | `${ command; }`, the output of a command without a new process |
 
 macOS still ships 3.2, from before all of these. If your script needs more, say so at the start:
 

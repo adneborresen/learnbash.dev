@@ -20,6 +20,7 @@ several ways.
 |---|---|
 | By a terminal window on Linux | `~/.bashrc` |
 | As a login shell: over SSH, on the console, by Terminal on macOS | `/etc/profile`, then the first it finds of `~/.bash_profile`, `~/.bash_login`, `~/.profile` |
+| To run one command over SSH: `ssh web01 uptime` | `~/.bashrc`, on most systems |
 | To run a script | None of them |
 | By cron or a service | None of them |
 
@@ -128,7 +129,7 @@ export EDITOR=nano
 
 HISTSIZE=10000
 HISTFILESIZE=20000
-HISTCONTROL=ignoreboth      # no repeats, nothing that starts with a space
+HISTCONTROL=ignoreboth      # no repeats in a row, nothing that starts with a space
 shopt -s histappend         # several windows don't overwrite each other's history
 
 alias ll='ls -lh'
@@ -158,7 +159,8 @@ and that shell ends.
 
 A mistake in this file can make every new shell complain, or even close at once. So after a change,
 keep the old window open and try a new one. `bash -n ~/.bashrc` finds syntax errors without running
-anything. If you can't get in at all, start `bash --norc` and repair the file.
+anything. If a new window closes at once, repair the file in the old one, or start `bash --norc`,
+which doesn't read it.
 
 ## Scripts and cron don't read any of this
 
@@ -167,6 +169,10 @@ good: it works the same for everybody. Whatever a script needs, it should set it
 
 Cron jobs and services don't even get your `PATH`. The [guide to cron](/guides/cron/) shows what to
 do.
+
+A command sent over SSH, such as `ssh web01 hours`, is a case in between. `~/.bashrc` is read, but on
+Ubuntu and Debian it stops at its first lines when nobody is typing. So a `PATH` that you set at the
+end of the file is missing. Give the full path of the command, or set `PATH` above those lines.
 
 ## Settings for all users
 
@@ -177,8 +183,8 @@ Ubuntu also read `/etc/bash.bashrc` for interactive shells. For your own account
 
 - **Printing something in `~/.bashrc`.** `scp` and `rsync` start a shell on the other machine and
   talk to it; an `echo` in between breaks them. Print only after the line that tests for `i`.
-- **A line that grows.** `PATH="$PATH:~/bin"` in quotes adds a folder that is literally called `~`.
-  Write `$HOME`.
+- **`~` in quotes.** `PATH="$PATH:~/bin"` puts a real `~` into the list. Bash understands it there,
+  other programs don't. Write `$HOME`.
 - **zsh doesn't read these files.** On a Mac, the file is `~/.zshrc`.
 - **A setting for one project in `~/.bashrc`.** It's better in a file in that project, read with
   `. ./settings.sh` when you need it.

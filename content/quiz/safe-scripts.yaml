@@ -9,8 +9,8 @@ questions:
       - nothing
       - "an error message"
     explain: |
-      A failed command doesn't stop a script. After a failed `cd` it goes on in the wrong folder. Write
-      `cd "$dir" || exit 1`.
+      A failed command doesn't stop a script. After a failed `cd` it goes on, in the wrong folder. Hiding the
+      message makes it worse. Write `cd "$dir" || exit 1`.
     more: /guides/strict-mode/
   - id: set-e-stops
     code: |
@@ -25,7 +25,8 @@ questions:
         two
       - nothing
     explain: |
-      With `set -e`, the script ends at the first command that fails outside a condition.
+      With `set -e`, the script ends at the first command that fails, here `false`. There's no message, only the
+      exit status 1. Commands in a condition, such as after `if` or before `||`, may fail.
     more: /syntax/strict-mode/
   - id: set-e-in-condition
     code: |
@@ -37,22 +38,29 @@ questions:
         still running
         ok
       - nothing
+      - still running
       - ok
     explain: |
-      In a condition, `set -e` is switched off, also inside the function that is called there. So it can't
-      replace checking results.
+      `set -e` doesn't apply to a condition, and that includes everything inside a function called there. So
+      `false` is ignored, and the function's status is that of its `echo`. `set -e` can't replace checking
+      results yourself.
     more: /guides/strict-mode/
   - id: set-e-pipe
     code: |
       set -e
-      false | cat
+      cat missing.txt 2> /dev/null | wc -l
       echo "still here"
+    question: There's no file called `missing.txt`. What does this print?
     options:
-      - still here
+      - |
+        0
+        still here
+      - "0"
       - nothing
     explain: |
-      A pipeline's status is that of its last command, and `cat` succeeded. `set -o pipefail` makes the whole
-      pipeline fail.
+      `cat` fails, but a pipeline's status is that of its last command, and `wc` succeeded. With
+      `set -o pipefail` as well, the whole pipeline would count as failed, and the script would end after
+      the 0.
     more: /syntax/strict-mode/
   - id: trap-exit
     code: |
@@ -68,26 +76,29 @@ questions:
         cleaned up
         working
     explain: |
-      What `trap … EXIT` sets runs whenever the script ends: at the end, at `exit`, and when it stops because
-      of an error.
+      `trap` only remembers the command. It runs when the script ends, whether that is after the last line, at
+      `exit`, or because of an error. That's the place for deleting temporary files.
     more: /syntax/trap/
   - id: unset-u
     code: |
       set -u
+      user=ada
       echo "start"
-      echo "$usr" 2> /dev/null
+      echo "$usr"
       echo "end"
-    question: Which words does the script print before it ends?
+    question: Error messages aside, what does the script print?
     options:
       - start
       - |
         start
+
         end
       - nothing
     prove: |
-      bash -c 'set -u; echo start; echo "$usr"; echo end' 2> /dev/null
+      bash -c 'set -u; user=ada; echo start; echo "$usr"; echo end' 2> /dev/null
     explain: |
-      `set -u` makes the typing mistake (`usr` for `user`) an error, and the script stops there.
+      `usr` is a typing mistake for `user`. `set -u` makes it an error (“unbound variable”), and the script
+      stops there. Without `set -u`, it would print an empty line and go on to the end.
     more: /errors/unbound-variable/
   - id: exec-replaces
     code: |
@@ -100,20 +111,27 @@ questions:
         world
       - world
     explain: |
-      `exec` replaces the shell with the command. When `echo` is done, there's no script left to go on.
+      `exec` replaces the shell with the command. When that is done, there's no script left to go on. It's used
+      in the last line of a script that only prepares something and then starts another program.
     more: /commands/exec/
   - id: shebang-ignored
-    question: Which shell runs the script?
+    question: Which shell runs the commands in the file?
     code: |
-      printf '#!/bin/sh\necho "${BASH_VERSION:+bash}"\n' > s
-      bash s
+      cat > hello.sh <<'END'
+      #!/bin/sh
+      echo hello
+      END
+      bash hello.sh
     options:
       - bash
       - sh
-      - Both, one after the other
+      - sh, started by bash
+    prove: |
+      printf '#!/bin/sh\necho "${BASH_VERSION:+bash}"\n' > hello.sh
+      bash hello.sh
     explain: |
-      Started as `bash s`, the first line is only a comment. It counts when you run the file itself, with
-      `./s`.
+      You start `bash` and give it the file to read. For Bash, the first line is only a comment. It counts when
+      you start the file itself, with `./hello.sh`. In the same way, `sh script.sh` ignores a `#!/bin/bash`.
     more: /syntax/shebang/
   - id: same-file-twice
     code: |
@@ -136,8 +154,8 @@ questions:
         1
         1
     explain: |
-      `bash settings` runs it in a new shell, whose variables are gone afterwards. `source` runs it in the
-      current one.
+      `bash settings` runs the file in a new shell, and its variables are gone when that ends. `source` runs it
+      in the current shell, so `x` changes here.
     more: /commands/source/
   - id: dry-run-echo
     code: |
@@ -153,6 +171,36 @@ questions:
         rm *.log
         2
     explain: |
-      With `echo` in front, you see the command after Bash has replaced the wildcard, and nothing happens. A
-      good habit before deleting.
+      With `echo` in front, `rm` is only a word to print: nothing is deleted, and both files are still there. You
+      see the command as it is after Bash has replaced the wildcard. That's a good habit before deleting.
     more: /commands/rm/
+  - id: safe-to-repeat
+    question: How many lines are in the file at the end?
+    code: |
+      touch settings
+      for run in 1 2; do
+        grep -qx 'colour=on' settings || echo 'colour=on' >> settings
+      done
+      wc -l < settings
+    options:
+      - "1"
+      - "2"
+      - "0"
+    explain: |
+      The first time, `grep` doesn't find the line, so it's added. The second time it's there, and nothing
+      happens. With `echo … >>` alone, every run would add the line once more.
+    more: /commands/grep/
+  - id: check-without-running
+    code: |
+      echo 'echo hello' > hello.sh
+      bash -n hello.sh && echo fine
+    options:
+      - fine
+      - |
+        hello
+        fine
+      - hello
+    explain: |
+      `bash -n` only reads the script and reports syntax errors, such as a missing `fi`. It runs nothing, so it
+      doesn't find a misspelt command or a wrong condition.
+    more: /syntax/debugging/

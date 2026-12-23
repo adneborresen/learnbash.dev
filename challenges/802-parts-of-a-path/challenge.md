@@ -7,6 +7,8 @@ introduces: ["${ ##}"]
 reuses: ["${ %}", "$1", "*", cp, relative path, quoted variables]
 check: state
 edit: [preview.sh]
+other_ways:
+  basename-and-dirname: "`basename` and `dirname` are made for this. They also get it right for a photo without a folder in front."
 ---
 
 ## Story
@@ -75,8 +77,8 @@ With `path="photos/garden/2027/can.v2.jpg"`:
 | `${path%/*}` | everything from the **last** `/` | `photos/garden/2027` |
 | `${path%%/*}` | everything from the **first** `/` | `photos` |
 
-The variable itself stays as it is. On many keyboards `#` is to the left of `%`, which is a way to
-remember that `#` works on the left side.
+The variable itself stays as it is. On a US keyboard, `#` is to the left of `%`. That's a way to
+remember which one works on the left side.
 
 `${path##*/}` and `${path%/*}` are the pair you'll use all the time: the file name and its folder. For
 file name endings it is the same idea with a dot. With `file=can.v2.jpg`, `${file##*.}` is `jpg` and

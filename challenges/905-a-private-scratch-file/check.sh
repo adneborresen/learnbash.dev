@@ -5,6 +5,7 @@ need_script slip.sh executable
 
 # While the first slip is waiting for the printer, the other table prints one
 # from start to end: that is what can happen when two run at once.
+# shellcheck disable=SC2016 # runs in the copy of the home folder
 printer='mkdir -p slips .tmp; export TMPDIR=$HOME/.tmp
 rm -f slips/*
 printf "%s\n" "2001 rope" "2002 paint" "2001 anchor" "2002 brush" "2002 a  roller" > orders.txt

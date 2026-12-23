@@ -181,7 +181,8 @@ A job that can hang needs a limit too: `timeout 10m /home/ada/bin/import`.
 
 ## A percent sign ends the line
 
-In a crontab, `%` means a new line. This job runs `date +` and fails:
+In a crontab, `%` means a new line. For this job, the shell gets only the part before the `%`, and
+fails with a syntax error:
 
 ```
 0 3 * * * tar -czf /backup/site-$(date +%F).tar.gz /srv/site

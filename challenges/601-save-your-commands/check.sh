@@ -9,6 +9,8 @@ run_script evening.sh
 case $err in *"cannot execute"*)
   fail "./evening.sh doesn't start: its first line names a program that doesn't exist. It should be exactly #!/bin/bash" ;;
 esac
+first=$(head -n 1 "$LEARNER_HOME/evening.sh")
+[[ $first == *bash* ]] || fail "The first line of ~/evening.sh starts another program than Bash: $first  It should be #!/bin/bash"
 want=$'Still waiting:\n3\nFirst in line:\n4402 Haddad    1 teapot         waiting'
 if [ "$out" != "$want" ]; then
   [ -n "$out" ] || fail "./evening.sh starts, but prints nothing. Are the four commands from ~/routine.txt in it?"

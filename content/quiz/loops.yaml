@@ -10,26 +10,26 @@ questions:
         Hi Ada
         Hi Lin
         Hi Sam
-      - Hi
+      - Hi Ada
     explain: |
-      In quotes, the list is a single word, so the loop runs once. For several items, use an array:
-      `for n in "${names[@]}"`.
+      In quotes, the value is a single word, so the loop runs once. For several items, use an array:
+      `names=(Ada Lin Sam)` and `for n in "${names[@]}"`.
     more: /syntax/for-loop/
   - id: loop-over-ls
     question: How many times does the loop run?
     code: |
-      touch "my notes.txt"
+      touch "my notes.txt" todo.txt
       for f in $(ls); do echo "$f"; done
     options:
+      - "3"
       - "2"
       - "1"
-      - "0"
     prove: |
-      touch "my notes.txt"
+      touch "my notes.txt" todo.txt
       for f in $(ls); do echo "$f"; done | wc -l
     explain: |
-      The output of `ls` is split at the space: `my` and `notes.txt`. `for f in *` runs once, with the whole
-      name.
+      The output of `ls` is split at every space, not only at the ends of the lines: `my`, `notes.txt` and
+      `todo.txt`. `for f in *` runs twice, once for each file.
     more: /guides/safe-loops-over-files/
   - id: c-style-loop
     code: |
@@ -39,7 +39,8 @@ questions:
       - 0 1 2 3
       - 1 2 3
     explain: |
-      It starts at 0 and goes on as long as `i` is less than 3.
+      It starts at 0 and goes on as long as `i` is less than 3, so 3 itself isn't printed. For 1 to 3, write
+      `for ((i = 1; i <= 3; i++))`.
     more: /syntax/for-loop/
   - id: until-loop
     code: |
@@ -67,7 +68,8 @@ questions:
       - 1 3 4
       - 1 2 3
     explain: |
-      `continue` goes on with the next number, `break` ends the loop.
+      `continue` leaves out the rest for this number and goes on with the next one. `break` ends the loop, here
+      before 4 is printed.
     more: /syntax/break-continue/
   - id: read-last-line
     code: |
@@ -80,8 +82,8 @@ questions:
         b
       - b
     explain: |
-      The last line has no line break. `read` gets its text but reports failure, so the loop ends before
-      using it. `while read -r line || [[ -n $line ]]` handles that.
+      The last line has no line break at its end. `read` gets its text but reports failure, so the loop ends
+      before using it. `while read -r line || [[ -n $line ]]; do` handles such files too.
     more: /syntax/read-lines/
   - id: loop-variable-after
     code: |
@@ -92,19 +94,26 @@ questions:
       - a
       - an empty line
     explain: |
-      The loop variable is an ordinary variable and keeps its last value.
+      The loop variable is an ordinary variable. It isn't removed after the loop and keeps its last value. If a
+      variable of that name existed before, its old value is lost.
     more: /syntax/for-loop/
-  - id: loop-no-match
+  - id: loop-nullglob
     code: |
+      shopt -s nullglob
       for f in *.csv; do echo "found $f"; done
+      echo end
     question: What does this print in an empty folder?
     options:
-      - found *.csv
-      - nothing
-      - "an error: no such file"
+      - end
+      - |
+        found *.csv
+        end
+      - |
+        found
+        end
     explain: |
-      Nothing matches, so the pattern itself is the only item. Start the loop with `[ -e "$f" ] || continue`,
-      or set `nullglob`.
+      With `nullglob`, a pattern that matches nothing disappears, and the loop doesn't run at all. Without that
+      option the pattern stays as it is, and the loop runs once, with a file called `*.csv`.
     more: /guides/safe-loops-over-files/
   - id: ssh-eats-input
     question: How many lines does the loop print?
@@ -122,8 +131,9 @@ questions:
       printf '1\n2\n3\n' > list
       while read -r n; do echo "$n"; cat > /dev/null; done < list | wc -l
     explain: |
-      Commands inside the loop share its input. `cat` reads all the lines that are left; `ssh` and `ffmpeg`
-      do the same. Give them `< /dev/null`.
+      Commands inside the loop share its input. `cat` reads all the lines that are left, so `read` finds nothing
+      more. `ssh` does the same, which is why such a loop often stops after the first server. Give the command
+      its own input: `ssh … < /dev/null`.
     more: /syntax/read-lines/
   - id: trims-spaces
     code: |
@@ -135,5 +145,40 @@ questions:
         [two]
         [words]
     explain: |
-      `read` removes spaces at both ends. `while IFS= read -r line` keeps the line exactly as it is.
+      `read` removes spaces at both ends, but not those in the middle, and the loop runs once for each line, not
+      for each word. `while IFS= read -r line` keeps the line exactly as it is.
     more: /syntax/read-lines/
+  - id: loop-over-number
+    code: |
+      for i in 3; do echo "$i"; done
+    options:
+      - "3"
+      - |
+        1
+        2
+        3
+      - |
+        0
+        1
+        2
+    explain: |
+      `for` goes through the words after `in`, and here that's the single word `3`. To count, write
+      `for i in {1..3}`, or `for ((i = 1; i <= n; i++))` when the end is in a variable.
+    more: /syntax/for-loop/
+  - id: redirect-inside-loop
+    code: |
+      for n in 1 2 3; do
+        echo "$n" > numbers.txt
+      done
+      cat numbers.txt
+    options:
+      - "3"
+      - |
+        1
+        2
+        3
+      - "1"
+    explain: |
+      `>` starts the file again each time round, so only the last line is left. Put the redirection after
+      `done`: `done > numbers.txt` opens the file once, for the whole loop.
+    more: /syntax/redirect-output/

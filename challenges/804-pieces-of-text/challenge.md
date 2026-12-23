@@ -7,6 +7,8 @@ introduces: ["${#}"]
 reuses: ["(( ))", if, exit, ">&2", "$1", chmod, "#!", echo]
 check: state
 edit: [article.sh]
+other_ways:
+  last-three-from-the-end: "Negative numbers count from the end: `${1: -3}` is the last three characters. The space is needed, because `:-` would be a default."
 ---
 
 ## Story
@@ -97,5 +99,5 @@ A piece that isn't there is no error. `${number:7:3}` of `LMP045` is simply empt
 have had a blank colour on it. That's why the script looks at the length first.
 
 You could also count with `wc -c`, but `echo "$number" | wc -c` says 11: `echo` adds a line break, and
-`wc -c` counts that as well. It counts bytes, too, not characters. For `Zoë`, `${#name}` is 3 with the
-usual language settings (UTF-8), but `ë` takes two bytes, so `wc -c` says one more.
+`wc -c` counts that as well. It also counts bytes, not characters. With the usual language settings
+(UTF-8), the `ë` in `Zoë` takes two bytes: `${#name}` says 3, and `wc -c` counts 4 for the name alone.

@@ -12,8 +12,8 @@ edit: [sort-messages.sh]
 ## Story
 
 The contact form saves each message as a file, named after its subject line. `~/sort-messages.sh` moves
-those about a refund to `~/refunds`, where Leila answers them every morning. Mei wrote
-two weeks ago, with the subject `-please-`. Leila has never seen the message.
+those about a refund to `~/refunds`, where Leila answers them every morning. Mei wrote two weeks ago,
+with the subject `-please-`. Leila has never seen the message.
 
 ## Goal
 

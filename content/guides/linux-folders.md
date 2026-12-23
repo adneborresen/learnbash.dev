@@ -22,7 +22,8 @@ bin  etc   init  media  opt   root  sbin  sys  usr
 dev  home  lib   mnt    proc  run   srv   tmp  var
 ```
 
-All Linux systems share this plan, so you can find your way on a machine you've never seen.
+All Linux systems share this plan, so you can find your way on a machine you've never seen. Only
+details differ: this small one has a file `init`, which starts everything else, and no `/boot`.
 
 ## The ones you'll use
 
@@ -55,7 +56,8 @@ settings of your programs, such as `.bashrc` for Bash. Newer programs keep their
 
 ## Settings: `/etc`
 
-Everything about the machine itself is here, in files you can read with `cat` or `less`:
+Everything about the machine itself is here, in text files. Nearly all of them can be read with `cat`
+or `less`:
 
 ```run
 cat /etc/hostname
@@ -80,7 +82,7 @@ Services have a folder of their own: `/etc/nginx`, `/etc/mysql`. Many also read 
 folder that ends in `.d`, so you can add a file instead of changing one that an update may replace.
 
 Only the administrator can change things here. Make a copy first, for example
-`sudo cp hosts hosts.bak`.
+`sudo cp /etc/hosts /etc/hosts.bak`.
 
 ## What grows: `/var`
 
@@ -146,7 +148,7 @@ kernel makes up all of this when you look, so it takes no space.
 | `/mnt`, `/media` | Where other disks and USB sticks appear |
 | `/run` | Notes of running services since the last start, such as their process numbers |
 | `/srv` | Files a server offers to others. Often empty |
-| `/lost+found` | Pieces of files rescued after a crash |
+| `/lost+found` | Pieces of files rescued after a crash, on ext4 disks |
 
 `/tmp` is emptied when the machine starts, or after some days, depending on the system. `/var/tmp`
 is for temporary files that should survive a restart. Never keep the only copy of something in

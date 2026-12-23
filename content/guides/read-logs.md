@@ -71,7 +71,7 @@ tail -F logs/shop.log
 ```
 
 Ctrl+C ends it. Unlike `-f`, `-F` goes on when the log is replaced by a new file, which happens
-every night on most servers. In `less`, press `F` for the same and `/` to search.
+every night or every week on most servers. In `less`, press `F` for the same and `/` to search.
 
 ## Look for the first error, not the last
 

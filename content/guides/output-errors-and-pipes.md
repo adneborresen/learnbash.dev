@@ -6,7 +6,6 @@ keywords: [stdin stdout stderr, redirection, standard output, standard error, 2>
 related: [syntax/pipe, syntax/redirect-output, syntax/redirect-errors, commands/tee, syntax/dev-null]
 exercises: [save-the-evidence, two-kinds-of-output, everything-in-one-log, filter-the-errors, quiet-night-job]
 setup: |
-  [ -e /dev/fd ] || ln -s /proc/self/fd /dev/fd
   mkdir -p logs
   printf '09:01 GET /lamp 200\n09:02 GET /tray 404\n09:04 GET /lamp 200\n' > logs/monday.log
   printf '10:11 GET /lamp 200\n10:15 GET /desk 404\n' > logs/tuesday.log
@@ -20,7 +19,7 @@ Every command starts with three connections. They have numbers:
 | 1 | Standard output, stdout | Its result | The screen |
 | 2 | Standard error, stderr | Its error messages | The screen |
 
-The command doesn't know or care what's at the other end. You can connect each one to something
+The command doesn't have to know what's at the other end. You can connect each one to something
 else: a file, or another command. Nearly all the signs in this guide do just that.
 
 ## Save the output
@@ -93,7 +92,7 @@ Do that only with messages you expect. The one you didn't expect goes the same w
 
 ## Both into one file
 
-`2>&1` means: connect 2 to wherever 1 goes now. For a log you want both, in the order they appeared:
+`2>&1` means: connect 2 to wherever 1 goes now. For a log you want both:
 
 ```run
 ls logs/monday.log logs/sunday.log > all.txt 2>&1
@@ -120,6 +119,9 @@ logs/monday.log
 
 The message was on the screen this time, and not in the file. `&> all.txt` is Bash's short way for
 `> all.txt 2>&1`. It leaves no order to get wrong.
+
+In the file, a message can stand before a result that was produced earlier. Many programs save up
+their output when it goes to a file, but write messages at once.
 
 ## From one command to the next
 

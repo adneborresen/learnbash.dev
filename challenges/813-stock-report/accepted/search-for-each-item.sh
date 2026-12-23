@@ -14,7 +14,9 @@ done
 echo "Total value: $total EUR"
 if [ ${#unknown[@]} -gt 0 ]; then
   echo "Not in the list: ${#unknown[@]}"
-  printf -- '- %s\n' "${unknown[@]}"
+  for item in "${unknown[@]}"; do
+    echo "- $item"
+  done
   exit 1
 fi
 EOF

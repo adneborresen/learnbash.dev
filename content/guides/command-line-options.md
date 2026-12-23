@@ -155,7 +155,9 @@ folders=()
 while (( $# > 0 )); do
   case $1 in
     -n | --dry-run) dry_run=yes; shift ;;
-    -o | --output) output=${2:?"$1 needs a file name"}; shift 2 ;;
+    -o | --output)
+      (( $# > 1 )) || die "$1 needs a file name"
+      output=$2; shift 2 ;;
     --output=*) output=${1#*=}; shift ;;
     -h | --help) usage; exit 0 ;;
     --) shift; folders+=("$@"); break ;;
@@ -187,7 +189,7 @@ bash backup.sh site --output
 
 ```output
 backup.sh: unknown option: --fast
-backup.sh: line 14: 2: --output needs a file name
+backup.sh: --output needs a file name
 ```
 
 What this one does and `getopts` doesn't: long names, `--name=value`, and options after the

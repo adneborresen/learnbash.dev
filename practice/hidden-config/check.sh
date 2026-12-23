@@ -21,5 +21,6 @@ if [ ! -e $new ]; then
   fail "The hidden settings file isn't in your home folder yet."
 fi
 [ -f $new ] || fail "~/$new should be a file."
+[ ! $new -ef old-home/$new ] || fail "~/$new is a link to the file in ~/old-home, not a copy of it."
 cmp -s $new old-home/$new || fail "~/$new doesn't have the same contents as the one in ~/old-home."
 pass "~/$new has moved in, and your own .bashrc is still there."

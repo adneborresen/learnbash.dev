@@ -79,8 +79,8 @@ Compare the number with `!=`, not with `<`. "At least three" would let `broken h
 through: four arguments, the reason is `broken`, and `handle` is lost.
 
 `[ -z "$1" ]` answers a different question. It only looks at the first argument, and can't tell one that
-is missing from one that is there but empty. `set -u` does stop at a missing `$1`, but all it says is `$1: unbound variable`.
-That helps the person who wrote the script, not the one who is using it.
+is missing from one that is there but empty. `set -u` does stop at a missing `$1`, but all it says is
+`$1: unbound variable`. That helps the person who wrote the script, not the one who is using it.
 
 `$0` keeps the message right if someone renames the script. Use `"${0##*/}"` for the name without its
 folder.

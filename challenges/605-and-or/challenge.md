@@ -13,7 +13,8 @@ edit: [open-shop.sh]
 
 Every morning, Mateus runs `~/open-shop.sh` to put the new prices and a banner on the website. This
 morning `~/check-prices.sh` found a product without a price, and the script published the list
-anyway. The banner for today's sale didn't last either: the standard one replaced it at once.
+anyway. The banner for today's sale didn't last either: the standard one replaced it at once. Mateus
+has put yesterday's website back.
 
 ## Goal
 

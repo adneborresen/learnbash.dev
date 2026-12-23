@@ -24,7 +24,7 @@ Change `~/send.sh` so that it takes as many photos as you give it, whether that 
 ```
 
 It must copy every photo it was given into `~/outbox`, under the same name, and then print how many
-there were. The last line of its output must be exactly
+it was given. The last line of its output must be exactly
 
 ```
 Photos sent: 3

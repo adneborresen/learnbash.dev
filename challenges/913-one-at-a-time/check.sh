@@ -37,7 +37,9 @@ read -r status runs < "$sandbox/second.result"
 read -r status runs < "$sandbox/again.result"
 [ "$runs" = 2 ] || fail "A second press at the same time is turned away. But when the first import is over, the button doesn't work any more."
 read -r first < "$sandbox/first.status"
-[ "$first" = 0 ] && [ "$status" = 0 ] || fail "The import itself worked, but ./update-stock.sh ended with a status other than 0."
+if [ "$first" != 0 ] || [ "$status" != 0 ]; then
+  fail "The import itself worked, but ./update-stock.sh ended with a status other than 0."
+fi
 [ ! -s "$sandbox/again.err" ] || fail "Nobody else is importing, but the script still says: $(head -n 1 "$sandbox/again.err")"
 
 read -r before < "$sandbox/before.txt"

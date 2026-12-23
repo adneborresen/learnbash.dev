@@ -8,7 +8,7 @@ questions:
       - b b b
       - a a a
     explain: |
-      Without `g` at the end, `sed` only replaces the first match in each line.
+      Without `g` at the end, `sed` only replaces the first match in each line. `s/a/b/g` gives `b b b`.
     more: /commands/sed/
   - id: sed-doesnt-save
     code: |
@@ -20,7 +20,8 @@ questions:
       - new
       - an empty file
     explain: |
-      `sed` prints the changed text and leaves the file alone. `sed -i` changes the file itself.
+      `sed` prints the changed text and leaves the file alone. `sed -i` changes the file itself, and
+      `sed -i.bak` keeps a copy of the old one.
     more: /commands/sed/
   - id: sed-other-separator
     code: |
@@ -30,7 +31,8 @@ questions:
       - "an error: unknown option to s"
       - /home/ada
     explain: |
-      Any character can follow the `s`. With `|`, the slashes in a path need no backslashes.
+      The character after the `s` is the separator, and it needn't be a slash. With `|`, the slashes in a path
+      are ordinary characters. Otherwise you'd write `s/\/home/\/users/`.
     more: /commands/sed/
   - id: sed-delete
     code: |
@@ -50,7 +52,8 @@ questions:
       - tax &%
       - tax %
     explain: |
-      In the replacement, `&` stands for what was found. Write `\&` for a real one.
+      In the replacement, `&` stands for what was found, here `20`. So the number stays and gets a `%`. Write
+      `\&` for a real `&`.
     more: /commands/sed/
   - id: awk-last-field
     code: |
@@ -60,7 +63,8 @@ questions:
       - 3 3
       - three NF
     explain: |
-      `NF` is the number of fields, so `$NF` is the last one. `awk` variables have no `$`.
+      `NF` is the number of fields, here 3, and `$NF` is the field with that number, the last one. In `awk`, `$`
+      means “field”; variables have none.
     more: /commands/awk/
   - id: awk-sum
     code: |
@@ -73,7 +77,8 @@ questions:
         6
       - "3"
     explain: |
-      The first block runs for every line, `END` once after the last. `s` begins at 0 by itself.
+      The first block runs for every line, but it only adds. The one after `END` runs once, after the last line,
+      and prints the sum. `s` begins at 0 by itself.
     more: /commands/awk/
   - id: awk-comma
     code: |
@@ -83,7 +88,8 @@ questions:
       - b a
       - a b
     explain: |
-      Without a comma, `awk` joins the values. `print $2, $1` puts a space between them.
+      Without a comma, `awk` joins the values; the space in the program doesn't count. `print $2, $1` puts a
+      space between them.
     more: /commands/awk/
   - id: awk-pattern-only
     code: |
@@ -93,13 +99,14 @@ questions:
         9
         10
       - nothing
+      - "9"
       - |
         8
         9
         10
     explain: |
-      A condition without a block prints the lines where it's true. Since the field looks like a number, it's
-      compared as one.
+      A condition without a block prints the lines where it's true. The field looks like a number and is
+      compared as one, so 10 is greater than 8. As text, 10 would come before 8.
     more: /commands/awk/
   - id: awk-csv
     code: |
@@ -112,3 +119,38 @@ questions:
       `awk -F,` splits at every comma, also inside quotes. For real CSV files, use a tool that knows the
       format.
     more: /guides/read-csv-and-json/
+  - id: sed-variable-quotes
+    code: |
+      name=Ada
+      echo "Hello NAME" | sed 's/NAME/$name/'
+    options:
+      - Hello $name
+      - Hello Ada
+      - Hello NAME
+    explain: |
+      In single quotes, Bash doesn't replace `$name`, and `sed` knows nothing about Bash's variables. Use double
+      quotes: `sed "s/NAME/$name/"`. It goes wrong when the value contains a `/` or `&`.
+    more: /commands/sed/
+  - id: awk-shell-variable
+    code: |
+      limit=5
+      seq 7 | awk '$1 > limit' | wc -l
+    options:
+      - "7"
+      - "2"
+      - "0"
+    explain: |
+      `awk` doesn't see the variables of Bash. Its own `limit` was never set and counts as 0, so all seven lines
+      match. Hand the value over: `awk -v limit="$limit" '$1 > limit'`.
+    more: /commands/awk/
+  - id: sed-longest-match
+    code: |
+      echo 'say "one" and "two"' | sed 's/".*"/X/'
+    options:
+      - say X
+      - say X and "two"
+      - say X and X
+    explain: |
+      `.*` takes as much as it can: from the first quote to the last one. To stop at the next quote, say “anything
+      but a quote”: `"[^"]*"`.
+    more: /guides/wildcards-and-regular-expressions/

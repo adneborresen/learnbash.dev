@@ -7,6 +7,8 @@ introduces: [arrays]
 reuses: [for, "$@", "$#", quoting, variables, "${#}", echo]
 check: state
 edit: [closing-round.sh]
+other_ways:
+  one-per-line: "With one item per line, the list is easier to extend, and there is room for notes. `printf` uses its format again for each item, so there is no need for a loop."
 ---
 
 ## Story

@@ -11,7 +11,7 @@ prepare='(
     . ./picking-list.sh tray > /dev/null 2>&1
     number=40 product=caller i=caller
     all > .before; show_shelf bowl > .function 2>&1; all > .after
-  )' run_script picking-list.sh mug teapot "tea set" kettle
+  )' seconds=15 run_script picking-list.sh mug teapot "tea set" kettle
 
 [ "$out" != $'mug: shelf 14\nteapot: shelf 3\ntea set: shelf 27\nkettle: shelf 14' ] || fail "The shelves are right, but the lines \"Step 1\", \"Step 2\" and so on are gone."
 want=$'Step 1\nmug: shelf 14\nStep 2\nteapot: shelf 3\nStep 3\ntea set: shelf 27\nStep 4\nkettle: shelf 14'

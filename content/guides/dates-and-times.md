@@ -139,10 +139,10 @@ echo "$(( (to - from) / 86400 )) days"
 ```
 
 Without `-u`, the day on which the clocks change has only 23 hours in many countries, and the result
-can be one day too small. The first line sets the rules of Central Europe for this shell:
+can be one day too small. In Oslo it's 29 March in 2026:
 
 ```run
-export TZ='CET-1CEST,M3.5.0,M10.5.0/3'
+export TZ=Europe/Oslo
 from=$(date -d 2026-03-29 +%s)
 to=$(date -d 2026-03-30 +%s)
 echo "$(( (to - from) / 3600 )) hours, $(( (to - from) / 86400 )) days"
@@ -210,14 +210,29 @@ For parts of a second use [`time`](/commands/time/), or `EPOCHREALTIME`.
 
 A server often runs in UTC, and you don't. `TZ` changes the zone for one command:
 
-```sh
-TZ=Europe/Oslo date
-TZ=America/New_York date -d '2026-03-05 14:30 UTC'
+```run
+TZ=Europe/Oslo date -d '2026-03-05 14:30 UTC' '+%F %H:%M %Z'
+TZ=America/New_York date -d '2026-03-05 14:30 UTC' '+%F %H:%M %Z'
 ```
 
-If the name of a zone is wrong, there's no error: you get UTC. The names are the files in
-`/usr/share/zoneinfo`. This machine and other small ones don't have that folder, so here they don't
-work.
+```output
+2026-03-05 15:30 CET
+2026-03-05 09:30 EST
+```
+
+Inside `-d`, `TZ` says which zone the given time is in. When is half past nine in New York for a
+server in UTC?
+
+```run
+date -d 'TZ="America/New_York" 2026-03-05 09:30' '+%F %H:%M %Z'
+```
+
+```output
+2026-03-05 14:30 UTC
+```
+
+The names are the files in `/usr/share/zoneinfo`. (This machine has a selection of them. Small
+containers often have none.) If a name is wrong, there's no error: you get UTC.
 
 For logs, use UTC or write the offset with the time. Then two servers in different countries can be
 compared:

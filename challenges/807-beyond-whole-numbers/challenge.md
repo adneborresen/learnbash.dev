@@ -7,6 +7,8 @@ introduces: [bc]
 reuses: ["$(( ))", "$( )", "|", "<<<", echo, "$1", quoted variables]
 check: state
 edit: [unit-price.sh]
+other_ways:
+  rounded-with-printf: "`bc` works out more decimals, and `printf` rounds them to two. It also prints the zero in 0.38."
 ---
 
 ## Story

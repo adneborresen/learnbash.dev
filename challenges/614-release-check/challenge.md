@@ -4,7 +4,7 @@ title: "Review: release check"
 module: first-scripts
 concept: "Review: a script that decides and reports"
 introduces: []
-reuses: ["#!", "$1", if, else, "[ ]", "[[ ]]", "(( ))", exit, ">&2", "$( )", chmod, quoted variables]
+reuses: ["#!", "$1", if, else, "[ ]", "[[ ]]", "(( ))", exit, ">&2", "$( )", "<", wc, chmod, quoted variables]
 check: state
 edit: [release-check.sh]
 ---

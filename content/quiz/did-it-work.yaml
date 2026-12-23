@@ -19,14 +19,15 @@ questions:
     more: /syntax/exit-status/
   - id: and-then-or
     code: |
-      true && false || echo "ran"
+      [ 5 -gt 3 ] && ls missing 2> /dev/null || echo "not greater"
+    question: There's no file called `missing`. What does this print?
     options:
-      - ran
+      - not greater
       - nothing
-      - "false"
+      - missing
     explain: |
-      `a && b || c` isn't “if a then b else c”: `c` also runs when `b` fails. Use `if` when both branches
-      matter.
+      5 is greater than 3, so `ls` runs. But it fails, and then the part after `||` runs too. `a && b || c`
+      isn't “if a then b else c”. Use `if` with `else` when `b` can fail.
     more: /syntax/and-or/
   - id: or-short-circuit
     code: |
@@ -44,7 +45,7 @@ questions:
         three
     explain: |
       After `||`, the command only runs if the one before failed. After `&&`, only if it succeeded. Neither
-      is the case here.
+      is the case here. `echo three` is on a line of its own and always runs.
     more: /syntax/and-or/
   - id: pipeline-status
     code: |
@@ -55,8 +56,8 @@ questions:
       - "1"
       - "1 0"
     explain: |
-      A pipeline's exit status is that of its last command. With `set -o pipefail`, a failure anywhere in it
-      counts.
+      A pipeline's exit status is that of its last command, here `true`. The failure before it is lost. With
+      `set -o pipefail`, a failure anywhere in the pipeline counts.
     more: /syntax/pipe/
   - id: grep-status
     code: |
@@ -78,20 +79,24 @@ questions:
       - nothing
       - "an error: unexpected token"
     explain: |
-      `!` turns success and failure round. The file is empty, `grep` fails, so the condition is true.
+      `!` turns success and failure round. `/dev/null` is always empty, so `grep` finds nothing and fails.
+      With the `!`, the condition is true.
     more: /syntax/if/
-  - id: if-runs-a-command
+  - id: if-any-command
+    question: What does this print in an empty folder?
     code: |
-      if [ 1 = 2 ]; then
-        echo yes
+      if mkdir photos; then
+        echo created
+      else
+        echo failed
       fi
-      echo "$?"
     options:
-      - "0"
-      - "1"
-      - "yes"
+      - created
+      - failed
+      - "an error: the condition needs [ ]"
     explain: |
-      When no branch runs, the `if` itself counts as successful. A condition that is false isn't an error.
+      `if` runs a command and looks at its exit status, not at what it prints. Any command can stand there.
+      `[` is only one of them, the one for comparing.
     more: /syntax/if/
   - id: exit-in-subshell
     code: |
@@ -114,8 +119,8 @@ questions:
       - "1"
       - nothing
     explain: |
-      The status is that of `local`, which succeeded. Write `local x` and `x=$(…)` on two lines to notice the
-      failure.
+      `local` is a command too, and the last one here. It succeeded, so the failure inside `$(…)` is hidden.
+      Write `local x` and `x=$(…)` on two lines to notice it.
     more: /syntax/local-variables/
   - id: status-too-big
     code: |
@@ -129,3 +134,31 @@ questions:
       An exit status is a number from 0 to 255; larger ones start again at 0. So never use a count as an exit
       status: 256 mistakes would look like success.
     more: /syntax/exit-status/
+  - id: not-loses-status
+    code: |
+      if ! (exit 4); then
+        echo "failed with $?"
+      fi
+    options:
+      - failed with 0
+      - failed with 4
+      - failed with 1
+    explain: |
+      `$?` is the status of the whole condition, and the `!` has turned the failure into success, 0. To report
+      the number, leave out the `!`: `(exit 4) || echo "failed with $?"` prints 4.
+    more: /syntax/exit-status/
+  - id: status-not-found
+    question: There's no command called `backup-now`. What does this print?
+    code: |
+      backup-now 2> /dev/null
+      echo "$?"
+    options:
+      - "127"
+      - "1"
+      - "2"
+      - "0"
+    explain: |
+      127 means “command not found”, for example in the report of a job that ran at night. 126 means that
+      the file was found but couldn't be run. Hiding the message with `2> /dev/null` doesn't change the
+      status.
+    more: /errors/command-not-found/
