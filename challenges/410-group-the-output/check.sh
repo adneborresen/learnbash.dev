@@ -18,7 +18,7 @@ fi
 [ "${#lines[@]}" = 1 ] && [ "${lines[0]}" = "${wanted[0]}" ] && fail "~/briefing.txt has only the first line. The other parts went to your screen."
 for i in "${!wanted[@]}"; do
   [ "${lines[i]-}" = "${wanted[i]}" ] && continue
-  ((i < ${#lines[@]})) || fail "~/briefing.txt ends after ${#lines[@]} lines. The next one should be \"${wanted[i]}\"."
+  ((i < ${#lines[@]})) || fail "~/briefing.txt ends after line ${#lines[@]}. The next one should be \"${wanted[i]}\"."
   fail "Line $((i + 1)) of ~/briefing.txt should be \"${wanted[i]}\", but it is \"${lines[i]}\"."
 done
 [ ${#lines[@]} -gt 5 ] || fail "The number of all orders is missing at the end of ~/briefing.txt."

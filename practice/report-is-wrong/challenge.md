@@ -15,7 +15,7 @@ line has an order number, a shop and an amount. A colleague writes:
 
 > With `./large-orders.sh 250` the report must be wrong. I've counted the orders of 250 and more in
 > Oslo by hand, and it's neither the number nor the total. New York, our best shop, isn't in it at
-> all, but Bergen is there twice!
+> all, but Bergen and York are there twice!
 
 Repair the script. In the end, `./large-orders.sh AMOUNT` prints one line for **every** shop in
 `~/orders.csv`, with the number of its orders of **at least** that amount, and their total:
@@ -44,7 +44,7 @@ as in a dictionary. Hand the number over with `-v min="$min"` and write `$3 >= m
 **The names.** `for shop in $(cut … | sort -u)` looks as if it went through the lines. But the shell
 splits the result of an unquoted `$(…)` at every space. So `New York` becomes `New` and `York`,
 and `Bergen Harbour` becomes `Bergen` and `Harbour`. `grep ",New,"` finds nothing, and Bergen has
-its turn twice. A loop that reads line by line keeps the names whole:
+its turn twice, and so has York. A loop that reads line by line keeps the names whole:
 
 ```sh
 cut -d , -f 2 ~/orders.csv | sort -u | while IFS= read -r shop; do

@@ -1,6 +1,6 @@
 ---
 title: zip
-description: Packs files into a .zip archive that Windows and macOS open directly. unzip unpacks it.
+description: Packs files into a .zip archive, which unzip unpacks and Windows and macOS open directly.
 category: Archives and copies
 keywords: [create zip file, unzip, extract zip, compress folder, zip a folder, windows archive]
 usage: zip [OPTION]... ARCHIVE.zip FILE...

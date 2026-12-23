@@ -45,6 +45,8 @@ done
 EOF
 chmod 755 make-labels.sh print-queue.sh
 fix_owner
+# A paused page would look like a hanging processor to the kernel, which then complains in the terminal.
+echo 0 > /proc/sys/kernel/watchdog
 # "nice" leaves the processor to the learner's own commands.
 su -s /bin/bash learner -c '
 cd

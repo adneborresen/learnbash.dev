@@ -25,7 +25,8 @@ report.sh: line 2: unexpected EOF while looking for matching `"'
 ```
 
 The closing `"` is missing in line 2. Older versions add a second line,
-`syntax error: unexpected end of file`.
+`syntax error: unexpected end of file`. In `sh` on Debian and Ubuntu, the message is
+`Unterminated quoted string`.
 
 ## The line in the message is often the wrong one
 
@@ -87,7 +88,9 @@ echo "The shop's new hours"
 The shop's new hours
 ```
 
-A `"` inside double quotes is possible with a backslash: `echo "a 20\" screen"`.
+If the text has to stay in single quotes, end it, write `\'`, and start it again:
+`'The shop'\''s new hours'`. A `"` inside double quotes is possible with a backslash:
+`echo "a 20\" screen"`.
 
 ## A bracket
 

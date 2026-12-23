@@ -1,6 +1,6 @@
 ---
 title: gzip
-description: Compresses a file, such as an old log. gunzip unpacks it, and zcat reads it without unpacking.
+description: Compresses a file, such as an old log, which gunzip unpacks and zcat reads without unpacking.
 category: Archives and copies
 keywords: [compress file, uncompress, gunzip, zcat, "unzip .gz", read compressed log, zgrep, decompress]
 usage: gzip [OPTION]... [FILE]...

@@ -60,9 +60,9 @@ The title has two texts, so both places need an `s`: `printf '%-20s %5s\n' Produ
 
 ## Explanation
 
-**`printf`** gets a pattern, the *format*, and then the values that go into it. Everything in the
-format is printed as it is, apart from the places that begin with `%`. The brackets here show where
-the spaces are:
+**`printf`** gets a pattern, the *format*, and then the values that go into it. The text in the format
+is printed as it is. Each place that begins with `%` takes the next value, and `\n` is a line break.
+The brackets here show where the spaces are:
 
 ```
 printf '[%s]\n' mug        [mug]           text

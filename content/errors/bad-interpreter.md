@@ -2,7 +2,7 @@
 title: "bad interpreter: No such file or directory"
 description: The program named in the first line of the script (after "#!") isn't there. A typo, another path, or Windows line endings.
 category: Scripts
-keywords: ["cannot execute: required file not found", "/bin/bash^M: bad interpreter", "/usr/bin/env: No such file or directory", "bash\\r", shebang, "script exists but no such file", "bad interpreter: Permission denied"]
+keywords: ["cannot execute: required file not found", "/bin/bash^M: bad interpreter", "/usr/bin/env: No such file or directory", "bash\\r", shebang, "script exists but no such file", "bad interpreter: Permission denied", "pip: bad interpreter", "file exists but not found alpine"]
 related: [syntax/shebang, errors/no-such-file-or-directory, errors/permission-denied, commands/env]
 exercises: [save-your-commands, permission-denied]
 setup: |
@@ -26,12 +26,15 @@ is no such program, the script can't be started, although it's there itself:
 -bash: ./report.sh: cannot execute: required file not found
 ```
 
-The "required file" is the interpreter. Those are the words of newer versions of Bash on many systems.
-Others name it, which is clearer:
+The "required file" is the interpreter. Those are the words of Bash 5.2 and later. Older versions name it,
+which is clearer, and so does zsh, the shell of a Mac:
 
 ```
 bash: ./report.sh: /usr/local/bin/bash: bad interpreter: No such file or directory
+zsh: ./report.sh: bad interpreter: /usr/local/bin/bash: no such file or directory
 ```
+
+In `sh`, it's only `./report.sh: not found`.
 
 Look at the first line of the script:
 
@@ -118,8 +121,16 @@ there.
 ## bad interpreter: Permission denied
 
 The interpreter exists but may not be run. Mostly the path is that of a folder, or of a file without the
-permission `x`. The script can also be on a disk that is mounted with `noexec`; start it with
-`bash SCRIPT` then.
+permission `x`. In older versions of Bash, it also appears when the script is on a disk that is mounted
+with `noexec`; start it with `bash SCRIPT` then.
+
+## It isn't a script but a program
+
+`cannot execute: required file not found`, or `No such file or directory` for a program that is clearly
+there, means that the program needs a *loader* that this system doesn't have. The usual case is a
+program made for Debian or Ubuntu on Alpine Linux, for example in a container: Alpine has another C
+library (musl instead of glibc). `head -c 4 FILE` shows `ELF` for a program. Get the version for Alpine or
+musl, or use a container based on Debian.
 
 ## Without the first line
 
@@ -137,8 +148,10 @@ ready
 ## Usual mistakes
 
 - **Something before `#!`.** It has to be the very first thing in the file: no empty line, no space.
-  Some Windows editors put an invisible mark (BOM) there.
-- **A space in the path**, as in a virtual environment for Python inside a folder like `my project`. The
-  path ends at the space.
+  Some Windows editors put an invisible mark (BOM) there, and the message is
+  `line 1: #!/bin/bash: No such file or directory`.
+- **A virtual environment for Python that was moved or renamed.** Its programs, such as `pip`, still name
+  the old folder in their first line. Create the environment again. A space in the folder's name has the
+  same effect: the path ends there.
 - **Smaller systems.** Alpine Linux, often used for containers, comes without Bash. Install it with
   `apk add bash`, or write the script for `/bin/sh`.

@@ -7,7 +7,7 @@ file=$LEARNER_HOME/clean-up.txt wanted=$EXPECTED/clean-up.txt
 [ -s "$file" ] || fail "~/clean-up.txt is empty. Was there an error message in the terminal?"
 
 # All ways to write a path become share/...
-list=$(sed -E 's|^[[:space:]]*([0-9]+)[[:space:]]+|\1 |; s|^([0-9]+ )?(/home/learner/\|~/\|\./)|\1|; s|[[:space:]]+$||' "$file")
+list=$(sed -E 's#^[[:space:]]*([0-9]+)[[:space:]]+#\1 #; s#^([0-9]+ )?(/home/learner/|~/|\./)#\1#; s#[[:space:]]+$##' "$file")
 [ "$list" != "$(<"$wanted")" ] || pass "Five files, the largest first. Now everybody can have a look."
 
 line=$(grep -m 1 -vE '^[0-9]+ share/' <<<"$list") &&

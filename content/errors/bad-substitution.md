@@ -2,7 +2,7 @@
 title: "bad substitution"
 description: "Bash can't make sense of what's inside ${ }. Often $( ) was meant, or the script is run by sh instead of Bash."
 category: Syntax errors
-keywords: ["${}: bad substitution", "Bad substitution sh", "dash bad substitution", "curly braces", "parameter expansion", "lowercase bash mac"]
+keywords: ["${}: bad substitution", "Bad substitution sh", "dash bad substitution", "zsh: bad substitution", "curly braces", "parameter expansion", "lowercase bash mac"]
 related: [syntax/parameter-expansion, syntax/command-substitution, guides/bash-sh-zsh, syntax/variables]
 exercises: [use-a-result, shout-or-whisper]
 ---
@@ -92,17 +92,18 @@ shout.sh: line …: syntax error: bad substitution
 ```
 
 On Debian and Ubuntu, `sh` is a small shell called dash, and the message is `Bad substitution`. The
-script probably has `#!/bin/sh` in its first line, or it was started with `sh shout.sh`. That's also
-what happens in cron jobs and in `RUN` lines of a Dockerfile. Change the first line to `#!/bin/bash`,
-and run it with `./shout.sh` or `bash shout.sh`.
+script probably has `#!/bin/sh` in its first line, or it was started with `sh shout.sh`. Commands written
+directly into a crontab or a `RUN` line of a Dockerfile are run by `sh` too. Change the first line to
+`#!/bin/bash`, and run the script with `./shout.sh` or `bash shout.sh`.
 
 These work in both: `${name:-default}`, `${name%.txt}`, `${name#shop_}` and `${#name}`. These need Bash:
 `${name/old/new}`, `${name:0:3}`, `${name^^}`, `${!name}`, `${list[0]}`.
 
 ## On a Mac
 
-Its own Bash is version 3.2, from 2007. `${name^^}`, `${name,,}` (upper and lower case) and `${name@Q}`
-came later. Use `tr` instead, which works everywhere:
+Its own Bash is version 3.2, from 2007. `${name^^}` and `${name,,}` (upper and lower case) came later.
+The shell in the Terminal is zsh, where `${name^^}` and `${!name}` are a `bad substitution` as well. To
+change the case, use `tr`, which works everywhere:
 
 ```run
 echo lamp | tr '[:lower:]' '[:upper:]'

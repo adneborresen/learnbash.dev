@@ -2,7 +2,7 @@
 title: "cannot execute binary file"
 description: The program was made for another kind of computer, or a program was given to Bash as if it were a script.
 category: Scripts
-keywords: ["Exec format error", ENOEXEC, "wrong architecture", "arm64 x86_64", "exec user process caused: exec format error", "126", "bash /bin/ls"]
+keywords: ["Exec format error", ENOEXEC, "wrong architecture", "arm64 x86_64", "exec user process caused: exec format error", "zsh: exec format error", "bad CPU type in executable", "/bin/bash: /bin/bash: cannot execute binary file"]
 related: [commands/uname, commands/head, syntax/shebang, errors/bad-interpreter, errors/permission-denied]
 exercises: [which-one-runs, save-your-commands]
 setup: |
@@ -26,7 +26,8 @@ A binary file contains instructions for a processor instead of text. The system 
 ```
 
 "Exec format error" means that it isn't a program in a form that this machine can run. Nearly always it
-was made for another kind of processor or another operating system.
+was made for another kind of processor or another operating system. On a Mac, the message is
+`exec format error` or `bad CPU type in executable`.
 
 ## Compare the file with your machine
 
@@ -84,8 +85,9 @@ Leave out `bash`: a program is started by its name alone. The same goes for `sou
 20…
 ```
 
-The same happens with `ssh server 'bash /usr/bin/uptime'`, and in containers whose entry point is a
-shell.
+The same happens with `ssh server 'bash /usr/bin/uptime'`. In a container that already starts `bash` by
+itself, one more `bash` gives `/bin/bash: /bin/bash: cannot execute binary file`: leave it out in
+`docker run IMAGE bash`, or start with `docker run -it --entrypoint bash IMAGE`.
 
 ## The download is broken
 

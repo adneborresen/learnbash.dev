@@ -2,7 +2,7 @@
 title: "invalid option"
 description: The program doesn't know an option you gave it. Usually a typo, one dash instead of two, or a file name that starts with a dash.
 category: Running commands
-keywords: ["invalid option --", "unrecognized option", "illegal option", "unknown option", "bad option", "file name starts with dash", "Try --help for more information"]
+keywords: ["invalid option --", "unrecognized option", "illegal option --", "unknown option", "bad option", "file name starts with dash", "Try --help for more information"]
 related: [commands/man, commands/help, guides/get-help, commands/rm]
 exercises: [ask-for-help, names-that-bite]
 setup: |
@@ -22,15 +22,15 @@ Try 'cat --help' for more information.
 ```
 
 `cat` has no option `-l`, and stopped before it did anything. Other programs word it differently:
-`unrecognized option`, `unknown option`, `bad option`, or `illegal option` on a Mac.
+`unrecognized option`, `unknown option`, `bad option`, or, often on a Mac, `illegal option`.
 
 ## Look the option up
 
-Options aren't the same everywhere: `grep -n` numbers lines, but `sort -n` sorts numbers. `--help` lists
-what this program knows. Search it with `grep`:
+The same letter means different things to different programs: `grep -n` shows line numbers, `sort -n`
+sorts by number. `--help` lists what this program knows. Search it with `grep`:
 
 ```run
-cat --help | grep -- number
+cat --help | grep number
 ```
 
 ```output
@@ -38,8 +38,17 @@ cat --help | grep -- number
   -n, --number             number all output lines
 ```
 
-`man cat` explains the options in full. For commands of Bash itself, such as `cd` or `read`, it's
-`help cd`.
+`man cat` explains the options in full. The commands of Bash itself, such as `cd` or `read`, show their
+options with the message, and `help cd` explains them:
+
+```run
+cd -x
+```
+
+```output
+-bash: cd: -x: invalid option
+cd: usage: cd [-L|[-P [-e]] [-@]] [dir]
+```
 
 ## One dash or two
 
@@ -136,7 +145,6 @@ one you have.
 
 ## Usual mistakes
 
-- **An option for the script given to Bash.** `bash -v deploy.sh` gives `-v` to Bash,
-  `bash deploy.sh -v` gives it to the script.
-- **A space in the middle.** `sort -t , -k 2` is fine, `sort - t` isn't: there `-` means "read the
-  input" and `t` is a file.
+- **An option for the script given to Bash.** `bash --dry-run deploy.sh` gives `--dry-run` to Bash, which
+  doesn't know it. `bash deploy.sh --dry-run` gives it to the script.
+- **A space after the dash.** In `ls - l`, both are names, and the message is `cannot access '-'`.

@@ -1,6 +1,6 @@
 ---
 title: groups
-description: Lists the groups a user belongs to. Groups decide which shared files you can use.
+description: Lists the groups a user belongs to, which decide what shared files that user can reach.
 category: Permissions and users
 keywords: [list groups, which groups am I in, user groups, group membership, all groups]
 usage: groups [USER]...

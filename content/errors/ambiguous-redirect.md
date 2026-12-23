@@ -50,8 +50,8 @@ cat shop.log
 started
 ```
 
-With quotes, an empty variable gives another message, `No such file or directory`, because an empty name
-can't be a file. In a script, `${name:?}` stops with a clear one:
+With quotes, an empty variable gives another message, `-bash: : No such file or directory`. The gap
+between the colons is the empty name. In a script, `${name:?}` stops with a clearer one:
 
 ```run
 cat > log.sh <<'END'
@@ -135,4 +135,4 @@ For both outputs in one file, write:
 
 - **It worked in another shell.** `zsh` and most versions of `sh` don't split the name after `>`, so
   they write to `my shop.log` even without quotes. With quotes, all do the same.
-- **The script goes on.** Only this command isn't run. If the log matters, add `|| exit 1`.
+- **The script goes on.** Only this command isn't run. If its output matters, add `|| exit 1`.

@@ -2,7 +2,7 @@
 title: "[: unary operator expected"
 description: "A variable in [ ] was empty and vanished, so half of the comparison is missing. Put it in double quotes."
 category: Scripts
-keywords: ["[: =: unary operator expected", "[: ==: unary operator expected", "[: -eq: unary operator expected", "empty variable in if", "binary operator expected"]
+keywords: ["[: =: unary operator expected", "[: ==: unary operator expected", "[: -eq: unary operator expected", "empty variable in if", "binary operator expected", "[: unexpected operator", "sh: unexpected operator"]
 related: [syntax/test, syntax/quoting, errors/too-many-arguments, errors/integer-expression-expected, syntax/default-values]
 exercises: [compare-words, keep-it-together]
 ---
@@ -122,6 +122,13 @@ file='my orders.csv'
 
 The cure is the same: `[ -f "$file" ]`. With more words, it's [too many
 arguments](/errors/too-many-arguments/).
+
+## unexpected operator
+
+`sh` on Debian and Ubuntu isn't Bash but a smaller shell, dash. It has one message for all of this, such
+as `[: =: unexpected operator`. There, it has another cause too: dash doesn't know `==`, so
+`[ "$status" == open ]` fails even with quotes. Write a single `=`, which works in every shell, or start
+the script with `bash`.
 
 ## Usual mistakes
 

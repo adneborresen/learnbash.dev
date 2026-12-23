@@ -4,6 +4,7 @@ rc=$LEARNER_HOME/.bashrc
 folder=$LEARNER_HOME/shop/warehouse/deliveries/incoming
 [ -d "$folder" ] || fail "The folder ~/shop/warehouse/deliveries/incoming is gone. Press Reset to get it back."
 [ -f "$rc" ] || fail "~/.bashrc is gone. Press Reset to get it back."
+cmp -s "$rc" "$EXPECTED/.bashrc" && fail "~/.bashrc is still as it was, so a new terminal doesn't know incoming. Add your line to that file."
 
 # Every line that was in the file before is still there.
 lost=$(awk 'NR == FNR { now[$0] = 1; next } !($0 in now) { n++ } END { print n + 0 }' "$rc" "$EXPECTED/.bashrc")
@@ -20,6 +21,7 @@ export BASH_COMPLETION_VERSINFO=0
 seen=$(in_new_terminal 'echo "kind=$(type -t incoming)"
 alias incoming
 echo "started"
+cd /
 incoming
 echo "place=$PWD"' 2>/dev/null)
 status=$? # 124 or 137: stopped by the time limit
@@ -29,11 +31,12 @@ place=""
 [[ $seen == *place=* ]] && place=${seen##*place=} place=${place%%$'\n'*}
 
 if [ -z "$kind" ]; then
-  grep -q incoming "$rc" || fail "In a new terminal, incoming is still an unknown command. ~/.bashrc doesn't mention it yet."
+  grep -q incoming "$rc" || fail "~/.bashrc has changed, but it doesn't mention incoming yet."
   fail "~/.bashrc mentions incoming, but in a new terminal the name isn't known. Look at your line: alias NAME='COMMAND'"
 fi
 [ "$place" = "$folder" ] && pass "One word, in every new terminal, and all earlier settings are still there."
 means=""
 [[ $seen == *"alias incoming="* ]] && means=${seen#*alias incoming=} means=${means%%$'\n'*}
 [ "$means" = "'cd'" ] && fail "In a new terminal, incoming only stands for cd. The rest got lost: in ~/.bashrc, the whole long command needs quotes around it."
+[[ $means == *"cd shop/"* || $means == *"cd ./shop/"* ]] && fail "In a new terminal, incoming works from the home folder only. Start the path with ~/ and it works from anywhere."
 fail "In a new terminal, incoming doesn't lead to the folder. It stands for: ${means:-something else}"

@@ -103,7 +103,7 @@ to see whole command lines, `q` to leave.
 What to do with it:
 
 - **It shouldn't run:** `kill PID`, and find out who starts it.
-- **It should, but not now:** `renice 19 PID` puts it behind the others.
+- **It should, but not now:** `renice -n 19 -p PID` puts it behind the others.
 - **It's the website, and there are many visitors:** look into the access log. Is it people, or [one
   address with thousands of requests](/guides/one-liners/#logs)?
 

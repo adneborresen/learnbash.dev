@@ -22,8 +22,8 @@ status=open
 -bash: syntax error near `is'
 ```
 
-The second line shows where it stopped. It's a syntax error, so a script ends here: neither the `if` it
-stands in nor anything after it is run.
+The second line shows where it stopped. It's a syntax error, so a script ends here: what comes before
+has already been run, the `if` with the mistake and everything after it isn't.
 
 ## The operator doesn't exist
 

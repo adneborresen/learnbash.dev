@@ -13,7 +13,7 @@ setup: |
 
 ## What it means
 
-An operand is what a command works on: a file, a folder, a mode. This command got too few of them.
+An operand is what a command works on, such as a file or a folder. These commands got too few of them:
 
 ```run
 mkdir
@@ -27,8 +27,8 @@ cp: missing destination file operand after 'orders.csv'
 Try 'cp --help' for more information.
 ```
 
-The second message shows how far `cp` got: it has `orders.csv`, but doesn't know where to copy it. `.`
-is the current folder, `..` the one above it:
+The second message shows how far `cp` got: it has `orders.csv`, but doesn't know where to copy it. Name
+the place as well. (`.` is the current folder, `..` the one above it.)
 
 ```run
 cp orders.csv logs/
@@ -38,6 +38,8 @@ ls logs
 ```output
 orders.csv  shop.log
 ```
+
+On a Mac, most commands show only how they are used, for example `usage: mkdir [-pv] …`.
 
 With `chmod`, the permissions come first. If only a file name is there, `chmod` takes it for them:
 
@@ -94,7 +96,7 @@ save.sh: line 2: 1: usage: save.sh FOLDER
 
 ## A search found nothing
 
-`xargs` runs its command once even when no names arrive:
+On Linux, `xargs` runs its command once even when no names arrive:
 
 ```run
 find logs -name '*.tmp' | xargs rm
@@ -112,7 +114,8 @@ to do:
 find logs -name '*.tmp' | xargs -r rm
 ```
 
-Without `xargs`, `find logs -name '*.tmp' -delete` has the same effect.
+Without `xargs`, `find logs -name '*.tmp' -delete` has the same effect. It also copes with spaces in the
+names, on which `xargs` alone would split them.
 
 ## Usual mistakes
 

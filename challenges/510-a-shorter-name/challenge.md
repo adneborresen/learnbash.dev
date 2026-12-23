@@ -22,9 +22,9 @@ In **every new terminal**, typing
 incoming
 ```
 
-takes Leila to `~/shop/warehouse/deliveries/incoming`. Save the short name in `~/.bashrc`, the file
-with the settings that Bash reads whenever a terminal opens. Everything that is already in that file
-must stay.
+takes Leila to `~/shop/warehouse/deliveries/incoming`, whatever folder she is in. Save the short
+name in `~/.bashrc`, the file with the settings that Bash reads whenever a terminal opens.
+Everything that is already in that file must stay.
 
 To try it out, type `bash`. That starts a new shell, which reads the file again, like a new terminal
 does. It takes a moment.
@@ -59,6 +59,9 @@ the long version in its place. Anything after it stays: `alias ll='ls -l'` turns
 `ls -l ~/shop`. `alias` alone lists the ones you have, and two were there already, the coloured `ls`
 and `grep`.
 
+Start the path with `~` or `/`. With `cd shop/warehouse/…` the alias would only work from the home
+folder.
+
 An alias that you type at the prompt lasts until you close the terminal, just like a variable. What
 should be there every time goes into **`~/.bashrc`**. Bash runs the lines in it whenever it starts
 an interactive shell, one where you type. So it is a list of commands, the same ones you could type
@@ -85,4 +88,4 @@ Where it goes wrong:
 The name starts with a dot, so `ls` doesn't show the file; `ls -a` does. When you log in, for
 example on a server, Bash reads `~/.bash_profile` or `~/.profile` instead. On most systems that file
 in turn reads `~/.bashrc`, as it does here. On a Mac, a new terminal reads `~/.zshrc`, because the
-shell there is zsh.
+usual shell there is zsh.

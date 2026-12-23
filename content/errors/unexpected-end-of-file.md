@@ -31,7 +31,8 @@ check.sh: line 6: syntax error: unexpected end of file
 ```
 
 The line number is that of the end, so it doesn't help. From version 5.3 on, Bash adds where the open
-part begins: ``unexpected end of file from `if' command on line 2``.
+part begins: ``unexpected end of file from `if' command on line 2``. The `sh` of Debian and Ubuntu says
+what it was waiting for: `end of file unexpected (expecting "fi")`.
 
 ## Find the open one
 
@@ -48,10 +49,10 @@ grep -cw fi check.sh
 ```
 
 Do the same with `do` and `done`, and with `case` and `esac`. (`grep` also counts words in comments and
-texts.)
+texts.) A usual surprise is `else if`: it starts a second `if`, which needs its own `fi`. Write `elif`.
 
 In a long script, indent every line inside an `if` or a loop. The first place where the indentation
-doesn't fit is usually the right one. ShellCheck names the line of the open `if`.
+doesn't fit is usually the right one. ShellCheck (`shellcheck check.sh`) names the line of the open `if`.
 
 If a `done` or `}` follows later, Bash notices earlier and says [unexpected
 token](/errors/unexpected-token/) instead.

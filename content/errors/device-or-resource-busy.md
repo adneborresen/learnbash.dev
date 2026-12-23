@@ -89,7 +89,7 @@ done
 ```
 
 `kill %1` works here because it's a job of this shell. For any other process, use its number:
-`kill PID`. `fuser -m /mnt/usb` prints only the numbers.
+`kill PID`. If `lsof` isn't installed, `fuser -m /mnt/usb` lists the numbers.
 
 ## Nothing is found, but it's still busy
 

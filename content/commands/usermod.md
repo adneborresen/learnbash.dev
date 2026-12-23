@@ -1,6 +1,6 @@
 ---
 title: usermod
-description: Changes an existing user account. Mostly used to add a user to a group.
+description: Changes an existing user account, most often to add a user to a group.
 category: Permissions and users
 keywords: [add user to group, change shell, rename user, lock account, "usermod -aG", change home directory]
 usage: usermod [OPTION]... USER

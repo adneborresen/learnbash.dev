@@ -18,8 +18,8 @@ of the boxes fell off the truck.
 
 ## Goal
 
-Read `~/delivery-note.txt`. Work out how many mugs are left when the damaged boxes are taken away
-**as whole boxes**, and enter that number. Let Bash do the arithmetic.
+Read `~/delivery-note.txt`. Work out how many mugs are left without the damaged boxes, and enter
+that number. A damaged box is lost with **everything in it**. Let Bash do the arithmetic.
 
 ## Hint 1
 
@@ -64,8 +64,8 @@ variable as well: `mugs=$((good * 24))`.
 
 Two limits to know:
 
-- There are only **whole numbers**. `$((7 / 2))` is `3`, the rest is dropped. `%` gives you that
-  rest: `$((7 % 2))` is `1`.
+- There are only **whole numbers**. `$((7 / 2))` is `3`, the remainder is dropped. `%` gives you that
+  remainder: `$((7 % 2))` is `1`.
 - A number that starts with `0` is read in base 8 (octal). `$((010 + 1))` is `9`, and `$((08 + 1))`
   is an error.
 

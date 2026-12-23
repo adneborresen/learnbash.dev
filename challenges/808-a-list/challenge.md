@@ -12,8 +12,8 @@ edit: [closing-round.sh]
 ## Story
 
 In the evening, someone walks through all rooms of the warehouse and checks the lights and the doors.
-Noor's script `~/closing-round.sh` prints the checklist. There are four rooms, but the list has six
-lines, and yesterday a new colleague spent ten minutes looking for a room called "bay".
+Noor's script `~/closing-round.sh` prints the checklist. There are four rooms, but the list shows six,
+and yesterday a new colleague spent ten minutes looking for a room called "bay".
 
 ## Goal
 

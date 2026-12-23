@@ -2,7 +2,7 @@
 title: "is not in the sudoers file"
 description: Your user isn't allowed to use sudo on this machine. An administrator has to add it to the right group.
 category: Files and permissions
-keywords: ["This incident will be reported", "This incident has been reported to the administrator", "user is not in the sudoers file", "add user to sudo", "wheel group", "visudo"]
+keywords: ["This incident will be reported", "This incident has been reported to the administrator", "user is not in the sudoers file", "is not allowed to execute", "add user to sudo", "wheel group", "visudo", "usermod: command not found"]
 related: [commands/sudo, commands/usermod, commands/su, commands/id]
 exercises: [borrowed-powers, a-new-colleague]
 ---
@@ -19,16 +19,20 @@ This incident has been reported to the administrator.
 ```
 
 `sudo` runs a command with the rights of root, but only for users who are listed in the file
-`/etc/sudoers`. Yours isn't one of them. Your password was right; otherwise `sudo` would say
-`Sorry, try again.`
+`/etc/sudoers`, by name or through a group. Yours isn't one of them. Elsewhere, `sudo` asks for your
+password first, and it was right: otherwise you would see `Sorry, try again.`
 
 The "incident" is a line in a log file or a mail to root. Older versions say
 `This incident will be reported.` On your own machine, nobody else ever sees it.
 
+`Sorry, user ada is not allowed to execute … as root` is different: this user may use `sudo`, but only for
+certain commands. `sudo -l` lists them.
+
 ## Look at your groups
 
 On most systems, `sudo` is allowed for everybody in one group: `sudo` on Debian and Ubuntu, `wheel` on
-Fedora, Red Hat, Arch and Alpine.
+Fedora and Red Hat, `admin` on a Mac. On Arch and Alpine it's also `wheel`, but only after you remove the
+`#` in front of the `%wheel` line with `visudo`.
 
 ```run
 id
@@ -60,7 +64,8 @@ usermod -aG wheel ada     # Fedora, Red Hat, Arch
 exit
 ```
 
-The `-a` matters. Without it, `usermod -G` removes the user from all other groups.
+Both dashes matter. Without the `-` after `su`, Debian answers `usermod: command not found`. Without
+`-a`, `usermod -G` removes the user from all other groups.
 
 **Another user may use sudo.** Log in as that user and run `sudo usermod -aG sudo ada`.
 

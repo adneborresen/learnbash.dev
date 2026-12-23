@@ -42,9 +42,9 @@ Run `./postage.sh < ~/parcels.txt > ~/postage.txt`, then look at the result with
 
 ## Explanation
 
-A command reads from its **standard input**, stream 0. Usually that is the keyboard. **`<`** connects
-it to a file, and the command reads the lines as if somebody typed them very fast. At the end of the
-file the input ends, and the command finishes.
+Every command has a **standard input**, stream 0. Usually it is connected to the keyboard. **`<`**
+connects it to a file, and the command reads the lines as if somebody typed them very fast. At the
+end of the file the input ends, and the command finishes.
 
 ```sh
 ./postage.sh < ~/parcels.txt > ~/postage.txt
@@ -58,9 +58,9 @@ someone else does the work:
 | `wc -l notes.txt` | `wc` | the name, so it prints `14 notes.txt` |
 | `wc -l < notes.txt` | the shell | only the lines, so it prints `14` |
 
-Most commands offer both. A few read *only* their input, like this script. The best-known one is
-`tr`. You have used it behind a pipe, `cat codes.txt | tr a-z A-Z`. With the arrow it needs no `cat`:
-`tr a-z A-Z < codes.txt`.
+Most commands that work with text offer both. A few read *only* their input, like this script. The
+best-known one is `tr`. You have used it behind a pipe, `cat codes.txt | tr a-z A-Z`. With the arrow
+it needs no `cat`: `tr a-z A-Z < codes.txt`.
 
 Two usual mistakes:
 

@@ -58,8 +58,8 @@ chmod +x report.sh
 ```
 
 `bash report.sh` works without `x`, because then Bash only reads the file. If the message stays although
-`x` is there, the disk may be mounted with `noexec`, which is common for `/tmp` and USB sticks.
-`bash report.sh` works there too.
+`x` is there, the file may be on a disk that is mounted with `noexec`, as `/tmp` or a USB stick is on
+some systems. `bash report.sh` works there too.
 
 ## A file that belongs to somebody else
 
@@ -78,8 +78,9 @@ uid=1000(learner) gid=1000(learner) groups=1000(learner)
 Read the first column in groups of three: the owner (`rw-`), the group (`r--`) and everybody else
 (`r--`). Only the first group that fits you counts. Here you are "everybody else", and may only read.
 
-If it's your job to change this file, use `sudo` for that one command. If you'll do it often, ask for
-the file's group instead, or let the administrator change its owner.
+If it's your job to change this file, use `sudo` for that one command. If you'll do it often, it's better
+to have the right for good: the administrator can give the file to a group that may write to it, and add
+you to that group.
 
 ## sudo with > doesn't help
 
@@ -145,6 +146,10 @@ old notes
   door. Add only what's missing, for the one who needs it.
 - **`sudo` for everything.** Files that you create with `sudo` belong to root, and cause the next
   `Permission denied`. Give them back with `sudo chown "$USER" FILE`.
-- **A new group doesn't work yet.** After you've been added to a group, log out and in again.
+- **A new group doesn't work yet.** After you've been added to a group, log out and in again. `id` shows
+  the groups that count now.
+- **The permissions look right, and it's still refused.** On Fedora and Red Hat, SELinux has rules of its
+  own: `sudo ausearch -m avc -ts recent` shows what it refused. A `+` at the end of the permissions in
+  `ls -l` means that there are more rules, which `getfacl FILE` lists.
 - **`Permission denied, please try again.`** from `ssh` is about the password. For
   `Permission denied (publickey)`, see [its own page](/errors/permission-denied-publickey/).

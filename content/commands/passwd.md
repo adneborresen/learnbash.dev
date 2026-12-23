@@ -1,6 +1,6 @@
 ---
 title: passwd
-description: Changes your password, or as root the password of any user. Also locks and unlocks passwords.
+description: Changes your password or, as root, any user's, and locks or unlocks passwords.
 category: Permissions and users
 keywords: [change password, set password, reset password, forgot password, lock password, expire password]
 usage: passwd [OPTION]... [USER]

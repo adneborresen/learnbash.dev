@@ -143,12 +143,14 @@ bash show.sh
 March: 41 orders
 ```
 
-**A script that names a missing program.** If `./deploy.sh` is there and Bash still can't run it, look
-at its first line. See [bad interpreter](/errors/bad-interpreter/).
+**A script or program that needs another one.** If `./deploy.sh` is there and still can't be started,
+look at its first line. See [bad interpreter](/errors/bad-interpreter/), also for programs that aren't
+scripts.
 
 ## Usual mistakes
 
-- **A `/` too many.** `/shop/reports` starts at the top of the disk, `shop/reports` where you are.
+- **A `/` too many at the start.** `/shop/reports` begins at the top, in the folder that contains all
+  others; `shop/reports` begins where you are.
 - **`cat *.csv` when nothing matches.** Bash leaves the pattern as it is, and `cat` looks for a file
   called `*.csv`.
 - **A script or cron job that works only for you.** It starts in another folder. Use full paths, or `cd`

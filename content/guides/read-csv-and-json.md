@@ -89,7 +89,8 @@ pen tray: 17 pieces at 8
 The first `read` takes away the line with the names. The braces make both `read`s use the same file.
 
 An empty field stays empty, as it should. If there are more fields than names, the last name gets
-the rest.
+the rest. If the file doesn't end with a line break, `read` reports a failure for the last line and
+the loop leaves it out; `while IFS=, read -r item stock price || [[ $item ]]; do` includes it.
 
 ### When that goes wrong
 

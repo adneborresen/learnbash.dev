@@ -42,7 +42,7 @@ and not only your shell. And the stock figures are numbers, so 9 comes before 12
 
 Before you check, open a new shell and go to another folder. Does `rota` show the night shift, does
 `low` start with the smallest number, and do the old commands still work? At the end the file has
-three new lines and none less than before, and the folder for the plans holds 26 folders with
+your new lines and all of the old ones, and the folder for the plans holds 26 folders with
 two-digit numbers.
 
 ## Explanation
@@ -62,7 +62,7 @@ Each line needs a different kind of care:
 | `PATH` | no `$PATH` at the end | `ls: command not found` |
 | `TEAM` | no `export` | `rota` doesn't know the team, though `echo $TEAM` shows it |
 | `TEAM` | no quotes | the value is only `Night` |
-| `low` | no quotes | the alias is only `sort` |
+| `low` | no quotes | `alias: -n: not found`, and there is no `low` |
 | `low` | no `-n` | 100 before 12, 12 before 9 |
 
 The folders are one command, `mkdir ~/plans/week-{01..26}`. They don't belong in `~/.bashrc`:

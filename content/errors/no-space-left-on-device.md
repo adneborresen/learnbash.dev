@@ -18,8 +18,8 @@ setup: |
 
 ## What it means
 
-"Device" is the disk, or the part of it, on which the file is. This page's machine has a very small one
-at `/srv/shop`:
+"Device" is the disk, or the part of it, on which the file should be stored. This page's machine has a
+very small one at `/srv/shop`:
 
 ```run
 seq 100000 > /srv/shop/export.csv
@@ -29,7 +29,8 @@ seq 100000 > /srv/shop/export.csv
 seq: write error: No space left on device
 ```
 
-The file was created, but only part of the data fits. Delete such a half file, or write it again later:
+The file was created, but only part of the data fits. Don't mistake such a half file for a complete one:
+delete it.
 
 ```run
 rm /srv/shop/export.csv
@@ -66,7 +67,8 @@ du -h /srv/shop | sort -h | tail -n 5
 
 On a real server, start at the top with `sudo du -xh -d 1 / | sort -h`, then do the same in the largest
 folder. `-x` stays on the one disk. Logs in `/var/log`, old packages, Docker images and forgotten
-backups are the usual ones.
+backups are the usual ones. How to free each of them is in [the disk is full: what to
+do](/guides/disk-full/).
 
 ## Deleted, but still not free
 
@@ -137,8 +139,8 @@ such as sessions, caches or mail. `sudo du --inodes -x / | sort -n | tail` finds
 
 - **A quota.** `Disk quota exceeded` means that your own share is used up, not the disk. `quota` shows
   it.
-- **Reserved space.** Many Linux disks keep 5% for root. Then `df` shows 0 available for you, while root
-  can still write.
+- **Reserved space.** Many Linux disks keep 5% for root. Then `df` shows 0 available, although `Used` is
+  less than `Size`, and only root can still write.
 - **Too many watched files.** Editors and development servers that watch a project for changes can fail
   with this message although the disk has room. Then the setting `fs.inotify.max_user_watches` is too
   low.

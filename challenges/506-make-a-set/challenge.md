@@ -43,7 +43,7 @@ mkdir {01..12}
 mkdir {01..12}/{invoices,receipts}
 ```
 
-`rmdir NAME` removes an empty folder that came out wrong.
+`rmdir NAME` removes an empty folder that came out wrong. If there is a lot to undo, press Reset.
 
 ## Explanation
 
@@ -60,7 +60,7 @@ command runs (*brace expansion*):
 
 The last row shows what happens with two pairs: you get every combination. That's how one short line
 made 24 folders. The months had to be there first, because `mkdir` doesn't create the folder
-*around* a new one by itself.
+*around* a new one by itself. (With the option `-p` it does.)
 
 Braces are not wildcards. `*` looks for names that **exist**; braces just write out words, whether
 there is such a file or not. So they work for making new things.

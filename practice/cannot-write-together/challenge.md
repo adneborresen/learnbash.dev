@@ -15,8 +15,9 @@ Kim and Noor write the shop's catalogue together, in `/srv/catalogue`. Kim write
 > and she can't even add a new page. We mail each other the files instead. Can you fix it once and
 > for all, please?
 
-Both have an account on this machine, `kim` and `noor`, and both are in the group `catalogue`. What
-they create is already writable for the file's group. You may use `sudo`. In the end:
+Both have an account on this machine, `kim` and `noor`, and both are in the group `catalogue`. Their
+settings make sure that what they create is writable for the file's group. You may use `sudo`, and
+`sudo -iu kim COMMAND` runs a command as Kim, with her settings. In the end:
 
 - both can change every file in `/srv/catalogue` and in its folder `pictures`, and add new ones,
 - that is also true for files and folders that one of them creates **tomorrow**,
@@ -26,7 +27,7 @@ they create is already writable for the file's group. You may use `sudo`. In the
 ## Hint 1
 
 Look at the list with `ls -l`: who is the owner of each file, which group does it belong to, and what
-may that group do? Then try it as one of them, for example `sudo -u noor touch /srv/catalogue/test`.
+may that group do? Then try it as one of them, for example `sudo -iu noor touch /srv/catalogue/test`.
 
 ## Hint 2
 
@@ -64,7 +65,8 @@ It has to be set on every folder that exists already, `pictures` included. That'
 `find … -type d` is for.
 
 New files also have to be writable for the group. Here they are, because Kim and Noor have
-`umask 002` in their settings. With the usual `022`, new files would be read-only for the group.
+`umask 002` in their settings (`~/.profile`). With the usual `022`, new files would be read-only for the
+group. That's also what you get with `sudo -u kim`, without the `i`: your own `umask` counts then.
 
 Usual mistakes:
 

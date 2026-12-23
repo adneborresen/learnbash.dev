@@ -21,5 +21,13 @@ system=0
 case :$path: in *:/usr/bin:*) [[ :$path: == *:/bin:* ]] && system=1 ;; esac
 ((system)) || fail "The old list in PATH is gone: day-report was only given $path  Add \$PATH at the end. Reset gives you a fresh terminal."
 [ -n "$orders" ] || [ -n "$best" ] || fail "day-report ran, but it couldn't find its helpers count-orders and best-seller: ~/bin isn't in PATH."
+# A folder like bin or . in the list only works from one place.
+whole=0
+IFS=: read -ra folders <<<"$path"
+for folder in "${folders[@]}"; do
+  folder=${folder/#"~"/"$LEARNER_HOME"}
+  [[ $folder == /* && $folder -ef $LEARNER_HOME/bin ]] && whole=1
+done
+((whole)) || fail "This only works from one folder: PATH doesn't have the whole path of ~/bin. Put \$HOME/bin into the list and run day-report again."
 [[ $orders == 43 && $best == *"blue mug" ]] || fail "The figures in ~/day-report.txt aren't complete. Run day-report once more."
 pass "Bash found day-report, and day-report found its helpers: 43 orders, and the blue mug sells best."

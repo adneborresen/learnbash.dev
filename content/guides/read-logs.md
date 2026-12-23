@@ -111,8 +111,8 @@ grep -iE 'error|fail|fatal|denied|refused|timeout|exception' app.log | less
 
 ## Only a certain time
 
-If you know when it happened, that's the best filter. Times at the beginning of the line can simply
-be searched for:
+If you know when it happened, that's the best filter. If the time is at the beginning of the line,
+search for it like for any other text:
 
 ```run
 grep '^2026-03-05 10:0[2-5]' logs/shop.log

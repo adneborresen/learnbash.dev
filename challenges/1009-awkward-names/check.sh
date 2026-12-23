@@ -15,7 +15,7 @@ case $strange in
   *.txt) fail "~/addresses.txt has names of files in it, such as $strange. It should have the addresses from inside the files." ;;
   *) fail "~/addresses.txt has a line that isn't an address from the sheets: \"$strange\"" ;;
 esac
-((missing == 0)) || fail "~/addresses.txt has $((31 - missing)) of the 31 addresses. Sheets with a space or an apostrophe in their name may be missing."
+((missing == 0)) || fail "~/addresses.txt has $((31 - missing)) of the 31 addresses. Those in the folders are easily forgotten, and those with a space or an apostrophe in their name are easily lost."
 twice=$(uniq -d "$EXPECTED/found" | head -n 1)
 [ -z "$twice" ] || fail "All addresses are there, but some more than once, for example $twice. Each person should get one newsletter."
 pass "31 people from 11 sheets, and nobody gets the newsletter twice."

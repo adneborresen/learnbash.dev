@@ -40,7 +40,9 @@ Host key for web01 has changed and you have requested strict checking.
 Host key verification failed.
 ```
 
-The last line is often the only one that `git`, `rsync` or a script shows. No password was sent.
+No password was sent. `git`, `scp` and `rsync` use `ssh`, so they show the same lines and then a message
+of their own, such as `fatal: Could not read from remote repository.` If you only see the last line,
+[the reason is another one](#no-warning-only-the-last-line).
 
 ## Is there a harmless reason?
 
@@ -80,7 +82,8 @@ ssh-keygen -R web01
 Original contents retained as /home/learner/.ssh/known_hosts.old
 ```
 
-The next `ssh web01` treats it like a new server and asks. Compare the fingerprint, then answer `yes`:
+On Ubuntu and Debian, the warning itself contains the complete command. The next `ssh web01` treats the
+machine like a new server and asks. Compare the fingerprint, then answer `yes`:
 
 ```
 The authenticity of host 'web01 (127.0.0.1)' can't be established.
@@ -108,11 +111,21 @@ Host key verification failed.
 Connect once by hand as the same user that runs the job, and it's known from then on. Remember that a
 job started with `sudo` uses the `known_hosts` of root.
 
+Where nobody can do that, as in a container, add the key in advance. `ssh-keyscan` fetches it, and
+`ssh-keygen -lf` shows its fingerprint, to compare before you use it:
+
+```sh
+ssh-keyscan github.com > github.keys
+ssh-keygen -lf github.keys
+cat github.keys >> ~/.ssh/known_hosts
+```
+
 For machines that are created automatically, `-o StrictHostKeyChecking=accept-new` accepts a server that
 was never seen before, but still refuses a changed key.
 
 ## Usual mistakes
 
-- **`StrictHostKeyChecking no`** from a web page. It accepts any server for ever, also a false one.
+- **`StrictHostKeyChecking no`** from a web page. It accepts every new server without asking, and connects
+  even when a key has changed.
 - **Deleting the whole `known_hosts`.** Then every server is unknown, and you can't tell any more if one
   of them has changed. `ssh-keygen -R` removes only one.

@@ -17,8 +17,8 @@ his machine he simply types `day-report`, in any folder. Here Bash answers
 
 ## Goal
 
-Make Bash look for programs in `~/bin` too, **in addition to** all the places where it looks
-already. Then run
+Make Bash look for programs in `~/bin` too, whatever folder you are in, and **in addition to** all
+the places where it looks already. Then run
 
 ```sh
 day-report
@@ -47,8 +47,8 @@ two helpers.
 PATH="$HOME/bin:$PATH"
 ```
 
-`$HOME` is your home folder. After that, type `day-report` and look at the result with
-`cat ~/day-report.txt`.
+`$HOME` is your home folder, like `~`, and it also works inside quotes. After that, type
+`day-report` and look at the result with `cat ~/day-report.txt`.
 
 ## Explanation
 
@@ -72,6 +72,9 @@ to this terminal only, so a new terminal has the good one again.
 
 Which end should your folder go to? In front, your programs win when two have the same name. At the
 end, the system's own win.
+
+Write the whole path. With only `bin`, Bash would look for a folder of that name inside the one you
+are in, and find your programs from your home folder but nowhere else.
 
 The current folder is not in `PATH`, on purpose. Otherwise a file called `ls` in some downloads
 folder could run instead of the real one. That's why you type `./deploy.sh` for a program that lies

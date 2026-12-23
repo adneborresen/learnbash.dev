@@ -113,7 +113,9 @@ send from the other. Here both are the same machine:
 
 ```run
 nc -l -p 9000 < /dev/null > received.txt &
+sleep 1
 echo 'hello from the other side' | nc web01 9000
+wait
 cat received.txt
 ```
 
@@ -122,7 +124,8 @@ cat received.txt
 hello from the other side
 ```
 
-The data travels unencrypted, and anybody who reaches the port can connect. For real files use `scp`.
+`&` starts the listener in the background, `sleep 1` gives it time to start, and `wait` waits until it has
+saved everything. The data travels unencrypted, and anybody who reaches the port can connect. For real files use `scp`.
 
 ## Usual mistakes
 

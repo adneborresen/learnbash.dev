@@ -2,7 +2,7 @@
 title: "Read-only file system"
 description: The whole disk is mounted so that nothing can be written. By choice, or because Linux protects it after an error.
 category: Files and permissions
-keywords: ["cannot touch: Read-only file system", EROFS, "remount rw", "disk suddenly read-only", "errors=remount-ro", "mount read-write"]
+keywords: ["cannot touch: Read-only file system", EROFS, "remount rw", "disk suddenly read-only", "errors=remount-ro", "mount read-write", "mac mkdir read-only file system", "ntfs read-only"]
 related: [commands/mount, commands/dmesg, commands/df, errors/permission-denied]
 exercises: []
 setup: |
@@ -58,8 +58,9 @@ archivedisk on /srv/archive type tmpfs (ro,relatime)
 
 ## Find out why before you change it
 
-**It's meant to be so.** Backups, installation media, snap packages and many containers are read-only on
-purpose. Write somewhere else.
+**It's meant to be so.** Installation media, snap packages and some backups and containers are read-only
+on purpose. On a Mac, so is the part of the disk with the system: `sudo mkdir /data` fails, a folder
+inside your home folder works. Write somewhere else.
 
 **There was an error.** If a disk that worked yesterday is suddenly read-only, Linux has probably found
 a problem and stopped all writing, so that nothing gets worse. The kernel's log says so:
@@ -69,8 +70,8 @@ sudo dmesg | grep -iE 'error|read-only|remount'
 ```
 
 ```
-EXT4-fs error (device sda2): ext4_journal_check_start: Detected aborted journal
-EXT4-fs (sda2): Remounting filesystem read-only
+EXT4-fs error (device sdb1): ext4_journal_check_start:…: Detected aborted journal
+EXT4-fs (sdb1): Remounting filesystem read-only
 ```
 
 The disk may be failing. Copy the important files to another disk first: reading still works. Then let
@@ -84,8 +85,9 @@ sudo fsck /dev/sdb1
 For the disk the system runs from, start the machine from a rescue system. In a cloud, look at the
 provider's status page too: a lost connection to the storage has the same effect.
 
-**The device is locked.** SD cards have a small switch on the side. USB sticks that were pulled out
-without being unmounted can come back read-only until they've been checked.
+**The device is locked, or wasn't closed properly.** SD cards have a small switch on the side. USB sticks
+that were pulled out without being unmounted can come back read-only until they've been checked. So can a
+Windows disk on a computer with both systems: shut Windows down completely, without its fast startup.
 
 ## Allow writing again
 

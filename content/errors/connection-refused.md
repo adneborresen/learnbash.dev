@@ -2,7 +2,7 @@
 title: "Connection refused"
 description: The other computer answered, but no program is listening on that port. The service isn't running, or it uses another port or address.
 category: Running commands
-keywords: ["Failed to connect to localhost port 80", "Could not connect to server", "Couldn't connect to server", "connect to host port 22: Connection refused", ECONNREFUSED, "curl: (7)"]
+keywords: ["Failed to connect to localhost port 80", "Could not connect to server", "Couldn't connect to server", "connect to host port 22: Connection refused", ECONNREFUSED, "curl: (7)", "connection timed out"]
 related: [commands/ss, commands/curl, commands/ssh, guides/website-is-down]
 exercises: [is-anybody-listening, ask-the-server]
 setup: |
@@ -23,8 +23,9 @@ ssh web01
 ssh: connect to host web01 port 22: Connection refused
 ```
 
-The name was found and the computer is on: it answered at once, with "no". Nothing listens on port 22
-there. Newer versions of `curl` use other words for the same thing:
+The name was found and the computer is on: it answered at once, with "no". Nearly always, that means
+that no program listens on port 22 there. (Some firewalls answer the same way.) Newer versions of `curl`
+use other words:
 
 ```run
 curl http://localhost/
@@ -34,7 +35,8 @@ curl http://localhost/
 curl: (7) Failed to connect to localhost port 80 after … ms: Could not connect to server
 ```
 
-With `curl -v`, the reason appears as well: `connect to 127.0.0.1 port 80 … failed: Connection refused`.
+With `curl -v`, the usual words appear as well: `connect to 127.0.0.1 port 80 … failed: Connection
+refused`.
 
 A connection that hangs for a long time and ends with `Connection timed out` is a different case: there
 was no answer at all, usually because of a firewall or a wrong address.
@@ -114,7 +116,12 @@ Look at the address in front of the port in the output of `ss`:
 | `0.0.0.0:8080`, `*:8080` or `[::]:8080` | Everybody who can reach the machine |
 | `192.0.2.10:8080` | Those who use exactly this address |
 
-A database that listens only on `127.0.0.1` is set up that way on purpose. Leave it, and reach it
-through `ssh` instead of opening it to the internet.
+A website should listen on `0.0.0.0`, or have a web server such as nginx in front of it. A database that
+listens only on `127.0.0.1` is set up that way on purpose. Don't open it to the internet: reach it
+through `ssh`. While this runs, port 5432 of your own computer leads to that of the server:
+
+```sh
+ssh -L 5432:localhost:5432 ada@web01
+```
 
 In a container, `localhost` is the container itself, not the computer it runs on.

@@ -8,12 +8,12 @@ line=$(cat "$status")
 want="Version 4.12.7: 17 of 96 orders open"
 [ "$line" = "$want" ] && pass "The next team knows: $want."
 
+[[ $line =~ [0-9]{5}" "[A-Z][a-z]+" "(open|sent) ]] && fail "The orders themselves got into ~/status.txt instead of their number. Let wc -l count them."
 # shellcheck disable=SC2016 # looking for the literal text
 case $line in
   *'$('* | *'`'* | *'$'*) fail "~/status.txt contains the command itself, not its result: single quotes switch \$( ) off. Use double quotes." ;;
   *orders.txt*wc* | *wc*orders.txt* | *'cat '*) fail "~/status.txt contains the text of a command, not its result. Bash only runs it inside \$( )." ;;
   *orders.txt*) fail "A file name got into the line. wc -l FILE prints the name too; wc -l < FILE prints only the number." ;;
-  *[0-9]' '[A-Z]*' '[os][pe][en][nt]*) fail "The orders themselves got into ~/status.txt instead of their number. Let wc -l count them." ;;
   *$'\n'*) fail "~/status.txt has $(wc -l < "$status") lines. It should have just one; > replaces what an earlier attempt wrote." ;;
 esac
 # The form is right: say which of the three isn't.

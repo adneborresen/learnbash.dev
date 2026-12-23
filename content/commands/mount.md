@@ -1,6 +1,6 @@
 ---
 title: mount
-description: Makes the files on a disk, USB stick or network drive appear in a folder. umount removes them again.
+description: Makes the files on a disk, USB stick or network drive appear in a folder, until umount removes them.
 category: Disk and system
 keywords: [mount usb, attach disk, umount, unmount, fstab, network drive, "target is busy"]
 usage: mount [OPTION]... [DEVICE] [FOLDER]

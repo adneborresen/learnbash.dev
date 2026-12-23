@@ -53,9 +53,12 @@ grep is aliased to `grep --color=auto'
 
 | Kind | What it is |
 |---|---|
-| alias | a short name for a longer command; the next but one challenge makes one |
+| alias | a short name for a longer command; you will make one soon |
 | builtin | a part of Bash itself; no file is involved |
 | a path | a program, in a file of its own |
+
+(If you have run `sort` before, it says `sort is hashed (/usr/bin/sort)`: Bash has remembered where
+it is.)
 
 Bash looks for them in this order and takes the first it finds. For programs it goes through a list
 of folders, and there too the first match wins. **`type -a`** shows every match instead of only the
@@ -74,7 +77,8 @@ lines: someone put a small script there that always adds `-i`, which ignores the
 capital and small letters.
 
 `/usr/local/bin` is meant for programs that people add to a machine themselves. That's why it is
-searched first, and why a surprise is often found there.
+searched before `/usr/bin` and `/bin`, and why it is a good place to look when a command surprises
+you.
 
 You will also see people use `which grep`. It only looks for programs and usually knows nothing
 about aliases and builtins, so `type` gives you the more complete answer. For help with a builtin,

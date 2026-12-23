@@ -2,20 +2,23 @@
 title: "Operation not permitted"
 description: Not a matter of the file's permissions. Only the owner or root may do this, or the system forbids it for everybody.
 category: Files and permissions
-keywords: ["chown: changing ownership", "chmod: changing permissions", "kill: Operation not permitted", EPERM, "even as root", immutable, chattr, "mac terminal full disk access"]
+keywords: ["chown: changing ownership", "chmod: changing permissions", "kill: Operation not permitted", "cannot modify limit", EPERM, "even as root", immutable, chattr, "mac terminal full disk access"]
 related: [errors/permission-denied, commands/chown, commands/sudo, commands/kill, guides/permissions]
 exercises: [change-the-owner, borrowed-powers]
 setup: |
   allow_sudo
   printf 'lamp,2\n' > orders.csv
   printf 'x\n' > /tmp/import.lock
+  mkdir -p /srv/shop
+  printf 'mode=live\n' > /srv/shop/shop.conf
+  chattr +i /srv/shop/shop.conf
 ---
 
 ## What it means
 
 `Permission denied` is about the `rwx` permissions of a file. This message is about who you are: certain
-things may only be done by the owner of a file, by root, or by nobody at the moment. `chmod` doesn't
-help.
+things may only be done by the owner of a file, by root, or at the moment by nobody. Changing the
+permissions with `chmod` doesn't help.
 
 ```run
 chown root orders.csv
@@ -87,15 +90,28 @@ Only the owner of the file, the owner of the folder and root can delete it.
 
 ## Even root can't
 
-If `sudo` doesn't help either, there are other locks:
+A file can be marked as unchangeable. Then nobody can write to it, delete it or give it another name:
 
-- **The file is marked as unchangeable.** `lsattr FILE` shows an `i` in the first column.
-  `sudo chattr -i FILE` takes it away. Somebody set it on purpose, so ask first.
-- **The disk doesn't know owners.** USB sticks and Windows disks (FAT, exFAT, NTFS) can't store them, so
-  `chown` and often `chmod` fail there. Copying with `cp -a` or `rsync -a` to such a disk shows the
-  message once per file, although the contents arrive.
+```run
+sudo rm /srv/shop/shop.conf
+lsattr /srv/shop/shop.conf
+```
+
+```output
+rm: cannot remove '/srv/shop/shop.conf': Operation not permitted
+----i--------------- /srv/shop/shop.conf
+```
+
+The `i` stands for *immutable*. `sudo chattr -i FILE` takes it away. Somebody set it on purpose, so find
+out why first.
+
+Other reasons:
+
+- **The disk doesn't know owners.** USB sticks and Windows disks (FAT, exFAT, often NTFS) can't store
+  them, so `chown` and often `chmod` fail there. `sudo cp -a` or `rsync -a` to such a disk can show the
+  message for every file, although the contents arrive.
 - **A container.** In Docker, root has fewer rights than on a real machine. Mounting a disk or changing
-  the clock needs an extra permission, such as `--cap-add`.
+  the clock needs an extra permission, given with `--cap-add` when the container is started.
 - **A Mac.** The Terminal has no access to some folders, such as those of Mail, until you allow it in
   System Settings, under Privacy & Security, Full Disk Access.
 

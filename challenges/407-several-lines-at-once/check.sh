@@ -16,7 +16,7 @@ text=$(< "$file")
 [[ $text == *"It’s"* ]] && fail "The apostrophe in \"It's\" is a curly one in ~/notice.txt, as phones like to type it. The notice has the straight one: '"
 for i in "${!wanted[@]}"; do
   [ "${lines[i]-}" = "${wanted[i]}" ] && continue
-  ((i < ${#lines[@]})) || fail "~/notice.txt ends after ${#lines[@]} lines. The notice has five."
+  ((i < ${#lines[@]})) || fail "~/notice.txt ends after line ${#lines[@]}. The notice has five lines."
   [ -n "${wanted[i]}" ] || fail "Line $((i + 1)) of ~/notice.txt should be blank, but it is \"${lines[i]}\"."
   fail "Line $((i + 1)) of ~/notice.txt should be \"${wanted[i]}\", but it is \"${lines[i]}\"."
 done

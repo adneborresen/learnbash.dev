@@ -112,9 +112,14 @@ To clear away all empty folders, list them first, then add `-delete`:
 find . -mindepth 1 -type d -empty
 ```
 
+```output
+./new
+```
+
 ## Usual mistakes
 
 - **`rm -r *` to empty a folder.** It leaves the hidden files, and it deletes the wrong things if you
   are in the wrong place. Name the folder: `rm -r export`.
-- **`rm -r .*`** to catch the hidden ones. In older versions of Bash, `.*` also stands for `..`, the
-  folder above. Delete the folder and create it again instead.
+- **`.*` for the hidden files.** Before Bash 5.2, it also stands for `..`, the folder above. `rm` refuses
+  to delete that, but `chmod -R` or `chown -R` would change everything in it. Delete the folder and
+  create it again instead.

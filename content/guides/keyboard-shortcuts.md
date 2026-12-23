@@ -20,8 +20,8 @@ for a week. Take one more key from the others when you notice you're doing somet
 | Ctrl+C | Stop the running command, or drop the line you're typing |
 | Ctrl+L | Clear the screen; the command you're typing stays |
 
-**Tab** does more than save keys. If nothing is completed, no such name starts that way, so you've
-found a typo before running the command. Names with spaces are quoted for you.
+**Tab** does more than save keys. If nothing happens, even when you press it twice, no name starts
+that way: you've found a typo before running the command. Names with spaces are quoted for you.
 
 **Ctrl+R** asks for a part of the command: type `rsync` and the last line with `rsync` in it
 appears. Press Ctrl+R again for an older one, Enter to run it, → to edit it first, Ctrl+G to give

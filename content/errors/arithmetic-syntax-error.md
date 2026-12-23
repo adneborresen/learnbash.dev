@@ -2,7 +2,7 @@
 title: "syntax error: invalid arithmetic operator"
 description: Bash can't calculate with this value. It only knows whole numbers, without decimals, units or spaces.
 category: Syntax errors
-keywords: ["arithmetic syntax error", "syntax error: operand expected", "syntax error in expression", "error token is", "decimal numbers in bash", "floating point", "bash calculate"]
+keywords: ["arithmetic syntax error", "syntax error: operand expected", "syntax error in expression", "error token is", "arithmetic expression: expecting EOF", "arithmetic expression: expecting primary", "decimal numbers in bash", "floating point", "bash calculate"]
 related: [syntax/arithmetic, commands/bc, errors/value-too-great-for-base, errors/integer-expression-expected, errors/division-by-0]
 exercises: [count-with-the-shell, beyond-whole-numbers]
 setup: |
@@ -22,8 +22,8 @@ echo $((29.90 * 2))
 ```
 
 The message first shows the whole calculation, then the *error token*: the rest from the point where
-Bash gave up. Here that's the decimal point. From version 5.3 on, it starts with
-`arithmetic syntax error`.
+Bash gave up. Here that's the decimal point. From version 5.3 on, it says `arithmetic syntax error`. In
+`sh` on Debian and Ubuntu, it's `arithmetic expression: expecting EOF`.
 
 The same rules apply in `(( ))`, in `let`, in `[[ $a -gt $b ]]` and in `${name:START:LENGTH}`.
 
@@ -57,8 +57,14 @@ declare -p stock
 declare -- stock=$'12\r'
 ```
 
-The `\r` comes from a file written on Windows. The message would be hard to understand, because `\r`
-moves the cursor back to the start of the line. Remove it when reading the file:
+The `\r` comes from a file written on Windows. It moves the cursor back to the start of the line, so the
+end of the message covers its beginning:
+
+```
+")syntax error: invalid arithmetic operator (error token is "
+```
+
+Remove it when reading the file:
 
 ```run
 stock=$(cut -d , -f 2 stock.csv | head -n 1 | tr -d '\r')

@@ -2,7 +2,7 @@
 title: "Is a directory"
 description: You gave a folder to a command that works on files. Name a file inside it, or use the option for whole folders.
 category: Files and permissions
-keywords: ["cannot remove: Is a directory", "cp -r not specified; omitting directory", "read error: Is a directory", EISDIR, "grep: Is a directory", "delete a folder"]
+keywords: ["cannot remove: Is a directory", "cp -r not specified; omitting directory", "is a directory (not copied)", "read error: Is a directory", EISDIR, "grep: Is a directory", "delete a folder", "copy a folder"]
 related: [commands/rm, commands/cp, commands/ls, errors/not-a-directory, errors/directory-not-empty]
 exercises: [make-room, search-every-folder]
 setup: |
@@ -64,6 +64,8 @@ cp logs backup
 cp: -r not specified; omitting directory 'logs'
 ```
 
+Older versions say only `omitting directory 'logs'`, a Mac `logs is a directory (not copied)`.
+
 `-r` copies the folder with everything in it. `-a` also keeps the dates and permissions, which is what
 you want for a backup:
 
@@ -124,8 +126,8 @@ empty: `> "logs/$name"` becomes `> "logs/"`. Check it with `echo "$name"`.
 -bash: ./logs: Is a directory
 ```
 
-To go into a folder, use `cd logs`. In a script, look for a line that begins with a variable: its value
-is run as a command.
+To go into a folder, use `cd logs`. In a script, look for a line that begins with a path or a variable
+such as `$HOME`: Bash tries to run it as a command. Often `cd` or `ls` is missing in front of it.
 
 ## Usual mistakes
 

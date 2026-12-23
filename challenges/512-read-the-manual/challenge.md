@@ -37,9 +37,9 @@ next place where it occurs. There are a few; look at what each option says.
 
 ## Hint 3
 
-Go on with `n` until you are under the heading "Context Line Control". Three options there are
-neighbours: one for lines after a match, one for lines before it, one for both. Capital and small
-letters are different options.
+Search for the heading of the part you need: `/Context Line Control`. Three options follow it: one
+for lines after a match, one for lines before it, one for both. Capital and small letters are
+different options.
 
 ## Explanation
 
@@ -73,8 +73,8 @@ The `(1)` in `GREP(1)` is the *section*. Section 1 is for commands, 5 for file f
 administration. You need the number when a name exists twice: `man passwd` is about the command that
 changes a password, `man 5 passwd` about the file `/etc/passwd`.
 
-- You don't know the command's name? `man -k password` searches the one-line descriptions of all
-  pages.
+- You don't know the command's name? `man -k password` searches the names and one-line
+  descriptions of all pages.
 - Commands that are part of Bash, such as `cd`, often have no page of their own. Use `help cd`, or
   look into the very long `man bash`.
 - Small servers and containers often come without manual pages. There `--help` has to do.

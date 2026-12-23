@@ -2,7 +2,7 @@
 title: "Killed"
 description: Something ended the program by force. If it wasn't you, Linux probably did it because the memory ran out.
 category: Running commands
-keywords: ["exit code 137", "out of memory", "OOM killer", "oom-kill", "process killed", "Terminated", "143", "139", "Segmentation fault", SIGKILL]
+keywords: ["exit code 137", "zsh: killed", "Killed: 9", "out of memory", "OOM killer", "oom-kill", "process killed", "Terminated", "exit code 143", "Segmentation fault (core dumped)", SIGKILL]
 related: [commands/kill, commands/free, commands/dmesg, guides/server-is-slow, guides/processes-and-signals]
 exercises: [it-wont-listen, who-is-hungry]
 ---
@@ -22,8 +22,9 @@ Killed
 exit status: 137
 ```
 
-On a Mac, the message is `Killed: 9`. 137 is 128 plus 9, the number of the signal KILL. Tools that only
-report a number, such as Docker or a build server, show the same thing as "exit code 137".
+On a Mac, the message is `zsh: killed` and the command, or `Killed: 9` in Bash. 137 is 128 plus 9, the
+number of the signal KILL. Tools that only report a number, such as Docker or a build server, show the
+same thing as "exit code 137".
 
 In a script, the message shows the line, the process id and the command:
 
@@ -106,6 +107,6 @@ build server, a service manager that got no answer to a polite request to stop.
 | Message | Exit status | What happened |
 |---|---|---|
 | `Killed` | 137 | Ended by force: `kill -9` or no memory left |
-| `Terminated` | 143 | Asked to stop, by `kill` without a number |
-| `Segmentation fault` | 139 | A bug: the program used memory that isn't its own |
+| `Terminated` | 143 | Asked to stop, by `kill` without an option |
+| `Segmentation fault`, often with `(core dumped)` | 139 | A bug: the program used memory that isn't its own |
 | nothing, or `^C` | 130 | Ctrl+C |

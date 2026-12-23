@@ -1,6 +1,6 @@
 ---
 title: userdel
-description: Deletes a user account, and with -r the home folder too. Look before you delete.
+description: Deletes a user account, and with -r the home folder too.
 category: Permissions and users
 keywords: [delete user, remove user, remove account, delete home directory, deluser]
 usage: userdel [OPTION]... USER

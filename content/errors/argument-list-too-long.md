@@ -2,7 +2,7 @@
 title: "Argument list too long"
 description: A * matched so many files that their names don't fit on one command line. Let find or xargs hand them over in portions.
 category: Running commands
-keywords: ["bash: /bin/rm: Argument list too long", "/usr/bin/rm: argument list too long", "too many files", E2BIG, ARG_MAX, "delete thousands of files", "126"]
+keywords: ["bash: /bin/rm: Argument list too long", "/usr/bin/rm: argument list too long", "zsh: argument list too long", "too many files", E2BIG, ARG_MAX, "delete thousands of files"]
 related: [commands/find, commands/xargs, syntax/glob, syntax/for-loop]
 exercises: [clear-out-the-old, do-it-to-each, hand-over-the-names]
 setup: |
@@ -30,7 +30,8 @@ rm uploads/*.tmp
 -bash: /bin/rm: Argument list too long
 ```
 
-The path is that of the program, so on your machine it may be `/usr/bin/rm`. Count the files to be sure:
+The path is that of the program, so on your machine it may be `/usr/bin/rm`. A Mac says
+`zsh: argument list too long: rm`. The files are all still there:
 
 ```run
 ls uploads | wc -l
@@ -122,8 +123,8 @@ connect the two with a pipe or `<`.
 
 - **Raising the limit.** `ulimit -s` changes it for one shell, and the next bigger folder breaks it
   again. Passing the names in portions always works.
-- **`find uploads -name *.tmp`** without quotes. If the current folder has such files, the shell puts
-  their names there and `find` complains about them.
+- **`find uploads -name *.tmp`** without quotes. If the current folder has several such files, the shell
+  puts their names there and `find` complains about them. If it has one, `find` looks for only that name.
 - **`find uploads -delete -name '*.tmp'`** deletes everything: `find` works from left to right, so the
   name comes too late. Put `-delete` last.
 

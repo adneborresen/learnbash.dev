@@ -8,7 +8,7 @@ given=$(answer_trimmed)
 case $given in
   562928) pass "562928: the parcel can go home with its owner." ;;
   866900) fail "866900 is the code for someone called just \"Thandiwe\". The rest of the name didn't reach the script." ;;
-  536963 | 876164) fail "$given is the code for a file name, not for the customer. Look at the name the script printed next to it." ;;
+  536963 | 876164 | 769426 | 205346) fail "$given is the code for a file name, not for the customer. Look at the name the script printed next to it." ;;
   208308) fail "208308 belongs to Thandeka van der Merwe. The customer's name is Thandiwe van der Merwe." ;;
   144544) fail "144544 belongs to Thandiwe van Wyk. The customer's name is Thandiwe van der Merwe." ;;
   301963 | 960482 | 614286 | 397590) fail "$given belongs to another customer in ~/today.txt. Thandiwe van der Merwe isn't in that file." ;;

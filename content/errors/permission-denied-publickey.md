@@ -25,8 +25,8 @@ learner@web01: Permission denied (publickey).
 ```
 
 You reached the server, but it didn't let you in. The brackets list the ways to log in that it accepts:
-here only a key. With `(publickey,password)`, a password is possible too, and the one you typed was
-wrong or that user may not log in.
+here only a key, and it knows none of yours. With `(publickey,password)`, a password is possible too, and
+the one you typed was wrong or that user may not log in.
 
 ## Is it the right user?
 
@@ -61,8 +61,9 @@ ssh -v web01 2>&1 | grep Offering
 debug1: Offering public key: /home/learner/.ssh/id_ed25519 ED25519 SHA256:…
 ```
 
-If the right one isn't in the list, it probably has another name or is in another folder. By itself,
-`ssh` tries only standard names such as `id_ed25519` and `id_rsa`, and the keys that `ssh-agent` holds.
+If nothing is printed, no key was sent at all. If the right one isn't in the list, it probably has another
+name or is in another folder. By itself, `ssh` tries only standard names such as `id_ed25519` and
+`id_rsa`, and the keys that `ssh-agent` holds.
 Name the file with `-i`, or for good with `IdentityFile` in `~/.ssh/config`:
 
 ```sh
@@ -133,4 +134,4 @@ chmod 600 ~/.ssh/authorized_keys
   leaves your computer.
 - **A key broken into several lines** by copying it. In `authorized_keys`, each key is one line.
 - **A key with a passphrase in a script or cron job.** Nobody can type it there, so the key can't be
-  used.
+  used. Give the job a key of its own, without a passphrase, that may do no more than it needs.

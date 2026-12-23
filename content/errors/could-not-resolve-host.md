@@ -2,7 +2,7 @@
 title: "Could not resolve host"
 description: The name of the server couldn't be turned into an address. A typo in the name, no network, or DNS isn't working.
 category: Running commands
-keywords: ["Temporary failure in name resolution", "Name or service not known", "curl: (6)", "bad address", "unknown host", DNS, "nodename nor servname provided", "NXDOMAIN"]
+keywords: ["Temporary failure in name resolution", "Name or service not known", "Could not resolve hostname", "Temporary failure resolving", "unable to resolve host address", "curl: (6)", "bad address", "unknown host", "DNS not working", "nodename nor servname provided", "NXDOMAIN"]
 related: [commands/curl, commands/dig, commands/ping, errors/connection-refused]
 exercises: [names-and-addresses]
 setup: |
@@ -31,11 +31,14 @@ The server itself was never contacted. Every program words it in its own way:
 |---|---|
 | `curl`, `git` | `Could not resolve host: …` |
 | `ssh` | `Could not resolve hostname …: Name or service not known` |
-| `ping` | `Temporary failure in name resolution`, `Name or service not known`, `bad address` |
+| `ping`, Python | `Name or service not known`, `Temporary failure in name resolution` |
+| `wget` | `unable to resolve host address …` |
+| `apt` | `Temporary failure resolving …` |
+| BusyBox (Alpine) | `bad address …` |
 | Mac | `nodename nor servname provided, or not known` |
 
 "Name or service not known" means that there is no such name. "Temporary failure" means that the name
-server couldn't be asked: that's the network, not the name.
+server couldn't be asked or didn't answer: look at the network first, not at the name.
 
 ## Is the name right?
 
@@ -71,7 +74,8 @@ If `getent hosts example.com` prints an address but your name gives nothing, onl
 problem. If nothing is found, look further:
 
 - `ping -c 1 1.1.1.1` works: you are online, but the name server doesn't answer. Its address is in
-  `/etc/resolv.conf`. (`127.0.0.53` there is a service on your own machine that passes questions on.)
+  `/etc/resolv.conf`. (`127.0.0.53` there is a service on your own machine that passes questions on;
+  `resolvectl status` shows to whom.)
 - That fails too: there is no network. Check the cable, Wi-Fi or VPN.
 
 This page's machine has no internet, so no outside name can be found on it.

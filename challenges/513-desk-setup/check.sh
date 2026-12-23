@@ -47,7 +47,10 @@ case $rota in
   *) fail "In a new terminal, rota prints: ${rota:-nothing}" ;;
 esac
 
-[ -n "${value[low]-}" ] || fail "rota is ready. In a new terminal, low is still an unknown command."
+if [ -z "${value[low]-}" ]; then
+  grep -qw low "$rc" || fail "rota is ready. In a new terminal, low is still an unknown command."
+  fail "rota is ready. ~/.bashrc mentions low, but in a new terminal the name isn't known. Is the whole long command inside quotes?"
+fi
 list=${seen#*$'list:\n'} list=${list%:end*} list=${list%$'\n'}
 if [ "$list" != $'7 tea towel\n9 milk jug\n12 teapot\n21 cake stand\n33 sugar bowl' ]; then
   case $list in
@@ -55,7 +58,9 @@ if [ "$list" != $'7 tea towel\n9 milk jug\n12 teapot\n21 cake stand\n33 sugar bo
     100*) fail "low sorts the stock as text: 100 comes before 12. Compare the lines as numbers." ;;
     1020*) fail "low starts with the largest number. The smallest should come first." ;;
   esac
-  fail "low should print the five smallest, starting with: 7 tea towel  It printed $(wc -l <<<"$list") lines, starting with: ${list%%$'\n'*}"
+  lines=$(wc -l <<<"$list")
+  ((lines != 5)) && [[ $list == "7 tea towel"* ]] && fail "low starts with the right line, but it prints $lines in all. It should be just the five smallest."
+  fail "low should print the five smallest, starting with: 7 tea towel  It printed $lines lines, starting with: ${list%%$'\n'*}"
 fi
 
 shopt -s nullglob dotglob

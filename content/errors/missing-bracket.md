@@ -32,7 +32,7 @@ there are orders
 ```
 
 It isn't a syntax error for Bash. The test only counts as failed, and a script goes on with `else` or
-with the next line. That's why the message is easy to overlook.
+with the next line. That's why the message is easy to overlook. In `sh`, it's `[: missing ]`.
 
 ## Two conditions
 

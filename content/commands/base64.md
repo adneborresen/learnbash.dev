@@ -1,6 +1,6 @@
 ---
 title: base64
-description: Turns any data into plain letters and digits, and back. It is an encoding, not encryption.
+description: Turns any data into plain letters and digits and back, which is an encoding, not encryption.
 category: Archives and copies
 keywords: [encode, decode base64, base64 decode, kubernetes secret, convert to text, encode image]
 usage: base64 [OPTION]... [FILE]

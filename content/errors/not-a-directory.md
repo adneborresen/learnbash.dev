@@ -1,8 +1,8 @@
 ---
 title: "Not a directory"
-description: A path or a command needs a folder at this point, but there is a file. Often a / too many or a missing destination folder.
+description: A path or a command needs a folder at this point, but there is a file, or nothing at all. Often the destination folder is missing.
 category: Files and permissions
-keywords: ["cd: Not a directory", "target is not a directory", "failed to access: Not a directory", ENOTDIR, "cp several files", "mv multiple files"]
+keywords: ["cd: Not a directory", "target is not a directory", "cannot create regular file: Not a directory", ENOTDIR, "cp several files", "mv multiple files"]
 related: [commands/cd, commands/cp, commands/mv, errors/is-a-directory, errors/no-such-file-or-directory]
 exercises: [find-your-desk, the-interns-logs]
 setup: |
@@ -102,15 +102,41 @@ ls shop/photos
 desk.jpg  lamp.jpg
 ```
 
-Older versions word it `target 'notes.txt' is not a directory`. If the destination doesn't exist, it's
-`No such file or directory`: create it with `mkdir -p` first.
+Older versions word it `target 'notes.txt' is not a directory`.
+
+## The destination doesn't exist
+
+With a `/` at the end, `cp` also gives this message when there is nothing of that name:
+
+```run
+cp notes.txt archive/
+```
+
+```output
+cp: cannot create regular file 'archive/': Not a directory
+```
+
+Create the folder first:
+
+```run
+mkdir -p archive
+cp notes.txt archive/
+ls archive
+```
+
+```output
+notes.txt
+```
+
+Without the `/`, `cp notes.txt archive` would have created a file called `archive`. `mv` may say
+`No such file or directory` instead; the remedy is the same.
 
 ## Usual mistakes
 
 - **A space in the destination.** In `mv lamp.jpg desk.jpg my photos`, the last name is `photos`. Write
   `'my photos'`.
-- **A file in the way.** `cp report.txt backup` creates a file called `backup` when there is no such
-  folder. Later, `cp report.txt backup/` fails. Look with `ls -l backup`, then rename the file and
-  create the folder.
+- **A file in the way.** After `cp report.txt backup` without such a folder, `backup` is a file, and
+  later `cp report.txt backup/` fails with `cannot stat 'backup/'`. Look with `ls -ld backup`, then
+  rename the file and create the folder.
 - **A program that expects a folder** in its settings, such as `PATH` or a backup's destination, and
   gets the name of a file.

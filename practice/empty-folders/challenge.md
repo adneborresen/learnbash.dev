@@ -10,12 +10,14 @@ check: state
 ## Task
 
 After a big tidy-up, `~/projects` is full of folders with nothing in them. Remove every empty
-folder. A folder that contains only empty folders is empty too, so it goes as well:
+folder. A folder that contains only empty folders is empty too, so it goes as well. Of these,
 
 ```
-report/old/2019        nothing in 2019, nothing else in old:
-report/draft.txt       old and 2019 go, report stays
+report/draft.txt
+report/old/2019/
 ```
+
+`2019` goes, then `old`, because nothing else was in it. `report` stays: it has a file.
 
 - No file may disappear, not even an empty or a hidden one. A folder with such a file isn't empty.
 - `~/projects` itself stays.

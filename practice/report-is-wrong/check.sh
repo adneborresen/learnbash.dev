@@ -27,7 +27,6 @@ try() {
 }
 
 try 250
-try 1000
-try 99.5
-try 90 "printf '%s\n' '1,Rio de Janeiro,90.00' '2,Rio,8.00' '3,Rio de Janeiro,100.00' '4,Porto,89.99' '5,San  Remo,700' '6,Rio,1000' '7,Rio de Janeiro,9' > orders.csv"
+# Names within names, two spaces in a row, and numbers with one to four digits.
+try 89.5 "printf '%s\n' '1,Rio de Janeiro,89.50' '2,Rio,8.00' '3,Rio de Janeiro,100.00' '4,Porto,89.49' '5,San  Remo,700' '6,Rio,1000' '7,Rio de Janeiro,9' > orders.csv"
 pass "Every shop is there once, and every order is counted by its amount."

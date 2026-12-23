@@ -123,6 +123,8 @@ cd ..
 Most programs don't complain. `rm $file` with `file='my photos'` would try to delete `my` and `photos`,
 so quote variables everywhere, not only where there was a message.
 
+`sh` on Debian and Ubuntu says `[: brass: unexpected operator` instead.
+
 ## Usual mistakes
 
 - **Quotes when setting the variable, not when using it.** `file="my photos"` is correct, but it's

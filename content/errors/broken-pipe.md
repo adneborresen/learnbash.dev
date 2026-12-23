@@ -2,7 +2,7 @@
 title: "Broken pipe"
 description: A program was still writing, but the one that should read had already finished. In a pipeline mostly harmless; with ssh, the connection was lost.
 category: Running commands
-keywords: ["write error: Broken pipe", "client_loop: send disconnect: Broken pipe", "packet_write_wait", SIGPIPE, EPIPE, "exit status 141", "ssh disconnects"]
+keywords: ["write error: Broken pipe", "client_loop: send disconnect: Broken pipe", "packet_write_wait", "BrokenPipeError: [Errno 32] Broken pipe", SIGPIPE, EPIPE, "exit status 141", "ssh disconnects"]
 related: [syntax/pipe, commands/head, syntax/strict-mode, commands/ssh]
 exercises: [failure-in-the-middle]
 ---
@@ -49,8 +49,9 @@ switches it off here:
 seq: write error: Broken pipe
 ```
 
-The result is still correct: `head` got everything it wanted. Other programs write
-`standard output: Broken pipe`, and Bash itself `echo: write error: Broken pipe`.
+The result is still correct: `head` got everything it wanted. Other programs word it a little
+differently: `sort: write failed: 'standard output': Broken pipe`. Python ignores the signal by itself,
+so its programs end with `BrokenPipeError: [Errno 32] Broken pipe`.
 
 If the message is in the way, let the reader read to the end. `sed -n 1p` prints the first line too, but
 goes on reading:

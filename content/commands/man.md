@@ -1,6 +1,6 @@
 ---
 title: man
-description: Opens the manual of a command, with all its options. The help that's always there.
+description: Opens the manual of a command, with all its options.
 category: Disk and system
 keywords: [manual, documentation, help, command options, man page, how to use a command, apropos, whatis]
 usage: man [OPTION]... [SECTION] NAME

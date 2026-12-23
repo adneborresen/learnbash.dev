@@ -1,0 +1,7 @@
+cat > ~/fix-endings.sh <<'EOF'
+#!/bin/bash
+find "$1" -type f -name '*.TXT' |
+  while IFS= read -r letter; do
+    mv "$letter" "${letter%.TXT}.txt"
+  done
+EOF

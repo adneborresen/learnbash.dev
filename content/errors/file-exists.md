@@ -109,8 +109,8 @@ echo 'new' > reports/march.txt
 -bash: reports/march.txt: cannot overwrite existing file
 ```
 
-Somebody switched on this protection, usually in `~/.bashrc`. `>|` overwrites this one time, and
-`set +o noclobber` switches it off:
+Somebody switched on this protection, usually in `~/.bashrc`. (In zsh, the message is
+`file exists: reports/march.txt`.) `>|` overwrites this one time, and `set +o noclobber` switches it off:
 
 ```run
 echo 'March: 42 orders' >| reports/march.txt
@@ -125,8 +125,8 @@ March: 42 orders
 ## In scripts
 
 The message can be useful. Only one of two scripts that run `mkdir lock` at the same time succeeds, so
-the other one knows that it has to wait. For a temporary file or folder with a name that is never taken,
-use `mktemp` or `mktemp -d`.
+the other one knows that it has to wait. For a temporary file or folder, `mktemp` or `mktemp -d` finds a
+name that isn't taken yet.
 
 ## Usual mistakes
 

@@ -1,6 +1,6 @@
 ---
 title: dd
-description: Copies raw data block by block, for disk images and test files. Overwrites without asking.
+description: Copies raw data block by block, for disk images and test files, and overwrites without asking.
 category: Archives and copies
 keywords: [write iso to usb, disk image, clone disk, create test file, bootable usb, copy raw data]
 usage: dd if=INPUT of=OUTPUT [bs=SIZE] [count=NUMBER] [OPERAND]...

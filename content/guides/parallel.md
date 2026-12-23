@@ -235,8 +235,8 @@ Return results through a file or through the exit status.
 
 ## Stop them all
 
-Ctrl+C reaches the script and its jobs together. A script that is ended by `kill` leaves its jobs
-running, unless it passes the signal on:
+When a script is stopped, its background jobs go on, also after Ctrl+C: Bash starts them in a way
+that ignores it. One line near the beginning ends them together with the script:
 
 ```sh
 trap 'kill $(jobs -p) 2> /dev/null' EXIT

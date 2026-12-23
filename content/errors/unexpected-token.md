@@ -25,8 +25,11 @@ echo report (final).txt
 ```
 
 The token is between the marks: a word like `done`, or a sign like `(`. It isn't always what's wrong.
-Often something before it is missing. The next sections go by token. In `sh`, the same message is
-`Syntax error: "(" unexpected`.
+Often something before it is missing. The next sections go by token.
+
+In `sh` on Debian and Ubuntu, the message is `Syntax error: "(" unexpected`, in zsh `parse error near`.
+If the `(` in your script belongs to a list, as in `files=(a b)`, `sh` is the mistake: only Bash knows
+lists. Start the script with `bash`.
 
 ## ( and other special signs in text
 
@@ -102,6 +105,9 @@ for name in WORDS; do COMMANDS; done
 while COMMAND; do COMMANDS; done
 ```
 
+There must also be a command between them: a comment alone isn't enough, and gives the same message. If
+there's nothing to do yet, write `:`, a command that does nothing.
+
 If the words are all there, check the order: an inner loop has to end before the outer one. Indenting
 the lines makes that visible.
 
@@ -116,6 +122,22 @@ if true; then; echo "yes"; fi
 ```output
 -bash: syntax error near unexpected token `;'
 ```
+
+## { or }
+
+`{` needs a space after it, and `}` a `;` or a new line before it. A function can't be empty either:
+
+```run
+greet() {echo "hello"; }
+greet() { }
+```
+
+```output
+-bash: syntax error near unexpected token `{echo'
+-bash: syntax error near unexpected token `}'
+```
+
+This is right: `greet() { echo "hello"; }`.
 
 ## $'do\r'
 
@@ -161,5 +183,5 @@ script before you run it, and use `curl -f`, which fails instead of saving an er
 
 ## Find it without running the script
 
-`bash -n SCRIPT` only checks the syntax. ShellCheck (`shellcheck SCRIPT`) also says what's probably
-missing.
+`bash -n SCRIPT` only checks the syntax. ShellCheck (`shellcheck SCRIPT`, if it's installed) also says
+what's probably missing.

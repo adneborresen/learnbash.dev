@@ -63,6 +63,7 @@ The commands work on the other machine. The same ones with an `l` in front work 
 | `get FILE` | copy a file to you |
 | `put FILE` | copy a file over there |
 | `get -r FOLDER`, `put -r FOLDER` | whole folders |
+| `reget FILE`, `reput FILE` | continue a copy that broke off |
 | `mkdir`, `rename`, `rm` | tidy up over there |
 | `exit` | end the session |
 
@@ -116,8 +117,8 @@ the same server, port 22 and keys as `ssh`.
 
 ## Usual mistakes
 
-- **Looking for `cp` or `cat`.** Only the commands above exist (`help` lists them). Use `ssh` for
-  everything else.
+- **Looking for `cat`, `less` or `find`.** `sftp` has only its own few commands; `help` lists them all.
+  Use `ssh` for everything else.
 - **The file isn't where you expect it.** `get` saves in the folder where you started `sftp`. `lpwd`
   shows it.
 - **`put` replaces files** over there without a question.
