@@ -2,7 +2,7 @@
 title: useradd
 description: Creates a user account, with a home folder, a login shell and groups if you ask for them.
 category: Permissions and users
-keywords: [create user, add user, new account, adduser, system user, user with home directory]
+keywords: [create user, add user, new account, adduser, system user, user with home directory, "user already exists"]
 usage: useradd [OPTION]... NAME
 options:
   - flags: ["-m", "--create-home"]

@@ -74,7 +74,7 @@ ps -eo rss=,comm= | awk '{ sum[$2] += $1; n[$2]++ }
 ```
 
 Now `shop-web` is first. But this sum is too high. Memory that several processes share counts in full for each of them.
-The kernel also knows the fair share, `Pss`, where shared memory is divided by the number of users:
+The kernel also knows each one's fair share, `Pss`: there, memory that four processes share counts as a quarter for each.
 
 ```run
 for pid in $(pgrep -x shop-web); do
@@ -89,8 +89,8 @@ Rss: … kB Pss: … kB
 Rss: … kB Pss: … kB
 ```
 
-The four numbers after `Pss` can be added up. The program `smem` does that for all processes, if you install it:
-`sudo smem -t -k`.
+On this machine, `Rss` is about 4 MB for each of the four, and `Pss` about 1 MB. Only the numbers after `Pss` can be added
+up. The program `smem` does that for all processes, if you install it: `sudo smem -t -k`.
 
 On a server with systemd, `systemctl status nginx` shows the memory of a whole service, and `systemd-cgtop -m` compares all
 of them. For containers it's `docker stats`.
@@ -113,7 +113,7 @@ What to do then is on the page about [`Killed`](/errors/killed/).
 ## Does it grow?
 
 One number doesn't show a leak. Write down one per minute, inside [`tmux`](/commands/tmux/), and look at the file the next
-day:
+day. 2071 is the number of the process, from the column `PID`:
 
 ```sh
 while sleep 60; do
@@ -130,5 +130,6 @@ restart it now and then.
   It's often many times too large.
 - **The sum is much smaller than what's used.** Files in `/dev/shm` or a `/tmp` that lives in memory belong to no process.
   `df -h -t tmpfs` shows them.
+- **`ps: illegal option`** on a Mac: its `ps` has no `--sort`. `ps -axm -o pid,rss,comm | head` does the same.
 - **Cleaning up with `drop_caches`.** That throws away the files kept in memory, which would have been given up anyway, and
   makes everything slower for a while.

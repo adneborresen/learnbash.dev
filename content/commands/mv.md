@@ -2,7 +2,7 @@
 title: mv
 description: Moves files and folders to another place, or gives them a new name.
 category: Files and folders
-keywords: [rename file, move file, rename folder, move folder, change file name]
+keywords: [rename file, move file, rename folder, move folder, change file name, "cannot move to a subdirectory of itself"]
 usage: mv [OPTION]... SOURCE... DEST
 options:
   - flags: ["-i", "--interactive"]
@@ -142,6 +142,8 @@ order-1.md  order-2.md
   last must be an existing folder. Create it first with `mkdir`.
 - **The folder ended up inside the other one.** If `backup` exists, `mv site backup` makes
   `backup/site`. Delete or rename the old `backup` first, or use `-T`, which fails if it isn't empty.
+- **`cannot move 'a' to a subdirectory of itself`.** You tried to put a folder into itself. That also happens with
+  `mv * old`, because `*` finds the folder `old` too. Everything else was moved, so you can ignore the message there.
 - **`Permission denied`.** To move a file you need write permission in both folders, the old and the new,
   not on the file itself.
 - **Moving to another disk takes long.** On the same file system `mv` only changes names. Between two, it

@@ -136,3 +136,28 @@ test("the search answers what people ask", () => {
   };
   for (const [query, url] of Object.entries(first)) expect(searchPages(entries, query)[0]?.url, query).toBe(url);
 });
+
+test("a pasted error message leads to its page", () => {
+  const entries = searchEntries();
+  const first = (line: string) => searchPages(entries, line)[0]?.url;
+  for (const doc of loadDocs().docs.filter((d) => d.kind === "errors")) {
+    // The first message in the output blocks of the page, as a reader would paste it.
+    const lines: string[] = [];
+    let block: string | null = null;
+    for (const line of doc.body.split("\n")) {
+      const fence = /^```(\w*)/.exec(line);
+      if (fence) block = block === null ? fence[1] : null;
+      else if (block === "" || block === "output") lines.push(line);
+    }
+    const message = lines.find((l) => /: \S/.test(l) && !/^([-dl]rw|total|exit status)/.test(l));
+    if (message) expect(first(message), message).toBe(doc.url);
+  }
+  // The words of other systems, shells and versions, which are in the keywords.
+  const others: Record<string, string> = {
+    "error: unexpected argument '--foo' found": "/errors/invalid-option/", "ls: illegal option -- z": "/errors/invalid-option/", "mkdir: photos: File exists": "/errors/file-exists/",
+    "zsh: permission denied: ./script.sh": "/errors/permission-denied/", "Error: listen EADDRINUSE: address already in use :::3000": "/errors/address-already-in-use/",
+    "ssh: connect to host 10.0.0.5 port 22: Operation timed out": "/errors/connection-timed-out/", "sed: -e expression #1, char 3: unterminated `s' command": "/errors/sed-unknown-option/",
+    "ping: shop.example: Name or service not known": "/errors/could-not-resolve-host/", "ln: failed to create symbolic link 'new': Already exists": "/errors/file-exists/",
+  };
+  for (const [line, url] of Object.entries(others)) expect(first(line), line).toBe(url);
+});

@@ -15,7 +15,8 @@ sudo timedatectl set-timezone Europe/Oslo
 ```
 
 The first line finds the name, which is a continent and a large city. The second one sets it, at once and for good.
-`timedatectl` alone shows the result. (It belongs to systemd, which this practice machine doesn't have.)
+(`timedatectl` belongs to systemd, which this practice machine doesn't have.) Without anything after it, `timedatectl` shows
+the result:
 
 ```
                Local time: Thu 2026-07-02 14:00:00 CEST
@@ -44,8 +45,8 @@ Thu Jul  2 21:00:00 JST 2026
 Thu Jul  2 12:00:00 UTC 2026
 ```
 
-With `export TZ=Europe/Oslo` in your `~/.bashrc`, `date`, `ls -l` and `journalctl` show you your own time, and the server
-stays as it is.
+With `export TZ=Europe/Oslo` in your `~/.bashrc` on the server, `date`, `ls -l` and `journalctl` show you your own time, and
+for everybody else nothing changes.
 
 ## Without systemd, and in a container
 
@@ -72,15 +73,15 @@ Many are, and it saves trouble. When summer time ends, an hour happens twice, an
 begins, one is missing. UTC has neither, and you can compare the logs of servers in different countries. Whatever you
 choose, choose the same for all of them.
 
-`cron` follows the zone of the machine. On a server on UTC, `0 3 * * *` runs at 4:00 in Oslo in winter, and at 5:00 in
-summer. If it has to be 3:00 there:
+`cron` follows the zone of the machine. On a server on UTC, `0 3 * * *` runs at 3:00 UTC. In Oslo it's 4:00 then in winter,
+and 5:00 in summer. If a job has to run at 3:00 in Oslo:
 
 - On Fedora, Red Hat and Arch, put `CRON_TZ=Europe/Oslo` above the line in the crontab. The `cron` of Debian and Ubuntu
   doesn't know it.
 - A systemd timer takes the zone at the end: `OnCalendar=*-*-* 03:00 Europe/Oslo`.
 
-After changing the zone, restart cron, for example with `sudo systemctl restart cron`, and other services that write
-times. Some only read the zone when they start.
+After changing the zone, restart cron and other services that write times, because some only read the zone when they start:
+`sudo systemctl restart cron`. On Fedora and Red Hat, the service is called `crond`.
 
 ## Usual mistakes
 

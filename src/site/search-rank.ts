@@ -47,13 +47,28 @@ function commandOf(entries: SearchEntry[], query: string): SearchEntry | undefin
   return name ? entries.find((e) => e.kind === "Command" && e.title === name) : undefined;
 }
 
-/** The page about a pasted error message, such as "bash: gti: command not found". */
+/** Without the marks, and without the space that a name leaves behind. */
+const message = (text: string) => text.toLowerCase().replace(/[`‘’'"]/g, "").replace(/\s+/g, " ").replace(/ (?=[:.])/g, "").trim();
+
+/**
+ * The page about a pasted error message, such as "bash: gti: command not
+ * found": the one whose title is in it, or else one of its keywords, which
+ * have the words of other systems. Names in quotes differ every time.
+ */
 function errorOf(entries: SearchEntry[], query: string): SearchEntry | undefined {
   if (!query.includes(": ")) return undefined;
-  const line = query.toLowerCase().replaceAll("`", ""); // the titles have none either
-  return entries
-    .filter((e) => e.kind === "Error message" && line.includes(e.title.toLowerCase()))
-    .sort((a, b) => b.title.length - a.title.length)[0];
+  const lines = [message(query), message(query.replace(/`[^`']*'|‘[^’]*’|'[^']*'(?=\W|$)|"[^"]*"/g, " "))];
+  const longest = (phrases: (e: SearchEntry) => string[]) => {
+    let best: SearchEntry | undefined;
+    let length = 0;
+    for (const e of entries) {
+      if (e.kind !== "Error message") continue;
+      for (const phrase of phrases(e)) if (phrase.length > length && lines.some((l) => l.includes(phrase))) [best, length] = [e, phrase.length];
+    }
+    return best;
+  };
+  // Several words: "126" or "date" alone would be found everywhere.
+  return longest((e) => [message(e.title.replace(/^\w+: /, ""))]) ?? longest((e) => e.words.split(" · ").map(message).filter((k) => /\S \S/.test(k) && k.length >= 10));
 }
 
 /** "folder?" is the word folder and "$PATH" is path, but $? and || stay what they are. */

@@ -2,7 +2,7 @@
 title: "Functions: `name() { …; }`"
 description: Give several commands a name, pass them arguments, and use what they print or whether they worked.
 category: Loops and functions
-keywords: [define function, bash function, function arguments, return value, call function, reuse code, subroutine]
+keywords: [define function, bash function, function arguments, return value, call function, reuse code, subroutine, "can only return from a function or sourced script"]
 related: [syntax/local-variables, syntax/positional-parameters, syntax/exit-status, commands/source, commands/alias]
 exercises: [name-a-task, function-inputs, function-answers, retry, tic-tac-toe]
 setup: |
@@ -150,6 +150,8 @@ greet ()
 - **`greet(Ada)`** is a syntax error. Write `greet Ada`.
 - **`return` for a result.** `return "some text"` gives `numeric argument required`, and `return 300` arrives as 44,
   because an exit status only goes up to 255. Print the result instead.
+- **`` return: can only `return' from a function or sourced script ``.** This `return` isn't in a function. To end a
+  script, use `exit`.
 - **`{echo hi;}`**: `{` needs a space after it, and on one line, the last command needs a `;` before `}`.
 - **`exit` in a function** ends the whole script. Use `return`.
 - **Messages end up in the result.** Everything the function prints goes into `$( )`. Send messages for people

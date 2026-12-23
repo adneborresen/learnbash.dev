@@ -2,7 +2,7 @@
 title: xargs
 description: Turns the lines or words it reads into arguments for another command.
 category: Working with text
-keywords: [run command for each line, use output as arguments, pipe into command, run in parallel, for each file]
+keywords: [run command for each line, use output as arguments, pipe into command, run in parallel, for each file, "unmatched single quote"]
 usage: xargs [OPTION]... [COMMAND [ARGUMENT]...]
 options:
   - flags: ["-0", "--null"]

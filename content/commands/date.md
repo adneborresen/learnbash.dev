@@ -2,7 +2,7 @@
 title: date
 description: Shows the date and time in any format, and calculates with dates.
 category: Disk and system
-keywords: [current time, format date, timestamp, yesterday, unix time, epoch, date for file name, add days]
+keywords: [current time, format date, timestamp, yesterday, unix time, epoch, date for file name, add days, "invalid date"]
 usage: date [OPTION]... [+FORMAT]
 options:
   - flags: ["-d", "--date"]
@@ -147,6 +147,8 @@ typing error gives no error message, but the time in UTC.
 
 ## Usual mistakes
 
+- **`invalid date ‘31.12.2026’`**: `date` doesn't read this form, and also not `31/12/2026`. Write `2026-12-31`. The same message
+  comes for a day that doesn't exist, such as `2026-02-30`, and for a word with a typing error.
 - **"extra operand"**: the format has a space and no quotes. Write `date '+%F %T'`.
 - **`date -d '1 month ago'` on the 31st** can land in the wrong month, because 31 February becomes
   3 March. Go from the first day of the month instead.

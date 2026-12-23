@@ -15,17 +15,19 @@ sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ```
 
-Swap is a place on the disk where Linux puts memory that isn't needed at the moment. A server without any has to stop a
-program as soon as the memory is full. (This practice machine has no disk, so the output here is from another one.)
+Swap is a place on the disk where Linux puts what's in memory but isn't needed at the moment. A server without any has to
+stop a program as soon as the memory is full. (This practice machine has no disk, so the output here is from another one.)
 
 - `fallocate` makes a file of 2 GB. Check with `df -h /` first that there's room.
 - `chmod 600` lets only root read it. Everything that's in memory can end up in this file, passwords too.
 - `mkswap` prepares the file, and `swapon` starts using it.
-- The line in `/etc/fstab` switches it on again after a restart. Add it only once.
+- The line in `/etc/fstab` switches it on again after a restart. Add it only once, and with `tee -a`: without the `-a`,
+  `tee` replaces the whole file, and the server may not start any more.
 
 ## Check it
 
-As long as there's no swap, this prints nothing, so it's worth a look before you begin too. Afterwards, it shows the file:
+As long as there's no swap, this prints nothing, so run it before you begin too: perhaps there is some already. Afterwards,
+it shows the file:
 
 ```sh
 swapon --show
@@ -36,8 +38,8 @@ NAME      TYPE SIZE USED PRIO
 /swapfile file   2G   0B   -2
 ```
 
-The line in `/etc/fstab` is worth a test now, and not at the next restart. `swapoff` switches the file off, and `swapon -a`
-switches on what's in `/etc/fstab`:
+Test the line in `/etc/fstab` now, and not at the next restart. `swapoff` switches the file off, and `swapon -a` switches on
+what's in `/etc/fstab`. The last command has to show the file again:
 
 ```sh
 sudo swapoff /swapfile
@@ -49,7 +51,8 @@ swapon --show
 
 - **A small server with 1 to 4 GB of memory**: 1 to 2 GB. That's enough for a peak, such as an update or a build.
 - **A larger one**: 2 to 4 GB, whatever its size. Nobody wants to wait for a server that has moved 30 GB to the disk.
-- **A laptop that hibernates**: at least as much as it has memory, because hibernating writes all of it to the swap.
+- **A laptop that hibernates**: at least as much as it has memory, because hibernating saves the memory there. With a swap
+  file, that also needs settings for the start of the system. A swap partition is easier.
 
 ## When it doesn't help
 
@@ -58,8 +61,9 @@ constantly need more than there is, the machine only moves data back and forth. 
 then stay above 0, and everything is slow. A program that keeps growing fills the swap as well, only later. First see
 [what uses the memory](/howto/what-uses-the-memory/).
 
-When memory gets short, Linux can swap or forget some of the files it keeps in memory. What it prefers is a setting. 60 is
-the usual value, and with a lower one it swaps later:
+When memory gets short, Linux has two ways to make room: move something to the swap, or drop files that it keeps in memory
+and can read again. The setting `swappiness` says which one it prefers. 60 is the usual value, and with a lower one it
+swaps later:
 
 ```run
 cat /proc/sys/vm/swappiness
@@ -87,9 +91,11 @@ file: `sudo rm /swapfile`.
 
 ## Usual mistakes
 
-- **`fallocate failed: Operation not supported`**, or `swapon` complains about holes: this file system needs a file that has
-  really been written. `sudo dd if=/dev/zero of=/swapfile bs=1M count=2048 status=progress` does that. Be careful with
-  the name after `of=`, because `dd` overwrites it. Btrfs has a command of its own: `btrfs filesystem mkswapfile`.
+- **`fallocate failed: Operation not supported`**, or `swapon` says `it appears to have holes`: this file system needs a
+  file that has really been written. `sudo dd if=/dev/zero of=/swapfile bs=1M count=2048 status=progress` does that. Be
+  careful with the name after `of=`, because `dd` overwrites it. Then go on with `chmod`.
+- **Btrfs** has a command of its own, which replaces the first three: `sudo btrfs filesystem mkswapfile --size 2G
+  /swapfile`.
 - **`insecure permissions 0644`**: the `chmod 600` is missing.
 - **`swapon failed: Operation not permitted`** in a container, or on some cheap virtual servers: they share the kernel with
   others, so only the host can add swap.

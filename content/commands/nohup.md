@@ -2,7 +2,7 @@
 title: nohup
 description: Starts a command that keeps running after you close the terminal or lose the connection.
 category: Processes
-keywords: [run in background, keep running after logout, ssh disconnect, survive closing terminal, detach, disown]
+keywords: [run in background, keep running after logout, ssh disconnect, survive closing terminal, detach, disown, "ignoring input and appending output"]
 usage: nohup COMMAND [ARGUMENT]... &
 options: []
 related: [commands/jobs, syntax/background, commands/ssh, commands/crontab, guides/processes-and-signals, guides/run-a-script-as-a-service]

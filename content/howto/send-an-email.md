@@ -35,10 +35,17 @@ setup: |
 ```sh
 curl -sS --crlf -T - --netrc \
   --mail-from shop@example.com --mail-rcpt ada@example.com \
-  smtps://smtp.example.com < mail.txt
+  smtps://smtp.example.com <<END
+From: shop@example.com
+To: ada@example.com
+Subject: Backup finished
+Date: $(date -R)
+
+All files are copied.
+END
 ```
 
-`curl` can hand a mail to a mail server, the same way as the mail program on your computer. You need an account there: your
+`curl` can hand a mail to a mail server, the same way as the mail program on your computer. You need an account there. Your
 provider's help page has the name of the server, often under "SMTP" or "outgoing mail". `smtps://` encrypts the
 connection. If the provider names port 587, write `--ssl-reqd` and `smtp://smtp.example.com:587` instead.
 
@@ -55,8 +62,9 @@ Some providers, such as Gmail, want an *app password* here, which you create in 
 
 ## The mail itself
 
-A mail is text: first the headers, then an empty line, then what you want to say. A script can write it on the fly. The
-server `mail.example` in this example is on this practice machine, and takes mails without a password:
+A mail is text: first the headers, then an empty line, then what you want to say. If other commands write it, put them in
+`{ }` and send their output through a pipe. The server `mail.example` in this example is on this practice machine, and takes
+mails without a password:
 
 ```run
 cat > report.sh <<'END'
@@ -93,8 +101,9 @@ Content-Type: text/plain; charset=utf-8
 1003 chair
 ```
 
-`-T -` sends what comes through the pipe. `--crlf` ends the lines the way mail servers expect it; some refuse the mail
-without it. For several people, repeat `--mail-rcpt`.
+`-T -` sends what `curl` gets as its input. `--crlf` ends the lines the way mail servers expect it; some refuse the mail
+without it. The mail goes to the address after `--mail-rcpt`, and the line `To:` is only what people see. For several
+people, repeat `--mail-rcpt`.
 
 ## With an attachment
 
@@ -111,13 +120,19 @@ curl -sS --netrc --mail-from shop@example.com --mail-rcpt ada@example.com \
 
 ## Why not just `mail`?
 
-`echo "The disk is full" | mail -s "web01" ada@example.com` is the classic way, and it needs a mail system on the server. Many
-have none today. If there is one, it often delivers directly from this machine. Many hosting providers block port 25 for
-that, and other mail servers don't trust a sender they don't know: the mail lands in spam, or nowhere. A real account avoids
-both.
+`echo "The disk is full" | mail -s "web01" ada@example.com` is the classic way, and it needs a mail system on the server.
+Many have none today, and this practice machine doesn't either. If there is one, it often delivers directly from this
+machine. Many hosting providers block port 25 for that, and other mail servers don't trust a sender they don't know: the
+mail lands in spam, or nowhere. A real account avoids both.
 
-`msmtp` lets `mail` use yours. It's a small program that takes the place of the mail system, and passes everything on. On
-Debian and Ubuntu, `sudo apt install msmtp msmtp-mta bsd-mailx` installs it, and removes another mail system if there is one.
+`msmtp` lets `mail` use yours. It's a small program that takes the place of the mail system, and passes everything on. If
+`ls /usr/sbin/sendmail` finds something, the server has a mail system already, such as Postfix. Installing `msmtp-mta`
+removes it, so first be sure that no website sends its mails through it. On Debian and Ubuntu:
+
+```sh
+sudo apt install msmtp msmtp-mta bsd-mailx
+```
+
 Then put this into `~/.msmtprc`, with mode 600:
 
 ```
@@ -128,21 +143,23 @@ tls on
 tls_starttls off
 auth on
 from shop@example.com
+set_from_header on
 user shop@example.com
 password the-password
 ```
 
 With port 587, leave out the line `tls_starttls off`. After that, `mail` works, and also `MAILTO=ada@example.com` in your
-crontab: [cron](/guides/cron/) sends everything that a job prints.
+crontab: [cron](/guides/cron/) sends everything that a job prints. It gives `root` as the sender, which many providers
+refuse. `set_from_header on` puts your address there. For the jobs of root, the file is `/root/.msmtprc`.
 
 If it's only a warning for yourself, a message to a chat is easier to set up. It's one line with `curl`:
 [a message when the script fails](/howto/send-a-message-when-it-fails/).
 
 ## Usual mistakes
 
-- **No error, and no mail either.** `mail` only hands the mail over and doesn't wait for the answer. Look into the spam
-  folder, and into the log of the mail system, often `/var/log/mail.log`. With `msmtp`, the line `logfile ~/.msmtp.log` in
-  its settings makes it keep one.
+- **No error, and no mail either.** A mail system such as Postfix takes the mail first and delivers it later, so `mail`
+  can't tell you about problems. Look into the spam folder, and into the log, often `/var/log/mail.log`. `msmtp` keeps a
+  log if its settings have the line `logfile ~/.msmtp.log`.
 - **`curl: (67) Login denied`**: a wrong password, or the provider wants an app password.
 - **Another sender than your account.** Most providers refuse it, or change it back.
 - **Letters such as é or ü in the subject** arrive broken with some servers. Encode them:

@@ -2,7 +2,7 @@
 title: "gzip: stdin: not in gzip format"
 description: The file is called .gz, but something else is in it, often an error page from a download. Look at its first bytes.
 category: Files and permissions
-keywords: ["tar: Child returned status 1", "tar: Error is not recoverable: exiting now", "gzip: not in gzip format", "gunzip not in gzip format", "tar.gz won't extract", "This does not look like a tar archive", "corrupt archive download", "curl tar.gz not in gzip format"]
+keywords: ["tar: Child returned status 1", "tar: Error is not recoverable: exiting now", "gzip: not in gzip format", "gunzip not in gzip format", "tar.gz won't extract", "This does not look like a tar archive", "corrupt archive download", "curl tar.gz not in gzip format", "End-of-central-directory signature not found"]
 related: [commands/tar, commands/gzip, commands/curl, howto/unpack-any-archive, commands/sha256sum]
 exercises: [pack-it-up, look-before-you-unpack, is-it-intact]
 setup: |
@@ -132,4 +132,6 @@ photos/lamp.jpg
 
 - **Renaming the file to `.tar.gz`.** The name doesn't change what's in it.
 - **`unexpected end of file`** is another message: it is gzip, but the end is missing. The download was interrupted.
+- **`End-of-central-directory signature not found`** is what `unzip` says in the same situation: the file isn't a zip, or its end is
+  missing. Look inside it in the same way.
 - **Copying with an old FTP program in text mode**, which changes some of the bytes. Use `scp`, `sftp` or `rsync`.

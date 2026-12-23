@@ -2,7 +2,7 @@
 title: vi
 description: The text editor found on nearly every Unix system. How to leave it, write, move, search and replace.
 category: Reading files
-keywords: [vim, exit vim, quit vi, save and quit, text editor, edit file, vi commands]
+keywords: [vim, exit vim, quit vi, save and quit, text editor, edit file, vi commands, "readonly option is set", "already exists! swap file", "E325: ATTENTION"]
 usage: vi [OPTION]... [FILE]...
 options:
   - flags: ["-R"]

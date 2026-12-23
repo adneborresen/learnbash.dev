@@ -2,7 +2,7 @@
 title: git
 description: "Keeps every version of a project: the ten commands for every day, and how to undo a commit or throw away changes."
 category: Disk and system
-keywords: [version control, undo last commit, undo git add, discard changes, git reset, git restore, commit, push, repository, gitignore, github]
+keywords: [version control, undo last commit, undo git add, discard changes, git reset, git restore, commit, push, repository, gitignore, github, "not a git repository"]
 usage: git [OPTION]... COMMAND [ARGUMENT]...
 options:
   - flags: ["-C"]

@@ -2,7 +2,7 @@
 title: rsync
 description: Copies folders, on this machine or to another one, and transfers only what has changed.
 category: Archives and copies
-keywords: [sync folders, copy to server, mirror directory, backup, incremental copy, copy only changed files, resume copy, sync two folders]
+keywords: [sync folders, copy to server, mirror directory, backup, incremental copy, copy only changed files, resume copy, sync two folders, "some files/attrs were not transferred", "rsync error code 23"]
 usage: rsync [OPTION]... SOURCE... DESTINATION
 options:
   - flags: ["-a", "--archive"]

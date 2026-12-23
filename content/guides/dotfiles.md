@@ -116,7 +116,7 @@ esac
 export EDITOR=nano
 
 # Create a folder and go there.
-mkcd() { mkdir -p -- "$1" && cd -- "$1"; }
+mkcd() { mkdir -p -- "$1" && cd -- "$1" || return; }
 
 # Copy a file before I change it: shop.conf.2026-03-01
 bak() { cp -ai -- "$1" "$1.$(date +%F)"; }
@@ -126,6 +126,11 @@ bak() { cp -ai -- "$1" "$1.$(date +%F)"; }
 # What is only for this computer.
 if [ -f ~/.bashrc.local ]; then . ~/.bashrc.local; fi
 END
+```
+
+The aliases it asks for:
+
+```run
 cat > aliases <<'END'
 alias ll='ls -lh'
 alias la='ls -lhA'
@@ -134,7 +139,7 @@ alias gs='git status -s'
 END
 ```
 
-Why each of them is there:
+Why each part is there:
 
 - **`[[ $- == *i* ]] || return`**: `scp`, `rsync` and `ssh web01 uptime` start a Bash too, and on most systems it reads this file.
   Nothing below is meant for them.
@@ -339,8 +344,8 @@ ssh web01 bash dotfiles/install.sh
 
 On this page, the server is another account on the practice machine.
 
-Do this only in your own account. Others work with `root` or `deploy` too, and they'd be surprised by your aliases. For the same
-reason, stay able to work without them.
+Do this only in your own account. Others work with `root` or `deploy` too, and they'd be surprised by your aliases. There,
+you have to do without them.
 
 ## A mistake has locked you out
 
@@ -376,9 +381,9 @@ If you've noticed it too late:
 | At your own computer | Let the terminal start `bash --norc`: there's a field for the command in its settings. Or rename `.bashrc` in the file manager; in many of them, Ctrl+H shows hidden files. |
 | On a server | `ssh -t web01 'bash --norc'` |
 
-`-t` gives the shell on the server a terminal, and because you name a command, it isn't a login shell. On most systems,
-`~/.bashrc` is still read for such a command, but only up to the line that stops when nobody is typing. That's one more reason to
-have that line, and to have nothing above it.
+`-t` gives the new shell a terminal. With a command behind the server's name, `~/.bash_profile` isn't read. On most systems,
+`~/.bashrc` still is, but only up to the line that stops when nobody is typing. That's one more reason to have that line, and
+nothing above it. Ubuntu and Debian have one at the top of `~/.bashrc`, Fedora doesn't.
 
 If that doesn't help either, you need somebody with `sudo` on that server, or the console on your provider's website.
 
@@ -386,8 +391,9 @@ Once you're in, `mv ~/.bashrc ~/.bashrc.broken` gives you a normal shell again, 
 
 ## Usual mistakes
 
-- **A link has become a file again.** `sed -i ~/.vimrc` and some programs write a new file and put it in the place of the link. Edit
-  the file in `~/dotfiles`. `ls -l ~/.vimrc` shows what you have, and `install.sh` puts it right.
+- **A link has become a file again.** `sed -i` and some editors write a new file and put it in the place of the link. Better edit
+  the file in `~/dotfiles`. `ls -l ~/.vimrc` shows what you have. Copy your change into the folder, then let `install.sh` make
+  the link again.
 - **Nothing has changed after `git pull`.** The shell that is open has read the old version. Type `. ~/.bashrc`.
 - **Nothing is read over SSH.** Then `~/.bash_profile` doesn't read `~/.bashrc`. See [startup files](/guides/startup-files/).
 - **It's a Mac.** The shell in its Terminal is zsh, which reads `~/.zshrc`. Write `. ~/dotfiles/aliases` in there.

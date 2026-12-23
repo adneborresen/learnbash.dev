@@ -15,11 +15,12 @@ cd site
 python3 -m http.server --bind 127.0.0.1 8000
 ```
 
-Now `http://localhost:8000` shows the page in the browser, and the terminal shows each request. Ctrl+C stops the server.
-Python 3 is on nearly every Linux. On a Mac, it comes with Apple's developer tools.
+`site` is the folder with your files. `http://localhost:8000` shows them in the browser, and the terminal shows each
+request. Ctrl+C stops the server. If the folder has a file `index.html`, that's what you see, and otherwise a list of the
+files. `--bind 127.0.0.1` means that only this computer can connect.
 
-If a folder has a file `index.html`, that's what you see. Otherwise you get a list of the files.
-`--bind 127.0.0.1` means that only this computer can connect.
+Python 3 is on nearly every Linux. On a Mac, it comes with Apple's developer tools, and on Windows it's `python` instead of
+`python3`.
 
 ## Without Python
 
@@ -51,7 +52,7 @@ This one doesn't list the files of a folder. Without an `index.html`, it answers
 Leave out `--bind`, and everybody in the same network can connect:
 
 ```sh
-hostname -I                    # your address, such as 192.168.1.20
+hostname -I                    # your address on Linux, such as 192.168.1.20
 python3 -m http.server 8000
 ```
 
@@ -77,14 +78,14 @@ As long as you're logged in, `http://localhost:8000` on your computer shows the 
 
 ## Never for the internet
 
-These servers show **every** file in the folder, also `.env` with the passwords and `.git` with the whole history. There's no
-password, no encryption and no protection against attacks. For a real site, use nginx or Caddy. To send somebody a file,
-use [`scp`](/commands/scp/).
+These servers hand out **every** file in the folder, also `.env` with the passwords and `.git` with the whole history.
+There's no password, no encryption and no protection against attacks. For a real site, use nginx or Caddy. To send
+somebody a file, use [`scp`](/commands/scp/).
 
 ## Usual mistakes
 
-- **Started in the home folder.** Then your SSH keys are there for everybody to download. Go into the right folder first, or
-  name it: `python3 -m http.server --directory site`.
+- **Started in the home folder.** Then everybody who can connect can also download your SSH keys. Go into the right folder
+  first, or name it: `python3 -m http.server --directory site`.
 - **[`Address already in use`](/errors/address-already-in-use/)**: another program has the port, perhaps an older copy of
   this one. Take another number, such as 8001.
 - **`python -m SimpleHTTPServer`** is from Python 2 and doesn't exist any more.

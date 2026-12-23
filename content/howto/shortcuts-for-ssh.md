@@ -30,7 +30,8 @@ END
 chmod 600 ~/.ssh/config
 ```
 
-From now on, two words are enough instead of `ssh -i ~/.ssh/shop -p 22 learner@web01.example.com`:
+If there's no folder `~/.ssh` yet, `mkdir -m 700 ~/.ssh` creates it. From now on, two words are enough instead of `ssh -i
+~/.ssh/shop -p 22 learner@web01.example.com`:
 
 ```run
 ssh shop hostname
@@ -72,6 +73,7 @@ Host shop
 Host db
   HostName 10.0.0.5
   User ada
+  IdentityFile ~/.ssh/shop
   ProxyJump shop
 
 Host *
@@ -80,8 +82,8 @@ Host *
 
 - **`ProxyJump`** connects to `shop` first and goes on from there. You type `ssh db`, and your key stays on your computer.
 - **`ServerAliveInterval 60`** sends a sign of life every minute, so that a router doesn't cut a quiet connection.
-- **`Host *`** is for all servers. Put it at the end: for each setting, the first value found counts. Patterns such as
-  `Host *.example.com` work too.
+- **`Host *`** is for all servers. Put it at the end: for each setting, the first value found counts. Only `IdentityFile`
+  adds up, and all the keys are tried. Patterns such as `Host *.example.com` work too.
 - **`IdentitiesOnly yes`** offers only the key you've named. It helps against
   [`Too many authentication failures`](/errors/too-many-authentication-failures/).
 
@@ -133,5 +135,6 @@ Bad owner or permissions on /home/learner/.ssh/config
 
 - **`Could not resolve hostname shop`**: there's a typing error in the `Host` line, or you're another user, for example with
   `sudo`. `sudo ssh shop` reads the file of root.
-- **`ping shop`** doesn't know the name. The file is only for `ssh` and the programs that use it. For everything else there's
-  `/etc/hosts`.
+- **`ping shop`** doesn't know the name. The file is only for `ssh` and the programs that use it. For everything else
+  there's `/etc/hosts`.
+- **On Windows**, Notepad likes to save the file as `config.txt`, and then `ssh` doesn't find it.

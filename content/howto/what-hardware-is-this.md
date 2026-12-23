@@ -15,7 +15,7 @@ lspci                             # graphics, network and other cards
 cat /sys/class/dmi/id/product_name    # the model of the computer
 ```
 
-None of them needs `sudo` or changes anything. This practice machine only has `free`. It's a computer that your browser
+None of them changes anything or needs `sudo`. Only `free` works on this practice machine: it's a computer that your browser
 imitates, without disks or cards.
 
 ## Processor and memory, on any Linux
@@ -34,8 +34,9 @@ model name	: Pentium III (Katmai)
 MemTotal: … kB
 ```
 
-`nproc` counts what can run at the same time. That's often twice the number of cores: see
-[which processor it is](/commands/nproc/#which-processor-is-it).
+`nproc` counts what can run at the same time. That's often twice the number of cores: see [which processor it
+is](/commands/nproc/#which-processor-is-it). On ARM machines, such as a Raspberry Pi, the line `model name` is often
+missing.
 
 ## Which graphics card, which network card?
 
@@ -50,8 +51,8 @@ lspci -k | grep -A 3 -E 'VGA|3D|Ethernet|Network'
         Kernel modules: i915
 ```
 
-`-k` adds the driver. If the line "Kernel driver in use" is missing, the card has none, and that's why it doesn't work.
-What's connected by USB is in `lsusb`.
+`-k` adds the driver. If the line `Kernel driver in use` is missing, Linux has no driver for this card, which is the usual
+reason why it doesn't work. `lsusb` lists what's connected by USB.
 
 ## Is it a virtual machine?
 
@@ -72,17 +73,18 @@ hypervisor
 
 If this prints nothing, it's most likely a real computer. That works with Intel and AMD, not with ARM.
 
-## What the case hides: modules, serial number
+## Memory modules, motherboard, serial number
 
 `dmidecode` reads what the manufacturer wrote into the machine:
 
 ```sh
 sudo dmidecode -t memory | grep -E '^\s(Size|Type|Speed|Locator):'
+sudo dmidecode -t baseboard
 sudo dmidecode -s system-serial-number
 ```
 
-The first line shows each memory slot, also the empty ones: "No Module Installed". So you know what to buy before you
-open the case.
+The first command shows every memory slot, also the empty ones: `Size: No Module Installed`. So you know what fits before
+you open the case. `baseboard` is the motherboard. In a virtual machine, most of this is invented or missing.
 
 ## Everything in one file
 

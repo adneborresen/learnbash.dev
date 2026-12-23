@@ -18,23 +18,24 @@ pacman -Q                  # Arch
 brew list                  # a Mac with Homebrew
 ```
 
-The list has hundreds of lines, one per package, so send it through `less`, or through `grep` to look for something. The
+The list has hundreds of lines, one per package, so send it through `less`, or through `grep` to look for something. This
 practice machine has no package manager, so the output on this page comes from an Ubuntu:
 
 ```sh
-apt list --installed 2> /dev/null | grep python3
+apt list --installed 2> /dev/null | grep '^git'
 ```
 
 ```
-python3-minimal/noble-updates,noble-security,now 3.12.3-0ubuntu2.1 amd64 [installed,automatic]
-python3/noble-updates,noble-security,now 3.12.3-0ubuntu2.1 amd64 [installed]
+git-man/noble-updates,noble-security,now 1:2.43.0-1ubuntu7.5 all [installed,automatic]
+git/noble-updates,noble-security,now 1:2.43.0-1ubuntu7.5 amd64 [installed]
 ```
 
 `2> /dev/null` hides a warning that `apt` prints when its output goes into a pipe.
 
 ## Only those somebody chose
 
-Most packages came along because another one needs them. `[installed,automatic]` marks them above. The others:
+Most packages came along because another one needs them, like `git-man` above, which is marked `automatic`. This lists the
+others:
 
 | System | Command |
 |---|---|
@@ -44,8 +45,8 @@ Most packages came along because another one needs them. `[installed,automatic]`
 | Arch | `pacman -Qe` |
 | Mac | `brew leaves` |
 
-This list also has what the installer of the system chose. It's the right one to set up a second server like the first.
-On Debian and Ubuntu:
+What the installer of the system chose is in there as well. Use this list to set up a second server like the first. On
+Debian and Ubuntu:
 
 ```sh
 apt-mark showmanual > packages.txt
@@ -67,8 +68,11 @@ pacman -Q tree             # Arch
 tree	2.1.1-2ubuntu3.24.04.2
 ```
 
-If it isn't, the command fails, so `if` can use it. A script that needs a program should rather ask
-[whether the command is there](/howto/is-a-command-installed/): that works on every system.
+If it isn't, the command fails, so `if` can use it. There's one exception: `dpkg-query -W` also finds a package that was
+removed but whose settings are still there. `dpkg-query -W -f='${db:Status-Status}\n' tree` only says `installed` if it is.
+
+A script that needs a program should rather ask [whether the command is there](/howto/is-a-command-installed/): that works
+on every system.
 
 ## Compare two servers
 
@@ -110,7 +114,7 @@ The size is in kilobytes. On Fedora and Red Hat it's `rpm -qa --qf '%{SIZE}\t%{N
 
 - **It isn't in the list, but it runs.** Then it came another way: `snap list`, `flatpak list`, `pipx list`, `docker ps`, or
   by hand into `/usr/local/bin` or `/opt`.
-- **`dpkg -l` and `dpkg-query -W`** also know packages that were removed, as long as their settings are still there. In
-  `dpkg -l`, those lines begin with `rc`, and the installed ones with `ii`.
+- **Counting the lines of `dpkg -l`.** It also has the packages that were removed but left their settings. Those lines begin
+  with `rc`, and the installed ones with `ii`.
 - **When was it installed?** On Debian and Ubuntu, `grep ' install ' /var/log/dpkg.log` says it, on Fedora
   `rpm -qa --last`.

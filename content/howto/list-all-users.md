@@ -26,8 +26,8 @@ ada
 sam
 ```
 
-These are the people. `getent passwd` lists every account, one per line, and `awk` picks those whose number is that of
-a person. Leave out the part with `awk` to see all of them.
+These are the people. `getent passwd` lists every account, one per line, and `awk` prints the names of those whose number
+is between 1000 and 60000. For all accounts, leave out the part with `awk`.
 
 ## People and system accounts
 
@@ -43,12 +43,12 @@ shopdb:x:990:990::/home/shopdb:/sbin/nologin
 ada:x:1001:1001::/home/ada:/bin/bash
 ```
 
-The fields are separated by colons: the name, an `x` where the password used to be, the number of the user and of the
-group, a comment, the home folder and the shell. Two of them tell you what it is:
+The fields are separated by colons: the name, an `x` where the password used to be, the number of the user, the number of
+the group, a comment, the home folder and the shell. Two of them tell you what kind of account it is:
 
 - **The number.** Linux gives system accounts numbers below 1000, and people numbers from 1000 on. `root` is 0. `nobody`,
   usually 65534, isn't a person either.
-- **The shell.** With `nologin` or `false` at the end, nobody can log in and get a prompt.
+- **The shell.** If it's `nologin` or `false`, nobody can log in and get a prompt.
 
 ## Who may use sudo?
 
@@ -64,7 +64,8 @@ wheel:x:…:root
 ```
 
 The members are after the last colon. But a rule can also be for a single person, in `/etc/sudoers` or in a file in
-`/etc/sudoers.d/`. `sudo` itself knows for sure:
+`/etc/sudoers.d/`. `sudo` itself knows for
+sure, but it only tells you about others if you may do everything yourself:
 
 ```run
 sudo -l -U ada | tail -n 2
@@ -104,5 +105,5 @@ sam lives in /home/sam
 - **`cat /etc/passwd`** only has the accounts of this machine. In a company, they often come from a central directory.
   `getent` asks that too, but many directories don't hand out the whole list. `getent passwd ada` still finds one person.
 - **`users` and `who`** only list those who are logged in now.
-- **On a Mac**, there's no `getent`, and people aren't in `/etc/passwd`. Use `dscl . list /Users`. The names that begin
-  with `_` are system accounts.
+- **On a Mac**, there's no `getent`, and people aren't in `/etc/passwd`. `dscl . list /Users` lists them, together
+  with the system accounts: the names that begin with `_`, and `daemon`, `nobody` and `root`.
