@@ -18,6 +18,7 @@ export class Machine {
     this.view = new TerminalView($("term"));
     this.view.renderKeyBar($("keys"));
     $("retry").addEventListener("click", () => location.reload());
+    this.setUpScreenReader($<HTMLButtonElement>("screen-reader"));
   }
 
   /**
@@ -50,6 +51,32 @@ export class Machine {
       $("retry").hidden = false;
       return undefined;
     }
+  }
+
+  /** xterm.js reads its output to screen readers only when asked: it costs speed. Remembered. */
+  private setUpScreenReader(button: HTMLButtonElement) {
+    const KEY = "learnbash:screen-reader";
+    const set = (on: boolean) => {
+      this.view.term.options.screenReaderMode = on;
+      button.setAttribute("aria-pressed", String(on));
+    };
+    let on = false;
+    try {
+      on = localStorage.getItem(KEY) === "on";
+    } catch {
+      // Storage is switched off: ask again on the next page.
+    }
+    set(on);
+    button.addEventListener("click", () => {
+      on = !on;
+      set(on);
+      try {
+        localStorage.setItem(KEY, on ? "on" : "off");
+      } catch {
+        // As above.
+      }
+    });
+    this.view.term.textarea?.setAttribute("aria-describedby", "term-help");
   }
 
   /** Puts the machine back to a fresh state and runs `setup` in it. Throws if that fails. */

@@ -73,6 +73,22 @@ test("the editor can be left with the keyboard", async ({ page }) => {
   await expect(editor).not.toBeFocused();
 });
 
+test("the terminal can be left, or skipped, with the keyboard", async ({ page }) => {
+  await page.goto("/challenges/look-around/");
+  await ready(page);
+  await page.locator("#term").click();
+  await page.keyboard.press("Shift+Tab");
+  const screenReader = page.getByRole("button", { name: /screen reader/ });
+  await expect(screenReader).toBeFocused();
+  await expect(page.getByText("Shift+Tab leaves the terminal.")).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(screenReader).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Enter"); // Skip the terminal
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Name of the file")).toBeFocused();
+});
+
 test("documents: Run types the example into a terminal on the page", async ({ page }) => {
   await page.goto("/commands/grep/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("grep");

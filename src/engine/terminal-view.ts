@@ -26,6 +26,8 @@ export const KEY_BAR: Array<[string, string, string]> = [
   ["*", "*", "Star"],
   [">", ">", "Greater than"],
   ["Ctrl‑D", ctrl("d"), "Control D (end of input)"],
+  ["Ctrl‑R", ctrl("r"), "Control R (search earlier commands)"],
+  ["Ctrl‑Z", ctrl("z"), "Control Z (pause a command)"],
 ];
 
 export interface TerminalViewOptions {
@@ -56,6 +58,8 @@ export class TerminalView {
     this.observer = new ResizeObserver(() => this.refit());
     this.observer.observe(container);
     this.enableTouchScrolling(container);
+    // Tab belongs to the shell, so Shift+Tab is the way out with the keyboard.
+    this.term.attachCustomKeyEventHandler((e) => !(e.key === "Tab" && e.shiftKey));
   }
 
   /**

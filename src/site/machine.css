@@ -1,5 +1,11 @@
 /* The terminal block (scripts/lib/layout.ts); the page sets #term's height. */
 .term-frame { position: relative; background: var(--term-bg); border-radius: var(--radius); padding: 6px; }
+/* For people without a mouse: only visible while one of its controls has the focus. */
+.term-access { position: absolute; z-index: 2; top: 6px; left: 6px; right: 6px; margin: 0; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px 16px;
+  align-items: center; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); }
+.term-access:not(:focus-within) { clip-path: inset(50%); height: 1px; width: 1px; padding: 0; overflow: hidden; }
+.term-access button { min-height: 0; padding: 4px 10px; }
+
 .loading {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 10px; padding: 16px; text-align: center; color: #e8e8e6; background: var(--term-bg); border-radius: var(--radius);

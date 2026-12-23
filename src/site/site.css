@@ -135,7 +135,7 @@ pre { background: var(--code-bg); padding: 10px 12px; border-radius: 6px; overfl
 
 /* Below the header: where you are, and the way to the next page. */
 .page-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; max-width: 1400px; margin: 0 auto; padding: 10px 16px 0; color: var(--muted); font-size: 0.92rem; }
-.page-bar nav { display: flex; gap: 16px; }
+.page-bar > span { display: flex; gap: 16px; }
 
 .site-footer { padding: 22px 16px 26px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; text-align: center; }
 .site-footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; margin-bottom: 10px; }

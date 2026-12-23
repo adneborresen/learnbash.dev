@@ -70,6 +70,9 @@ export function footerHtml(): string {
 
 /** The Linux terminal with its loading screen and extra keys; see src/site/machine.ts. */
 const TERMINAL = `<div class="term-frame">
+      <p class="term-access"><a href="#after-term">Skip the terminal</a>
+        <button type="button" id="screen-reader" aria-pressed="false">Read the terminal's output aloud (screen reader)</button>
+        <span id="term-help">Shift+Tab leaves the terminal.</span></p>
       <div id="term"></div>
       <div class="loading" id="loading" role="status">
         <p id="loading-text">Starting Linux…</p>
@@ -77,7 +80,8 @@ const TERMINAL = `<div class="term-frame">
         <button type="button" id="retry" hidden>Try again</button>
       </div>
     </div>
-    <div class="keys" id="keys"></div>`;
+    <div class="keys" id="keys"></div>
+    <span id="after-term" tabindex="-1"></span>`;
 
 const ICONS = `<link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="32x32">

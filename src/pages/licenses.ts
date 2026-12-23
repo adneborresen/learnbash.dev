@@ -35,7 +35,9 @@ const web = $("web-components");
 for (const c of data.web) {
   const details = el("details");
   const summary = el("summary");
-  summary.append(el("strong", c.name), ` ${c.version} · ${c.license} · `, link(c.homepage, "website"));
-  details.append(summary, el("pre", c.text));
+  summary.append(el("strong", c.name), ` ${c.version} · ${c.license}`);
+  const website = el("p");
+  website.append(link(c.homepage, "Website"));
+  details.append(summary, website, el("pre", c.text));
   web.append(details);
 }

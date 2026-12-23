@@ -24,7 +24,8 @@ function stat(name: string, solved: number, total: number): HTMLElement {
   bar.max = Math.max(1, total);
   bar.value = solved;
   bar.setAttribute("aria-label", `${name}: ${solved} of ${total}`);
-  div.append(dt, dd, bar);
+  dd.append(bar);
+  div.append(dt, dd);
   return div;
 }
 
