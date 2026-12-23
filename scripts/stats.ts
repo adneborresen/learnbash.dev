@@ -2,7 +2,7 @@
 //   npm run stats          the last 7 days
 //   npm run stats -- 30    the last 30 days
 // Uses wrangler, logged in to the Cloudflare account (npx wrangler login).
-import { loadChallenges } from "./lib/challenges.ts";
+import { loadAllExercises } from "./lib/challenges.ts";
 import { hasTable, query, type Row } from "./lib/d1.ts";
 
 const days = Math.max(1, Math.trunc(Number(process.argv[2] ?? 7)) || 7);
@@ -30,9 +30,9 @@ const count = (challenge: string, event: string, device?: string) =>
   sum(learners.filter((r) => r.challenge === challenge && r.event === event && (!device || r.device === device)), "n");
 
 console.log(`Since ${since} (${days} day${days === 1 ? "" : "s"}). "solved" counts each browser once per challenge.\n`);
-const { challenges } = loadChallenges();
+const { challenges, practice } = loadAllExercises();
 console.table(
-  challenges.map((c) => {
+  [...challenges, ...practice].map((c) => {
     const opened = count(c.meta.id, "opened");
     const solved = count(c.meta.id, "solved");
     return {

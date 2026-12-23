@@ -7,6 +7,7 @@ import practice from "virtual:practice-index";
 import { PARTS } from "../content/parts.ts";
 import { ProgressStore } from "../site/progress.ts";
 import { readExport, writeExport } from "../site/progress-file.ts";
+import { canSaveOffline, offlineList, saveOffline } from "../site/offline.ts";
 import { printCertificate } from "../site/certificate.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -102,6 +103,26 @@ $<HTMLInputElement>("import").addEventListener("change", async (e) => {
   }
 });
 
+if (canSaveOffline()) {
+  const save = $<HTMLButtonElement>("save-offline");
+  const report = (text: string) => ($("offline-status").textContent = text);
+  const list = offlineList();
+  list.then(({ bytes }) => ($("offline-size").textContent = ` (about ${Math.ceil(bytes / 1e6)} MB)`), () => ($("offline").hidden = true));
+  save.addEventListener("click", async () => {
+    save.disabled = true;
+    try {
+      await saveOffline(await list, (done, total) => report(`Saving… ${Math.floor((100 * done) / total)}%`));
+      report("Saved. The whole site now works in this browser without a connection.");
+    } catch (e) {
+      console.error(e);
+      report("That didn't work. There may not be enough space, or the connection was lost.");
+      save.disabled = false;
+    }
+  });
+} else {
+  $("offline").hidden = true;
+}
+
 const forget = $<HTMLButtonElement>("forget");
 let armed = false;
 forget.addEventListener("click", () => {
@@ -115,6 +136,7 @@ forget.addEventListener("click", () => {
     return;
   }
   for (const key of Object.keys(localStorage)) if (key.startsWith("learnbash:")) localStorage.removeItem(key);
+  if ("caches" in window) void caches.keys().then((names) => names.forEach((n) => void (n.startsWith("learnbash-") && caches.delete(n))));
   progress = new ProgressStore();
   show();
   forget.disabled = true;

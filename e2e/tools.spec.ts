@@ -204,6 +204,37 @@ test("progress: moves to another browser with a file, and can be deleted", async
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("learnbash:")))).toEqual([]);
 });
 
+test.describe("offline", () => {
+  test.use({ serviceWorkers: "allow" });
+  test.skip(({ browserName }) => browserName !== "chromium", "only Chromium can take a page with a service worker offline in tests");
+
+  test("pages and Linux work without a connection once opened, or saved", async ({ page, context }) => {
+    await page.goto("/challenges/look-around/");
+    await ready(page);
+    // The first visit installs the service worker; the second goes through it.
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await page.reload();
+    await ready(page);
+    await context.setOffline(true);
+    await page.reload();
+    await ready(page);
+    await expect.poll(() => screenText(page)).toContain("learner@learnbash:~$");
+    await page.goto("/commands/grep/");
+    await expect(page.getByRole("heading", { name: "You're offline" })).toBeVisible();
+
+    await context.setOffline(false);
+    await page.goto("/progress/");
+    await page.getByRole("button", { name: "Save for offline use" }).click();
+    await expect(page.locator("#offline-status")).toContainText("Saved.", { timeout: 60_000 });
+    await context.setOffline(true);
+    await page.goto("/commands/grep/");
+    await page.getByRole("button", { name: "Run" }).first().click();
+    await ready(page);
+    await expect.poll(() => screenText(page)).toContain("card refused");
+    await context.setOffline(false);
+  });
+});
+
 for (const url of ["/", "/practice/", "/reference/", "/guides/", "/playground/", "/explain/#ls%20-la%20%7C%20grep%20x", "/quiz/", "/progress/", "/commands/grep/", "/challenges/greet-by-name/"]) {
   test(`phone: ${url} fits without sideways scrolling`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });

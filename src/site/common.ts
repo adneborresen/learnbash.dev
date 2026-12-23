@@ -6,6 +6,11 @@ async function openSearch() {
   showSearch();
 }
 
+// Keeps downloads (above all Linux) in this browser; see scripts/service-worker.js.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  addEventListener("load", () => void navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
+
 for (const button of document.querySelectorAll<HTMLElement>("[data-search]")) button.addEventListener("click", () => void openSearch());
 
 document.addEventListener("keydown", (e) => {

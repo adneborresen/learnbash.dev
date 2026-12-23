@@ -1,0 +1,6 @@
+# Redirects for Cloudflare Pages: folders without a page of their own.
+/challenges/ /#challenges 302
+/commands/ /reference/#commands 302
+/syntax/ /reference/#syntax 302
+/errors/ /reference/#errors 302
+/cheatsheet /reference/ 302

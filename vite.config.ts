@@ -5,6 +5,7 @@ import { docsPlugin } from "./scripts/vite-plugin-docs.ts";
 import { headersPlugin } from "./scripts/vite-plugin-headers.ts";
 import { layoutPlugin } from "./scripts/vite-plugin-layout.ts";
 import { licensesPlugin } from "./scripts/vite-plugin-licenses.ts";
+import { offlinePlugin } from "./scripts/vite-plugin-offline.ts";
 import { quizPlugin } from "./scripts/vite-plugin-quiz.ts";
 import { searchPlugin } from "./scripts/vite-plugin-search.ts";
 import { seoPlugin } from "./scripts/vite-plugin-seo.ts";
@@ -21,6 +22,7 @@ export default defineConfig({
     licensesPlugin(),
     seoPlugin(),
     headersPlugin(),
+    offlinePlugin(),
   ],
   build: {
     rollupOptions: {
