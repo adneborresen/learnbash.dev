@@ -151,6 +151,7 @@ test("the search answers what people ask", () => {
     reboot: "/commands/shutdown/", dir: "/commands/ls/", move: "/commands/mv/", copy: "/commands/cp/", delete: "/commands/rm/",
     chmd: "/commands/chmod/", greo: "/commands/grep/", systemclt: "/commands/systemctl/", "delte file": "/commands/rm/", "enviroment variables": "/commands/env/",
     privacy: "/privacy/", "delete my progress": "/progress/", "work offline": "/progress/", license: "/licenses/", "docker permission denied": "/errors/docker-permission-denied/", docker: "/guides/docker-basics/", "try catch": "/howto/catch-an-error/", "max value": "/howto/largest-and-smallest/", yaml: "/howto/read-a-yaml-file/", "unique id": "/syntax/random/", "docker compose": "/guides/docker-basics/",
+    iptables: "/commands/iptables/", nftables: "/commands/iptables/", sysctl: "/commands/sysctl/", getfacl: "/commands/setfacl/", vpn: "/guides/wireguard/", samba: "/guides/share-folders/", nfs: "/guides/share-folders/", "install ubuntu": "/guides/install-linux/", "dual boot": "/guides/install-linux/", "raspberry pi": "/guides/install-linux/", fail2ban: "/howto/stop-password-guessing-on-ssh/",
     "how do I delete a folder?": "/commands/rm/", "what does chmod do?": "/commands/chmod/", "cron jobs": "/guides/cron/", "what's a symlink?": "/commands/ln/", "$()": "/syntax/command-substitution/",
   };
   for (const [query, url] of Object.entries(first)) expect(searchPages(entries, query)[0]?.url, query).toBe(url);

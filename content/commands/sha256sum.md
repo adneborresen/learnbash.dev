@@ -49,7 +49,7 @@ prices.csv: OK
 ```
 
 If the project offers a file such as `SHA256SUMS`, download it into the same folder and run
-`sha256sum -c --ignore-missing SHA256SUMS`.
+`sha256sum -c --ignore-missing SHA256SUMS`. [Ubuntu has one](/guides/install-linux/#download-and-check-the-image), for example.
 
 This shows that the file arrived undamaged. It only protects against a manipulated file if the
 checksum comes from a place an attacker couldn't change as well.

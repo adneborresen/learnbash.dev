@@ -73,7 +73,7 @@ Without `of=`, the data goes to the screen. `status=none` hides the summary.
 ## Write an image to a USB stick
 
 Everything on the stick is replaced. Use the whole device (`/dev/sdX`), not a partition
-(`/dev/sdX1`), and take the letter from `lsblk`:
+(`/dev/sdX1`), and take the letter from `lsblk`. [Install Linux](/guides/install-linux/#write-the-usb-stick) shows how to find the right one:
 
 ```sh
 sudo umount /dev/sdX1

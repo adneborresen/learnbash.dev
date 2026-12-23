@@ -137,7 +137,7 @@ ssh -N -L 5433:localhost:5432 ada@web01.example.com
 ```
 
 While that runs, port 5433 on your machine leads to port 5432 on the server. `localhost` is meant from
-the server's point of view. Ctrl+C ends it.
+the server's point of view. Ctrl+C ends it. If you need this all the time, look at [WireGuard](/guides/wireguard/).
 
 ## Keep work running
 

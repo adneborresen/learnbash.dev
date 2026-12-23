@@ -3,7 +3,7 @@ title: "Networking basics: addresses, ports and names"
 description: "What happens between a command and a server: IP addresses, localhost, ports, DNS and firewalls, and which command shows what goes wrong."
 category: Work on servers
 keywords: [ip address explained, what is a port, private ip range, localhost, "127.0.0.1", "0.0.0.0", dns explained, firewall, tcp, subnet, default gateway, traceroute]
-related: [guides/website-is-down, commands/ss, howto/set-a-fixed-ip-address, commands/curl, howto/my-ip-address, errors/connection-refused]
+related: [guides/website-is-down, commands/ss, howto/set-a-fixed-ip-address, commands/curl, howto/my-ip-address, errors/connection-refused, guides/wireguard]
 exercises: [is-anybody-listening, names-and-addresses, did-it-answer]
 setup: |
   mkdir -p /srv/www
@@ -254,7 +254,7 @@ curl -sS -m 5 http://203.0.113.10:8080/     # from outside
 | only from outside | the firewall of the provider, or the router |
 
 On Ubuntu, [`ufw`](/commands/ufw/) is the usual way to set up the one on the server, on Fedora
-[`firewall-cmd`](/commands/firewall-cmd/). **Allow SSH before you switch a firewall on**, or you lock yourself out. The guide to [your
+[`firewall-cmd`](/commands/firewall-cmd/), and elsewhere [`iptables`](/commands/iptables/). **Allow SSH before you switch a firewall on**, or you lock yourself out. The guide to [your
 first hour on a server](/guides/first-hour-on-a-server/#4-close-the-doors-you-dont-need) has the lines.
 
 ## Usual mistakes

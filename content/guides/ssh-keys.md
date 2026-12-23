@@ -3,7 +3,7 @@ title: Log in with SSH keys
 description: "Create an SSH key, put it on a server, log in without a password, give the server a short name, and find out why it still asks for one."
 category: Work on servers
 keywords: [ssh login without password, ssh-keygen, authorized_keys, id_ed25519, public key, private key, ssh config, ssh agent, permission denied publickey, ssh config file]
-related: [commands/ssh, commands/ssh-keygen, commands/scp, errors/permission-denied-publickey, errors/too-many-authentication-failures, errors/host-key-verification-failed]
+related: [commands/ssh, commands/ssh-keygen, commands/scp, errors/permission-denied-publickey, errors/too-many-authentication-failures, errors/host-key-verification-failed, howto/stop-password-guessing-on-ssh]
 exercises: [your-own-key, log-in-with-a-key, a-name-for-the-server, copy-across, key-refused]
 setup: |
   host_names web01
@@ -184,6 +184,7 @@ passwordauthentication no
 
 `without-password` is the old name of `prohibit-password`. If it still says `passwordauthentication yes`, a file that
 comes earlier in the alphabet, or a line further up in `sshd_config`, says so: the first one counts.
+[How to stop password guessing](/howto/stop-password-guessing-on-ssh/) has more about it.
 
 On Fedora and Red Hat the service is called `sshd`. Try a new login before you close the old one. A login without a
 key now ends with `Permission denied (publickey)`.

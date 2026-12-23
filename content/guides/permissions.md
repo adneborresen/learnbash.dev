@@ -3,7 +3,7 @@ title: Permissions explained
 description: "Who may read, change and run a file on Linux: how to read ls -l, change permissions, share a folder with a team, and find out what blocks you."
 category: Work on servers
 keywords: [file permissions, chmod explained, rwx, "755", "644", owner group others, setgid, sticky bit, umask, permission denied, "777"]
-related: [commands/chmod, commands/chown, errors/permission-denied, guides/selinux, commands/umask, commands/sudo]
+related: [commands/chmod, commands/chown, errors/permission-denied, guides/selinux, commands/umask, commands/sudo, commands/setfacl]
 exercises: [read-the-permissions, permissions-in-numbers, a-locked-folder, the-team-folder, cannot-write-together, site-says-forbidden]
 setup: |
   allow_sudo
@@ -243,8 +243,8 @@ total 0
 ```
 
 The group is right, but it can't write yet: noor's `umask` took the `w`. A team should use
-`umask 002`. To add somebody to the group, use `sudo usermod -aG shop ada`. She has to log in again
-before it counts.
+`umask 002`. Or the folder decides, whatever the `umask` of each person is, with a [default list](/commands/setfacl/#new-files-in-a-folder).
+To add somebody to the group, use `sudo usermod -aG shop ada`. She has to log in again before it counts.
 
 ## Two more special bits
 
@@ -281,7 +281,7 @@ drwxr-xr-x learner learner learner
 -rw------- learner learner salaries.txt
 ```
 
-4. **Is there more?** A `+` at the end of the letters in `ls -l` means extra rules: `getfacl FILE`
+4. **Is there more?** A `+` at the end of the letters in `ls -l` means extra rules: [`getfacl FILE`](/commands/setfacl/)
    shows them. On Fedora and Red Hat, [SELinux](/guides/selinux/) can say no as well: `ls -Z`, `sudo ausearch -m avc`.
    And a disk can be attached read-only: `mount`.
 

@@ -9,7 +9,7 @@ options:
     text: Show the permissions that new folders get, in letters, instead of the ones taken away.
   - flags: ["-p"]
     text: Show the current value as a command that sets it again.
-related: [commands/chmod, guides/permissions, commands/ls, guides/startup-files]
+related: [commands/chmod, guides/permissions, commands/ls, guides/startup-files, commands/setfacl]
 exercises: [the-default-permissions]
 ---
 

@@ -120,7 +120,7 @@ root     ssh:notty    198.51.100.77    Sun Mar  2 03:14 - 03:14  (00:00)
 ```
 
 On a server that can be reached from the Internet there are thousands. Programs try common names and passwords all day. If you
-only allow [logins with a key](/guides/ssh-keys/), they can't succeed. The list then only
+only allow [logins with a key](/guides/ssh-keys/), they can't succeed ([how to stop them](/howto/stop-password-guessing-on-ssh/)). The list then only
 has names that don't exist on this machine.
 
 Here it's more serious: somebody logged in as `ada` from the same address on Friday.

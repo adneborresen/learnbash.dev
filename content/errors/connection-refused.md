@@ -24,7 +24,7 @@ ssh: connect to host web01 port 22: Connection refused
 ```
 
 The name was found and the computer is on: it answered at once, with "no". Nearly always, that means
-that no program listens on port 22 there. (Some firewalls answer the same way. So does `fail2ban` on Ubuntu, for some
+that no program listens on port 22 there. (Some firewalls answer the same way. So does [`fail2ban`](/howto/stop-password-guessing-on-ssh/) on Ubuntu, for some
 minutes, after you typed a wrong password too often.) Newer versions of `curl` use other words:
 
 ```run

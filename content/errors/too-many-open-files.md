@@ -137,7 +137,7 @@ good depends on who starts the program:
 | You, after logging in | A line `ada - nofile 65536` in `/etc/security/limits.conf`, then log in again |
 | Docker | `docker run --ulimit nofile=65536:65536` |
 
-`Too many open files in system` is another limit, the one for all programs together: `sysctl fs.file-max` shows it. It's
+`Too many open files in system` is another limit, the one for all programs together: [`sysctl fs.file-max`](/commands/sysctl/) shows it. It's
 rarely reached.
 
 nginx has its own setting on top: `worker_rlimit_nofile`. On a Mac, terminals start with only 256; `ulimit -n 10240` in

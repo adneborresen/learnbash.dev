@@ -63,7 +63,7 @@ then stay above 0, and everything is slow. A program that keeps growing fills th
 [what uses the memory](/howto/what-uses-the-memory/).
 
 When memory gets short, Linux has two ways to make room: move something to the swap, or drop files that it keeps in memory
-and can read again. The setting `swappiness` says which one it prefers. 60 is the usual value, and with a lower one it
+and can read again. The setting [`swappiness`](/commands/sysctl/) says which one it prefers. 60 is the usual value, and with a lower one it
 swaps later:
 
 ```run

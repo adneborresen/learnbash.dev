@@ -3,7 +3,7 @@ title: What is Linux?
 description: "Linux explained from the beginning: what a kernel and a distribution are, where Linux runs, which one to take first, and how to try it without risk."
 category: Start here
 keywords: [what is linux used for, linux for beginners, linux explained, ubuntu or debian or fedora, best linux to start, which linux distribution, linux vs windows, linux kernel, try linux without installing, live usb, is linux free, why learn linux]
-related: [guides/open-a-terminal, guides/first-ten-commands, guides/terminal-shell-bash, guides/from-windows, guides/learning-plan]
+related: [guides/open-a-terminal, guides/first-ten-commands, guides/terminal-shell-bash, guides/from-windows, guides/learning-plan, guides/install-linux]
 exercises: [look-around, where-things-live]
 setup: |
   mkdir invoices
@@ -106,10 +106,10 @@ From the smallest step to the largest:
 |---|---|---|
 | This site | A browser. Press Run, or open the [playground](/playground/) | None: after a reload, everything is as before |
 | [WSL](/guides/open-a-terminal/#windows), Linux inside Windows | Windows 10 or 11 and one command. You get a real Ubuntu, without its own desktop | Small. It can reach your Windows files, so be careful with `rm` there |
-| A virtual machine | A program such as VirtualBox, or UTM on a Mac, and some disk space | None for the rest of your computer |
-| A live USB stick | An empty stick. The computer starts from it, and you choose "Try" | None, as long as you don't choose "Install". What was on the stick is erased |
+| [A virtual machine](/guides/install-linux/#in-a-virtual-machine) | A program such as VirtualBox, or UTM on a Mac, and some disk space | None for the rest of your computer |
+| [A live USB stick](/guides/install-linux/#write-the-usb-stick) | An empty stick. The computer starts from it, and you choose "Try" | None, as long as you don't choose "Install". What was on the stick is erased |
 | A small server | A few euros a month | It's on the internet, so [protect it](/guides/first-hour-on-a-server/) in the first hour |
-| Installing it | An old computer, or space next to Windows | The installer can erase the disk. Copy your files somewhere else first |
+| [Installing it](/guides/install-linux/#install-it) | An old computer, or space next to Windows | The installer can erase the disk. Copy your files somewhere else first |
 
 If you want to learn the commands, the first two are enough for months.
 

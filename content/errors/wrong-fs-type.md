@@ -3,7 +3,7 @@ title: "wrong fs type, bad option, bad superblock"
 description: mount couldn't use this disk. Often it's the disk instead of its partition, there's no file system yet, or a mistyped option.
 category: Files and permissions
 keywords: ["missing codepage or helper program, or other error", "you might need a /sbin/mount", "volume is dirty", "unknown filesystem type", "Can't find ext4 filesystem", "Bad magic number in super-block", "Structure needs cleaning", "mount point bad superblock", "cannot mount new disk", "cannot mount usb stick", "mount nfs error", "mount windows share"]
-related: [commands/mount, commands/lsblk, guides/add-a-disk, commands/dmesg, commands/mkfs]
+related: [commands/mount, commands/lsblk, guides/add-a-disk, commands/dmesg, commands/mkfs, guides/share-folders]
 exercises: []
 setup: |
   allow_sudo

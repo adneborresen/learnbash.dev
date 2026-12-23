@@ -41,7 +41,7 @@ options:
   - flags: ["-e", "--rsh"]
     arg: COMMAND
     text: Connect with this command, such as 'ssh -p 2222' for another port.
-related: [commands/cp, commands/scp, commands/tar, commands/ssh, guides/backups]
+related: [commands/cp, commands/scp, commands/tar, commands/ssh, guides/backups, guides/share-folders]
 exercises: [an-exact-copy, copy-across]
 setup: |
   mkdir -p site/images

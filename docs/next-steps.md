@@ -49,13 +49,21 @@ or real hardware). Small examples were also tried in containers of Ubuntu 26.04,
 
 - **macOS**: the different options of `date`, `sed -i`, `stat`, `find`, `ps`, `dscl`, and what Homebrew installs. Best places to start:
   `guides/linux-and-macos`, `guides/bash-sh-zsh`, and the last sections of the step-by-step guides.
-- **Windows and WSL**: `guides/from-windows`, `guides/open-a-terminal`.
+- **Windows and WSL**: `guides/from-windows`, `guides/open-a-terminal`, and in `guides/share-folders` how Windows connects to a share.
+- **Installing Linux** (`guides/install-linux`): only the check of the image and `dd` were tried. Somebody should follow the page once from the
+  stick to the desktop, on a computer with Windows 11 and BitLocker, and look at three things: can Windows shrink `C:` while BitLocker is on, what the
+  installer says about it, and what it asks with Secure Boot. Rufus, balenaEtcher, UTM and VirtualBox, and the Raspberry Pi, weren't tried either.
 - **Fedora and Red Hat on a real server**: `commands/dnf`, the second half of `howto/install-updates-automatically` (sources disagree where
-  `dnf5` looks for its settings), `guides/selinux` and `commands/firewall-cmd` (both tried on Ubuntu, with other default rules), `nmtui`.
+  `dnf5` looks for its settings), `guides/selinux` and `commands/firewall-cmd` (both tried on Ubuntu, with other default rules), `nmtui`,
+  the names of packages and services in `guides/share-folders`, `guides/wireguard` and `guides/build-from-source` (there also Alpine and Debian's
+  backports), `semanage port` in `howto/stop-password-guessing-on-ssh`, the dates that `commands/logrotate` shows for Fedora, and in
+  `commands/ulimit` how a wrong limit locks people out.
 - **Ubuntu's installer**: how much of the disk it gives to the system, in `guides/lvm`.
 - **Certificates**: `guides/host-a-website` was tried with Let's Encrypt's test server, not with the real one. Its limits, and the lifetime of
   certificates in `howto/when-does-a-certificate-expire`, change now and then.
 - **Mail**: `howto/send-an-email`.
+- **GitHub and GitLab**: the names in their menus and what `ssh -T` answers, in `guides/git-basics`. They change often.
+- **WireGuard with real devices** (`guides/wireguard`): the app on a phone, port forwarding in a router at home, and a server that also runs Docker.
 - **CI services**: the workflow files in `guides/test-your-scripts` and `guides/scripts-in-containers-and-ci`.
 - **Linux certifications**: prices, versions and dates in `guides/linux-certifications`. Look at them once a year.
 - The story in challenge 903 (a script that deleted the files of its users) is told from memory.

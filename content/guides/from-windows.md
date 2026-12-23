@@ -217,5 +217,6 @@ PowerShell sets it up, with Ubuntu. Your Windows files are then under `/mnt/c`, 
 PowerShell with `wsl` in front, such as `wsl ls -l`. Keep the files you work on with Linux in your Linux home folder: it's
 faster there, and permissions work. [Open a terminal](/guides/open-a-terminal/#windows) has the steps and what to do if it
 fails. Git Bash, which comes with Git for Windows, is a smaller choice for a few commands.
+A whole Linux [next to Windows](/guides/install-linux/#next-to-windows) is the largest one.
 
 Next: [the first ten commands](/guides/first-ten-commands/), or the [course](/) from the beginning.

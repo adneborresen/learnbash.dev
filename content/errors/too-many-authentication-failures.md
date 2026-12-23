@@ -167,6 +167,6 @@ maximum authentication attempts exceeded for ada from 198.51.100.7 port 55850 ss
 - **The private key is only in the agent**, for example in a password manager. Save the public half as a file and name that:
   `IdentityFile ~/.ssh/web01.pub`.
 - **`IdentityFile` lines under `Host *`.** They add up: `ssh` offers those in addition to the one of the server.
-- **Trying again and again.** Programs such as `fail2ban` block an address after some failures, and newer SSH servers do it by
+- **Trying again and again.** Programs such as [`fail2ban`](/howto/stop-password-guessing-on-ssh/) block an address after some failures, and newer SSH servers do it by
   themselves. Then it's `Connection refused`, [`Connection timed out`](/errors/connection-timed-out/) or [`Connection
   closed`](/errors/connection-closed-by-remote-host/) for a while.

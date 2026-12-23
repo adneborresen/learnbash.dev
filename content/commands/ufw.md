@@ -2,14 +2,14 @@
 title: ufw
 description: Sets up the firewall of an Ubuntu server, which decides which ports can be reached from outside.
 category: Network
-keywords: [firewall, open port, close port, block ip address, allow port, ubuntu firewall, uncomplicated firewall, iptables, firewalld]
+keywords: [firewall, open port, close port, block ip address, allow port, ubuntu firewall, uncomplicated firewall]
 usage: ufw [OPTION]... COMMAND [RULE]
 options:
   - flags: ["--force"]
     text: Do it without asking, for scripts.
   - flags: ["--dry-run"]
     text: Only show the changes as rules for the kernel, without making them.
-related: [commands/firewall-cmd, commands/ss, commands/nc, commands/ssh, guides/first-hour-on-a-server, errors/connection-refused]
+related: [commands/firewall-cmd, commands/ss, commands/nc, commands/ssh, guides/first-hour-on-a-server, errors/connection-refused, commands/iptables]
 exercises: []
 ---
 

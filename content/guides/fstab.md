@@ -98,13 +98,13 @@ The numbers of a user are in the output of `id ada`. `umask` names the permissio
 hides everything from others. The same options work for a disk from Windows (NTFS), with the type `ntfs-3g` and the package of that name.
 `findmnt --verify` warns that the kernel doesn't know this type, which is harmless.
 
-**A folder of another Linux server (NFS).** It needs the package `nfs-common`, or `nfs-utils` on Fedora and Red Hat:
+**A folder of another Linux server ([NFS](/guides/share-folders/#nfs-between-linux-machines)).** It needs the package `nfs-common`, or `nfs-utils` on Fedora and Red Hat:
 
 ```
 nas:/srv/export  /srv/nas  nfs  defaults,nofail,_netdev  0  0
 ```
 
-**A shared folder of Windows or a NAS (CIFS)**, with the package `cifs-utils`:
+**A shared folder of Windows or a NAS ([CIFS](/guides/share-folders/#connect))**, with the package `cifs-utils`:
 
 ```
 //nas/photos  /srv/photos  cifs  credentials=/etc/nas-credentials,uid=ada,gid=ada,nofail,_netdev  0  0

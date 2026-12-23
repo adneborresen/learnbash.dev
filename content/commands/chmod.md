@@ -14,7 +14,7 @@ options:
   - flags: ["--reference"]
     arg: FILE
     text: Give the files the same permissions as this file.
-related: [commands/chown, commands/umask, commands/ls, guides/permissions, errors/permission-denied]
+related: [commands/chown, commands/umask, commands/ls, guides/permissions, errors/permission-denied, commands/setfacl]
 exercises: [permission-denied, permissions-in-numbers, a-locked-folder, the-team-folder, readable-by-everyone]
 setup: |
   printf '#!/bin/bash\necho "backup done"\n' > backup.sh

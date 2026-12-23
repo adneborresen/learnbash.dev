@@ -154,6 +154,6 @@ for it, such as `/var/www`.
   the groups that count now.
 - **The permissions look right, and it's still refused.** On Fedora and Red Hat, [SELinux](/guides/selinux/)
   has rules of its own: `sudo ausearch -m avc -ts recent` shows what it refused. A `+` at the end of the permissions in
-  `ls -l` means that there are more rules, which `getfacl FILE` lists.
+  `ls -l` means that there are more rules, which [`getfacl FILE`](/commands/setfacl/) lists.
 - **`Permission denied, please try again.`** from `ssh` is about the password. For
   `Permission denied (publickey)`, see [its own page](/errors/permission-denied-publickey/).

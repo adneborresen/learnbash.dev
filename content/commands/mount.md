@@ -17,7 +17,7 @@ options:
     text: Mount it read-only, so that nothing can be changed.
   - flags: ["--bind"]
     text: Show an existing folder in a second place as well.
-related: [guides/fstab, commands/lsblk, commands/df, errors/device-or-resource-busy, errors/read-only-file-system]
+related: [guides/fstab, commands/lsblk, commands/df, errors/device-or-resource-busy, errors/read-only-file-system, guides/share-folders]
 exercises: []
 setup: |
   allow_sudo

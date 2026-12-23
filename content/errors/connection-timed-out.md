@@ -69,7 +69,7 @@ Compare it with what your provider shows. Many servers in a cloud get a new addr
 and started again.
 
 Addresses that begin with `10.`, `192.168.` or `172.16.` to `172.31.` are private. They work only inside the same
-network, so from home you need the VPN of the company, or a server in between: `ssh -J gate web02`.
+network, so from home you need the [VPN](/guides/wireguard/) of the company, or a server in between: `ssh -J gate web02`.
 
 ## Is it the whole machine, or one port?
 
@@ -116,7 +116,7 @@ The other belongs to the provider and is set in its web console, often under the
 "network". Allow only what the public needs, such as 80 and 443. Give SSH or a database to certain addresses
 only. If SSH worked yesterday, your own address may have changed since the rule was written. If it worked until you
 typed a wrong password a few times, a program that guards the logins may have blocked you for some minutes. (With
-`fail2ban` on Ubuntu, you see `Connection refused` instead.)
+[`fail2ban`](/howto/stop-password-guessing-on-ssh/) on Ubuntu, you see `Connection refused` instead.)
 
 Networks of companies, hotels and trains also block ports on the way out, mostly 22. GitHub therefore
 accepts SSH on port 443 as well: `ssh -T -p 443 git@ssh.github.com`.

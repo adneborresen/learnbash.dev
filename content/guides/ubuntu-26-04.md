@@ -92,10 +92,15 @@ If you look for `Zoo` at the end of a long list, look further up. `sort` still m
 
 In a script, don't rely on either. `LC_ALL=C sort` gives the same order everywhere.
 
+One more difference in `ls -l`: a `+` after the permissions used to mean that a file has [extra rules](/commands/setfacl/). Now it also
+stands behind files with other additional data, such as those that Samba writes. `getfacl FILE` shows whether there are rules.
+
 ## In scripts
 
 - **Never compare the text of an error message.** Use the exit status: `if mkdir photos 2> /dev/null; then …`. It's
   the reason why most scripts notice nothing of the change.
+- **`stdbuf -oL` has no effect on `cut` and `uniq`.** In `tail -f app.log | stdbuf -oL cut -c1-80 | grep error`, the lines now arrive late,
+  many at once. With the old ones it works: `stdbuf -oL gnucut -c1-80`.
 - `ls --version | grep GNU`, as a test for "is this Linux and not a Mac?", now fails. `uname -s` answers that question.
 - **`ln -sfn` deletes the old link before it makes the new one.** For a moment there is none, which a busy website notices. If you
   switch versions that way, [rename a new link over the old one](/commands/ln/#point-it-somewhere-else) instead.

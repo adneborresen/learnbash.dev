@@ -88,7 +88,7 @@ options:
     text: Let other machines go out with this machine's address, as a router does.
   - flags: ["-q", "--quiet"]
     text: Print nothing; only the exit status says how it went.
-related: [commands/ufw, commands/ss, errors/no-route-to-host, guides/selinux, guides/networking-basics]
+related: [commands/ufw, commands/ss, errors/no-route-to-host, guides/selinux, guides/networking-basics, commands/iptables]
 exercises: []
 ---
 
