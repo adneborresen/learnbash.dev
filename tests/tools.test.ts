@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest";
 import { explainCommand, type CommandData, type ExplainedPart } from "../src/site/explain.ts";
 import { commandWarnings } from "../src/site/explain-warnings.ts";
 import { highlightBash, tokenize } from "../src/site/highlight.ts";
+import { advise, isOver, type Answer } from "../src/site/placement.ts";
 import { mergeProgress, readExport, writeExport } from "../src/site/progress-file.ts";
 import { STORAGE_KEY } from "../src/site/progress.ts";
 import { answered, mergeQuiz, nextQuestion, parseQuiz, QUIZ_KEY } from "../src/site/quiz-schedule.ts";
@@ -354,5 +355,23 @@ describe("moving progress", () => {
     expect(to.items.size).toBe(0);
     expect(() => readExport(to, '{"format":"learnbash-progress","progress":{"solved":{"a":5}}}')).not.toThrow();
     expect(mergeProgress({ solved: {}, hints: {} }, { solved: {}, hints: {} })).toEqual({ solved: {}, hints: {} });
+  });
+});
+
+describe("where should I start?", () => {
+  const answers = (marks: string): Answer[] => [...marks].map((m, i) => ({ part: `p${i + 1}`, right: m === "+" }));
+
+  test("two misses in a row end it, or the last question", () => {
+    expect(isOver(answers("+"), 16)).toBe(false);
+    expect(isOver(answers("-"), 16)).toBe(false);
+    expect(isOver(answers("--"), 16)).toBe(true);
+    expect(isOver(answers("+-+-"), 16)).toBe(false);
+    expect(isOver(answers("+++"), 3)).toBe(true);
+  });
+
+  test("the first miss is where to start", () => {
+    expect(advise(answers("--"))).toEqual({ start: "p1", known: [], later: [] });
+    expect(advise(answers("++-+--"))).toEqual({ start: "p3", known: ["p1", "p2"], later: ["p4"] });
+    expect(advise(answers("+++"))).toEqual({ known: ["p1", "p2", "p3"], later: [] });
   });
 });

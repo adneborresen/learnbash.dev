@@ -26,6 +26,12 @@ declare module "virtual:quiz" {
   export default questions;
 }
 
+/** One question for each part of the course; `topic` is the part's id. */
+declare module "virtual:placement" {
+  const questions: import("./quiz.ts").QuizQuestion[];
+  export default questions;
+}
+
 /** Commands and their options, for the command explainer. */
 declare module "virtual:command-data" {
   const commands: import("../site/explain.ts").CommandData;

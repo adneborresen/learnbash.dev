@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { challengeShard, loadAllExercises } from "../scripts/lib/challenges.ts";
 import { CONTENT_DIR, docExamples, docSetup, loadDocs, outputMatches } from "../scripts/lib/docs.ts";
 import { createSession, runExample, startChallenge, type NodeSession } from "../scripts/lib/node-vm.ts";
-import { loadQuiz } from "../scripts/lib/quiz.ts";
+import { loadPlacement, loadQuiz } from "../scripts/lib/quiz.ts";
 
 const { challenges, practice } = loadAllExercises();
 const { docs, errors } = loadDocs(CONTENT_DIR, new Set([...challenges, ...practice].map((e) => e.meta.id)));
@@ -48,13 +48,14 @@ ${Buffer.from(code).toString("base64")}
 B64
 su -s /bin/bash learner -c 'cd /tmp/quiz && bash /tmp/quiz.sh' 2>&1; true`;
 
-const topics = [...new Set(quiz.questions.map((q) => q.topic))];
+const allQuestions = [...quiz.questions, ...loadPlacement().map((q) => ({ ...q, topic: "Where should I start?" }))];
+const topics = [...new Set(allQuestions.map((q) => q.topic))];
 for (const topic of challengeShard(topics, process.env.DOCS_SHARD)) {
   describe(`quiz: ${topic}`, () => {
     beforeAll(async () => {
       await startChallenge(node);
     });
-    for (const q of quiz.questions.filter((x) => x.topic === topic)) {
+    for (const q of allQuestions.filter((x) => x.topic === topic)) {
       test(q.id, async () => {
         const r = await node.session.agent.run(asLearner(q.prove ?? q.code));
         expect(r.out.trimEnd()).toBe(q.options[0].trimEnd());

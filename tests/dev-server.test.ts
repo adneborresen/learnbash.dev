@@ -27,6 +27,7 @@ const PAGES: Array<[string, string]> = [
   ["/playground/", "/src/pages/playground.ts"],
   ["/explain/", "/src/pages/explain.ts"],
   ["/quiz/", "/src/pages/quiz.ts"],
+  ["/start/", "/src/pages/start.ts"],
   ["/progress/", "/src/pages/progress.ts"],
 ];
 
@@ -42,7 +43,7 @@ for (const [url, entry] of PAGES) {
 }
 
 test("dev server transforms the pages' modules, including the virtual ones", async () => {
-  for (const id of [...PAGES.map(([, entry]) => entry), "virtual:exercises", "virtual:exercise/look-around", "virtual:challenge-index", "virtual:practice-index", "virtual:quiz", "virtual:command-data", "virtual:search-index", "virtual:licenses"]) {
+  for (const id of [...PAGES.map(([, entry]) => entry), "virtual:exercises", "virtual:exercise/look-around", "virtual:challenge-index", "virtual:practice-index", "virtual:quiz", "virtual:placement", "virtual:command-data", "virtual:search-index", "virtual:licenses"]) {
     const result = await server.transformRequest(id);
     expect(result?.code, id).toBeTruthy();
   }

@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
+import { PARTS } from "../../src/content/parts.ts";
 import type { QuizQuestion } from "../../src/content/quiz.ts";
 import { highlightBash } from "../../src/site/highlight.ts";
 import { CONTENT_DIR } from "./docs.ts";
@@ -61,10 +62,28 @@ export function loadQuiz(dir = QUIZ_DIR): { questions: LoadedQuestion[]; errors:
   return { questions, errors };
 }
 
-export function compileQuestion(q: LoadedQuestion): QuizQuestion {
+const placementSchema = z
+  .object({ questions: z.array(questionSchema.extend({ part: z.enum(PARTS.map((p) => p.id)) }).strict()).min(1) })
+  .strict();
+
+export interface PlacementQuestion extends z.infer<typeof questionSchema> {
+  /** The part of the course that teaches it. */
+  part: string;
+}
+
+/** The questions of /start/: one for each part, in the order of the course. */
+export function loadPlacement(file = path.join(CONTENT_DIR, "placement.yaml")): PlacementQuestion[] {
+  const { questions } = placementSchema.parse(parseYaml(fs.readFileSync(file, "utf8")));
+  const order = PARTS.map((p) => p.id as string);
+  const parts = questions.map((q) => order.indexOf(q.part));
+  if (parts.some((n, i) => i > 0 && n <= parts[i - 1])) throw new Error(`${file}: one question for each part, in the order of the course`);
+  return questions;
+}
+
+export function compileQuestion(q: LoadedQuestion | PlacementQuestion): QuizQuestion {
   return {
     id: q.id,
-    topic: q.topic,
+    topic: "topic" in q ? q.topic : q.part,
     questionHtml: renderMarkdown(q.question).trim().replace(/^<p>|<\/p>$/g, ""),
     codeHtml: highlightBash(q.code.replace(/\n+$/, "")),
     options: q.options.map((o) => o.replace(/\n+$/, "")),

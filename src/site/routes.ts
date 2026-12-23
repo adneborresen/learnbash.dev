@@ -11,6 +11,7 @@ export const REFERENCE_URL = "/reference/";
 export const GUIDES_URL = "/guides/";
 export const EXPLAIN_URL = "/explain/";
 export const QUIZ_URL = "/quiz/";
+export const START_URL = "/start/";
 export const PROGRESS_URL = "/progress/";
 export const LICENSES_URL = "/licenses/";
 export const PRIVACY_URL = "/privacy/";

@@ -37,6 +37,7 @@ export default defineConfig({
         playground: page("playground/index.html"),
         explain: page("explain/index.html"),
         quiz: page("quiz/index.html"),
+        start: page("start/index.html"),
         progress: page("progress/index.html"),
         licenses: page("licenses/index.html"),
         privacy: page("privacy/index.html"),

@@ -207,6 +207,23 @@ test("explain: every part of a command line, and a link to it", async ({ page })
   await expect(page.locator(".warning.danger")).toContainText("Save it to a file and read it first");
 });
 
+test("where should I start: ends after two misses, with a part to start with", async ({ page }) => {
+  await page.goto("/start/");
+  const card = page.locator("#start-card");
+  await expect(card).toContainText("Question 1 of up to 16");
+  await card.locator("button", { hasText: /^old\s*plan\.txt$/ }).click();
+  await expect(card.locator(".verdict")).toHaveText("✔ Right");
+  for (const n of [2, 3]) {
+    await card.getByRole("button", { name: "Next question" }).click();
+    await expect(card).toContainText(`Question ${n} of up to 16`);
+    await card.getByRole("button", { name: "I don't know" }).click();
+  }
+  await card.getByRole("button", { name: "See where to start" }).click();
+  await expect(card.getByRole("heading")).toHaveText("Start with Part 2: Investigate an incident");
+  await expect(card.locator("li")).toHaveText(["Part 1: Find your way and work with files"]);
+  await expect(card.locator(".cta a").first()).toHaveAttribute("href", /^\/challenges\/[a-z-]+\/$/);
+});
+
 test("quiz: answers are explained and remembered", async ({ page }) => {
   await page.goto("/quiz/");
   await expect(page.locator("#quiz-progress")).toContainText("0 of");
@@ -276,7 +293,7 @@ test.describe("offline", () => {
   });
 });
 
-for (const url of ["/", "/practice/", "/reference/", "/guides/", "/playground/", "/explain/#ls%20-la%20%7C%20grep%20x", "/quiz/", "/progress/", "/commands/grep/", "/challenges/greet-by-name/"]) {
+for (const url of ["/", "/practice/", "/reference/", "/guides/", "/playground/", "/explain/#ls%20-la%20%7C%20grep%20x", "/quiz/", "/start/", "/progress/", "/commands/grep/", "/challenges/greet-by-name/"]) {
   test(`phone: ${url} fits without sideways scrolling`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(url);

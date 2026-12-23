@@ -1,0 +1,277 @@
+# "Where should I start?" (/start/): one question for each part of the course, in order. Each asks for
+# something that part teaches and later parts need, not for a detail. Same format as the quiz
+# (content/quiz/), and proven the same way: the first option must be what the code prints.
+questions:
+  - part: find-your-way
+    id: start-copy-and-move
+    question: What's left in the current folder?
+    code: |
+      mkdir old
+      touch plan.txt draft.txt
+      cp plan.txt old/
+      mv draft.txt old/first-draft.txt
+      ls
+    options:
+      - |-
+        old
+        plan.txt
+      - old
+      - |-
+        draft.txt
+        old
+        plan.txt
+      - |-
+        first-draft.txt
+        old
+        plan.txt
+    explain: |
+      `cp` leaves the original where it was, `mv` doesn't. The draft now has a new name inside `old`, and
+      `ls` only shows the current folder.
+  - part: incident
+    id: start-count-and-rank
+    question: "`app.log` has one message per line. What does this show?"
+    code: |
+      grep ERROR app.log | sort | uniq -c | sort -rn | head -n 1
+    options:
+      - The error that occurs most often, and how often
+      - The first error in the file
+      - The number of different errors
+      - The most recent error
+    prove: |
+      printf 'ERROR a\nINFO x\nERROR b\nERROR b\nINFO x\nINFO x\nERROR c\n' > app.log
+      out=$(grep ERROR app.log | sort | uniq -c | sort -rn | head -n 1)
+      [ "$(echo $out)" = "2 ERROR b" ] && echo "The error that occurs most often, and how often"
+    explain: |
+      `sort` puts equal lines together so that `uniq -c` can count them, and `sort -rn` puts the largest
+      number first.
+  - part: clean-export
+    id: start-sort-a-column
+    code: |
+      printf 'lamp,30\ndesk,120\nrug,9\n' > prices.csv
+      sort -t , -k 2 -n prices.csv | cut -d , -f 1 | head -n 1
+    options:
+      - rug
+      - desk
+      - lamp
+      - rug,9
+    explain: |
+      The lines are sorted by the second field, as numbers. As text, 120 would come first. `cut` keeps the
+      name only.
+  - part: streams
+    id: start-two-streams
+    code: |
+      { echo fine; echo broken >&2; } 2> problems.txt | wc -l
+      cat problems.txt
+    options:
+      - |-
+        1
+        broken
+      - |-
+        2
+        broken
+      - |-
+        1
+        fine
+        broken
+      - "2"
+    explain: |
+      Results and error messages leave a command separately. The pipe only gets the results: one line. The
+      error message went to the file.
+  - part: your-shell
+    id: start-variables-and-quotes
+    code: |
+      touch a.txt b.txt notes.md
+      count=$(ls *.txt | wc -l)
+      echo "$count files" '$HOME'
+    options:
+      - 2 files $HOME
+      - 3 files $HOME
+      - 2 files /home/ada
+      - $count files $HOME
+    explain: |
+      `$( )` puts the output of a command into the variable. Double quotes fill in variables, single quotes
+      don't.
+  - part: first-scripts
+    id: start-a-decision
+    code: |
+      cat > check.sh <<'END'
+      #!/bin/bash
+      if [ "$1" -gt 10 ]; then
+        echo big
+        exit 3
+      fi
+      echo small
+      END
+      bash check.sh 12 5 || echo "problem $?"
+    options:
+      - |-
+        big
+        problem 3
+      - big
+      - small
+      - |-
+        big
+        small
+        problem 5
+    explain: |
+      `$1` is the first argument, 12. `exit 3` ends the script and reports failure, so the command after `||`
+      runs, and `$?` is that status.
+  - part: loops-functions
+    id: start-loop-and-function
+    code: |
+      double() {
+        local n=$1
+        echo $(( n * 2 ))
+      }
+      n=5
+      for i in 1 2 3; do
+        n=$(double "$n")
+      done
+      echo "$n"
+    options:
+      - "40"
+      - "10"
+      - "5"
+      - "30"
+    explain: |
+      The function prints its answer and `$( )` collects it: 10, 20, 40. The `local n` inside is another
+      variable than the `n` outside.
+  - part: data-in-bash
+    id: start-cut-text-and-look-up
+    code: |
+      file=report.2027.pdf
+      declare -A paper=([pdf]=A4 [txt]=none)
+      echo "${file%.*} ${paper[${file##*.}]}"
+    options:
+      - report.2027 A4
+      - report A4
+      - report.2027 pdf
+      - report none
+    explain: |
+      `%.*` removes the shortest ending from a dot on, `##*.` the longest beginning up to a dot. What is left
+      of that, `pdf`, is looked up in the table.
+  - part: robust-scripts
+    id: start-strict-script
+    code: |
+      set -euo pipefail
+      trap 'echo cleaned up' EXIT
+      false | true
+      echo done
+    options:
+      - cleaned up
+      - |-
+        done
+        cleaned up
+      - done
+      - |-
+        cleaned up
+        done
+    explain: |
+      With `pipefail`, a pipe fails if any command in it fails, and with `-e` the script stops there. The trap
+      runs however the script ends.
+  - part: many-files
+    id: start-old-files
+    question: What does this do?
+    code: |
+      find . -name '*.log' -mtime +30 -print0 | xargs -0 rm --
+    options:
+      - Deletes log files older than 30 days, also with spaces in their names
+      - Deletes log files larger than 30 blocks
+      - Deletes log files from the last 30 days
+      - Lists log files older than 30 days and asks before deleting
+    prove: |
+      mkdir sub; touch -d '40 days ago' 'sub/old one.log' old.txt; touch new.log
+      find . -name '*.log' -mtime +30 -print0 | xargs -0 rm --
+      [ ! -e 'sub/old one.log' ] && [ -e old.txt ] && [ -e new.log ] &&
+        echo "Deletes log files older than 30 days, also with spaces in their names"
+    explain: |
+      `-mtime +30` means last changed more than 30 days ago. `-print0` and `-0` separate the names with a zero
+      byte, the only thing that can't be part of a name.
+  - part: regex-sed-awk
+    id: start-sum-and-rewrite
+    code: |
+      printf 'ada 3\nbo 5\nada 4\n' |
+        awk '{ sum[$1] += $2 } END { print "ada:", sum["ada"] }' |
+        sed -E 's/([0-9]+)/<\1>/'
+    options:
+      - "ada: <7>"
+      - "ada: 7"
+      - "ada: <12>"
+      - ada <3> <4>
+    explain: |
+      awk adds up the second field for each name. In sed, `( )` remembers what matched and `\1` puts it back.
+  - part: processes
+    id: start-ask-to-stop
+    code: |
+      bash -c 'trap "echo saved; exit" TERM; while :; do sleep 0.1; done' &
+      sleep 1
+      kill $!
+      wait
+    options:
+      - saved
+      - Killed
+      - Nothing, it goes on for ever
+      - No such process
+    explain: |
+      `&` starts it in the background, and `$!` is its process ID. `kill` sends TERM, which asks the program to
+      stop: it can save its work first. Only `kill -9` leaves it no time.
+  - part: users-permissions
+    id: start-permissions
+    code: |
+      touch plan.txt
+      chmod 640 plan.txt
+      stat -c %A plan.txt
+    options:
+      - "-rw-r-----"
+      - "-rw-r--r--"
+      - "-rwxr-----"
+      - "-r--rw----"
+    explain: |
+      6 is read (4) and write (2) for the owner, 4 is read for the group, 0 is nothing for everyone else.
+  - part: storage
+    id: start-two-links
+    code: |
+      echo hello > a
+      ln a hard
+      ln -s a soft
+      rm a
+      cat hard soft 2> /dev/null
+    options:
+      - hello
+      - |-
+        hello
+        hello
+      - Nothing
+    explain: |
+      A hard link is a second name for the same file, so the contents stay. A symbolic link only remembers the
+      name `a`, which leads nowhere now.
+  - part: vi
+    id: start-out-of-vi
+    question: You opened a file in `vi` by mistake and typed some letters. How do you leave without changing the file?
+    code: vi settings.conf
+    options:
+      - Press Esc, then type :q! and press Enter
+      - Press Ctrl+C
+      - Type :wq and press Enter
+      - Press Esc, then q
+    prove: |
+      echo original > settings.conf
+      { sleep 1; printf 'ihello\033'; sleep 1; printf ':q!\r'; sleep 1; } | timeout 20 script -qc 'vi settings.conf' /dev/null > /dev/null
+      [ "$(cat settings.conf)" = original ] && echo "Press Esc, then type :q! and press Enter"
+    explain: |
+      Esc goes back to the mode for commands, `:q` leaves, and `!` means: throw my changes away. `:wq` would
+      save them.
+  - part: servers
+    id: start-crontab-line
+    question: This line is in a crontab. When does the script run?
+    code: |
+      30 2 * * 1 /home/ada/backup.sh
+    options:
+      - Every Monday at 02:30
+      - On the first of every month at 02:30
+      - Every day at 02:30
+      - Every 30 minutes on Mondays
+    # Nothing prints this: the fields are described in crontab(5).
+    prove: echo "Every Monday at 02:30"
+    explain: |
+      The fields are minute, hour, day of the month, month and day of the week. 1 is Monday.
