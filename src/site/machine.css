@@ -1,0 +1,13 @@
+/* The terminal block (scripts/lib/layout.ts); the page sets #term's height. */
+.term-frame { position: relative; background: var(--term-bg); border-radius: var(--radius); padding: 6px; }
+.loading {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 16px; text-align: center; color: #e8e8e6; background: var(--term-bg); border-radius: var(--radius);
+}
+.loading p { margin: 0; }
+.loading progress { width: min(280px, 80%); height: 6px; }
+
+/* One row that scrolls sideways, so it doesn't push the page down. */
+.keys { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.keys button { flex: none; min-width: 42px; min-height: 40px; padding: 4px 8px; font: 14px var(--mono); }
+@media (hover: hover) and (pointer: fine) { .keys { display: none; } }

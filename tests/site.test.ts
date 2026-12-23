@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { describe, expect, test } from "vitest";
 import { headersFor, parseHeaders } from "../scripts/vite-plugin-headers.ts";
 import { ProgressStore, STORAGE_KEY } from "../src/site/progress.ts";
-import { challengeIdFromPath, challengeUrl } from "../src/site/routes.ts";
+import { challengeIdFromPath, challengeUrl, docFromPath, docUrl, practiceIdFromPath, practiceUrl } from "../src/site/routes.ts";
 
 class MemoryStorage {
   items = new Map<string, string>();
@@ -20,6 +20,13 @@ describe("routes", () => {
     expect(challengeUrl("look-around")).toBe("/challenges/look-around/");
     expect(challengeIdFromPath("/challenges/look-around/")).toBe("look-around");
     expect(challengeIdFromPath("/challenges/look-around")).toBe("look-around");
+  });
+
+  test("practice and document URLs round-trip", () => {
+    expect(practiceIdFromPath(practiceUrl("count-words"))).toBe("count-words");
+    expect(practiceIdFromPath("/practice/")).toBeUndefined();
+    expect(docFromPath(docUrl("commands", "ssh-keygen"))).toEqual({ kind: "commands", slug: "ssh-keygen" });
+    for (const p of ["/commands/", "/other/x/", "/commands/a/b/"]) expect(docFromPath(p)).toBeUndefined();
   });
 
   test("other paths are not challenges", () => {

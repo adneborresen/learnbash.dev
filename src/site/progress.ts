@@ -28,11 +28,12 @@ function isRecordOf<T>(value: unknown, check: (v: unknown) => v is T): value is 
 const isString = (v: unknown): v is string => typeof v === "string";
 const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
 
-function parse(raw: string | null): ProgressData {
+/** Reads saved progress; anything that doesn't look right is left out. */
+export function parseProgress(raw: string | null): ProgressData {
   const empty: ProgressData = { solved: {}, hints: {} };
   if (!raw) return empty;
   try {
-    const data = JSON.parse(raw) as Partial<ProgressData>;
+    const data = (JSON.parse(raw) ?? {}) as Partial<ProgressData>;
     return {
       solved: isRecordOf(data.solved, isString) ? data.solved : {},
       hints: isRecordOf(data.hints, isCount) ? data.hints : {},
@@ -54,7 +55,7 @@ export class ProgressStore {
     } catch {
       // Unreadable storage: start empty.
     }
-    this.data = parse(raw);
+    this.data = parseProgress(raw);
   }
 
   isSolved(id: string): boolean {
@@ -63,6 +64,12 @@ export class ProgressStore {
 
   solvedCount(ids: string[]): number {
     return ids.filter((id) => this.isSolved(id)).length;
+  }
+
+  /** When the last of these was solved. */
+  lastSolved(ids: string[]): Date {
+    const dates = ids.map((id) => Date.parse(this.data.solved[id])).filter(Number.isFinite);
+    return dates.length > 0 ? new Date(Math.max(...dates)) : new Date();
   }
 
   markSolved(id: string, when = new Date()): void {

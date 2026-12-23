@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!--icons-->
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Online Bash terminal and script editor · learnbash.dev</title>
+  <meta name="description" content="A real Linux machine in your browser with a script editor next to it: try commands, write Bash scripts and share them with a link.">
+</head>
+<body>
+<!--header-->
+
+<main class="playground" id="main">
+  <div class="playground-head">
+    <h1>Playground</h1>
+    <p>A Linux machine of your own, with an editor. Try anything: it runs in your browser, and nothing you do can break
+      your computer. <a href="#about">More about it</a></p>
+    <p class="shared" id="shared" role="status" hidden>This script came with the link you opened. Read it before you run it.</p>
+  </div>
+  <section class="workspace with-editor" id="workspace" aria-label="Editor and terminal">
+    <div class="editor-side">
+      <div id="editor"></div>
+      <div class="buttons">
+        <button type="button" class="primary" id="run" disabled>Run</button>
+        <button type="button" id="share" disabled>Copy link to this script</button>
+        <label class="examples"><span class="visually-hidden">Load an example</span>
+          <select id="example" disabled><option value="">Load an example…</option></select></label>
+        <button type="button" id="reset" disabled>Reset</button>
+      </div>
+      <p id="playground-status" class="muted" role="status"></p>
+    </div>
+    <div class="terminal-side">
+      <!--terminal-->
+    </div>
+  </section>
+  <section class="prose about" id="about">
+    <h2>About this machine</h2>
+    <p>It's a complete Linux system (Alpine Linux with Bash 5 and the GNU tools you find on Ubuntu and Debian), started
+      from a snapshot in your browser. The script in the editor is the file <code>~/script.sh</code>; <strong>Run</strong>
+      saves it and types <code>bash script.sh</code> for you.</p>
+    <ul>
+      <li>Files to play with are in <code>~/samples</code>: a web server log, a price list, some JSON and a text.</li>
+      <li><code>sudo</code> works, so you can become root, add users and change the system.</li>
+      <li>A small web server answers on <code>http://localhost:8080</code>, and <code>ssh localhost</code> works too.</li>
+      <li>It has no connection to the internet, so you can't install packages or fetch pages from elsewhere.</li>
+      <li>Everything is gone when you reload the page, except the script: that stays in this browser. The link you copy
+        contains the whole script; it isn't stored anywhere else.</li>
+    </ul>
+  </section>
+</main>
+
+<!--footer-->
+<script type="module" src="/src/pages/playground.ts"></script>
+</body>
+</html>

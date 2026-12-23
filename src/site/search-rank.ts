@@ -1,0 +1,63 @@
+// Finds pages for what someone types. Works on a small list with every page
+// of the site (scripts/vite-plugin-search.ts), so it needs no server.
+
+export type SearchKind = "Command" | "Bash syntax" | "Error message" | "Guide" | "Course" | "Practice" | "Page";
+
+export interface SearchEntry {
+  title: string;
+  url: string;
+  kind: SearchKind;
+  text: string;
+  /** Other words people may search for. */
+  words: string;
+}
+
+/** Reference pages answer a question directly; exercises come after them. */
+const KIND_BONUS: Record<SearchKind, number> = {
+  Command: 5, "Bash syntax": 5, "Error message": 4, Guide: 4, Page: 3, Course: 1, Practice: 0,
+};
+
+const isWordChar = (ch: string | undefined) => ch !== undefined && /[a-z0-9]/.test(ch);
+
+/** How well one word fits a text: 0 (not at all) to 1 (a whole word at the start). */
+function fit(text: string, word: string): number {
+  let best = 0;
+  for (let i = text.indexOf(word); i >= 0; i = text.indexOf(word, i + 1)) {
+    const starts = !isWordChar(word[0]) || !isWordChar(text[i - 1]);
+    const ends = !isWordChar(word[word.length - 1]) || !isWordChar(text[i + word.length]);
+    best = Math.max(best, starts && ends ? (i === 0 ? 1 : 0.9) : starts ? 0.6 : word.length > 2 ? 0.25 : 0);
+  }
+  return best;
+}
+
+/** Common words that say nothing about the topic. */
+const NOISE = new Set(["a", "an", "the", "to", "of", "in", "on", "how", "do", "does", "i", "is", "what", "bash", "linux", "command", "and", "with", "my", "me"]);
+
+export function searchPages(entries: SearchEntry[], query: string, limit = 12): SearchEntry[] {
+  const all = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const meaningful = all.filter((w) => !NOISE.has(w));
+  const words = meaningful.length > 0 ? meaningful : all;
+  if (words.length === 0) return [];
+  const phrase = all.join(" ");
+  const found: Array<{ entry: SearchEntry; score: number }> = [];
+  for (const entry of entries) {
+    const title = entry.title.toLowerCase();
+    const extra = entry.words.toLowerCase();
+    const text = entry.text.toLowerCase();
+    let score = 0;
+    let missing = 0;
+    for (const word of words) {
+      const s = Math.max(fit(title, word) * 40, fit(extra, word) * 22, fit(text, word) * 10);
+      if (s === 0) missing++;
+      score += s;
+    }
+    // Every word must be found; in a longer question one may be missing.
+    if (missing > (words.length > 2 ? 1 : 0)) continue;
+    score /= words.length;
+    if (title === phrase || title === words.join(" ")) score += 60;
+    else if (all.length > 1 && (title.includes(phrase) || extra.includes(phrase))) score += 30;
+    found.push({ entry, score: score + KIND_BONUS[entry.kind] - missing * 10 });
+  }
+  found.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, "en"));
+  return found.slice(0, limit).map((f) => f.entry);
+}

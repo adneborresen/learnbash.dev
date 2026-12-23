@@ -253,7 +253,7 @@ id: count-words
 title: Count the words
 kind: drill                # drill: one command line; script: write a script; fix: repair something
 level: Easy                # Easy, Medium or Hard
-topics: [text, pipes]      # from PRACTICE_TOPICS in src/content/schema.ts
+topics: [text, pipes]      # from PRACTICE_TOPICS in src/content/practice.ts
 check: answer              # and answer_label, expected_answer, edit, show_solution as above
 ---
 
@@ -293,9 +293,7 @@ options:                              # command pages: the ones worth knowing
 related: [commands/sed, guides/quoting]
 exercises: [which-log-broke]          # ids of course challenges or practice exercises
 setup: |                              # creates the files the examples use, like setup.sh
-  cd "$LEARNER_HOME"
   printf 'INFO start\nERROR disk full\n' > app.log
-  fix_owner
 ---
 
 ## Find lines
@@ -311,7 +309,8 @@ ERROR disk full
 
 - A `run` block gets a Run button that types it into a real terminal on the page. The tests run
   every one, in order, on one machine, and compare the `output` block that follows.
-- `setup` runs with setup-lib.sh already loaded, so all its helpers work.
+- `setup` runs as root in the learner's home folder, with the helpers of setup-lib.sh loaded. Afterwards
+  everything in the home folder is given to the learner.
 - In `output`, a line `...` stands for any lines and `…` for any text on the line. Use them only for
   what really varies (dates, sizes, process ids).
 - Use `sh` blocks for code that isn't meant to be run there. `run` blocks can't be inside lists.

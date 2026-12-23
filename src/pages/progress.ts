@@ -1,0 +1,122 @@
+// The learner's own page: what's solved, moving it to another browser,
+// certificates, and deleting everything this site keeps.
+import "../site/common.ts";
+import "./hub.css";
+import challenges from "virtual:challenge-index";
+import practice from "virtual:practice-index";
+import { PARTS } from "../content/parts.ts";
+import { ProgressStore } from "../site/progress.ts";
+import { readExport, writeExport } from "../site/progress-file.ts";
+import { printCertificate } from "../site/certificate.ts";
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+let progress = new ProgressStore();
+
+function stat(name: string, solved: number, total: number): HTMLElement {
+  const div = document.createElement("div");
+  div.className = "stat";
+  const dt = document.createElement("dt");
+  dt.textContent = name;
+  const dd = document.createElement("dd");
+  dd.textContent = `${solved} of ${total}`;
+  const bar = document.createElement("progress");
+  bar.max = Math.max(1, total);
+  bar.value = solved;
+  bar.setAttribute("aria-label", `${name}: ${solved} of ${total}`);
+  div.append(dt, dd, bar);
+  return div;
+}
+
+const levels = [...new Set(PARTS.map((p) => p.level))].map((level) => ({
+  level,
+  ids: challenges.filter((c) => PARTS.find((p) => p.id === c.module)?.level === level).map((c) => c.id),
+}));
+
+function show() {
+  const list = document.createElement("dl");
+  list.className = "stats";
+  for (const { level, ids } of levels) if (ids.length > 0) list.append(stat(`Course: ${level}`, progress.solvedCount(ids), ids.length));
+  if (practice.length > 0) list.append(stat("Practice", progress.solvedCount(practice.map((e) => e.id)), practice.length));
+  $("progress-stats").replaceChildren(list);
+
+  const all = { level: "Complete course", ids: challenges.map((c) => c.id) };
+  $("certificates").replaceChildren(
+    ...[...levels, all].filter((l) => l.ids.length > 0).map(({ level, ids }) => {
+      const li = document.createElement("li");
+      const name = document.createElement("strong");
+      name.textContent = level;
+      li.append(name);
+      const solved = progress.solvedCount(ids);
+      if (solved < ids.length) {
+        const todo = document.createElement("span");
+        todo.className = "muted";
+        todo.textContent = `${ids.length - solved} ${ids.length - solved === 1 ? "challenge" : "challenges"} to go`;
+        li.append(todo);
+      } else {
+        const label = document.createElement("label");
+        label.textContent = "Your name ";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.autocomplete = "name";
+        input.maxLength = 60;
+        label.append(input);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Print or save as PDF";
+        button.addEventListener("click", () => {
+          if (input.value.trim() === "") return input.focus();
+          printCertificate({ name: input.value.trim(), level, count: ids.length, date: progress.lastSolved(ids) });
+        });
+        li.append(label, button);
+      }
+      return li;
+    }),
+  );
+}
+show();
+
+const status = (text: string) => ($("move-status").textContent = text);
+
+$("export").addEventListener("click", () => {
+  const url = URL.createObjectURL(new Blob([writeExport(localStorage)], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `learnbash-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  status("Saved. Open the file on this page in your other browser.");
+});
+
+$<HTMLInputElement>("import").addEventListener("change", async (e) => {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  try {
+    const { solved } = readExport(localStorage, await file.text());
+    progress = new ProgressStore();
+    show();
+    status(`Done: ${solved} solved ${solved === 1 ? "exercise" : "exercises"} in the file, combined with what was here.`);
+  } catch (err) {
+    status((err as Error).message);
+  }
+});
+
+const forget = $<HTMLButtonElement>("forget");
+let armed = false;
+forget.addEventListener("click", () => {
+  if (!armed) {
+    armed = true;
+    forget.textContent = "Click again to delete everything";
+    setTimeout(() => {
+      armed = false;
+      forget.textContent = "Delete my progress";
+    }, 5000);
+    return;
+  }
+  for (const key of Object.keys(localStorage)) if (key.startsWith("learnbash:")) localStorage.removeItem(key);
+  progress = new ProgressStore();
+  show();
+  forget.disabled = true;
+  forget.textContent = "Deleted";
+});

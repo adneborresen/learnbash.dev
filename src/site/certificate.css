@@ -1,0 +1,16 @@
+#certificate-sheet { display: none; }
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  body:has(#certificate-sheet) > :not(#certificate-sheet) { display: none !important; }
+  #certificate-sheet {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    box-sizing: border-box; width: 297mm; height: 209mm; padding: 20mm; color: #1d1f23; background: #ffffff;
+    box-shadow: inset 0 0 0 10mm #ffffff, inset 0 0 0 11mm #2456c8; font-size: 15pt;
+  }
+  #certificate-sheet .brand { font-size: 18pt; color: #1d1f23; margin: 0 0 8mm; }
+  #certificate-sheet h1 { font-size: 30pt; margin: 0 0 8mm; }
+  #certificate-sheet p { margin: 0 0 5mm; }
+  #certificate-sheet .name { font-size: 28pt; font-weight: 700; border-bottom: 1px solid #1d1f23; padding: 0 12mm 2mm; }
+  #certificate-sheet .date { margin-top: 6mm; }
+  #certificate-sheet .note { font-size: 10pt; color: #5d636b; margin: 6mm 0 0; }
+}

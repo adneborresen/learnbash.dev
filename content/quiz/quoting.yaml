@@ -1,0 +1,24 @@
+topic: Quoting
+questions:
+  - id: single-or-double
+    code: |
+      name=Ada
+      echo 'Hello $name'
+    options:
+      - Hello $name
+      - Hello Ada
+      - "Hello 'Ada'"
+    explain: |
+      Nothing is special between **single** quotes, so `$name` stays as it is. With double quotes,
+      `echo "Hello $name"` prints `Hello Ada`.
+  - id: unquoted-spaces
+    code: |
+      text="a     b"
+      echo $text
+    options:
+      - a b
+      - a     b
+      - $text
+    explain: |
+      Without quotes, Bash splits the value into the words `a` and `b`, and `echo` prints them with
+      one space between them. `echo "$text"` keeps the five spaces.

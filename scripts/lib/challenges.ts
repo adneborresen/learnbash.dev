@@ -5,10 +5,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import type { z } from "zod";
+import { LEVELS, PRACTICE_KINDS } from "../../src/content/practice.ts";
 import {
   challengeMetaSchema,
-  LEVELS,
-  PRACTICE_KINDS,
   PRACTICE_SECTIONS,
   practiceMetaSchema,
   SECTIONS,

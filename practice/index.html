@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!--icons-->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bash practice: exercises, scripts and broken machines to fix · learnbash.dev</title>
+  <meta name="description" content="Practise Bash with quick drills, script exercises with hidden tests and broken Linux machines to repair, all in your browser.">
+</head>
+<body>
+<!--header-->
+
+<main class="hub" id="main">
+  <h1>Practice</h1>
+  <p class="lead">Exercises without a story, for when you know the basics and want to get better. Do them in any order.
+    New to the command line? Start with <a href="/#challenges">the course</a>.</p>
+  <form class="filters" id="filters">
+    <div><label for="level">Level</label>
+      <select id="level"><option value="">All levels</option></select></div>
+    <div><label for="topic">Topic</label>
+      <select id="topic"><option value="">All topics</option></select></div>
+    <label class="check"><input type="checkbox" id="hide-solved"> Hide solved</label>
+    <button type="button" id="surprise">Surprise me</button>
+  </form>
+  <p id="practice-summary" class="muted" role="status"></p>
+  <!--list:practice-->
+</main>
+
+<!--footer-->
+<script type="module" src="/src/pages/practice.ts"></script>
+</body>
+</html>

@@ -4,10 +4,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Connect, Plugin } from "vite";
-import { docFromPath, GUIDES_URL, REFERENCE_URL, challengeUrl, practiceUrl, type DocKind } from "../src/site/routes.ts";
+import { DOC_KINDS, docFromPath, GUIDES_URL, REFERENCE_URL, challengeUrl, practiceUrl, type DocKind } from "../src/site/routes.ts";
+import type { CommandData } from "../src/site/explain.ts";
 import { escapeHtml, highlightBash } from "../src/site/highlight.ts";
 import { loadAllExercises } from "./lib/challenges.ts";
-import { CATEGORIES, CONTENT_DIR, docBodyHtml, docHeadings, loadDocs, type LoadedDoc } from "./lib/docs.ts";
+import { CATEGORIES, CONTENT_DIR, docBodyHtml, docHeadings, docSetup, loadDocs, type LoadedDoc } from "./lib/docs.ts";
 import { withLayout } from "./lib/layout.ts";
 import { fillIn } from "./vite-plugin-challenges.ts";
 import { withHeadTags } from "./vite-plugin-seo.ts";
@@ -72,7 +73,7 @@ export function docPage(template: string, doc: LoadedDoc, site: Site): string {
       ["<!--body-->", content],
       ["<!--more-->", more],
       ["<!--toc-->", toc],
-      ["<!--setup-->", escapeHtml(meta.setup ?? "")],
+      ["<!--setup-->", escapeHtml(docSetup(doc) ?? "")],
     ]),
     doc.url,
     [{ name: hubName, url: hubUrl }, { name: plain(meta.title), url: doc.url }],
@@ -96,10 +97,26 @@ const rewriteUrls: Connect.NextHandleFunction = (req, _res, next) => {
   next();
 };
 
+/** Commands and their options, for the command explainer (src/site/explain.ts). */
+export function commandData(docs: LoadedDoc[]): CommandData {
+  return {
+    commands: Object.fromEntries(
+      docs
+        .filter((d) => d.kind === "commands")
+        .map((d) => [d.slug, { text: plain(d.meta.description), url: d.url, options: d.meta.options.map((o) => ({ ...o, text: plain(o.text) })) }]),
+    ),
+    pages: docs.filter((d) => d.kind === "syntax").map((d) => d.url),
+  };
+}
+
+const COMMAND_DATA = "virtual:command-data";
+
 export function docsPlugin(): Plugin {
   let outDir = "dist";
   return {
     name: "learnbash-docs",
+    resolveId: (id) => (id === COMMAND_DATA ? "\0" + id : undefined),
+    load: (id) => (id === "\0" + COMMAND_DATA ? `export default ${JSON.stringify(commandData(loadDocs().docs))};` : undefined),
     configResolved(config) {
       outDir = path.resolve(config.root, config.build.outDir);
     },
@@ -124,9 +141,10 @@ export function docsPlugin(): Plugin {
           const doc = site.docs.find((d) => d.kind === wanted.kind && d.slug === wanted.slug);
           return doc ? docPage(html, doc, site) : html;
         }
-        if (!html.includes("<!--list:")) return html;
+        const lists = new RegExp(`<!--list:(${DOC_KINDS.join("|")})-->`, "g");
+        if (!lists.test(html)) return html;
         const { site } = loadSite();
-        return html.replace(/<!--list:(\w+)-->/g, (_, kind: string) => docList(site, kind as DocKind));
+        return html.replace(lists, (_, kind: string) => docList(site, kind as DocKind));
       },
     },
     writeBundle() {

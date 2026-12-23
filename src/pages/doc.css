@@ -1,10 +1,11 @@
-/* Text pages: licenses, 404. */
+/* Text pages: documents, licenses, privacy, 404. */
 .doc { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
 .doc h1 { font-size: 1.9rem; line-height: 1.2; margin: 8px 0 12px; }
 .doc h2 { font-size: 1.3rem; margin: 32px 0 10px; }
+.doc h3 { font-size: 1.05rem; margin: 24px 0 8px; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-.doc table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
-.doc th, .doc td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.doc table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+.doc th, .doc td { text-align: left; padding: 6px 10px; border: 0; border-bottom: 1px solid var(--border); vertical-align: top; }
 .doc tbody tr:last-child td { border-bottom: 0; }
 .doc td.parts { color: var(--muted); }
 .doc .muted { color: var(--muted); }
@@ -13,3 +14,39 @@
 .doc details pre { margin: 0 12px 12px; white-space: pre-wrap; font-size: 0.8rem; max-height: 360px; overflow: auto; }
 .not-found-term { background: var(--term-bg); color: #e8e8e6; margin-top: 24px; }
 .not-found-term .p { color: #6fdc8c; font-weight: 700; }
+
+/* Documents: text, and on wide screens the list of sections beside it. */
+.doc-page { max-width: 1140px; margin: 0 auto; }
+.doc-page .doc { min-width: 0; margin: 0; }
+.crumbs { color: var(--muted); font-size: 0.92rem; margin: 0; }
+.doc .lead { font-size: 1.12rem; color: var(--muted); margin: 0 0 16px; }
+.try { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--muted); font-size: 0.92rem; }
+.usage { font-size: 1rem; border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; }
+.options td:first-child { white-space: nowrap; }
+@media (max-width: 560px) { .options td:first-child { white-space: normal; } }
+.example { position: relative; }
+.example pre { margin-bottom: 0; padding-right: 74px; }
+.example .run { position: absolute; top: 6px; right: 6px; min-height: 32px; padding: 3px 14px; font-size: 0.88rem; }
+.output { margin-top: 0; border-radius: 0 0 6px 6px; background: var(--term-bg); color: #e6e6e6; }
+.example:has(+ .output) pre { border-radius: 6px 6px 0 0; }
+.example + :not(.output) { margin-top: 1em; }
+.more ul { padding-left: 1.2em; }
+.more li { margin: 4px 0; }
+.toc { display: none; }
+@media (min-width: 1040px) {
+  .doc-page { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 32px; }
+  .toc { display: block; position: sticky; top: 20px; align-self: start; padding: 48px 16px 16px 0; font-size: 0.92rem; }
+  .toc p { margin: 0 0 6px; font-weight: 600; }
+  .toc ul { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--border); }
+  .toc a { display: block; padding: 4px 0 4px 12px; color: var(--muted); text-decoration: none; }
+  .toc a:hover { color: var(--text); }
+}
+
+/* The terminal at the bottom of the window. */
+.drawer { position: fixed; inset: auto 0 0; z-index: 20; padding: 6px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); box-shadow: 0 -8px 30px rgb(0 0 0 / 0.2); }
+.drawer-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.drawer-bar span { flex: 1; min-width: 0; color: var(--bad); font-size: 0.9rem; }
+.drawer-bar button { min-height: 34px; padding: 4px 12px; font-size: 0.9rem; }
+.drawer #term { height: min(40vh, 420px); }
+.drawer .keys { margin-top: 6px; }
+.drawer-open { padding-bottom: calc(min(40vh, 420px) + 80px); }

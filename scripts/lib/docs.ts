@@ -51,7 +51,7 @@ const metaSchema = z
     related: z.array(z.string().regex(/^[a-z]+\/[a-z0-9-]+$/)).max(8).default([]),
     /** Exercises (course or practice) that use this, by id. */
     exercises: z.array(z.string()).max(8).default([]),
-    /** Bash code that creates the example files; runs like a challenge's setup.sh. */
+    /** Bash code that creates the example files, see docSetup. */
     setup: z.string().optional(),
   })
   .strict();
@@ -71,6 +71,15 @@ export interface LoadedDoc {
 export interface DocExample {
   command: string;
   output?: string;
+}
+
+/**
+ * The script that prepares the machine for a document's examples: its
+ * `setup`, in the learner's home folder, with the helpers of setup-lib.sh.
+ * Afterwards everything in the home folder belongs to the learner.
+ */
+export function docSetup(doc: LoadedDoc): string | undefined {
+  return doc.meta.setup && `. /usr/local/lib/learnbash/setup-lib.sh\ncd "$LEARNER_HOME" || exit 1\n${doc.meta.setup.trimEnd()}\nfix_owner\n`;
 }
 
 const FENCE = /^```(\S*)[^\n]*\n([\s\S]*?)^```[ \t]*$/gm;

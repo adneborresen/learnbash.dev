@@ -20,19 +20,11 @@
 .goal { margin-top: 14px; padding: 12px 14px; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; }
 .goal h2, .hints h2 { margin: 0 0 4px; font-size: 0.95rem; }
 
-.term-frame { position: relative; background: var(--term-bg); border-radius: var(--radius); padding: 6px; }
 #term { height: max(260px, 52vh); }
-.loading {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 10px; padding: 16px; text-align: center; color: #e8e8e6; background: var(--term-bg); border-radius: var(--radius);
-}
-.loading p { margin: 0; }
-.loading progress { width: min(280px, 80%); height: 6px; }
 
-/* One row that scrolls sideways, so it doesn't push the page down. */
-.keys { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-.keys button { flex: none; min-width: 42px; min-height: 40px; padding: 4px 8px; font: 14px var(--mono); }
-@media (hover: hover) and (pointer: fine) { .keys { display: none; } }
+/* With files to edit: the editor above the terminal. */
+#editor { height: max(280px, 50vh); margin-bottom: 10px; }
+.with-editor #term { height: max(200px, 34vh); }
 
 .answer { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
 .answer label { font-weight: 600; font-size: 0.95rem; }
@@ -84,5 +76,8 @@
     column-gap: 24px;
   }
   .workspace { position: sticky; top: 16px; align-self: start; }
-  #term { height: calc(100vh - 110px); max-height: 760px; }
+  #term { height: calc(100vh - 130px); min-height: 300px; max-height: 760px; }
+  /* Together as high as the terminal alone would be. */
+  #editor { height: calc((100vh - 130px) * 0.52); min-height: 220px; max-height: 460px; }
+  .with-editor #term { height: calc((100vh - 130px) * 0.48 - 24px); min-height: 180px; max-height: 420px; }
 }

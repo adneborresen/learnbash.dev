@@ -39,6 +39,16 @@ export interface CheckResult {
 
 export class SetupError extends Error {}
 
+const CHECK_LIB = ". /usr/local/lib/learnbash/check-lib.sh";
+/** The editor in the page is for scripts and short texts. */
+const MAX_FILE = 100_000;
+
+/** Quotes a path inside the home folder for Bash. */
+function homePath(file: string): string {
+  if (!/^[\w][\w.-]*(\/[\w][\w.-]*)*$/.test(file)) throw new Error(`not a path in the home folder: ${file}`);
+  return `'${file}'`;
+}
+
 const CTRL_L = String.fromCharCode(12); // bash: clear the screen, redraw the prompt
 
 export class VmSession {
@@ -113,6 +123,59 @@ export class VmSession {
     return this.enqueue(async () => {
       const r = await this.agent.run(script, answer);
       return { passed: r.code === 0, message: r.out.split("\n")[0] ?? "", output: r.out };
+    });
+  }
+
+  /** Types a command (or several lines) into the learner's shell. */
+  typeLines(text: string): void {
+    this.sendInput(`${text.replace(/\n+$/, "").replace(/\n/g, "\r")}\r`);
+  }
+
+  /** The program in the foreground of the terminal; undefined at the prompt. */
+  runningCommand(): Promise<string | undefined> {
+    return this.enqueue(async () => {
+      const r = await this.agent.run(`${CHECK_LIB}\nrunning_command | head -n 1`);
+      return r.out || undefined;
+    });
+  }
+
+  /** A text file in the learner's home folder; undefined if it doesn't exist. */
+  readFile(file: string): Promise<string | undefined> {
+    return this.enqueue(async () => {
+      const r = await this.agent.run(
+        `cd "/home/learner" || exit 9
+f=${homePath(file)}
+[ -e "$f" ] || exit 3
+[ -f "$f" ] || { echo "it isn't a regular file"; exit 1; }
+[ "$(stat -c %s "$f")" -le ${MAX_FILE} ] || { echo "it's too large to edit here"; exit 1; }
+base64 -w0 "$f"`,
+      );
+      if (r.code === 3) return undefined;
+      if (r.code !== 0) throw new Error(r.out);
+      return new TextDecoder().decode(Uint8Array.from(atob(r.out), (c) => c.charCodeAt(0)));
+    });
+  }
+
+  /**
+   * Saves a file in the learner's home folder as the learner (so permissions
+   * apply). Returns what Bash says about its syntax when it's a script.
+   */
+  writeFile(file: string, text: string): Promise<{ problem?: string }> {
+    return this.enqueue(async () => {
+      let binary = "";
+      for (const b of new TextEncoder().encode(text)) binary += String.fromCharCode(b);
+      const script = file.endsWith(".sh") || /^#!.*\b(ba)?sh\b/.test(text);
+      const r = await this.agent.run(
+        `f=${homePath(file)}
+su -s /bin/bash learner -c 'cd && mkdir -p -- "$(dirname -- "$1")" && base64 -d > "$1"' -- bash "$f" <<'B64' || exit 1
+${btoa(binary)}
+B64
+cd /home/learner || exit 1
+${script ? 'bash -n -- "$f" || exit 4' : ""}`,
+      );
+      if (r.code === 4) return { problem: r.out.split("\n")[0].replace(`${file}: `, "") };
+      if (r.code !== 0) throw new Error(r.out.split("\n")[0].replace(/^bash: (line \d+: )?/, "") || "the file couldn't be saved");
+      return {};
     });
   }
 

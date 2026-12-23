@@ -28,6 +28,10 @@ const marked = new Marked({
     code({ text, lang }) {
       return codeBlock(text, lang?.split(/\s/)[0]);
     },
+    codespan({ text }) {
+      // Short code stays on one line: "-n" would otherwise break after the dash.
+      return `<code${text.length <= 24 ? ' class="nw"' : ""}>${escapeHtml(text)}</code>`;
+    },
     table(token) {
       // Same as marked's own, in a box that scrolls sideways on phones.
       const row = (cells: typeof token.header, tag: string) =>

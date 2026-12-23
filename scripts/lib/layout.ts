@@ -1,5 +1,6 @@
 // The header and footer every page shares. Pages contain the placeholders
-// <!--header--> and <!--footer-->; scripts/vite-plugin-layout.ts fills them in.
+// <!--icons-->, <!--header-->, <!--terminal--> and <!--footer-->;
+// scripts/vite-plugin-layout.ts fills them in.
 import {
   EXPLAIN_URL,
   GUIDES_URL,
@@ -67,7 +68,27 @@ export function footerHtml(): string {
 </footer>`;
 }
 
+/** The Linux terminal with its loading screen and extra keys; see src/site/machine.ts. */
+const TERMINAL = `<div class="term-frame">
+      <div id="term"></div>
+      <div class="loading" id="loading" role="status">
+        <p id="loading-text">Starting Linux…</p>
+        <progress id="loading-progress" max="1" aria-label="Download"></progress>
+        <button type="button" id="retry" hidden>Try again</button>
+      </div>
+    </div>
+    <div class="keys" id="keys"></div>`;
+
+const ICONS = `<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">`;
+
 /** Fills in the shared parts of a page. */
 export function withLayout(html: string, url: string): string {
-  return html.replace("<!--header-->", () => headerHtml(url)).replace("<!--footer-->", () => footerHtml());
+  return html
+    .replace("<!--icons-->", () => ICONS)
+    .replace("<!--header-->", () => headerHtml(url))
+    .replace("<!--terminal-->", () => TERMINAL)
+    .replace("<!--footer-->", () => footerHtml());
 }

@@ -1,0 +1,82 @@
+// The Linux machine on a page: the terminal with its loading screen and extra
+// keys (the <!--terminal--> block of scripts/lib/layout.ts), and starting it.
+// Used by the exercise pages, the documents and the playground.
+import { TerminalView } from "../engine/terminal-view.ts";
+import type { VmSession } from "../engine/vm-session.ts";
+import "./machine.css";
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+
+/** Only on computers: focusing the terminal on a phone would pop up the keyboard. */
+export const hasFinePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+export class Machine {
+  readonly view: TerminalView;
+  session?: VmSession;
+
+  constructor() {
+    this.view = new TerminalView($("term"));
+    this.view.renderKeyBar($("keys"));
+    $("retry").addEventListener("click", () => location.reload());
+  }
+
+  /**
+   * Downloads Linux and prepares the emulator, showing the progress. Resolves
+   * to undefined when that failed; the loading screen then says so.
+   */
+  async load(onDownloaded: () => void = () => {}): Promise<VmSession | undefined> {
+    const bar = $<HTMLProgressElement>("loading-progress");
+    const text = $("loading-text");
+    try {
+      const { loadBrowserSession } = await import("../engine/browser-vm.ts");
+      const session = await loadBrowserSession({
+        onProgress: (loaded, total) => {
+          bar.value = loaded / total;
+          text.textContent = `Downloading Linux… ${Math.floor((100 * loaded) / total)}%`;
+        },
+        onDownloaded,
+      });
+      bar.removeAttribute("value"); // indeterminate while starting
+      text.textContent = "Starting Linux…";
+      this.view.attach(session);
+      if (import.meta.env.DEV) (window as unknown as { lbSession: VmSession }).lbSession = session;
+      this.session = session;
+      return session;
+    } catch (e) {
+      console.error(e);
+      text.textContent =
+        "Linux couldn't be loaded. Check your connection and try again. (It needs a recent browser with WebAssembly.)";
+      bar.hidden = true;
+      $("retry").hidden = false;
+      return undefined;
+    }
+  }
+
+  /** Puts the machine back to a fresh state and runs `setup` in it. Throws if that fails. */
+  async start(setup: string | undefined, focus = true): Promise<void> {
+    await this.session!.start({ setup, rows: this.view.rows, cols: this.view.cols });
+    $("loading").hidden = true;
+    if (focus && hasFinePointer) this.view.focus();
+  }
+}
+
+/** A button that throws away work asks for a second click within a few seconds. */
+export function confirmClick(button: HTMLButtonElement, action: () => void, enabled: () => boolean = () => true): void {
+  let disarm: ReturnType<typeof setTimeout> | undefined;
+  const label = button.textContent!;
+  button.addEventListener("click", () => {
+    if (!enabled()) return;
+    if (!disarm) {
+      button.textContent = "Click again to start over";
+      disarm = setTimeout(() => {
+        button.textContent = label;
+        disarm = undefined;
+      }, 4000);
+      return;
+    }
+    clearTimeout(disarm);
+    disarm = undefined;
+    button.textContent = label;
+    action();
+  });
+}

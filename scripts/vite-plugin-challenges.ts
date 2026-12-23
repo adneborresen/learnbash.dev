@@ -16,6 +16,7 @@ import { escapeHtml } from "../src/site/highlight.ts";
 import { challengeIdFromPath, challengeUrl, HOME_URL, PRACTICE_URL, practiceIdFromPath, practiceUrl } from "../src/site/routes.ts";
 import { CHALLENGES_DIR, compileChallenge, compilePractice, loadAllExercises, PRACTICE_DIR } from "./lib/challenges.ts";
 import { withLayout } from "./lib/layout.ts";
+import { courseListHtml, practiceListHtml } from "./lib/lists.ts";
 import { withHeadTags } from "./vite-plugin-seo.ts";
 
 const CHALLENGE_INDEX = "virtual:challenge-index";
@@ -98,6 +99,15 @@ export function challengesPlugin(): Plugin {
         }
         server.ws.send({ type: "full-reload" });
       });
+    },
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) =>
+        html
+          .replace("<!--list:course-->", () => courseListHtml(load().challenges))
+          .replace("<!--list:practice-->", () => practiceListHtml(load().practice))
+          .replaceAll("<!--count:course-->", () => String(load().challenges.length))
+          .replaceAll("<!--count:practice-->", () => String(load().practice.length)),
     },
     writeBundle() {
       const template = path.join(outDir, PAGE);

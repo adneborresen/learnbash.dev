@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!--icons-->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explain a Bash command line · learnbash.dev</title>
+  <meta name="description" content="Paste a Bash command and see what every part of it does: commands, options, pipes, redirections, quotes and variables.">
+</head>
+<body>
+<!--header-->
+
+<main class="hub explain" id="main">
+  <h1>Explain a command</h1>
+  <p class="lead">Paste a command line to see what each part does. It stays in your browser and isn't run.</p>
+  <form id="explain-form">
+    <label for="command">Command line</label>
+    <textarea id="command" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="grep -rn &quot;TODO&quot; src | wc -l"></textarea>
+    <div class="buttons"><button type="submit" class="primary">Explain</button>
+      <button type="button" id="copy-link">Copy link</button> <span id="explain-status" class="muted" role="status"></span></div>
+  </form>
+  <div id="explanation" class="explained" aria-live="polite"></div>
+  <section class="examples" aria-labelledby="examples-title">
+    <h2 id="examples-title">Or try one of these</h2>
+    <ul id="explain-examples"></ul>
+  </section>
+</main>
+
+<!--footer-->
+<script type="module" src="/src/pages/explain.ts"></script>
+</body>
+</html>

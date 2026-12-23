@@ -1,0 +1,18 @@
+dialog.search {
+  width: min(640px, calc(100vw - 24px)); max-height: min(560px, 80vh); margin: 8vh auto auto; padding: 0;
+  flex-direction: column; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+}
+dialog.search[open] { display: flex; }
+dialog.search::backdrop { background: rgb(0 0 0 / 0.5); }
+.search form { display: flex; gap: 8px; padding: 10px; border-bottom: 1px solid var(--border); }
+.search input { flex: 1; min-width: 0; font: 17px/1.4 inherit; font-size: 17px; padding: 8px 10px; border: 0; background: none; color: var(--text); }
+.search input:focus-visible { outline: none; }
+.search form button { font-size: 0.8rem; padding: 4px 10px; color: var(--muted); }
+.search ul { list-style: none; margin: 0; padding: 6px; overflow-y: auto; }
+.search li a { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 8px 10px; border-radius: 8px; color: var(--text); text-decoration: none; }
+.search li[aria-selected="true"] a { background: var(--code-bg); box-shadow: inset 3px 0 0 var(--accent); }
+.search .kind { color: var(--muted); font-size: 0.8rem; align-self: center; }
+.search .text { grid-column: 1 / -1; color: var(--muted); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-note { margin: 0; padding: 10px 16px 14px; color: var(--muted); font-size: 0.92rem; }
+.search-note:empty { display: none; }

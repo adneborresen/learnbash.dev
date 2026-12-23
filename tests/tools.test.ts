@@ -1,0 +1,298 @@
+// The logic behind the pages' tools, without a browser: the command
+// explainer, search, quiz schedule, links with a script, moving progress.
+import { describe, expect, test } from "vitest";
+import { explainCommand, type CommandData, type ExplainedPart } from "../src/site/explain.ts";
+import { highlightBash, tokenize } from "../src/site/highlight.ts";
+import { mergeProgress, readExport, writeExport } from "../src/site/progress-file.ts";
+import { STORAGE_KEY } from "../src/site/progress.ts";
+import { answered, mergeQuiz, nextQuestion, parseQuiz, QUIZ_KEY } from "../src/site/quiz-schedule.ts";
+import { searchPages, type SearchEntry } from "../src/site/search-rank.ts";
+import { fromFragment, toFragment } from "../src/site/share-link.ts";
+
+const data: CommandData = {
+  commands: {
+    grep: {
+      text: "Prints the lines that match a pattern.",
+      url: "/commands/grep/",
+      options: [
+        { flags: ["-r", "--recursive"], text: "Search in all files of a folder." },
+        { flags: ["-n", "--line-number"], text: "Show line numbers." },
+        { flags: ["-e"], arg: "PATTERN", text: "Search for this pattern." },
+      ],
+    },
+    head: { text: "Prints the first lines.", url: "/commands/head/", options: [{ flags: ["-n", "--lines"], arg: "NUM", text: "Print NUM lines." }] },
+    find: {
+      text: "Finds files.",
+      url: "/commands/find/",
+      options: [
+        { flags: ["-name"], arg: "PATTERN", text: "Only names that match." },
+        { flags: ["-exec"], arg: "COMMAND", text: "Run a command for each file found." },
+      ],
+    },
+    tar: {
+      text: "Packs files into an archive.",
+      url: "/commands/tar/",
+      options: [
+        { flags: ["-c", "--create"], text: "Create an archive." },
+        { flags: ["-z", "--gzip"], text: "Compress with gzip." },
+        { flags: ["-f", "--file"], arg: "ARCHIVE", text: "The archive's file name." },
+      ],
+    },
+    sudo: { text: "Runs a command as root.", url: "/commands/sudo/", options: [{ flags: ["-u", "--user"], arg: "USER", text: "Run as this user." }] },
+    wc: { text: "Counts.", url: "/commands/wc/", options: [{ flags: ["-l", "--lines"], text: "Count lines." }] },
+  },
+  pages: ["/syntax/pipe/", "/syntax/if/"],
+};
+
+/** "text → note" of every explained part, nested parts indented. */
+function notes(line: string): string[] {
+  const parts = explainCommand(line, data);
+  expect(parts.map((p) => p.text).join("")).toBe(line);
+  const flat = (list: ExplainedPart[], indent = ""): string[] =>
+    list.flatMap((p) => (p.note ? [`${indent}${p.text} → ${p.note}`, ...flat(p.inside ?? [], `${indent}  `)] : []));
+  return flat(parts);
+}
+
+describe("explaining a command line", () => {
+  test("commands, options, arguments, pipes", () => {
+    const parts = explainCommand("grep -rn TODO src | wc -l", data);
+    expect(parts.find((p) => p.text === "|")?.url).toBe("/syntax/pipe/");
+    expect(parts.find((p) => p.text === "grep")?.url).toBe("/commands/grep/");
+    expect(notes("grep -rn TODO src | wc -l")).toEqual([
+      "grep → Prints the lines that match a pattern.",
+      "-rn → -r: Search in all files of a folder. -n: Show line numbers.",
+      "TODO → The pattern to look for.",
+      "src → Where to look.",
+      "| → A pipe: the output of the command on the left becomes the input of the one on the right.",
+      "wc → Counts.",
+      "-l → Count lines.",
+    ]);
+  });
+
+  test("option values: apart, attached, after =, and old spellings", () => {
+    expect(notes("head -n 5 log")[2]).toBe("5 → NUM for -n: print NUM lines.");
+    expect(notes("head -n5 log")[1]).toBe("-n5 → Print NUM lines. Here: 5.");
+    expect(notes("head --lines=5 log")[1]).toBe("--lines=5 → Print NUM lines. Here: 5.");
+    expect(notes("head -5 log")[1]).toContain("the number of lines");
+    expect(notes("grep -e a -e b file")).toContain("file → Where to look.");
+    expect(notes("tar czf b.tar.gz docs").slice(1, 3)).toEqual([
+      "czf → -c: Create an archive. -z: Compress with gzip. -f: The archive's file name.",
+      "b.tar.gz → ARCHIVE for -f: the archive's file name.",
+    ]);
+  });
+
+  test("a command inside another command", () => {
+    expect(notes("sudo -u www grep -n x f").map((n) => n.split(" → ")[0])).toEqual(["sudo", "-u", "www", "grep", "-n", "x", "f"]);
+    expect(notes("sudo -u www grep -n x f")[3]).toContain("Prints the lines");
+    const exec = notes("find . -name '*.log' -exec grep -n x {} \\;");
+    expect(exec).toContain("grep → Prints the lines that match a pattern.");
+    expect(exec).toContain("{} → Stands for what was found.");
+    expect(exec.at(-1)).toMatch(/^\\; → The end of the command that find runs/);
+    expect(notes("timeout 5 head f")[2]).toBe("head → Prints the first lines.");
+  });
+
+  test("redirections", () => {
+    const n = notes("wc -l < in.txt > out.txt 2>> err.log");
+    expect(n[2]).toBe("< in.txt → Reads the input from in.txt instead of the keyboard.");
+    expect(n[3]).toBe("> out.txt → Writes the output to out.txt. What was in the file is replaced.");
+    expect(n[4]).toBe("2>> err.log → Adds error messages to the end of err.log.");
+    expect(notes("x > f 2>&1")[2]).toBe("2>&1 → Sends error messages to the same place as the output.");
+    expect(notes("echo no >&2").at(-1)).toBe(">&2 → Sends the output to where the error messages go.");
+    expect(notes("x &> /dev/null").at(-1)).toBe("&> /dev/null → Throws the output and the error messages away.");
+    expect(notes("head file2>x").map((l) => l.split(" → ")[0])).toEqual(["head", "file2", ">x"]);
+  });
+
+  test("here-documents and here-strings", () => {
+    const n = notes("wc -l <<EOF\none\ntwo\nEOF\nwc -l");
+    expect(n[2]).toContain("up to a line with only EOF");
+    expect(n[3]).toMatch(/^one\ntwo\n → The text itself; \$variables/);
+    expect(n[4]).toBe("EOF → The end of the text.");
+    expect(n[5]).toBe("wc → Counts.");
+    expect(notes("wc <<'X'\n$a\nX")[2]).toContain("taken literally");
+    expect(notes("grep a <<< \"$b\"").at(-1)).toContain("The value of the variable b, kept together by the double quotes.");
+  });
+
+  test("quotes, variables and substitutions", () => {
+    expect(notes(`echo "$name"`)[1]).toBe(`"$name" → Text to print. The value of the variable name, kept together by the double quotes.`);
+    expect(notes("echo $name")[1]).toContain("Without quotes, it's split at spaces");
+    expect(notes("echo '$name'")[1]).toContain("exactly as it is");
+    expect(notes("echo *.txt")[1]).toContain("all matching names");
+    expect(notes("echo {a,b}.txt")[1]).toContain("several words");
+    const sub = notes(`n=$(grep -c x f | wc -l)`);
+    expect(sub[0]).toContain("Sets the variable n. The value is what the command inside prints.");
+    expect(sub[1]).toBe("  grep → Prints the lines that match a pattern.");
+    expect(sub.at(-1)).toBe("  -l → Count lines.");
+    expect(notes("echo ${f%.txt} ${x:-none} $(( 2 * 3 )) $?")).toEqual([
+      expect.stringContaining("echo → "),
+      expect.stringContaining("the shortest ending that matches .txt"),
+      expect.stringContaining("“none” if it's empty or not set"),
+      expect.stringContaining("The result of the calculation"),
+      expect.stringContaining("The exit status of the last command"),
+    ]);
+    expect(notes("diff <(sort a) <(sort b)")[2]).toMatch(/^ {2}sort → /);
+    expect(notes("LANG=C sort f")[0]).toContain("for the next command only");
+  });
+
+  test("decisions, loops and tests", () => {
+    const loop = notes(`for f in *.txt; do head -n 1 "$f"; done`);
+    expect(loop[0]).toContain("Each time, f has the next value.");
+    expect(loop.map((l) => l.split(" → ")[0])).toEqual(["for f", "in", "*.txt", ";", "do", "head", "-n", "1", '"$f"', ";", "done"]);
+    const test_ = notes(`if [[ -f "$1" && $n -gt 3 ]]; then echo yes; else echo no; fi`);
+    expect(test_).toContain("-f → True if this is a regular file that exists.");
+    expect(test_).toContain("&& → Both sides must be true.");
+    expect(test_).toContain("-gt → True if the first number is greater than the second.");
+    expect(test_).toContain("else → What to do when no condition was true.");
+    expect(notes(`[ -z "$a" ] && exit 1`).at(-2)).toContain("exit → ");
+    expect(notes("[[ $a =~ ^(x|y)+$ ]]")).toContain("^(x|y)+$ → The regular expression.");
+    const c = notes(`case "$1" in\n  start|go) echo a ;;\n  *) echo b ;;\nesac`);
+    expect(c).toContain("start|go) → When it matches start or go:");
+    expect(c).toContain("*) → In every other case:");
+    expect(c.at(-1)).toContain("esac → ");
+    expect(notes("((i++)); greet() { echo hi; }")[2]).toContain("greet() → Defines a function");
+    expect(notes("for ((i = 0; i < 3; i++)); do :; done")[1]).toContain("Counts");
+  });
+
+  test("unknown things are said to be unknown", () => {
+    expect(notes("frobnicate --fast x")[0]).toContain("isn't in our reference");
+    expect(notes("grep --banana x")[1]).toContain("man grep");
+    expect(notes("./deploy.sh now")[0]).toContain("Runs the program or script ./deploy.sh");
+  });
+
+  test("never hangs or loses text on unfinished or strange input", () => {
+    for (const line of [
+      "", " ", "'", '"', "`", "$(", "${", "$((", "echo $(", 'echo "$(ls', "a | | b", ")", "((", "[[", "[", "for", "for x", "for x in", "case", "case x in", "case x in a", ";;",
+      "<", ">", "<<", "<<<", "<<EOF", "<<EOF\nabc", "2>&", "&>", "\\", "echo \\", "x=(", "x=(a b)", "f() {", "a=b=c", "echo 'it''s'", "$", "$$", "echo $'a\\'b'", "!", "! grep x", "{ a; }", "é→😀 | ls", "\n\n", "a\\\nb",
+      "function", "select", "tar", "ps aux", "kill -9 12", "find . -exec", "sudo", "xargs -I{} echo {}", "echo \"a\"'b'$c", "[ a > b ]", "[[ a < b ]]", "if", "while read -r l; do echo \"$l\"; done < <(ls)",
+    ]) {
+      expect(explainCommand(line, data).map((p) => p.text).join(""), JSON.stringify(line)).toBe(line);
+    }
+  });
+});
+
+describe("colouring Bash code", () => {
+  test("keeps every character", () => {
+    for (const code of ["", "echo 'a", 'echo "$x', "cat <<EOF\n$a\nEOF\n", "# only", "a=1 b=\"x y\" cmd", "case $x in a) b;; esac", "echo ${a:-\"b c\"}", "<<", "x=$(ls | wc -l)"]) {
+      expect(tokenize(code).map((t) => t.text).join(""), JSON.stringify(code)).toBe(code);
+    }
+  });
+
+  test("escapes HTML", () => {
+    expect(highlightBash('echo "<b>" > a&b')).not.toMatch(/<b>|&b/);
+  });
+
+  test("tells commands, options, variables, strings and comments apart", () => {
+    const kinds = (code: string) => tokenize(code).filter((t) => t.kind !== "plain").map((t) => `${t.kind}:${t.text}`);
+    expect(kinds('ls -l "$dir" # all')).toEqual(["command:ls", "option:-l", 'string:"', "variable:$dir", 'string:"', "comment:# all"]);
+    expect(kinds("if grep -q x; then")).toEqual(["keyword:if", "command:grep", "option:-q", "operator:;", "keyword:then"]);
+  });
+});
+
+describe("search", () => {
+  const e = (title: string, kind: SearchEntry["kind"], text = "", words = ""): SearchEntry => ({ title, kind, text, words, url: `/${title}/` });
+  const entries = [
+    e("grep", "Command", "Print the lines that match a pattern.", "search find text"),
+    e("find", "Command", "Find files by name, type, size and age.", "search locate"),
+    e("rm", "Command", "Delete files and folders.", "delete remove"),
+    e("Permission denied", "Error message", "You aren't allowed to read, change or run this.", "chmod sudo"),
+    e("$? the exit status", "Bash syntax", "Whether the last command succeeded.", "exit-status return code"),
+    e("Lost spreadsheet", "Course", "Finding files by name · Part 2", "find"),
+    e("Loop over files", "Guide", "How to do something for every file.", "for loop spaces"),
+  ];
+  const titles = (q: string) => searchPages(entries, q).map((x) => x.title);
+
+  test("the page with that name comes first", () => {
+    expect(titles("find")[0]).toBe("find");
+    expect(titles("GREP")).toEqual(["grep"]);
+    expect(titles("$?")).toEqual(["$? the exit status"]);
+    expect(titles("rm")[0]).toBe("rm");
+  });
+
+  test("finds by keywords and whole questions", () => {
+    expect(titles("delete")[0]).toBe("rm");
+    expect(titles("how to loop over files in bash")[0]).toBe("Loop over files");
+    expect(titles("permission")[0]).toBe("Permission denied");
+    expect(titles("")).toEqual([]);
+    expect(titles("the")).toEqual(expect.any(Array));
+    expect(titles("qwerty")).toEqual([]);
+  });
+});
+
+describe("quiz schedule", () => {
+  const now = new Date("2026-01-10T12:00:00Z");
+  test("right answers come back later and later, wrong ones at once", () => {
+    let d = answered({}, "a", true, now);
+    expect(d.a).toEqual({ box: 1, due: "2026-01-11T12:00:00.000Z" });
+    d = answered(d, "a", true, now);
+    expect(d.a).toEqual({ box: 2, due: "2026-01-13T12:00:00.000Z" });
+    d = answered(d, "a", false, now);
+    expect(d.a).toEqual({ box: 0, due: now.toISOString() });
+    for (let i = 0; i < 20; i++) d = answered(d, "a", true, now);
+    expect(d.a.box).toBe(6);
+  });
+
+  test("what's due comes first, then what's new, then nothing", () => {
+    const ids = ["a", "b", "c"];
+    const d = answered(answered({}, "b", false, now), "a", true, now);
+    expect(nextQuestion(ids, d, [], now)).toBe("b");
+    expect(nextQuestion(ids, d, ["b"], now)).toBe("c");
+    expect(nextQuestion(["a"], d, [], now)).toBeUndefined();
+    expect(nextQuestion(["b"], d, ["b"], now)).toBe("b"); // nothing else to ask
+  });
+
+  test("bad saved data is ignored", () => {
+    for (const raw of [null, "x", "[]", "null", '{"a":null}', '{"a":{"box":-1,"due":"x"}}']) expect(parseQuiz(raw)).toEqual({});
+  });
+
+  test("two browsers' answers are combined", () => {
+    const a = answered({}, "x", true, now);
+    const b = { y: answered({}, "y", true, now).y, x: { box: 0, due: now.toISOString() } };
+    expect(mergeQuiz(a, b)).toEqual({ x: a.x, y: b.y });
+  });
+});
+
+describe("a script in a link", () => {
+  test("round-trips, with any characters", async () => {
+    const script = "#!/bin/bash\necho \"Grüße, $1 → 😀\"\n".repeat(20);
+    const fragment = await toFragment(script);
+    expect(fragment).toMatch(/^#script=[\w-]+$/);
+    expect(fragment.length).toBeLessThan(200);
+    expect(await fromFragment(fragment)).toBe(script);
+    expect(await fromFragment(await toFragment(""))).toBe("");
+  });
+
+  test("damaged and foreign links give nothing", async () => {
+    const good = await toFragment("echo hello world, this is a script");
+    for (const bad of ["", "#", "#about", "#script=", "#script=%%%", good.slice(0, -9), "#script=AAAA"]) expect(await fromFragment(bad), bad).toBeUndefined();
+  });
+
+  test("a tiny link can't unpack to something huge", async () => {
+    expect(await fromFragment(await toFragment("a".repeat(5_000_000)))).toBeUndefined();
+  });
+});
+
+describe("moving progress", () => {
+  class MemoryStorage {
+    items = new Map<string, string>();
+    getItem = (key: string) => this.items.get(key) ?? null;
+    setItem = (key: string, value: string) => void this.items.set(key, value);
+  }
+
+  test("a file from one browser is combined with what another one has", () => {
+    const from = new MemoryStorage();
+    from.setItem(STORAGE_KEY, JSON.stringify({ solved: { a: "2026-01-02", b: "2026-01-03" }, hints: { a: 1 } }));
+    from.setItem(QUIZ_KEY, JSON.stringify({ q: { box: 2, due: "2026-02-01T00:00:00Z" } }));
+    const to = new MemoryStorage();
+    to.setItem(STORAGE_KEY, JSON.stringify({ solved: { a: "2026-01-01", c: "2026-01-04" }, hints: { a: 3, c: 1 } }));
+    expect(readExport(to, writeExport(from))).toEqual({ solved: 2 });
+    expect(JSON.parse(to.getItem(STORAGE_KEY)!)).toEqual({ solved: { a: "2026-01-01", b: "2026-01-03", c: "2026-01-04" }, hints: { a: 3, c: 1 } });
+    expect(JSON.parse(to.getItem(QUIZ_KEY)!)).toEqual({ q: { box: 2, due: "2026-02-01T00:00:00Z" } });
+  });
+
+  test("other files are refused and change nothing", () => {
+    const to = new MemoryStorage();
+    for (const text of ["", "hello", "[]", "null", "{}", '{"format":"other"}']) expect(() => readExport(to, text), text).toThrow(/progress file/);
+    expect(to.items.size).toBe(0);
+    expect(() => readExport(to, '{"format":"learnbash-progress","progress":{"solved":{"a":5}}}')).not.toThrow();
+    expect(mergeProgress({ solved: {}, hints: {} }, { solved: {}, hints: {} })).toEqual({ solved: {}, hints: {} });
+  });
+});

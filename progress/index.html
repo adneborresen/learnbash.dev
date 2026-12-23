@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!--icons-->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your progress · learnbash.dev</title>
+  <meta name="description" content="What you have solved on learnbash.dev, and how to move your progress to another browser.">
+  <meta name="robots" content="noindex">
+</head>
+<body>
+<!--header-->
+
+<main class="hub" id="main">
+  <h1>Your progress</h1>
+  <p class="lead" id="progress-lead">Saved in this browser only: there are no accounts.</p>
+  <div id="progress-stats"></div>
+  <section aria-labelledby="move-title">
+    <h2 id="move-title">Move it to another browser</h2>
+    <p>Save your progress as a file, then open that file on this page in the other browser. Progress in both is combined;
+      nothing is lost.</p>
+    <p class="buttons"><button type="button" id="export">Save as a file</button>
+      <label class="button" for="import">Open a file</label>
+      <input type="file" id="import" class="visually-hidden" accept="application/json,.json"></p>
+    <p id="move-status" role="status"></p>
+  </section>
+  <section aria-labelledby="certificate-title" id="certificate">
+    <h2 id="certificate-title">Certificates</h2>
+    <p>Solve every challenge of a level and you can print a certificate for it. It's a personal record, made in your
+      browser: nobody checks who solved the challenges.</p>
+    <ul id="certificates" class="certificates"></ul>
+  </section>
+  <section aria-labelledby="delete-title">
+    <h2 id="delete-title">Start again</h2>
+    <p>Forget everything this site keeps in this browser: what you solved, opened hints, scripts you wrote and quiz answers.</p>
+    <p><button type="button" id="forget">Delete my progress</button></p>
+  </section>
+</main>
+
+<!--footer-->
+<script type="module" src="/src/pages/progress.ts"></script>
+</body>
+</html>

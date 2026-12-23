@@ -1,5 +1,5 @@
 // The licenses page, filled from build-time data (virtual:licenses).
-import "../site/site.css";
+import "../site/common.ts";
 import "./doc.css";
 import data from "virtual:licenses";
 

@@ -1,0 +1,66 @@
+// Vite plugin: `import entries from "virtual:search-index"`, every page of the
+// site with the words to find it by. Loaded when someone opens the search.
+import type { Plugin } from "vite";
+import type { SearchEntry, SearchKind } from "../src/site/search-rank.ts";
+import {
+  challengeUrl, EXPLAIN_URL, GUIDES_URL, HOME_URL, PLAYGROUND_URL, PRACTICE_URL, practiceUrl, PROGRESS_URL, QUIZ_URL, REFERENCE_URL,
+  type DocKind,
+} from "../src/site/routes.ts";
+import { PARTS } from "../src/content/parts.ts";
+import { loadAllExercises } from "./lib/challenges.ts";
+import { loadDocs } from "./lib/docs.ts";
+
+const ID = "virtual:search-index";
+const KIND: Record<DocKind, SearchKind> = { commands: "Command", syntax: "Bash syntax", errors: "Error message", guides: "Guide" };
+const plain = (s: string) => s.replace(/`/g, "");
+
+export function searchEntries(): SearchEntry[] {
+  const { challenges, practice } = loadAllExercises();
+  const page = (title: string, url: string, text: string, words = ""): SearchEntry => ({ title, url, kind: "Page", text, words });
+  return [
+    ...loadDocs().docs.map(
+      (d): SearchEntry => ({
+        title: plain(d.meta.title),
+        url: d.url,
+        kind: KIND[d.kind],
+        text: plain(d.meta.description),
+        words: [d.slug, ...d.meta.keywords].join(" "),
+      }),
+    ),
+    ...challenges.map((c): SearchEntry => {
+      const part = PARTS.findIndex((p) => p.id === c.meta.module);
+      return {
+        title: c.meta.title,
+        url: challengeUrl(c.meta.id),
+        kind: "Course",
+        text: `${c.meta.concept} · Part ${part + 1}: ${PARTS[part].title}`,
+        words: c.meta.introduces.join(" "),
+      };
+    }),
+    ...practice.map(
+      (p): SearchEntry => ({
+        title: p.meta.title,
+        url: practiceUrl(p.meta.id),
+        kind: "Practice",
+        text: `${p.meta.level} · ${p.meta.topics.join(", ")}`,
+        words: p.meta.topics.join(" "),
+      }),
+    ),
+    page("The course", HOME_URL, "All parts, from the first command to complete tools", "start beginner lessons tutorial"),
+    page("Practice", PRACTICE_URL, "Drills, scripts to write and broken machines to fix", "exercises"),
+    page("Playground", PLAYGROUND_URL, "An empty Linux machine with an editor, to try anything", "terminal sandbox editor online shell share script"),
+    page("Reference", REFERENCE_URL, "Commands, Bash syntax and error messages with examples you can run", "cheat sheet commands list"),
+    page("Guides", GUIDES_URL, "How the shell works, explained step by step", "articles tutorials"),
+    page("Explain a command", EXPLAIN_URL, "Paste a command line and see what each part does", "explainshell"),
+    page("Quiz", QUIZ_URL, "What does Bash print? Short questions that come back until they stick", "test questions"),
+    page("Your progress", PROGRESS_URL, "What you've solved; move it to another browser; certificates", "export import backup certificate"),
+  ];
+}
+
+export function searchPlugin(): Plugin {
+  return {
+    name: "learnbash-search",
+    resolveId: (id) => (id === ID ? "\0" + ID : undefined),
+    load: (id) => (id === "\0" + ID ? `export default ${JSON.stringify(searchEntries())};` : undefined),
+  };
+}

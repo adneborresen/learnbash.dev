@@ -1,0 +1,214 @@
+// End-to-end: the editor, the documents with their terminal, the playground,
+// search, the explainer, the quiz and moving progress. With the real VM.
+import { expect, test, type Page } from "@playwright/test";
+
+async function screenText(page: Page) {
+  return ((await page.locator("#term .xterm-rows").textContent()) ?? "").replace(/\u00a0/g, " ");
+}
+const ready = (page: Page) => expect(page.locator("#loading")).toBeHidden({ timeout: 90_000 });
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen: string[] = ((window as unknown as { cspViolations: string[] }).cspViolations = []);
+    document.addEventListener("securitypolicyviolation", (e) => seen.push(`${e.violatedDirective}: ${e.blockedURI}`));
+  });
+});
+test.afterEach(async ({ page }) => {
+  const violations = await page.evaluate(() => (window as unknown as { cspViolations?: string[] }).cspViolations ?? []);
+  expect(violations, "Content-Security-Policy violations").toEqual([]);
+});
+
+test("script challenge: write in the editor, run in the terminal, Check", async ({ page }) => {
+  await page.goto("/challenges/greet-by-name/");
+  await ready(page);
+  const editor = page.getByLabel("Text of welcome.sh");
+  await expect(editor).toHaveValue(/#!\/bin\/bash/);
+  const check = page.getByRole("button", { name: "Check", exact: true });
+  await expect(check).toBeEnabled();
+
+  // A mistake Bash itself can see is shown under the editor.
+  await editor.fill('#!/bin/bash\nif true; then\n  echo "Welcome, $1!"\n');
+  await expect(page.locator(".file-problem")).toContainText(/line \d+: syntax error/);
+
+  // Typed character by character: Enter keeps the indentation, Tab indents.
+  await editor.fill("#!/bin/bash\n");
+  await editor.press("Control+End");
+  await editor.pressSequentially("if [[ $# -lt 2 ]]; then\nexit 1\n");
+  await editor.press("Shift+Tab");
+  await editor.pressSequentially('fi\necho "Welcome, $1! Your order ships to $2."');
+  await expect(editor).toHaveValue('#!/bin/bash\nif [[ $# -lt 2 ]]; then\n  exit 1\nfi\necho "Welcome, $1! Your order ships to $2."');
+  await expect(page.locator(".file-status")).toHaveText("Saved");
+  await expect(page.locator(".file-problem")).toBeHidden();
+
+  // The terminal sees the same file, and the editor what the terminal does to it.
+  await page.locator("#term").click();
+  await page.keyboard.type("./welcome.sh Priya Lisbon\n");
+  await expect.poll(() => screenText(page)).toContain("Welcome, Priya! Your order ships to Lisbon.");
+  await page.keyboard.type("echo '# checked' >> welcome.sh\n");
+  await expect(editor).toHaveValue(/# checked\n$/);
+  await check.click();
+  await expect(page.locator("#feedback")).toHaveClass(/pass/);
+  await page.getByText("One way to solve it").click();
+  await expect(page.locator("#solution")).toContainText("Your order ships to $2.");
+
+  // A new visit starts with the original script, but the work isn't lost.
+  await page.reload();
+  await ready(page);
+  await expect(editor).not.toHaveValue(/\$2/);
+  await page.getByRole("button", { name: "Put it back" }).click();
+  await expect(editor).toHaveValue(/ships to \$2/);
+  await expect(page.locator(".file-status")).toHaveText("Saved");
+});
+
+test("the editor can be left with the keyboard", async ({ page }) => {
+  await page.goto("/challenges/greet-by-name/");
+  await ready(page);
+  const editor = page.getByLabel("Text of welcome.sh");
+  await expect(editor).toBeEnabled();
+  await editor.focus();
+  await page.keyboard.press("Tab");
+  await expect(editor).toBeFocused();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Tab");
+  await expect(editor).not.toBeFocused();
+});
+
+test("documents: Run types the example into a terminal on the page", async ({ page }) => {
+  await page.goto("/commands/grep/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("grep");
+  await expect(page.locator("#drawer")).toBeHidden();
+  await page.getByRole("button", { name: "Run" }).first().click();
+  await expect(page.locator("#drawer")).toBeVisible();
+  await ready(page);
+  await expect.poll(() => screenText(page)).toContain("card refused");
+
+  // Something is still running: Run says so instead of typing into it.
+  await page.locator("#term").click();
+  await page.keyboard.type("cat\n");
+  await page.waitForTimeout(500);
+  await page.getByRole("button", { name: "Run" }).nth(1).click();
+  await expect(page.locator("#drawer-note")).toContainText("“cat” is still running");
+  await page.locator("#term").click();
+  await page.keyboard.press("Control+c");
+  await page.getByRole("button", { name: "Run" }).nth(1).click();
+  await expect.poll(() => screenText(page)).toContain("5:09:02");
+
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect.poll(() => screenText(page)).not.toContain("5:09:02");
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.locator("#drawer")).toBeHidden();
+});
+
+test("documents have their text and links without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/syntax/pipe/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Pipe");
+  await expect(page.locator("article")).toContainText("A pipe takes what the command on its left prints");
+  await page.goto("/reference/");
+  await expect(page.locator('a[href="/commands/grep/"]')).toBeVisible();
+  await context.close();
+});
+
+test("playground: run a script, share it as a link, open that link", async ({ page, browser }) => {
+  await page.goto("/playground/");
+  await ready(page);
+  const editor = page.getByLabel("Text of script.sh");
+  await expect(editor).toHaveValue(/Hello/);
+  await editor.fill('echo "the answer is $((6 * 7))"\n');
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect.poll(() => screenText(page)).toContain("the answer is 42");
+  await page.getByRole("button", { name: "Copy link to this script" }).click();
+  await expect(page).toHaveURL(/#script=[\w-]+$/);
+
+  const other = await browser.newContext();
+  const page2 = await other.newPage();
+  await page2.goto(page.url());
+  await expect(page2.locator("#shared")).toBeVisible({ timeout: 90_000 });
+  await expect(page2.getByLabel("Text of script.sh")).toHaveValue('echo "the answer is $((6 * 7))"\n');
+  expect(await page2.locator("#term .xterm-rows").textContent()).not.toContain("42"); // only when asked
+  await other.close();
+
+  await page.locator("#example").selectOption({ label: "Busiest visitors in a log" });
+  await expect(editor).toHaveValue(/sort -rn/);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect.poll(() => screenText(page)).toMatch(/\d+ 10\.0\.\d\.\d+/);
+});
+
+test("search: opened with /, finds pages, Enter goes there", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("/");
+  const box = page.getByRole("combobox", { name: /Search/ });
+  await expect(box).toBeFocused();
+  await box.fill("not found");
+  await expect(page.getByRole("option").first()).toContainText("command not found");
+  await box.fill("grep");
+  await expect(page.getByRole("option").first()).toContainText("grep");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/commands\/grep\/$/);
+  // "/" in a text field is just a slash.
+  await page.goto("/explain/");
+  await page.locator("#command").click();
+  await page.keyboard.type("ls /");
+  await expect(page.locator("dialog.search")).toHaveCount(0);
+});
+
+test("explain: every part of a command line, and a link to it", async ({ page }) => {
+  await page.goto("/explain/");
+  await page.locator("#command").fill("grep -in 'card' app.log > found.txt");
+  await page.getByRole("button", { name: "Explain", exact: true }).click();
+  const list = page.locator("#explanation dl");
+  await expect(list).toContainText("Show each line's number");
+  await expect(list).toContainText("Writes the output to found.txt");
+  await page.reload();
+  await expect(list).toContainText("Writes the output to found.txt");
+  await page.getByRole("link", { name: "for f in *.jpeg" }).click();
+  await expect(list).toContainText("Each time, f has the next value.");
+});
+
+test("quiz: answers are explained and remembered", async ({ page }) => {
+  await page.goto("/quiz/");
+  await expect(page.locator("#quiz-progress")).toContainText("0 of");
+  const options = page.locator(".quiz-options button");
+  await options.first().click();
+  await expect(page.locator(".verdict")).toBeVisible();
+  await expect(page.locator(".quiz-options .right")).toHaveCount(1);
+  const right = await page.locator(".verdict").textContent();
+  await page.getByRole("button", { name: "Next question →" }).click();
+  await expect(page.locator(".verdict")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("#quiz-progress")).toContainText(right?.includes("✔") ? "1 of" : "0 of");
+});
+
+test("progress: moves to another browser with a file, and can be deleted", async ({ page, browser }) => {
+  await page.goto("/progress/");
+  await page.evaluate(() => localStorage.setItem("learnbash:progress:v1", JSON.stringify({ solved: { "look-around": "2026-01-01T00:00:00Z" }, hints: {} })));
+  await page.reload();
+  await expect(page.locator(".stat").first()).toContainText("1 of");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save as a file" }).click();
+  const file = await (await download).path();
+
+  const other = await browser.newContext();
+  const page2 = await other.newPage();
+  await page2.goto("/progress/");
+  await expect(page2.locator(".stat").first()).toContainText("0 of");
+  await page2.locator("#import").setInputFiles(file);
+  await expect(page2.locator("#move-status")).toContainText("1 solved exercise");
+  await expect(page2.locator(".stat").first()).toContainText("1 of");
+  await other.close();
+
+  await page.locator("#forget").click();
+  await page.locator("#forget").click();
+  await expect(page.locator(".stat").first()).toContainText("0 of");
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("learnbash:")))).toEqual([]);
+});
+
+for (const url of ["/", "/practice/", "/reference/", "/guides/", "/playground/", "/explain/#ls%20-la%20%7C%20grep%20x", "/quiz/", "/progress/", "/commands/grep/", "/challenges/greet-by-name/"]) {
+  test(`phone: ${url} fits without sideways scrolling`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(url);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}

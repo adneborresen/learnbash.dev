@@ -166,3 +166,42 @@ export async function typeCommand(
     clearInterval(retry);
   }
 }
+
+const PROMPT = /(?:learner|root)@learnbash:[^\n]*?[$#] $/;
+const CONTINUED = /(?:^|\n)> $/;
+
+/**
+ * Types an example from a document line by line, like its Run button does,
+ * and returns exactly what the commands print: no prompts, no echo.
+ */
+export async function runExample(node: NodeSession, example: string, timeoutMs = 20000): Promise<string> {
+  let printed = "";
+  for (const line of example.split("\n")) {
+    const from = node.terminal.text.length;
+    node.session.sendInput(`${line}\r`);
+    // Done when the terminal shows a prompt again and stays quiet.
+    const deadline = Date.now() + timeoutMs;
+    let quietFor = 0;
+    let length = -1;
+    for (;;) {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      const text = stripAnsi(node.terminal.text.slice(from)).replaceAll("\r\n", "\n");
+      quietFor = node.terminal.text.length === length ? quietFor + 1 : 0;
+      length = node.terminal.text.length;
+      const echoEnd = text.indexOf("\n");
+      if (echoEnd >= 0 && quietFor >= 3) {
+        const after = text.slice(echoEnd + 1);
+        if (PROMPT.test(after)) {
+          printed += after.replace(PROMPT, "");
+          break;
+        }
+        if (CONTINUED.test(`\n${after}`)) {
+          printed += after.replace(/(?:^|\n)> $/, "");
+          break;
+        }
+      }
+      if (Date.now() > deadline) throw new Error(`no prompt after ${JSON.stringify(line)}; the terminal shows: ${JSON.stringify(text.slice(-300))}`);
+    }
+  }
+  return printed;
+}

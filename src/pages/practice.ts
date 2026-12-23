@@ -1,0 +1,49 @@
+// The practice page: a list in the page itself, filtered here.
+import "../site/common.ts";
+import "./hub.css";
+import practice from "virtual:practice-index";
+import { LEVELS } from "../content/practice.ts";
+import { markSolved } from "../site/exercise-list.ts";
+import { ProgressStore } from "../site/progress.ts";
+import { practiceUrl } from "../site/routes.ts";
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const progress = new ProgressStore();
+markSolved(progress);
+
+const level = $<HTMLSelectElement>("level");
+const topic = $<HTMLSelectElement>("topic");
+const hideSolved = $<HTMLInputElement>("hide-solved");
+for (const l of LEVELS) level.append(new Option(l, l));
+for (const t of [...new Set(practice.flatMap((e) => e.topics))].sort()) topic.append(new Option(t, t));
+
+function filter() {
+  let shown = 0;
+  for (const section of document.querySelectorAll<HTMLElement>("section.kind")) {
+    let inSection = 0;
+    for (const li of section.querySelectorAll<HTMLLIElement>("li[data-id]")) {
+      const matches =
+        (level.value === "" || li.dataset.level === level.value) &&
+        (topic.value === "" || li.dataset.topics!.split(",").includes(topic.value)) &&
+        !(hideSolved.checked && li.classList.contains("solved"));
+      li.hidden = !matches;
+      if (matches) inSection++;
+    }
+    section.hidden = inSection === 0;
+    shown += inSection;
+  }
+  const solved = progress.solvedCount(practice.map((e) => e.id));
+  $("practice-summary").textContent =
+    shown === 0 ? "No exercise matches." : `${shown === practice.length ? practice.length : `${shown} of ${practice.length}`} exercises${solved > 0 ? `, ${solved} solved` : ""}.`;
+  $<HTMLButtonElement>("surprise").disabled = shown === 0;
+}
+for (const control of [level, topic, hideSolved]) control.addEventListener("change", filter);
+$("filters").addEventListener("submit", (e) => e.preventDefault());
+filter();
+
+$("surprise").addEventListener("click", () => {
+  const items = [...document.querySelectorAll<HTMLLIElement>("section.kind li[data-id]")].filter((li) => !li.hidden);
+  const open = items.filter((li) => !li.classList.contains("solved"));
+  const pool = open.length > 0 ? open : items;
+  location.assign(practiceUrl(pool[Math.floor(Math.random() * pool.length)].dataset.id!));
+});

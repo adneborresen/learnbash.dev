@@ -1,0 +1,18 @@
+.explain label { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+.hub.explain textarea { width: 100%; font-family: var(--mono); resize: vertical; }
+.explain .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 18px; }
+.command-line { font-size: 1.05rem; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--term-bg); color: #e6e6e6; padding: 14px 16px; }
+.part-text { cursor: pointer; border-bottom: 2px solid #4a5563; padding-bottom: 1px; }
+.part-text.marked { background: #2b4a8a; border-color: #8fb4ff; }
+.explained dl { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); margin: 0; }
+.explained dt, .explained dd { margin: 0; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+.explained dt { padding-left: calc(10px + var(--depth) * 18px); overflow-wrap: anywhere; }
+.explained dt code { white-space: pre-wrap; font-weight: 600; }
+.explained .marked { background: var(--code-bg); }
+.explain .examples ul { padding-left: 1.2em; }
+.explain .examples li { margin: 6px 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .explained dl { grid-template-columns: minmax(0, 1fr); }
+  .explained dt { border-bottom: 0; padding-bottom: 0; }
+  .explained dd { padding-left: calc(10px + var(--depth) * 18px); }
+}
