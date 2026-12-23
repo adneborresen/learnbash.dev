@@ -118,6 +118,9 @@ ls site-backup
 css  index.html  site
 ```
 
+A slash after the source, `cp -r site/ site-backup`, makes no difference here. On macOS and in `rsync` it does:
+there it means the contents of the folder.
+
 To copy the contents of a folder into an existing one, put `/.` after the source. That includes
 hidden files, which `site/*` would leave out:
 
@@ -188,10 +191,12 @@ cp -v shop.conf{,.old}
 
 ## Usual mistakes
 
+- **`cannot stat 'shop.cfg': No such file or directory`.** There is no original with this name. Check the
+  spelling, and with `pwd` whether you are in the right folder.
 - **`missing destination file operand`.** Only one name was given. To copy to the current folder, add
   the dot at the end.
-- **`target 'c.txt': Not a directory`.** With three or more names, the last must be a folder. An
-  unquoted name with spaces also counts as several names.
+- **`target 'c.txt': Not a directory`** or `No such file or directory`. With three or more names, the last must
+  be an existing folder. An unquoted name with spaces also counts as several names.
 - **Two source files with the same name** can't both go into one folder. `cp` keeps the first and
   reports `will not overwrite just-created`.
 - **Large folders, or a copy that was interrupted.** `rsync -a` copies only what is missing or changed.

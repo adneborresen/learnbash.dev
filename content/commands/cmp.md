@@ -82,7 +82,7 @@ cmp -s new.conf shop.conf || cp new.conf shop.conf
 
 ## Usual mistakes
 
-- **Forgetting that a missing file isn't "different".** `cmp -s a b || …` also runs the second part when
-  `b` doesn't exist (exit status 2). In the example above that is just what you want.
+- **A missing file counts as "not the same".** `cmp -s a b || …` also runs the second part when `b` doesn't
+  exist (exit status 2). In the example above that is what you want. Elsewhere, look at `$?`.
 - **Looking for the changed line with `cmp`.** It only knows the position of the first one. `diff` shows
   them all.

@@ -101,7 +101,7 @@ july.pdf  june.pdf  may-invoice-1.pdf  may-invoice-2.pdf
 
 ## The Perl version
 
-On Debian and Ubuntu, install it with `apt install rename`. It takes a substitution like the one in `sed`,
+On Debian and Ubuntu, install it with `sudo apt install rename`. It takes a substitution like the one in `sed`,
 with regular expressions, and also has `-n` to try it first:
 
 ```sh
@@ -128,6 +128,7 @@ mv -- may-invoice-2.pdf 2025-may-invoice-2.pdf
 
 - **`rename *.jpeg *.jpg`** doesn't do what it seems to say. The shell replaces both patterns with file
   names before `rename` starts.
-- **Nothing happens.** The text must match exactly, including capitals: `.JPG` is not `.jpg`.
+- **Nothing happens, and there is no message.** The text must match exactly, including capitals: `.JPG` is not
+  `.jpg`. A command for the other version, such as `rename 's/a/b/' *`, does nothing here either.
 - **`rename txt md *`** changes the first `txt` in each name, also in the middle of it. Include the dot, and
   add `-l` to change only the last one.

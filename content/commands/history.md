@@ -6,7 +6,7 @@ keywords: [previous command, last command, repeat a command, search old commands
 usage: history [NUM]
 options:
   - flags: ["-c"]
-    text: Clear the list of this shell. The file ~/.bash_history stays until the shell saves again.
+    text: Clear the list of this shell. The history file keeps its lines until you also use -w.
   - flags: ["-d"]
     arg: NUM
     text: Delete the command with this number from the list.
@@ -85,13 +85,13 @@ wc -l prices.txt
 2 prices.txt
 ```
 
-`sudo !!` runs the previous command again with `sudo`. Add `:p` to only print it: `!grep:p` shows what
-would run and changes nothing. Do that when you aren't sure what comes back.
+`sudo !!` runs the previous command again with `sudo`. Add `:p` to only print it: `!grep:p` shows what would
+run and changes nothing. Do that when you aren't sure what comes back.
 
 ## Where it's kept
 
-The list is saved in `~/.bash_history` when the shell closes. So with two terminals open, one doesn't
-see what you typed in the other. These settings in `~/.bashrc` are worth having:
+The list is saved in `~/.bash_history` when the shell closes. So with two terminals open, one doesn't see what
+you typed in the other. These settings in `~/.bashrc` are worth having:
 
 ```sh
 HISTSIZE=10000              # commands to remember in this shell
@@ -118,4 +118,5 @@ Then change the password anyway: others may have seen it in `ps` while the comma
 - **`event not found`** appears when a text in double quotes contains `!` followed by a letter. Use single
   quotes.
 - **`history` prints nothing in a script.** Scripts don't keep a history.
+- **On a Mac it shows only the last 16 commands.** The shell there is zsh. `history 1` shows all of them.
 - **`history -c` doesn't clear the file.** Follow it with `history -w`, which writes the empty list.

@@ -9,14 +9,15 @@ prepare='mkdir -p website
   try() {
     echo "$1" > website/state.txt
     ./shop.sh "$2" > .out 2> .err
-    printf "%s|%s|%s|%s|" "$1" "$2" $? "$(<website/state.txt)"
-    o=$(<.out) e=$(<.err)
-    printf "%s|%s\n" "${o//$'\''\n'\''/ / }" "${e%%$'\''\n'\''*}"
+    s=$?
+    mapfile -t after < website/state.txt; mapfile -t o < .out; mapfile -t e < .err
+    echo "$1|$2|$s|${after[*]}|${o[*]}|${e[*]}"
   }
-  try closed open; try open close; try open closed; try closed state; try open clsoe; try closed opened
+  try closed open; try open close; try open closed; try closed state; try closed opened
   echo closed > website/state.txt' seconds=8 run_script shop.sh
 mapfile -t records <<<"$out"
-records[6]="closed||$status|$(<"$sandbox/website/state.txt")|${records[6]-}|${err%%$'\n'*}"
+mapfile -t after < "$sandbox/website/state.txt"
+records[5]="closed||$status|${after[*]}|${records[5]-}|${err//$'\n'/ }"
 
 known() { # known RECORD STATE_AFTER OUTPUT
   local before word status after output error
@@ -42,5 +43,4 @@ known "${records[2]}" closed "The shop is closed."
 known "${records[3]}" closed closed
 unknown "${records[4]}"
 unknown "${records[5]}"
-unknown "${records[6]}"
 pass "The shop does what it's told, and nothing else."

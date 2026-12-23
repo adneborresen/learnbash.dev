@@ -22,8 +22,8 @@ echo "$stock $boxes"
 7 3
 ```
 
-Variables need no `$`. Division drops the rest: 7 / 2 is 3. With spaces, or with characters such as `*`, `<` or `(`, quote the whole
-expression.
+Variables need no `$`. Division drops the rest: 7 / 2 is 3. With spaces, or with characters such as `*`, `<`
+or `(`, quote the whole expression.
 
 `(( … ))` does exactly the same without quotes, and is what most scripts use:
 
@@ -38,7 +38,8 @@ echo "$((stock + 1))"
 15
 ```
 
-`$(( … ))` gives you the result as text. That form works in every shell; `let` and `(( ))` are Bash's.
+`$(( … ))` gives you the result as text. That form works in every shell; `let` and `(( ))` don't exist in
+plain `sh`.
 
 ## Count
 
@@ -63,7 +64,8 @@ echo "$count"
 
 ## The exit status
 
-`let` fails (status 1) when the result is 0, even though nothing went wrong. It's meant for conditions, where 0 means "no":
+`let` fails (status 1) when the result is 0, even though nothing went wrong. It's meant for conditions, where
+0 means "no":
 
 ```run
 let 'stock > 10' && echo "enough"
@@ -75,12 +77,15 @@ enough
 1
 ```
 
-In a script with `set -e`, this ends the script: `count=0; let count++` gives 0 and stops it. `count=$((count + 1))` never does.
+In a script with `set -e`, this ends the script: `count=0; let count++` gives 0 and stops it.
+`count=$((count + 1))` never does.
 
 ## Usual mistakes
 
 - **`let total = 5`** gives `syntax error: operand expected`. Without quotes, there are no spaces around `=`.
-- **`let price=1.5`** gives `invalid arithmetic operator`. Bash has no decimals. Use [`bc`](/commands/bc/) or `awk`, or calculate in
-  pence.
-- **`let month=08`** gives `value too great for base`: a number that starts with 0 is taken as octal, which has no 8. Write `10#08`.
-- **`let 2*3` in a folder with files** can pick up a file name for the `*`. Quote it.
+- **`let price=1.5`** gives `invalid arithmetic operator`. Bash has no decimals. Use [`bc`](/commands/bc/) or
+  `awk`, or calculate in pence.
+- **`let month=08`** gives `value too great for base`: a number that starts with 0 is taken as octal, which
+  has no 8. Write `10#08`.
+- **`let big=stock>10` without quotes** compares nothing: the shell writes to a file called `10`, and `big` gets
+  the value of `stock`. Write `let 'big = stock > 10'`.

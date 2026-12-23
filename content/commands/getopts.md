@@ -63,10 +63,10 @@ verbose: yes, output: may.csv, month: may
 ## How it works
 
 - `'vo:'` lists the letters the script knows. A colon after a letter means that it takes a value.
-- Each call of `getopts` puts the next letter into `option`, and its value into `OPTARG`. When there are no more options,
-  it fails, which ends the loop.
-- `OPTIND` is the position of the next argument. `shift $((OPTIND - 1))` removes the options, so that `$1` is the first real
-  argument.
+- Each call of `getopts` puts the next letter into `option`, and its value into `OPTARG`. When there are no
+  more options, it fails, which ends the loop.
+- `OPTIND` is the position of the next argument. `shift $((OPTIND - 1))` removes the options, so that `$1` is
+  the first real argument.
 
 | Written | Meaning |
 |---|---|
@@ -76,8 +76,8 @@ verbose: yes, output: may.csv, month: may
 
 ## Wrong options
 
-For an unknown letter or a missing value, `getopts` prints a message and puts `?` into the variable. The `*)` line catches
-that:
+For an unknown letter or a missing value, `getopts` prints a message and puts `?` into the variable. The `*)`
+line catches that:
 
 ```run
 ./export.sh -x may
@@ -121,6 +121,6 @@ verbose: no, output: orders.csv, month: may
 
 - **The colon on the wrong side.** `o:` gives `-o` a value; `:o` only switches the messages off.
 - **`shift` forgotten.** `$1` is then still `-v`.
-- **Used in a function a second time, it finds nothing.** `OPTIND` still stands at the end. Write `local OPTIND=1` at the start of
-  the function.
+- **Used in a function a second time, it finds nothing.** `OPTIND` still stands at the end. Write
+  `local OPTIND=1` at the start of the function.
 - **`getopt`** without the s is a separate program, different on each system. In Bash scripts, use `getopts`.

@@ -122,6 +122,8 @@ desk
 lamp
 ```
 
+`lines.txt` now holds the number of lines, 4.
+
 ## Did the command work?
 
 A pipeline has the exit status of its last command, and `tee` nearly always succeeds. So
@@ -142,4 +144,7 @@ status: 2
 - **Reading and writing the same file.** `sort list.txt | tee list.txt` can empty the file before `sort`
   has read it. Use another name.
 - **The old log is gone.** `tee` replaces the file. Use `tee -a`.
+- **Nothing appears until the command ends.** Many programs save up their output when it goes into a pipe.
+  Some have an option against it, such as `grep --line-buffered`, `sed -u` or `python3 -u`. For others, try
+  `stdbuf -oL COMMAND | tee FILE`.
 - **`command > file | tee`** shows nothing: `>` has already taken the output, and the pipe is empty.

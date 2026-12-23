@@ -5,9 +5,9 @@ category: Working with text
 keywords: [compare files, what changed, difference between two files, compare folders, compare directories, patch]
 usage: diff [OPTION]... FILE1 FILE2
 options:
-  - flags: ["-u"]
-    text: Show the differences with - and + and three lines around them, as git does.
-  - flags: ["-U", "--unified"]
+  - flags: ["-u", "--unified"]
+    text: Show the differences with - and + and a few unchanged lines around them, as git does.
+  - flags: ["-U"]
     arg: NUM
     text: Like -u, with this many lines around each difference.
   - flags: ["-y", "--side-by-side"]
@@ -108,8 +108,8 @@ diff -u shop.conf.old shop.conf
 +timeout = 30
 ```
 
-Add `--color` to see it in colour. Saved to a file, this output is a patch: the command `patch` makes the
-same change to another copy.
+Add `--color` to see it in colour, or `--color=always | less -R` if it's long. Saved to a file, this
+output is a patch: the command `patch` makes the same change to another copy.
 
 `-y` puts both files side by side. `|` marks changed lines, `<` and `>` lines that only one file has:
 
@@ -148,7 +148,7 @@ seems to differ although it looks the same, one file probably has Windows line e
 
 ## Compare the output of commands
 
-`<( )` stands in for a file. Two lists that are in a different order can be sorted on the way:
+`<( )` stands in for a file, so nothing needs to be saved first:
 
 ```run
 diff <(ls backup) <(ls site)
@@ -159,10 +159,12 @@ diff <(ls backup) <(ls site)
 > contact.html
 ```
 
+Two lists that are in a different order can be sorted on the way: `diff <(sort a.txt) <(sort b.txt)`.
+
 ## In scripts
 
 The exit status is 0 when the files are the same, 1 when they differ and 2 when something went wrong,
-such as a missing file. With `-q` and without output, it answers a question:
+such as a missing file. In an `if`, you only need the answer, not the output:
 
 ```run
 if ! diff -q shop.conf.old shop.conf > /dev/null; then
@@ -182,5 +184,7 @@ the settings have changed
   second.
 - **`set -e` stops the script at `diff`.** Finding a difference is exit status 1, which counts as a failure.
   Use `diff` in an `if`, or write `diff … || true`.
+- **`\ No newline at end of file`** isn't a line of the file. It says that the last line above it has no
+  line end. Some editors leave it out, and then this line counts as changed.
 - **`Binary files a and b differ`**: `diff` shows lines only for text. For photos and programs, `cmp` tells
   where the first difference is.

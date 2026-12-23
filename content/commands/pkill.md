@@ -44,7 +44,8 @@ setup: |
 
 ## Look first, then stop
 
-`pkill` stops **everything** that matches, without asking. So use `pgrep -a` with the same words first. It shows what would be hit:
+`pkill` stops **everything** that matches, without asking. So use `pgrep -a` with the same words first. It
+shows what would be hit:
 
 ```run
 ./stock-sync website &
@@ -59,7 +60,8 @@ pgrep -a stock
 … /bin/bash ./stock-report
 ```
 
-The pattern matches any part of the name: `pkill stock` would end both. Be as exact as you can. `-e` says what happened:
+The pattern matches any part of the name: `pkill stock` would end both. Be as exact as you can. `-e` says what
+happened:
 
 ```run
 pkill -e stock-sync; sleep 1
@@ -76,8 +78,8 @@ stock-sync killed (pid …)
 
 ## Match the whole command
 
-Many programs run inside another one, so their process is called `python3` or `node`. With `-f`, the pattern is compared with the
-full command, options included:
+Many programs run inside another one, so their process is called `python3` or `node`. With `-f`, the pattern
+is compared with the full command, options included:
 
 ```sh
 pgrep -af 'manage.py runserver'     # look
@@ -88,8 +90,8 @@ pkill -f 'manage.py runserver'      # then stop
 
 ## Another signal
 
-As with `kill`: `pkill -HUP nginx` makes the web server read its settings again, `pkill -KILL NAME` is the last resort
-for something that doesn't react to `TERM`.
+As with `kill`: `pkill -HUP nginx` makes the web server read its settings again, `pkill -KILL NAME` is the
+last resort for something that doesn't react to `TERM`.
 
 ## In scripts
 
@@ -107,13 +109,16 @@ it wasn't running
 
 ## `killall`
 
-`killall NAME` ends all processes with exactly this name, like `pkill -x NAME`. On a few old Unix systems it ends *every* process of the
-machine, one more reason to get used to `pkill`.
+`killall NAME` ends all processes with exactly this name, like `pkill -x NAME`. On a few old Unix systems it
+ends *every* process of the machine, one more reason to get used to `pkill`.
 
 ## Usual mistakes
 
-- **A short pattern.** `pkill sh` ends `bash`, `sshd` and everything else with `sh` in it. Use `-x`, and `pgrep -a` first.
-- **A long name with `-x` finds nothing.** Linux only keeps the first 15 characters of a process name. Use `-f` for longer
-  ones.
-- **`Operation not permitted`**: it also matched processes of other users. Limit it to yours with `-u "$USER"`.
-- **Your script ends itself.** With `-f`, the pattern can match the command line of the script that runs `pkill`.
+- **A short pattern.** `pkill sh` hits `bash`, `sshd` and everything else with `sh` in its name. Use `-x`, and
+  `pgrep -a` first.
+- **A long name with `-x` finds nothing.** Linux only keeps the first 15 characters of a process name. Use
+  `-f` for longer ones.
+- **`Operation not permitted`**: it also matched processes of other users. Limit it to yours with
+  `-u "$USER"`.
+- **Your script ends itself.** With `-f`, the pattern can match the command line of the script that runs
+  `pkill`.

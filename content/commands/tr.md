@@ -8,7 +8,7 @@ options:
   - flags: ["-d", "--delete"]
     text: Delete these characters instead of replacing them.
   - flags: ["-s", "--squeeze-repeats"]
-    text: Turn several of the same character in a row into one.
+    text: Where one of the given characters is repeated, keep only the first. With two sets, this happens after replacing.
   - flags: ["-c", "-C", "--complement"]
     text: Use all characters except the given ones.
   - flags: ["-t", "--truncate-set1"]
@@ -25,7 +25,7 @@ setup: |
 ## Change upper and lower case
 
 `tr` takes two sets of characters. Each character of the first becomes the one at the same place in
-the second.
+the second. `a-z` stands for all letters from a to z.
 
 ```run
 tr a-z A-Z < stock.txt
@@ -148,11 +148,14 @@ A random password of 16 letters and digits:
 tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 16; echo
 ```
 
+On a Mac this stops with `Illegal byte sequence`. Put `LC_ALL=C` in front of `tr` there.
+
 ## Usual mistakes
 
 - **`tr cat dog` doesn't replace a word.** It changes every `c` to `d`, `a` to `o` and `t` to `g`. For
   words use `sed 's/cat/dog/g'`.
 - **`tr a-z A-Z stock.txt`** ends with `tr: extra operand`. Write `tr a-z A-Z < stock.txt`.
-- **Writing to the same file.** `tr … < f > f` leaves an empty file. Write to a new one, then rename it.
+- **`tr … < f > f` leaves an empty file.** The shell empties `f` before `tr` reads it. Write to a new file,
+  then rename it.
 - **Letters such as é and ü** stay as they are or come out broken: this `tr` works on bytes, and these
   letters have two. Use `sed 's/.*/\U&/'` for upper case instead.

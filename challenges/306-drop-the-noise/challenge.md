@@ -55,6 +55,9 @@ When you leave something out, a pattern that is too broad does silent damage. `g
 throws away the cable reels, and nothing tells you. A quick look at what you are removing
 helps: run the search without `-v` first.
 
+Keep the quotes, too. A `#` at the start of a word tells Bash to ignore the rest of the line, so
+`grep -v # stock-count.txt` is only `grep -v`, and you get a usage message.
+
 Leaving out several kinds of lines works in steps. Many configuration files on Linux are full of
 remarks and empty lines; this shows only the settings that count:
 

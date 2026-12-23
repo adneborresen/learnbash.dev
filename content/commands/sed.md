@@ -6,7 +6,9 @@ keywords: [find and replace, replace text in file, search and replace, delete li
 usage: sed [OPTION]... SCRIPT [FILE]...
 options:
   - flags: ["-i", "--in-place"]
-    text: "Change the file itself instead of printing the result. With a suffix (-i.bak), keep the original under that name."
+    text: Change the file itself instead of printing the result. Without a suffix such as .bak, no copy of the original is kept.
+  - flags: ["-i.bak"]
+    text: Change the file itself, and keep the original with .bak at the end of its name. Any other ending works as well.
   - flags: ["-n", "--quiet", "--silent"]
     text: Print only the lines the script asks for, with p.
   - flags: ["-E", "-r", "--regexp-extended"]
@@ -80,7 +82,7 @@ empty: `sed -i '' 's/…/…/' FILE`. `sed -i.bak` works on both.
 
 ## Paths and other slashes
 
-Any character can take the place of the `/`. With `|`, paths need no backslashes:
+Almost any character can take the place of the `/`. With `|`, paths need no backslashes:
 
 ```run
 sed 's|/srv/photos|/mnt/photos|' shop.conf | grep photos
@@ -130,8 +132,8 @@ host = localhost
 port = 8080
 ```
 
-This works with patterns as well: `sed -n '/START/,/END/p'` prints from one marker to the other. In a
-large file, `sed -n '100{p;q}'` prints line 100 and stops reading there.
+This works with patterns as well: `sed -n '/START/,/END/p'` prints from one marker to the other, both
+included. In a large file, `sed -n '100{p;q}'` prints line 100 and stops reading there.
 
 ## Change only certain lines
 
@@ -185,7 +187,8 @@ port = 8080
 timeout = 30
 ```
 
-`sed '1i # do not edit'` puts a line at the very top.
+`sed '1i # do not edit'` puts a line at the very top, `sed '$a # the end'` at the very end. On a Mac, these
+three can't be written on one line.
 
 ## Use a variable
 
@@ -225,14 +228,17 @@ sed 's/^/    /' notes.txt
 sed 's/^[^:]*://' notes.txt
 # Remove HTML tags
 sed 's/<[^>]*>//g' index.html
-# The first letter of each word in upper case
+# The first letter of each word in upper case (also the s in it's)
 sed 's/\<./\U&/g' names.txt
 ```
 
-In all files of a folder that contain the old text (`grep -l` prints only their names):
+`\U` is GNU, a Mac doesn't know it.
+
+To change all files of a folder, first look at the lines with `grep -r 'old-shop.example' site`. Then let
+`grep -l` find the files that contain the text, and hand their names to `sed`:
 
 ```sh
-grep -rlZ 'old-shop.example' site | xargs -0 sed -i 's/old-shop\.example/shop.example/g'
+grep -rlZ 'old-shop.example' site | xargs -0 -r sed -i 's/old-shop\.example/shop.example/g'
 ```
 
 ## Usual mistakes
@@ -240,8 +246,12 @@ grep -rlZ 'old-shop.example' site | xargs -0 sed -i 's/old-shop\.example/shop.ex
 - **`sed 's/a/b/' file > file` leaves an empty file.** The shell empties it before `sed` reads it. Use
   `-i`.
 - **`-n` together with `-i`** keeps only the printed lines in the file. The rest is gone.
+- **`-iE` isn't `-i -E`.** Everything directly after `-i` is the suffix, so this keeps a copy called `FILEE`,
+  and extended patterns stay off. Write `-E -i`.
 - **``unterminated `s' command``**: the last separator is missing. It's `s/old/new/`, with three.
 - **``unknown option to `s'``**: there's a `/` in the text. Use another separator: `s|old|new|`.
+- **`s/\n/ /` changes nothing.** `sed` gets one line at a time, without the end of the line. To join lines,
+  use `tr '\n' ' ' < FILE`, or `sed -z 's/\n/ /g'`, which reads the whole file at once (GNU only).
 - **A dot matches any character.** `s/1.5/2/` also changes `105`. Write `1\.5`. The same goes for `*`, `[`,
   `^`, `$` and the backslash.
 - **`.*` takes as much as it can.** In `"a" and "b"`, the pattern `".*"` matches everything from the first

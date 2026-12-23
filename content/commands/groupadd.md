@@ -16,7 +16,7 @@ options:
     arg: USERS
     text: Put these users into the new group, separated by commas.
 related: [commands/usermod, commands/groups, commands/chgrp, commands/useradd, guides/permissions]
-exercises: [a-new-colleague, the-team-folder]
+exercises: []
 setup: |
   allow_sudo
   useradd -m -s /bin/bash ada

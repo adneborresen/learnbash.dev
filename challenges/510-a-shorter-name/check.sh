@@ -22,7 +22,8 @@ alias incoming
 echo "started"
 incoming
 echo "place=$PWD"' 2>/dev/null)
-[[ $seen == *started* ]] || fail "The new terminal for this check didn't start in time. Press Check again."
+status=$? # 124 or 137: stopped by the time limit
+[[ $status != 124 && $status != 137 && $seen == *started* ]] || fail "The new terminal for this check didn't start in time. Press Check again."
 kind=${seen#*kind=} kind=${kind%%$'\n'*}
 place=""
 [[ $seen == *place=* ]] && place=${seen##*place=} place=${place%%$'\n'*}

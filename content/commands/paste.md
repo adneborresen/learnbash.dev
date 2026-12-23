@@ -75,6 +75,8 @@ paste -sd + prices.txt | bc
 250.40
 ```
 
+A Mac needs a `-` for the input: `… | paste -sd , -`. That works here too.
+
 ## Two lines into one row
 
 A `-` stands for the input. Given twice, `paste` takes a line for the first column and the next line for

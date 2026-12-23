@@ -20,6 +20,8 @@ options:
     text: Show a tab as wide as this many characters.
   - flags: ["-S", "--softwrap"]
     text: Show long lines on several rows instead of cutting them off at the edge.
+  - flags: ["-w", "--nowrap"]
+    text: Don't break long lines while you type. Current versions don't do that anyway.
   - flags: ["-m", "--mouse"]
     text: Let the mouse place the cursor.
   - flags: ["-c", "--constantshow"]
@@ -58,15 +60,16 @@ In the two lines at the bottom, `^` stands for the Ctrl key: `^X` means Ctrl+X. 
 
 ## Find and replace
 
+**Don't press Ctrl+W in a browser: it closes the tab.** Use Ctrl+F here, which searches too since version 8, the one
+on this machine. In an older version, start the search with Ctrl+W.
+
 | Keys | Does |
 |---|---|
-| Ctrl+W, then a word and Enter | searches |
+| Ctrl+F or Ctrl+W, then a word and Enter | searches |
 | Alt+W | goes to the next match |
-| Ctrl+\\ | replaces: asks what, with what, and then for each match (`A` for all) |
-| Ctrl+/ | goes to a line number |
+| Alt+R or Ctrl+\\ | replaces: asks what, with what, and then for each match (`A` for all) |
+| Alt+G or Ctrl+/ | goes to a line number |
 | Alt+\\ and Alt+/ | go to the first line, the last line |
-
-In a browser, Ctrl+W closes the tab. Nano 8, the version on this machine, also searches with Ctrl+F.
 
 ## Cut, copy, undo
 
@@ -113,8 +116,8 @@ shop.conf.bak:mode=test
 
 ## Usual mistakes
 
-- **`Error writing shop.conf: Permission denied`.** You may read the file but not change it. System files need
-  `sudo nano /etc/hosts`. Leave without saving first: Ctrl+X, then `N`.
-- **An empty file opens.** The name is misspelled, or you are in another folder. Leave with Ctrl+X, check
-  with `ls`.
+- **`File '/etc/hosts' is unwritable`** at the start, and `Permission denied` when you save. You may read the file
+  but not change it. Leave without saving (Ctrl+X, then `N`), and open system files with `sudo nano /etc/hosts`.
+- **An empty file opens, with `[ New File ]` at the bottom.** The name is misspelled, or you are in another folder.
+  Leave with Ctrl+X and check with `ls`.
 - **`Directory 'reports' does not exist`.** `nano` creates files, not folders. Create it with `mkdir`.

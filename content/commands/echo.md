@@ -2,7 +2,7 @@
 title: echo
 description: Prints its arguments on one line, separated by single spaces.
 category: Shell built-ins
-keywords: [print text, show a message, print a variable, write to a file, output text]
+keywords: [print text, show a message, print a variable, write to a file, output text, echo without newline]
 usage: echo [-n] [-e] [TEXT]...
 options:
   - flags: ["-n"]
@@ -29,8 +29,8 @@ Backup finished
 You are learner, in /home/learner
 ```
 
-`echo` prints its arguments and a line break. In double quotes, `$NAME` is replaced by the variable's
-value. In single quotes, everything stays as it is:
+`echo` prints its arguments and a line break. In double quotes, `$NAME` is replaced by the variable's value.
+In single quotes, everything stays as it is:
 
 ```run
 echo 'You are $USER'
@@ -42,8 +42,8 @@ You are $USER
 
 ## Quote the text
 
-Without quotes, the shell splits the text into words before `echo` sees it. `echo` puts one space
-between the words, so your own spacing is gone, and a `*` turns into file names:
+Without quotes, the shell splits the text into words before `echo` sees it. `echo` puts one space between the
+words, so your own spacing is gone, and a `*` turns into file names:
 
 ```run
 echo Total:      5 *
@@ -57,8 +57,8 @@ Total:      5 *
 
 ## Write to a file
 
-`echo` always prints on the screen. Redirect it to write a file: `>` replaces the contents, `>>` adds
-a line at the end.
+`echo` prints on the screen unless you redirect it. `>>` adds the line at the end of a file; a single `>`
+replaces everything that was in it.
 
 ```run
 echo "bookshelf" >> stock.txt
@@ -73,8 +73,8 @@ bookshelf
 
 ## Send a message to the error output
 
-In a script, messages for the person belong on the error output. They then stay visible when somebody
-saves the script's results in a file:
+In a script, messages for the person belong on the error output. They then stay visible when somebody saves
+the script's results in a file:
 
 ```run
 echo "Can't read the price list" >&2
@@ -82,6 +82,18 @@ echo "Can't read the price list" >&2
 
 ```output
 Can't read the price list
+```
+
+## Stay on the same line
+
+`-n` leaves out the line break, so what comes next continues there:
+
+```run
+echo -n "Copying... "; sleep 1; echo "done"
+```
+
+```output
+Copying... done
 ```
 
 ## Several lines and tabs
@@ -99,9 +111,8 @@ desk	140
 lamp	25
 ```
 
-Other shells do this differently: in `sh` on Ubuntu, `echo` always turns `\n` into a line break and
-prints `-e` as text. `printf` behaves the same everywhere, so scripts use that for anything but plain
-text:
+Other shells do this differently: in `sh` on Ubuntu, `echo` always turns `\n` into a line break and prints
+`-e` as text. `printf` behaves the same everywhere, so scripts use that for anything but plain text:
 
 ```run
 printf '%s\t%s\n' desk 140 lamp 25
@@ -117,7 +128,7 @@ lamp	25
 - **`echo notes.txt` prints the name, not the file.** `cat notes.txt` prints what's in the file.
 - **`echo it's done` shows a `>` and waits.** The apostrophe opened a quote. Press Ctrl+C and write
   `echo "it's done"`.
-- **`echo "$answer"` prints nothing when the answer is `-n`.** `echo` takes it for its option. Print
-  values that come from somewhere else with `printf '%s\n' "$answer"`.
+- **`echo "$answer"` prints nothing when the answer is `-n`.** `echo` takes it for its option. Print values
+  that come from somewhere else with `printf '%s\n' "$answer"`.
 - **`echo "Hi!$name"` in the terminal prints something else**, or `event not found`: `!` recalls earlier
   commands there. Put a space after the `!`, or that part in single quotes. Scripts don't have this problem.

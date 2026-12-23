@@ -11,7 +11,7 @@ options:
   - flags: ["-i", "--login"]
     text: Start a login shell as root (or as the user given with -u), in that user's home folder.
   - flags: ["-s", "--shell"]
-    text: Start a shell as root in the current folder, with most of your own settings.
+    text: Start a shell as root in the current folder, without a complete login.
   - flags: ["-l", "--list"]
     text: Show what you are allowed to do with sudo on this machine.
   - flags: ["-e", "--edit"]

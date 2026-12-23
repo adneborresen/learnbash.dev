@@ -66,7 +66,7 @@ wherever they are. Replacing a word takes a different tool, and the next challen
 | `tr -s " "` | **squeezes** repeated spaces into one |
 
 Most tools in this part accept a file name. `tr` doesn't: `tr a-z A-Z codes.txt` only gives
-`tr: extra operand 'codes.txt'`. It reads what is sent to it, so start with `cat` and a pipe. (Part
+`tr: extra operand ‘codes.txt’`. It reads what is sent to it, so start with `cat` and a pipe. (Part
 4 shows a shorter way.)
 
 `a-z` covers the 26 plain letters. An `é` or `ø` stays as it is.

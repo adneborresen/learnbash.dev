@@ -28,6 +28,12 @@ options:
   - flags: ["-mmin"]
     arg: MINUTES
     text: "Only find what was last changed this many minutes ago: -60 means less than an hour."
+  - flags: ["-ctime"]
+    arg: DAYS
+    text: "Like -mtime, but also count changes of the name, owner or permissions, not only of the contents."
+  - flags: ["-atime"]
+    arg: DAYS
+    text: "Only find what was last read this many days ago. Many systems record this only now and then."
   - flags: ["-newer"]
     arg: FILE
     text: Only find what was changed more recently than this file.
@@ -43,12 +49,17 @@ options:
   - flags: ["-perm"]
     arg: MODE
     text: "Only find what has these permissions: 644 exactly, -u+x at least these, /o+w any of these."
+  - flags: ["-executable"]
+    text: Only find what you may run (or, for folders, enter).
   - flags: ["-xtype"]
     arg: TYPE
     text: Like -type, but look at what a symbolic link points to. With l, find broken links.
   - flags: ["-regex"]
     arg: PATTERN
     text: Only find what has a whole path that matches this regular expression.
+  - flags: ["-regextype"]
+    arg: TYPE
+    text: "Choose the kind of regular expression for -regex. Put it first; with posix-extended, ( ) | and + have a special meaning."
   - flags: ["-maxdepth"]
     arg: LEVELS
     text: "Go down at most this many levels: 1 means only what is directly in the folder."
@@ -88,7 +99,7 @@ options:
   - flags: ["-xdev", "-mount"]
     text: Stay on this disk and don't go into other mounted file systems.
   - flags: ["-L"]
-    text: Follow symbolic links.
+    text: Follow symbolic links. Goes in front of the folder.
 related: [commands/xargs, commands/grep, syntax/glob, guides/safe-loops-over-files, commands/rm]
 exercises: [lost-spreadsheet, the-right-kind, do-it-to-each, clear-out-the-old]
 setup: |
@@ -239,7 +250,8 @@ shop/main.css
 ```
 
 `find shop -name '*.css' ! -path '*/cache/*'` gives the same result and is easier to remember. It still
-looks through the whole folder, which takes longer if that folder is large.
+looks through the whole folder, which takes longer if that folder is large. Use this form together with
+`-delete`, which doesn't work with `-prune`.
 
 ## Run a command on what it finds
 
@@ -284,7 +296,7 @@ shop/photos/2026/chair.jpg.bak
 shop/photos/2026/lamp.jpg.bak
 ```
 
-Then press Arrow up and add `-delete` at the **end**:
+If the list is right, press Arrow up, remove `| sort` and put `-delete` at the **end**:
 
 ```run
 find shop/photos -name '*.bak' -type f -delete
@@ -296,7 +308,15 @@ chair.jpg  lamp.jpg
 ```
 
 `find` works from left to right. `find shop -delete -name '*.bak'` deletes everything in `shop`, before
-it looks at a single name. To be asked about each file, use `-ok rm {} \;`.
+it looks at a single name. To be asked about each file, use `-ok rm {} \;` instead of `-delete`.
+
+`-delete` removes a folder only when it's empty. For folders with everything in them, use `rm -r`, and
+again look first:
+
+```sh
+find . -type d -name node_modules -prune
+find . -type d -name node_modules -prune -exec rm -r {} +
+```
 
 ## Recipes
 
@@ -384,6 +404,8 @@ checking <shop/stock list.csv>
 - **`paths must precede expression`**: the pattern had no quotes, and the shell replaced it with the names
   of files right here. Write `-name '*.log'`. If only one name matches here there's no error, but `find`
   looks for just that name.
+- **``missing argument to `-exec'``**: the end of the command is missing. Write `\;` (with the backslash) or
+  `{} +`. With `+`, nothing may stand between `{}` and `+`.
 - **Pages of `Permission denied`.** Harmless: `find` couldn't look into some folders. Add
   `2> /dev/null`.
 - **`-name 'logs/*.log'` finds nothing.** `-name` only sees the last part of the path. Use

@@ -114,8 +114,8 @@ A field that doesn't exist gives `null`, not an error. Names with a dash or a sp
 
 ## Lists
 
-`.items[0]` is the first entry, `.items[-1]` the last, and `.items[]` gives every entry, one after the
-other. From there the path goes on:
+`.items[0]` is the first entry, `.items[-1]` the last, and `.items[:10]` a list of the first ten.
+`.items[]` gives every entry, one after the other. From there the path goes on:
 
 ```run
 jq -r '.items[0].sku' order.json
@@ -132,6 +132,22 @@ desk
 
 The `|` inside the quotes is `jq`'s own pipe: it hands the result on the left to the filter on the
 right. Always put filters in single quotes, because `[ ] | ( ) $` mean something to the shell.
+
+## What is in there?
+
+`keys` lists the names of the fields. `to_entries` turns an object into a list of names and values, for
+when you don't know the names:
+
+```run
+jq -c keys order.json
+jq -r '.customer | to_entries[] | "\(.key): \(.value)"' order.json
+```
+
+```output
+["customer","id","items","paid"]
+name: Ada Olsen
+city: Bergen
+```
 
 ## Only the entries that match
 
@@ -220,8 +236,8 @@ jq --arg name "$wanted" '.[] | select(.name == $name) | .price' products.json
 180
 ```
 
-`--arg` always gives text. For numbers use `--argjson max 50`; otherwise you compare a number with a
-text, which is never equal.
+`--arg` always gives text. For numbers use `--argjson max 50`. For `jq`, a number never equals a text, and
+is smaller than any text.
 
 ## Build JSON
 
@@ -254,6 +270,21 @@ that worked:
 jq '.paid = false' order.json > order.new && mv order.new order.json
 ```
 
+More to copy:
+
+```sh
+# Change one entry of a list
+jq 'map(if .name == "Chair" then .stock = 20 else . end)' products.json
+# Remove entries from a list
+jq 'map(select(.stock > 0))' products.json
+# All different values of a field
+jq -r 'map(.city) | unique | .[]' orders.json
+# Put two objects together; where both have a field, the second wins
+jq -s '.[0] * .[1]' defaults.json settings.json
+# Turn lines of text into a list
+jq -Rn '[inputs]' names.txt
+```
+
 ## In scripts
 
 Read several values at once, separated by tabs:
@@ -272,7 +303,7 @@ pack 1 x desk
 
 Tabs in a row count as one for `read`, so an empty value would let the next ones move up.
 
-`//` gives a value to use instead of `null`, and `-e` makes `jq` fail when there is none:
+`//` gives a value to use instead of `null` (and of `false`), and `-e` makes `jq` fail when there is none:
 
 ```run
 jq -r '.coupon // "no coupon"' order.json
@@ -288,7 +319,7 @@ there is no coupon
 
 - **`parse error: Invalid numeric literal`**: the input isn't JSON. Often it's an error page in HTML.
   Look at it without `jq`.
-- **`Cannot index array with string "name"`**: it's a list, not a single object. Write `.[].name`.
+- **`Cannot index array with string`**: it's a list, not a single object. Write `.[].name`.
 - **`Cannot iterate over null`**: the path before `[]` doesn't exist. Check the spelling, or write `[]?` to
   ignore it.
 - **`desk/0 is not defined`**: text inside a filter needs double quotes, as in `select(.name == "desk")`.

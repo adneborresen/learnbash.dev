@@ -18,7 +18,7 @@ options:
   - flags: ["-S"]
     text: Sort by size, largest first.
   - flags: ["-r", "--reverse"]
-    text: Reverse the order, so that the newest, largest or last name comes at the end.
+    text: Turn the order around, so that names go from z to a, and with -t the newest file comes last.
   - flags: ["-R", "--recursive"]
     text: List the folders inside too, and everything in them.
   - flags: ["-d", "--directory"]
@@ -31,6 +31,12 @@ options:
     text: Show the inode number of each file; names with the same number are the same file.
   - flags: ["-n", "--numeric-uid-gid"]
     text: Show details like -l, with numbers instead of the names of owner and group.
+  - flags: ["-p"]
+    text: Put a / after the names of folders.
+  - flags: ["-L", "--dereference"]
+    text: For a symbolic link, show the details of the file it points to instead of the link.
+  - flags: ["-u"]
+    text: With -t, sort by the date a file was last read; with -l, show that date.
   - flags: ["-X"]
     text: Sort by the ending of the name, such as .jpg or .txt.
   - flags: ["-v"]
@@ -74,7 +80,8 @@ shop
 css  deploy.sh  images  index.html
 ```
 
-Names are sorted alphabetically. On most systems folders, programs and links have their own colours.
+Names are sorted alphabetically, here with capital letters before small ones. On most systems folders,
+programs and links have their own colours.
 
 ## Hidden files
 
@@ -167,7 +174,7 @@ shop/images/chair.jpg  shop/images/desk-lamp.jpg
 - **`ls *` shows more than expected.** The shell replaces `*` with every name, and `ls` then lists the
   contents of each folder among them. Use `ls`, or `ls -d *`.
 - **Quotes around a name**, like `'may report.txt'`: they aren't part of the name. `ls` adds them on
-  the screen when a name has spaces or other special characters.
+  the screen when a name has spaces or other special characters. A pipe or a file gets the plain names.
 - **Reading `ls` in a script.** Names with spaces or line breaks fall apart. Loop over the files
   directly: `for f in *.jpg; do ...; done`.
 - **`No such file or directory`** for a name you can see: check capitals and spaces, or press Tab to

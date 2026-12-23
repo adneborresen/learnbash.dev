@@ -1,0 +1,1 @@
+tail -n +2 sales.csv | cut -d ';' -f 2 | sort -u | while IFS= read -r shop; do awk -F ';' -v shop="$shop" '$2 == shop { sum += $3; days++ } END { printf "%s;%.2f\n", shop, sum / days }' sales.csv; done > averages.txt

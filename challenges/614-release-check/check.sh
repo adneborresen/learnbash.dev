@@ -16,8 +16,13 @@ prepare='rm -rf "good one" many one-missing; mkdir -p "good one" many/index.html
 none=$status none_out=$out none_err=$err
 
 # load N: the results of the Nth folder in $out, $err and $status.
-load() { out=$(<"$sandbox/.$1.out") err=$(<"$sandbox/.$1.err") status=$(<"$sandbox/.$1.status"); }
-says() { grep -qxF -- "$1" <<<"$err"; }
+load() {
+  IFS= read -r -d '' out < "$sandbox/.$1.out"
+  IFS= read -r -d '' err < "$sandbox/.$1.err"
+  read -r status < "$sandbox/.$1.status"
+  out=${out%$'\n'} err=${err%$'\n'}
+}
+says() { [[ $'\n'$err$'\n' == *$'\n'"$1"$'\n'* ]]; }
 first=""
 
 load 1

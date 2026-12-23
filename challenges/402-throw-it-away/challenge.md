@@ -22,9 +22,9 @@ folders that it may not open, and complains about each one. Tomasz has stopped r
 Change `~/leftovers.sh` so that it prints **only the files it finds**. The error messages should
 disappear for good: not printed, and not saved in a file either.
 
-Run it first with `./leftovers.sh` to see what the mail looks like. The script is a short text file
-with one command in it. Open it with `nano ~/leftovers.sh`, add what is missing to the end of that
-command, save, and run it again.
+Run it first with `./leftovers.sh` to see what the mail looks like. The script is a text file with
+two lines: `#!/bin/bash`, which stays as it is, and one command. Open it with `nano ~/leftovers.sh`,
+add what is missing to the end of the command, save, and run it again.
 
 ## Hint 1
 
@@ -68,5 +68,5 @@ Throw errors away only when you know them. `find` reports every folder it can't 
 is expected. But `2> /dev/null` hides *all* errors of that command. If somebody renames `/srv/photos`
 one day, `find` will complain, nobody will see it, and the empty mail will look like good news.
 
-A usual mistake is a forgotten slash: `dev/null` is an ordinary path in the current folder, and Bash
-answers `dev/null: No such file or directory`.
+A usual mistake is a forgotten slash. `dev/null` is an ordinary path in the current folder. Bash
+answers `dev/null: No such file or directory` and doesn't start the command at all.

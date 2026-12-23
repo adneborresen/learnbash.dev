@@ -61,8 +61,8 @@ pwd is a shell builtin
 pwd is /bin/pwd
 ```
 
-This tells you why a manual page and what you see don't agree: `man pwd` describes the program,
-`help pwd` the built-in that really runs.
+This tells you why a manual page and what you see don't agree: `man pwd` describes the program, `help pwd` the
+built-in that really runs.
 
 ## The path of a program
 
@@ -95,15 +95,14 @@ git is missing
 
 ## Compared with `which`
 
-`which` is a separate program that only looks through `PATH`. It doesn't know about built-ins and
-functions, and often not about aliases, so it can name a file that isn't what runs. `type` asks the
-shell itself.
+`which` is a separate program that only looks through `PATH`. It doesn't know about built-ins and functions,
+and often not about aliases, so it can name a file that isn't what runs. `type` asks the shell itself.
 
 ## Usual mistakes
 
 - **`type notes.txt` doesn't show a file.** It does on Windows. Use `cat notes.txt`.
-- **A program was moved, and Bash still looks in the old place** (`No such file or directory`). Bash
-  remembers where it found programs. `hash -r` makes it forget.
+- **A program was moved, and Bash still looks in the old place** (`No such file or directory`). Bash remembers
+  where it found programs. `hash -r` makes it forget.
 - **It isn't found, although the file exists.** The folder isn't in `PATH`, or the file isn't executable:
 
 ```run

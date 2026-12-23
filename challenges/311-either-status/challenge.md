@@ -67,10 +67,17 @@ The character `|` now has two jobs. Which one it does depends on the quotes:
 - Outside quotes it belongs to Bash and connects two commands.
 - Inside quotes it reaches `grep`, and with `-E` it means "or".
 
+If you forget the quotes, Bash says `LOST$: command not found`, and `grep` has no file to read: it
+waits for input from the keyboard. <kbd>Ctrl</kbd>+<kbd>C</kbd> brings your prompt back.
+
+Spaces around a `|` do no harm between two commands. In a pattern they are part of the text:
+`'LATE$ | LOST$'` finds nothing here.
+
 If you forget `-E`, `grep` looks for the character `|` itself. There is none in this file, so you get
 no lines and no error message. An empty result doesn't always mean there is nothing to find.
 
 One search has an advantage over two: the lines come out together, in the order of the file, and a
 line that contains both words is counted once.
 
-In older instructions you may see `egrep`. It is an old name for `grep -E`.
+In older instructions you may see `egrep`. It is an old name for `grep -E`; GNU `grep` now prints a
+warning when you use it.

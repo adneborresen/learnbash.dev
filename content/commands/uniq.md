@@ -9,7 +9,7 @@ options:
     text: Show in front of each line how many times it occurred in a row.
   - flags: ["-d", "--repeated"]
     text: Print only lines that are repeated, one of each.
-  - flags: ["-D"]
+  - flags: ["-D", "--all-repeated"]
     text: Print all repeated lines, every one of them.
   - flags: ["-u", "--unique"]
     text: Print only lines that are not repeated.

@@ -22,8 +22,8 @@ setup: |
 
 ## Leave a script early
 
-`exit` ends the script on the spot. The number after it is the **exit status**, which tells whoever
-started the script how it went: 0 means success, anything else means failure.
+`exit` ends the script on the spot. The number after it is the **exit status**, which tells whoever started
+the script how it went: 0 means success, anything else means failure.
 
 ```run
 cat check-stock.sh
@@ -44,8 +44,8 @@ exit status: 0
 exit status: 1
 ```
 
-A script without `exit` ends with the status of its last command. So does `exit` without a number: it
-passes on the status of the command before it.
+A script without `exit` ends with the status of its last command. So does `exit` without a number: it passes
+on the status of the command before it.
 
 ## Which number?
 
@@ -80,11 +80,11 @@ bash -c 'exit 256'; echo $?
 
 ## Close the terminal
 
-At the prompt, `exit` closes the shell: the window, an SSH connection, or the `sudo -i` you were in. Ctrl+D
-on an empty line does the same.
+At the prompt, `exit` closes the shell: the window, an SSH connection, or the `sudo -i` you were in. Ctrl+D on
+an empty line does the same.
 
-If it answers `There are stopped jobs`, programs paused with Ctrl+Z are still there. Look at them with
-`jobs`. A second `exit` closes the shell and ends them.
+If it answers `There are stopped jobs`, programs paused with Ctrl+Z are still there. Look at them with `jobs`.
+A second `exit` closes the shell and ends them.
 
 ## Clean up on the way out
 
@@ -103,8 +103,8 @@ cleaning up
 
 - **`cd backup || echo "no folder"; rm *.tar`** still deletes: only `echo` depends on `cd`. Use
   `cd backup || exit 1`.
-- **`exit` inside `( … )` or a pipeline** only leaves that part, because it runs in its own copy of the shell. The
-  script goes on.
+- **`exit` inside `( … )` or a pipeline** only leaves that part, because it runs in its own copy of the shell.
+  The script goes on.
 - **`exit` in a function ends the whole script.** Use `return` to leave only the function.
 - **`exit` in a file you `source`** closes your terminal. Use `return` there too.
 - **`exit -1`** isn't possible in every shell; Bash turns it into 255. Write a number from 1 to 125.

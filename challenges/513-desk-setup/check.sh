@@ -27,7 +27,9 @@ echo "low=$(type -t low)"
 echo "list:"
 low
 echo ":end"' 2>/dev/null)
-[[ $seen == *started* && $seen == *:end* ]] || fail "The new terminal for this check didn't start in time. Press Check again."
+status=$? # 124 or 137: stopped by the time limit, perhaps halfway through
+[[ $status != 124 && $status != 137 && $seen == *started* && $seen == *:end* ]] ||
+  fail "The new terminal for this check wasn't ready in time. Press Check again."
 declare -A value=()
 while IFS= read -r line; do
   [[ $line == [a-z]*=* ]] && value[${line%%=*}]=${line#*=}

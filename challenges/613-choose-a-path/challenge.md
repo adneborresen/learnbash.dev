@@ -31,8 +31,8 @@ The words must match completely: `opened` is unknown.
 
 ## Hint 1
 
-You could write this with `if`, three times `elif` and `else`, each comparing the same `$1` with
-another word. Bash has a shorter form for "one word, several possibilities".
+You could write this with `if`, a row of `elif`s and `else`, each comparing the same `$1` with another
+word. Bash has a shorter form for "one word, several possibilities".
 
 ## Hint 2
 

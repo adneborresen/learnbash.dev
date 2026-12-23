@@ -35,8 +35,8 @@ setup: |
 
 ## Send all output of a script to a file
 
-With only a redirection, `exec` changes where the output goes *from here on*. One line replaces a `>> file` after every
-command:
+With only a redirection, `exec` changes where the output goes *from here on*. One line replaces a `>> file`
+after every command:
 
 ```run
 cat nightly.sh
@@ -55,8 +55,8 @@ cp: cannot stat 'orders.csv': No such file or directory
 finished
 ```
 
-Nothing appeared on the screen: results and errors are in the log. `exec >> nightly.log 2>&1` adds to the log instead of
-replacing it. To see the output *and* keep it:
+Nothing appeared on the screen: results and errors are in the log. `exec >> nightly.log 2>&1` adds to the log
+instead of replacing it. To see the output *and* keep it:
 
 ```sh
 exec > >(tee -a nightly.log) 2>&1
@@ -80,8 +80,9 @@ preparing
 the server runs
 ```
 
-It's used in small start scripts that prepare something and then run the real program. The program keeps the script's
-process ID and gets the signals meant for it directly, which is why start scripts of containers end with `exec "$@"`.
+It's used in small start scripts that prepare something and then run the real program. The program keeps the
+script's process ID and gets the signals meant for it directly, which is why start scripts of containers end
+with `exec "$@"`.
 
 ## Keep a file open
 
@@ -100,12 +101,14 @@ first: desk;140
 then: lamp;25
 ```
 
-`exec 3< FILE` opens it for reading, `exec 3> FILE` for writing, and `exec 3<&-` closes it. Each `read` goes on where the
-last one stopped, because the file stays open. `flock` uses the same trick to hold a lock.
+`exec 3< FILE` opens it for reading, `exec 3> FILE` for writing, and `exec 3<&-` closes it. Each `read` goes
+on where the last one stopped, because the file stays open. `flock` uses the same trick to hold a lock.
 
 ## Usual mistakes
 
-- **Typing `exec ls` at the prompt closes the terminal**: `ls` replaced your shell, and then it ended. Redirections at the
-  prompt are harder to notice: after `exec > log.txt`, commands no longer show anything. `exec > /dev/tty` repairs it.
+- **Typing `exec ls` at the prompt closes the terminal**: `ls` replaced your shell, and then it ended.
+  Redirections at the prompt are harder to notice: after `exec > log.txt`, commands no longer show anything.
+  `exec > /dev/tty` repairs it.
 - **`exec` in `find -exec` is something else**: an option of `find` that runs a command for each file.
-- **Commands after `exec program` never run**, including your clean-up: a `trap … EXIT` isn't carried out either.
+- **Commands after `exec program` never run**, including your clean-up: a `trap … EXIT` isn't carried out
+  either.

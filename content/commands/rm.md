@@ -135,5 +135,8 @@ In a script, always write `rm -- "$file"`.
 - **`Permission denied`.** Deleting changes the folder, so you need write permission in the folder.
   The file's own permissions don't matter.
 - **`rm -r *` leaves hidden files.** `*` doesn't match names that start with a dot.
+- **`Argument list too long`.** The pattern matches more names than fit on one command line. Let `find` delete
+  them. `find logs -maxdepth 1 -name '*.log' -print` shows them; with `-delete` instead of `-print` it deletes them.
+  Without `-maxdepth 1`, it goes through the folders inside too.
 - **The disk is still full.** A deleted file takes up space until the last program that has it open closes it.
   `lsof +L1` lists such files.

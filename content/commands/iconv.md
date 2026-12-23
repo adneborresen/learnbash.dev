@@ -14,7 +14,7 @@ options:
   - flags: ["-c"]
     text: Leave out characters that are invalid.
   - flags: ["-l"]
-    text: List the encodings this version knows.
+    text: List the names of encodings. On small systems, the list shows only some of them.
 related: [commands/xxd, commands/tr, commands/sed, commands/cat]
 exercises: []
 setup: |
@@ -64,8 +64,8 @@ head -n 1 customers-old.txt | xxd
 00000000: 4b72 fc67 6572 0a                        Kr.ger.
 ```
 
-Then try one, and look at a line where you know what it should say. A wrong choice gives no error, only
-wrong letters.
+Then try one, and look at a line where you know what it should say. A wrong choice rarely gives an
+error, only wrong letters.
 
 ## Find lines that aren't UTF-8
 
@@ -74,7 +74,7 @@ made of valid characters.
 
 ```run
 grep -naxv '.*' customers-old.txt | cut -d : -f 1
-grep -naxv '.*' customers.txt | wc -l
+grep -caxv '.*' customers.txt
 ```
 
 ```output
@@ -83,7 +83,7 @@ grep -naxv '.*' customers.txt | wc -l
 0
 ```
 
-Lines 1 and 2 of the old file aren't valid, and the other file is fine.
+Lines 1 and 2 of the old file aren't valid. In the other file, `-c` counts 0 such lines.
 
 ## Many files
 
@@ -98,15 +98,16 @@ broken.
 
 ## On other systems
 
-This small machine has a simple `iconv`. The one on Debian, Ubuntu and Fedora stops with
-`illegal input sequence at position 2` when the text isn't in the encoding you named; the one here drops
-the bytes without a word. The larger one also has `-o FILE` for the result, and `-t ASCII//TRANSLIT`,
-which turns é into e where it can.
+This small machine has a simple `iconv`. If the text isn't in the encoding you named, it drops the bytes
+without a word, and it prints `*` for characters that the new encoding doesn't have. The one on Debian,
+Ubuntu and Fedora stops with `illegal input sequence` in both cases. It also has `-o FILE` for the result,
+and `-t ASCII//TRANSLIT`, which turns é into e where it can.
 
 ## Usual mistakes
 
-- **`Ã¼` instead of `ü`.** The text was UTF-8 already, and something read it as Latin-1. Don't convert it
-  again: tell the program that shows it to use UTF-8.
+- **`Ã¼` instead of `ü`.** The text was UTF-8 already, and something read it as Latin-1. If only one program
+  shows it like that, tell it to use UTF-8. If the file itself was converted twice, go back one step:
+  `iconv -f UTF-8 -t WINDOWS-1252 FILE`.
 - **`iconv … file > file` leaves an empty file.** The shell empties it before `iconv` reads it.
 - **Strange signs only at the ends of lines** (`^M`) aren't an encoding problem, but Windows line endings.
   `tr -d '\r'` removes them.

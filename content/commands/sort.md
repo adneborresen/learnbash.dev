@@ -11,12 +11,12 @@ options:
     text: Turn the order round, largest or last first.
   - flags: ["-k", "--key"]
     arg: KEY
-    text: "Sort by this part of the line: 2,2 is the second field, 2 from there to the end of the line, 2,2n the second as a number."
+    text: "Sort by a part of the line: 2,2 is the second field, 2 from there to the end of the line, 2,2n the second field as a number."
   - flags: ["-t", "--field-separator"]
     arg: CHAR
     text: Use this character between fields instead of spaces.
   - flags: ["-u", "--unique"]
-    text: Print equal lines only once.
+    text: Print equal lines only once. With -k, lines with the same key count as equal.
   - flags: ["-h", "--human-numeric-sort"]
     text: Compare sizes such as 900K, 2M and 1G.
   - flags: ["-V", "--version-sort"]
@@ -98,7 +98,8 @@ sort -n numbers.txt
 ```
 
 `sort -rn` puts the largest first. For sizes with a unit (`4.0K`, `2M`, `1G`) use `-h`, for example to
-list the largest folders: `du -sh * | sort -rh`.
+list the largest folders: `du -sh * | sort -rh`. Dates need no option if they are written as
+`2026-05-04`.
 
 ## Sort by a column
 
@@ -192,6 +193,8 @@ head -n 1 numbers.txt
   it. Use `sort -o list.txt list.txt`.
 - **`-k 2` instead of `-k 2,2`** sorts by everything from field 2 to the end of the line. With one key
   that is rarely noticed, with several the later ones hardly ever count.
+- **Columns lined up with several spaces.** Without `-t`, the spaces in front of a field belong to it, and
+  they count when you sort text. Add `b` to leave them out: `sort -k 2b,2`.
 - **`-n` on text.** Lines that don't start with a number count as 0 and end up together at the top.
 - **A comma in the numbers.** `1,250` counts as 1 with `-n` here. Remove the commas first, with
   `tr -d ,`.

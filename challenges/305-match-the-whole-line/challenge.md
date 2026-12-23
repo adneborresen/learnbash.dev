@@ -68,8 +68,9 @@ QUESTION;20395;Did you get my RETURN;CLOSED
 ```
 
 Why single quotes? `$` means something to Bash too (part 5 shows what). Inside **single quotes**
-Bash leaves every character alone, so the pattern reaches `grep` as you typed it. That makes them a
-good habit for all patterns.
+Bash leaves every character alone, so the pattern reaches `grep` as you typed it. Double quotes
+don't protect a `$`: `"$OPEN"` would reach `grep` as an empty pattern, which is found on every line.
+So single quotes are a good habit for all patterns.
 
 If `OPEN$` finds nothing although you can see the word at the end of a line, something invisible
 comes after it: a space, or the extra character that Windows programs put at the end of each line.

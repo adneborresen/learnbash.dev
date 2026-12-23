@@ -98,5 +98,5 @@ The two differ at the edges: for `export/`, `basename` prints `export`, while `$
   taken as an ending, so `basename *.csv` prints only one name.
 - **Any ending.** `basename` removes only the ending you name; `basename photo.jpg '.*'` prints
   `photo.jpg`. To remove whatever comes after the last dot, use `${file%.*}`.
-- **`basename file.txt | rm`** doesn't pass on the name: `rm` wants arguments. Write
-  `rm -- "$(basename "$path")"`.
+- **Missing quotes.** If `path` contains `may report.csv`, `basename $path` prints only `may`: the second word is
+  taken as an ending. Write `basename "$path"`.

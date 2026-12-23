@@ -50,7 +50,8 @@ L-02,floor lamp,129
 
 ## The first lines of a command's output
 
-After a pipe, `head` keeps the top of a list. This prints the two dearest products:
+After a pipe, `head` keeps the top of a list. Here `grep` picks the lines with products, `sort` puts the highest
+price first, and `head` leaves the two dearest:
 
 ```run
 grep '^[LCT]-' products.csv | sort -t , -k 3 -nr | head -n 2
@@ -114,7 +115,8 @@ C-02,stool,55
 
 ## Usual mistakes
 
-- **`head 5 products.csv` fails** with `cannot open '5' for reading`. The number needs its dash: `-n 5`.
+- **`cannot open '5' for reading`.** In `head 5 products.csv`, the `5` is taken for a file name. The number needs
+  its option: `head -n 5 products.csv`.
 - **`head file > file` empties the file.** The shell opens it for writing before `head` reads it. Write to a
   new file, then rename that one with `mv`.
 - **`illegal line count -- -1` on a Mac.** The `head` of macOS doesn't accept negative numbers. `sed '$d' file`

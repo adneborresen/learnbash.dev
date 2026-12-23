@@ -43,8 +43,8 @@ echo "${#lines[@]} lines, the second is: ${lines[1]}"
 4 lines, the second is: desk lamp,12
 ```
 
-Counting starts at 0, so `${lines[1]}` is the second line. Always write `-t`; without it every element ends with a line
-break. `readarray` is the same command under another name.
+Counting starts at 0, so `${lines[1]}` is the second line. Always write `-t`; without it every element ends
+with a line break. `readarray` is the same command under another name.
 
 ## A command's output into an array
 
@@ -61,8 +61,8 @@ printf '[%s]\n' "${files[@]}"
 
 `< <(…)` lets `mapfile` read the output as if it were a file. There's a space between the two `<`.
 
-The name with a space stays in one piece. The often seen `files=($(find …))` splits at every space and would make four
-elements of these three.
+The name with a space stays in one piece. The often seen `files=($(find …))` splits at every space and would
+make four elements of these three.
 
 ## Only some of the lines
 
@@ -81,7 +81,9 @@ declare -a rows=([0]="desk lamp,12" [1]="office chair,0")
 
 ```run
 mapfile -t -s 1 rows < stock.csv
-for row in "${rows[@]}"; do echo "${row%,*}: ${row#*,} left"; done
+for row in "${rows[@]}"; do
+  echo "${row%,*}: ${row#*,} left"
+done
 ```
 
 ```output
@@ -90,8 +92,8 @@ office chair: 0 left
 bookshelf: 7 left
 ```
 
-An array is worth it when you need the lines more than once, their number, or the last one (`${rows[-1]}`). To go through a file
-once, a `while read` loop needs less memory, because `mapfile` keeps everything.
+An array is worth it when you need the lines more than once, their number, or the last one (`${rows[-1]}`). To
+go through a file once, a `while read` loop needs less memory, because `mapfile` keeps everything.
 
 ## File names from `find`
 
@@ -108,8 +110,10 @@ echo "${#files[@]} files"
 
 ## Usual mistakes
 
-- **`command | mapfile -t lines` leaves the array empty.** The right side of a pipe runs in its own copy of the shell. Use
-  `mapfile -t lines < <(command)`.
-- **It adds nothing to an existing array**: the old content is deleted first. `mapfile -t -O "${#lines[@]}" lines` appends.
-- **`mapfile: command not found`**: Bash 4 or newer is needed. The one on a Mac is 3.2; there, use a `while read` loop.
+- **`command | mapfile -t lines` leaves the array empty.** The right side of a pipe runs in its own copy of
+  the shell. Use `mapfile -t lines < <(command)`.
+- **It adds nothing to an existing array**: the old content is deleted first.
+  `mapfile -t -O "${#lines[@]}" lines` appends.
+- **`mapfile: command not found`**: Bash 4 or newer is needed, and 4.4 for `-d`. The one on a Mac is 3.2;
+  there, use a `while read` loop.
 - **`${lines}`** is only the first element. All of them are `"${lines[@]}"`.

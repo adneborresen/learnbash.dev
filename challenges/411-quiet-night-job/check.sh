@@ -34,6 +34,7 @@ added=${added#$'\n'}
 [ "${added%%$'\n'*}" = "--- 17 October ---" ] || fail "$both In ~/night.log, tonight should start with the line --- 17 October ---. It starts with: ${added%%$'\n'*}"
 [ "$(has 'October' night.log)" = 3 ] || fail "$both But ~/night.log has the title of 17 October more than once. Press Reset, or remove the lines you don't need."
 errors=$(tail -n +10 night.log | grep -c 'nothing paid')
+[ "$errors" != 0 ] || fail "$both But tonight's error messages are missing in ~/night.log."
 [ "$errors" -ge 3 ] || fail "$both But ~/night.log has only $errors of tonight's 3 error messages."
 [ "$(has '' night.log)" = 18 ] || fail "$both Tonight's part of ~/night.log should be the title and the 9 lines of one run. It has $(($(has '' night.log) - 8)) lines."
 fail "$both In ~/night.log, tonight's lines aren't in the order of the screen: every message belongs where it happened."

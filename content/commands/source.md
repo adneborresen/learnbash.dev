@@ -27,8 +27,8 @@ source ~/.bashrc
 
 ## What is different from running a script
 
-A script you *run* gets a shell of its own. What it changes is gone when it ends. A script you
-*source* runs in your shell, as if you had typed its lines:
+A script you *run* gets a shell of its own. What it changes is gone when it ends. A script you *source* runs
+in your shell, as if you had typed its lines:
 
 ```run
 ./goto-shop.sh
@@ -60,8 +60,8 @@ echo "$SHOP_NAME on port $SHOP_PORT"
 Lamps & Co on port 8080
 ```
 
-Everything in the file is run, not only read. Source only files you trust: a line with `rm` in it
-would delete files.
+Everything in the file is run, not only read. Source only files you trust: a line with `rm` in it would delete
+files.
 
 To pass the settings on to programs as well, switch on automatic exporting for a moment:
 
@@ -86,8 +86,8 @@ vat 140
 28
 ```
 
-In a script, name the file relative to the script itself. Otherwise it's only found when the script is
-started from the right folder:
+In a script, name the file relative to the script itself. Otherwise it's only found when the script is started
+from the right folder:
 
 ```sh
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

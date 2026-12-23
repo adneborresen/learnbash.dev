@@ -19,7 +19,8 @@ setup: |
 
 ## Is it installed?
 
-`command -v` prints where a command is, and fails when there's none. That makes it the usual test at the top of a script:
+`command -v` prints where a command is, and fails when there's none. That makes it the usual test at the top
+of a script:
 
 ```run
 command -v curl
@@ -34,7 +35,9 @@ git isn't installed
 In an `if`, throw the path away and use only the exit status:
 
 ```run
-if ! command -v git > /dev/null; then echo "Please install git first"; fi
+if ! command -v git > /dev/null; then
+  echo "Please install git first"
+fi
 ```
 
 ```output
@@ -44,7 +47,9 @@ Please install git first
 For several programs:
 
 ```run
-for p in curl jq git; do command -v "$p" > /dev/null || echo "no $p"; done
+for tool in curl jq git; do
+  command -v "$tool" > /dev/null || echo "no $tool"
+done
 ```
 
 ```output
@@ -64,8 +69,8 @@ alias ls='ls --color=auto'
 cd is a shell builtin
 ```
 
-`command -v` works in every shell, unlike Bash's [`type`](/commands/type/), which explains more. `which` is an extra
-program that some systems don't have.
+`command -v` works the same in every shell. [`type`](/commands/type/) explains more, but its options, such as
+`-a`, are Bash's own. `which` is an extra program that some systems don't have.
 
 ## Run the original, not the alias or function
 
@@ -94,5 +99,7 @@ A backslash (`\ls`) skips aliases only.
 ## Usual mistakes
 
 - **`command -v` finds your alias**, not only programs. When you need the program's file, use `type -P NAME`.
-- **`if [ command -v git ]`** gives an error: the brackets are a command of their own. Leave them out.
-- **It's there, but too old.** `command -v` says nothing about versions; most programs show theirs with `--version`.
+- **`if [ command -v git ]`** gives `binary operator expected`: the brackets are a command of their own. Leave
+  them out.
+- **It's there, but too old.** `command -v` says nothing about versions; most programs show theirs with
+  `--version`.

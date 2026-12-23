@@ -59,7 +59,7 @@ before `echo` runs. That's why the variable looked fine to Ines although the pro
 What to know:
 
 - The program gets a **copy**. If it changes the variable, your shell doesn't notice.
-- `export $BRANCH` is a common slip. Bash fills in the value first, so it exports a variable called
+- `export $BRANCH` is a common slip. Bash fills in the value first, so it marks a variable called
   `Porto`.
 - To give a variable to a single command, write it in front: `BRANCH=Porto ./make-label.sh`. Nothing
   is set in your own shell then.

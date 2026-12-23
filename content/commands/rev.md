@@ -66,13 +66,13 @@ rev contacts.txt | sort | rev
 ```
 
 ```output
-chen@shop.example
-ada@shop.example
 ben@mail.example
+ada@shop.example
+chen@shop.example
 ```
 
-Equal endings are now together. The order of the groups isn't alphabetical, because `sort` saw the
-names backwards.
+Equal endings are now together. `sort` compared the lines backwards, so inside a group, too, the last
+letters decide.
 
 ## Usual mistakes
 

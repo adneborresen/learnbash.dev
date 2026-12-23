@@ -78,8 +78,8 @@ With more than one name, `read` divides the line: after `read -r first rest`, th
 `first` and everything else in `rest`.
 
 `read` doesn't care where the line comes from. To try a script without typing, you can hand it the
-answer: `./add-share.sh <<< '\\office\Scans'`. The question isn't shown then, because `-p` only asks
-when somebody is sitting at a keyboard.
+answer: `./add-share.sh <<< '\\office\Scans'`. The question isn't shown then, because `-p` only
+shows it when the input comes from a keyboard.
 
 Asking is friendly for people, but it makes a script hard to use from other scripts, which can't
 type. If a value can be an argument, that is usually the better way.

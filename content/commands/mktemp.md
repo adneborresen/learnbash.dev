@@ -84,7 +84,7 @@ errors.log  report.txt
 
 ## Choose the name or the place
 
-Every `X` in a template becomes a random character. There must be at least three at the end. A template
+In a template, a row of `X` stands for random characters. At least three are needed; six are usual. A template
 creates the file in the current folder, `--tmpdir` puts it in `/tmp`:
 
 ```run
@@ -107,5 +107,6 @@ permissions `600`; change them with `chmod` first if others must read it.
 
 - **A fixed name such as `/tmp/output`.** Two runs overwrite each other's data, and on a shared machine
   somebody else may have created that file or a link with that name.
-- **`too few X's in template`.** The template needs at least three `X` in a row.
+- **`too few X's in template`.** Without a row of at least three `X`, the word after `mktemp` isn't a template.
+  For a file with a fixed name you don't need `mktemp`.
 - **`$tmp` without quotes.** Quote it like every variable: a template or `TMPDIR` may contain spaces.

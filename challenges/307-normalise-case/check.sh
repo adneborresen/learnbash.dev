@@ -8,7 +8,7 @@ unchanged codes.txt || fail "~/codes.txt has changed. Press Reset to get it back
 same_text "$file" "$EXPECTED/codes-upper.txt" && pass "20 codes, all in capitals. The till will know them."
 
 lines=$(grep -c . "$file")
-[ "$lines" = 20 ] || fail "~/codes-upper.txt has $lines codes instead of 20."
+[ "$lines" = 20 ] || fail "There are 20 codes, one per line. The number of lines in ~/codes-upper.txt is $lines."
 small=$(grep -m 1 '[a-z]' "$file") && fail "There are still small letters in ~/codes-upper.txt, for example in $small."
 # The first code that differs, next to what it was.
 { cat "$file"; echo; } > /run/learnbash/got.txt

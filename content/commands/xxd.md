@@ -74,9 +74,12 @@ xxd -l 16 prices.csv
 00000000: efbb bf73 6b75 2c70 7269 6365 0a         ...sku,price.
 ```
 
-The first is a PNG picture, whatever its name says. A JPEG starts with `ffd8`, a ZIP file with `504b`
+The first is a PNG picture, although its name says JPEG. A JPEG starts with `ffd8`, a ZIP file with `504b`
 (`PK`). The second file begins with a byte order mark, so a program that looks for a column called `sku` may
 not find it.
+
+The command `file` knows hundreds of such beginnings: `file logo.jpg` prints the kind in words. It isn't on this
+machine, but on many others.
 
 ## Text to hex and back
 
@@ -97,7 +100,8 @@ Use `printf` here: `echo Hello | xxd -p` also shows the `0a` that `echo` adds.
 ## Change a byte
 
 Make a dump, change its hexadecimal part and convert it back. In a PNG file, the width of the picture starts at
-byte 16. This changes it from 640 (`0280`) to 320 (`0140`):
+byte 16. This changes it from 640 (`0280`) to 320 (`0140`), in a file with only the beginning of a picture (a
+complete one also contains checksums, which would have to match):
 
 ```run
 xxd logo.jpg | sed 's/0280/0140/' | xxd -r > narrow.jpg
@@ -116,7 +120,7 @@ right have no effect. Always write the result to a new file.
 ## Usual mistakes
 
 - **`command not found`.** `xxd` comes with Vim. `od -A x -t x1z FILE` shows nearly the same and is part of
-  every Linux system; `hexdump -C FILE` is another one that is often installed.
+  practically every Linux system; `hexdump -C FILE` is another one that is often installed.
 - **An option doesn't exist.** The version on this machine is the short one from BusyBox. The usual one also
   has `-b`, which shows the bits, and `-u` for capital letters.
 - **`xxd file.txt | grep word` finds nothing.** The word may be split over two lines. Search the file itself

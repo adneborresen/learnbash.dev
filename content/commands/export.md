@@ -94,8 +94,8 @@ Connecting to nothing
 
 ## Keep it for the next time
 
-An export lasts until you close the shell. For every new terminal, add the line to `~/.bashrc`. To add
-a folder to `PATH`, keep the old value:
+An export lasts until you close the shell. For every new terminal, add the line to `~/.bashrc`. To add a
+folder to `PATH`, keep the old value:
 
 ```sh
 echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
@@ -104,11 +104,11 @@ source ~/.bashrc
 
 ## Usual mistakes
 
-- **Exporting in a script changes nothing in your terminal.** The script is a program of its own; values
-  are only passed down, never back up. Run it with `source script.sh` to set variables in your shell.
+- **Exporting in a script changes nothing in your terminal.** The script is a program of its own; values are
+  only passed down, never back up. Run it with `source script.sh` to set variables in your shell.
 - **`export NAME = value`** gives `` `=': not a valid identifier ``. No spaces around `=`.
 - **`export $NAME`** exports the variable whose name is *in* `NAME`. Leave out the `$`.
-- **`export day=$(date +%A)` hides failures.** The status is that of `export`, not of the command inside.
-  In scripts, assign first and export on a second line.
+- **`export day=$(date +%A)` hides failures.** The status is that of `export`, not of the command inside. In
+  scripts, assign first and export on a second line.
 - **Passwords in exported variables** reach every program you start from this shell. Set them for the one
   command that needs them.

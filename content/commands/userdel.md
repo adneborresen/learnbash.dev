@@ -67,8 +67,8 @@ ls -ln /home
 
 ```output
 total 0
-drwxr-xr-x 2 1001 1001 …  ada
-drwxr-xr-x 2 1002 1002 …  ben
+drwxr-xr-x 2 1001 1001 … ada
+drwxr-xr-x 2 1002 1002 … ben
 drwxr-xr-x … learner
 ```
 
@@ -97,8 +97,7 @@ ls /home
 
 ```output
 userdel: ben mail spool (/var/mail/ben) not found
-ada
-learner
+ada  learner
 ```
 
 The message only says that Ben had no mailbox. The account and `/home/ben` are gone.

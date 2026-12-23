@@ -17,6 +17,8 @@ options:
     text: Show colours in the text instead of codes such as ESC[31m.
   - flags: ["-F", "--quit-if-one-screen"]
     text: Print the text and quit at once if it fits on one screen.
+  - flags: ["-M", "--LONG-PROMPT"]
+    text: Show the file name, the lines and the position in percent at the bottom.
   - flags: ["-X", "--no-init"]
     text: Leave the text on the screen after quitting.
   - flags: ["-p", "--pattern"]
@@ -45,8 +47,9 @@ setup: |
 less app.log
 ```
 
-The text fills the screen and the prompt is gone until you quit. **Press `q` to quit.** Nothing you do in `less`
-changes the file. To try the keys, press **Open a terminal** above and type this command: the file is there.
+The text fills the screen and the prompt is gone until you quit. **Press `q` to quit.** Scrolling and
+searching never change the file. To try the keys, press **Open a terminal** above and type this command: the file
+is there.
 
 ## Move around
 
@@ -72,6 +75,8 @@ changes the file. To try the keys, press **Open a terminal** above and type this
 | `n`, `N` | goes to the next match, the previous match |
 | `&ERROR` and Enter | shows only the lines that match; `&` and Enter shows all again |
 | Esc, then `u` | switches the highlighting of matches off and on |
+
+After a search back with `?`, `n` goes on backwards and `N` forwards.
 
 Upper and lower case matter. Type `-i` and Enter inside `less` to ignore them. The search text is a regular
 expression, so `/ERROR|WARN` finds both words.

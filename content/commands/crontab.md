@@ -39,7 +39,8 @@ setup: |
 0 3 * * *  /home/ada/backup.sh
 ```
 
-This runs every day at 3:00. `*` means "every".
+This runs every day at 3:00. `*` means "every". When you save and leave the editor, the list is in effect. If
+you don't get on with the editor it opens, choose another: `EDITOR=nano crontab -e`.
 
 | Field | Values |
 |---|---|
@@ -57,13 +58,15 @@ This runs every day at 3:00. `*` means "every".
 | `0 0 1 * *` | at midnight on the first of each month |
 | `@reboot` | once after the machine starts |
 
-Minutes come first. `3 0 * * *` is three minutes past midnight, and `* 3 * * *` runs sixty times, every minute from 3:00 to 3:59.
+Minutes come first. `3 0 * * *` is three minutes past midnight, and `* 3 * * *` runs sixty times, every minute
+from 3:00 to 3:59.
 
 If both the day of the month and the day of the week are given, the job runs when *either* fits.
 
 ## Show and replace the list
 
-`crontab -l` prints your jobs. `crontab FILE` replaces them all by the lines in a file, which is useful in scripts:
+`crontab -l` prints your jobs. `crontab FILE` replaces them all by the lines in a file, which is useful in
+scripts:
 
 ```run
 crontab -l
@@ -104,7 +107,8 @@ Invalid crontab file, can't install.
 
 ## Keep a copy
 
-`crontab -r` deletes everything at once, and `r` is next to `e` on the keyboard. Save a copy from time to time, and put it back like this:
+`crontab -r` deletes everything at once, without asking, and `r` is next to `e` on the keyboard. Save a copy
+from time to time, and put it back like this:
 
 ```run
 crontab -l > crontab.backup
@@ -118,19 +122,26 @@ crontab -l | wc -l
 3
 ```
 
+Some versions, like the one here, save the previous list themselves, in `~/.cache/crontab/crontab.bak`.
+
 ## It works in the terminal, but not in cron
 
 Cron starts jobs without your `~/.bashrc`, in your home folder, with `sh` and a very short `PATH`. So:
 
-- Write full paths: `/home/ada/backup.sh`, `/usr/local/bin/node`. Or put a line such as `PATH=/usr/local/bin:/usr/bin:/bin` at the top of the list.
-- Send the output to a file with `>> FILE 2>&1`. Otherwise cron tries to mail it to you, and on most machines you never see it.
+- Write full paths: `/home/ada/backup.sh`, `/usr/local/bin/node`. Or put a line such as
+  `PATH=/usr/local/bin:/usr/bin:/bin` at the top of the list.
+- Send the output to a file with `>> FILE 2>&1`. Otherwise cron tries to mail it to you, and on most machines
+  you never see it.
 - A `%` in the command means "new line". Write `\%`, for example `date +\%F`, or put the command in a script.
 
-To test a job without waiting, set it to `* * * * *` for a few minutes and watch the log.
+To test a job without waiting, set it to `* * * * *` for a few minutes and watch the log. The system's own log
+says whether cron started it at all: `journalctl -u cron` on Debian and Ubuntu, `-u crond` on Fedora.
 
 ## Usual mistakes
 
 - **The time zone.** Servers often run on UTC. `date` shows the time cron goes by.
-- **Two runs at once.** If a job can take longer than the time between two runs, use [`flock`](/commands/flock/).
-- **`sudo crontab -e`** edits root's list, not yours. The jobs then run as root, and their files belong to root.
+- **Two runs at once.** If a job can take longer than the time between two runs, use
+  [`flock`](/commands/flock/).
+- **`sudo crontab -e`** edits root's list, not yours. The jobs then run as root, and their files belong to
+  root.
 - **The machine was off at 3:00.** The job isn't made up for later. `anacron` or a systemd timer can do that.

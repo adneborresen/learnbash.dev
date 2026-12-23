@@ -109,8 +109,9 @@ report.txt  report.txt.~1~
 
 ## Rename many files
 
-`mv *.txt *.md` doesn't work: the shell expands both patterns before `mv` starts, so `mv` never sees
-them. Use a loop. With `echo` in front it only shows what it would do:
+`mv *.txt *.md` doesn't work: the shell replaces `*.txt` with the names before `mv` starts, and nothing matches
+`*.md`. The answer is `target '*.md': No such file or directory`. Use a loop. With `echo` in front it only shows
+what it would do:
 
 ```run
 cd done
@@ -130,6 +131,8 @@ order-1.md  order-2.md
 
 ## Usual mistakes
 
+- **`cannot stat 'raport.txt': No such file or directory`.** There is no file with the old name. Check the
+  spelling, capitals and the folder you are in.
 - **`missing destination file operand`.** Only one name was given. To move something here, add a dot
   at the end.
 - **`target 'done': No such file or directory`** or `Not a directory`. With three or more names the

@@ -12,12 +12,13 @@ options:
   - flags: ["-m"]
     text: Arrange the text like a manual page.
 related: [commands/man, commands/type, guides/get-help]
-exercises: [ask-for-help, read-the-manual]
+exercises: [ask-for-help]
 ---
 
 ## Read about a built-in command
 
-`cd`, `read` and `export` aren't programs but part of Bash, so many systems have no manual page for them. `help` does:
+`cd`, `read` and `export` aren't programs but part of Bash, so many systems have no manual page for them.
+`help` does:
 
 ```run
 help popd
@@ -32,8 +33,8 @@ popd: popd [-n] [+N | -N]
     change fails.
 ```
 
-The first line shows how the command is written. What's in `[ ]` can be left out, `|` means "one or the other", and `...` means
-"as many as you like".
+The first line shows how the command is written. What's in `[ ]` can be left out, `|` means "one or the
+other", and `...` means "as many as you like".
 
 For a long text, add a pager: `help set | less`. Press <kbd>q</kbd> to leave it.
 
@@ -64,18 +65,23 @@ if: if COMMANDS; then COMMANDS; [ elif COMMANDS; then COMMANDS; ]... [ else COMM
 [[ ... ]]: [[ expression ]]
 ```
 
-Quote names with special characters. `help` alone lists everything there is, with a shortened description of each.
+Quote names with special characters. `help` alone lists everything there is, with a shortened description of
+each.
 
 ## Find a name
 
-A pattern shows everything that matches:
+A pattern in quotes shows everything that matches:
 
 ```run
-help -d '*dir*' | tail -n +3
+help -d 'un*'
 ```
 
 ```output
-dirs - Display directory stack.
+Shell commands matching keyword `un*'
+
+unalias - Remove each NAME from the list of defined aliases.
+unset - Unset values and attributes of shell variables and functions.
+until - Execute commands as long as a test does not succeed.
 ```
 
 ## Which kind of help?
@@ -98,7 +104,9 @@ help grep
 
 ## Usual mistakes
 
-- **`man cd` shows nothing, or a page about something else.** Use `help cd`. All built-ins together are in `man bash`, under SHELL
-  BUILTIN COMMANDS.
-- **`help echo` and `man echo` don't agree.** There are two: the built-in, which runs, and a program of the same name.
-- **`help: not found`** in `sh`: only Bash has it.
+- **`man cd` shows nothing, or a page about something else.** Use `help cd`. All built-ins together are in
+  `man bash`, under SHELL BUILTIN COMMANDS.
+- **`help echo` and `man echo` don't agree.** There are two: the built-in, which runs, and a program of the
+  same name.
+- **`help: not found`, or `command not found: help`**: this shell isn't Bash, but for example the zsh of a Mac.
+  Type `bash` first, then ask again.

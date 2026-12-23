@@ -48,7 +48,7 @@ Without `-w`, lines are at most 80 characters long.
 
 ## Cut into groups
 
-Cutting without mercy is useful for long numbers and keys:
+Cutting at an exact width is useful for long numbers and keys:
 
 ```run
 echo GB29NWBK60161331926819 | fold -w 4 | paste -sd ' '

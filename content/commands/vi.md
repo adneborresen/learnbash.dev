@@ -79,7 +79,7 @@ press Esc, then `:wq` and Enter.
 | `dd` | deletes the line; `3dd` deletes three |
 | `D` | deletes to the end of the line |
 | `yy` | copies the line |
-| `p`, `P` | puts what was deleted or copied below, above the line |
+| `p`, `P` | puts back what was deleted or copied: after, before the cursor; whole lines below, above |
 | `u` | undoes the last change |
 | `.` | repeats the last change |
 
@@ -116,8 +116,8 @@ If Vim is installed, `vimtutor` starts a lesson of half an hour.
 - **`:wq` ends up in the text.** You were in insert mode. Press Esc first, delete those letters, then type
   it again.
 - **`No write since last change`.** There are changes. Save them with `:wq` or drop them with `:q!`.
-- **The file is read-only.** You have no permission to change it. Leave with `:q!` and open it with
-  `sudo vi FILE`.
+- **`'shop.conf' is read only`**, or in Vim `'readonly' option is set`. You have no permission to change the file.
+  Leave with `:q!` and open it with `sudo vi FILE`.
 - **A swap file already exists** (Vim, `E325: ATTENTION`). The file is open in another window, or Vim was
   interrupted. Close the other window, or press `R` to recover the text.
 - **You'd rather use another editor** in `crontab -e` or `git commit`: `export EDITOR=nano`.

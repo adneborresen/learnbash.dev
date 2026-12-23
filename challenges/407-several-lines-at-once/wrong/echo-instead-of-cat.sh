@@ -1,3 +1,4 @@
+# shellcheck disable=SC2217
 echo > ~/notice.txt <<'EOF'
 WINTER SALE
 Every order over $20 ships for free.

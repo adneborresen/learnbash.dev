@@ -35,7 +35,11 @@ options:
   - flags: ["+u"]
     text: Treat variables that aren't set as empty text again (turns -u off).
   - flags: ["+a"]
-    text: Stop exporting new variables by themselves (turns -a off).
+    text: Stop exporting new variables automatically (turns -a off).
+  - flags: ["+C"]
+    text: Allow > to overwrite existing files again (turns -C off).
+  - flags: ["+H"]
+    text: Take away the special meaning of ! at the prompt, where it recalls earlier commands.
   - flags: ["+o"]
     arg: OPTION
     text: Turn off the option with this name.
@@ -90,8 +94,8 @@ exit status: 1
 | `-u` | a variable is used that was never set, such as a misspelt one |
 | `-o pipefail` | any command of a pipeline fails, not only the last (together with `-e`) |
 
-`-e` has gaps: it doesn't stop for a command after `if`, `while` or `!`, or before `&&` and `||`. It's a safety
-net, not a replacement for checking what matters.
+`-e` has gaps: it doesn't stop for a command after `if`, `while` or `!`, or before `&&` and `||`. It's a
+safety net, not a replacement for checking what matters.
 
 ## See what a script does
 
@@ -110,20 +114,23 @@ lamp 25
 + set +x
 ```
 
-For a whole script, you don't need to edit it: run `bash -x script.sh`. A minus turns an option on, a plus
-turns it off.
+(`--color=auto` comes from an alias for `grep`.) A minus turns an option on, a plus turns it off.
+
+For a whole script, you don't need to edit it: run `bash -x script.sh`.
 
 ## Replace the arguments
 
-`set --` puts new values into `$1`, `$2` and so on. It's an easy way to take a line apart:
+`set --` puts new values into `$1`, `$2` and so on. In a script, that's how you give defaults or add an
+argument. At the prompt, it lets you try out lines that use `$1`:
 
 ```run
-set -- $(grep desk prices.txt)
-echo "the $1 costs $2"
+set -- lamp 25
+set -- "$@" "in stock"
+echo "$# arguments: a $1 costs $2, $3"
 ```
 
 ```output
-the desk costs 140
+3 arguments: a lamp costs 25, in stock
 ```
 
 The `--` matters: without it, a value that starts with a dash would be taken for an option of `set`.
@@ -159,9 +166,10 @@ Every one-letter option has a name too: `set -e` is `set -o errexit`. More switc
 
 ## Usual mistakes
 
-- **Typing `set -e` at the prompt.** The terminal closes at the next command that fails. Use it in scripts only.
-- **`set -e` in the `#!` line** (`#!/bin/bash -e`) is lost when somebody runs `bash script.sh`. Put it on a line
-  of its own.
+- **Typing `set -e` at the prompt.** The terminal closes at the next command that fails. Use it in scripts
+  only.
+- **`set -e` in the `#!` line** (`#!/bin/bash -e`) is lost when somebody runs `bash script.sh`. Put it on a
+  line of its own.
 - **`set name=value`** doesn't set a variable; it changes `$1`. Write `name=value`.
 - **`set` alone prints pages of text**: all variables and functions. For the exported variables, use `env`.
 - **`set -x` shows passwords** that are in variables. Turn it off around such lines.

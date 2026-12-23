@@ -14,5 +14,5 @@ same_text "$file" "$EXPECTED/field3" && fail "~/tracking.txt has the customers' 
 same_text "$file" "$EXPECTED/field5" && fail "~/tracking.txt has the weights. The tracking number is the field before."
 grep -q ';' "$file" && fail "The lines in ~/tracking.txt still contain a ; and other fields. Keep only the tracking number."
 found=$(grep -cxFf "$EXPECTED/field4" "$file")
-[ "$found" -ge 24 ] || fail "$found of the 24 tracking numbers are in ~/tracking.txt on a line of their own."
+[ "$found" -ge 24 ] || fail "~/tracking.txt has $found of the 24 tracking numbers on a line of their own."
 fail "All tracking numbers are there, but ~/tracking.txt should have each one once, in the order of the export, and nothing else."

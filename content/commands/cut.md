@@ -136,6 +136,8 @@ chen@example.com
   `tr -s ' '` first.
 - **`-f 3,1` doesn't change the order.** Fields come out in the order of the file. Use
   `awk -F ';' '{ print $3, $1 }'`.
+- **`option requires an argument -- 'd'`**: the separator had no quotes, and the shell took it as its own.
+  Write `-d ';'`.
 - **The whole line is printed.** It doesn't contain the separator. `-s` leaves such lines out.
 - **`the delimiter must be a single character`**: `-d` takes one character only. For anything longer
   use `awk -F ', '`.

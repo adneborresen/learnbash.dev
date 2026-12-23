@@ -11,8 +11,8 @@ edit: [parcel.sh]
 
 ## Story
 
-Olu's team loads the van. `~/parcel.sh` tells them how many people should lift a parcel: one up to
-20 kg, two for anything heavier. This morning it sent two people to a box of 9 kg. Then it told
+Olu's team loads the van. `~/parcel.sh` tells them how many people should lift a parcel: one for up
+to 20 kg, two for anything heavier. This morning it sent two people to a box of 9 kg. Then it told
 one person to lift a cupboard of 100 kg, and Olu stopped trusting it.
 
 ## Goal
@@ -36,9 +36,9 @@ Read the script with `cat ~/parcel.sh`, and remember what happened when you sort
 
 ## Hint 2
 
-`(( … ))` calculates and compares with real numbers. It can stand after `if`, like `[[ … ]]`, and
-knows `<`, `<=`, `>`, `>=`, `==` and `!=`. The other way is `[ … ]` with words in place of the
-signs: `-gt` means "greater than".
+You know `$(( … ))`, which puts a result in its place. Without the `$`, `(( … ))` compares numbers and
+answers with its exit status, so it can stand after `if`. It knows `<`, `<=`, `>`, `>=`, `==` and
+`!=`. The other way is `[ … ]` with letters in place of the signs: `-gt` means "greater than".
 
 ## Hint 3
 
@@ -78,5 +78,5 @@ Three mistakes to know, because none of them gives an error message:
 - `>` instead of `>=`, or the other way round. Always try the limit itself, and the numbers on both
   sides of it: here 20 and 21.
 
-Both ways only know whole numbers; `2.5` gives an error message. So does `08` in `(( ))`, because
-there a zero in front means a number in base 8.
+Both ways only know whole numbers; `2.5` gives an error message. So does `08` in `(( ))`, where a zero
+in front means a number in base 8, just as in `$(( ))`.

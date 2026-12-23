@@ -48,7 +48,7 @@ themselves, but a few characters don't:
 | `.` | any single character |
 | `*` | the character before it, any number of times, or not at all |
 | `[` | the start of a set of characters |
-| `\` | take away the special meaning of the next character |
+| `\` | makes the special character after it ordinary: `\.` is just a dot |
 
 So `grep "PA-1.5"` finds `PA-1.5`, but also `PA-125` and `PA-165`. It doesn't complain, it simply
 finds more than you meant. **`grep -F`** switches the pattern language off and looks for the text
@@ -61,7 +61,7 @@ things, and you often want both.
 Note that `*` means something else here than in file names. For Bash, `*.txt` is "anything, then
 .txt". For `grep`, `5*` is "any number of fives, even none", which is found on every line.
 
-With only one dot to protect, a backslash works as well: `grep "PA-1\.5"`. Use `-F` whenever you
+With only one dot to protect, the backslash works as well: `grep "PA-1\.5"`. Use `-F` whenever you
 search for text that isn't meant as a pattern: prices, version numbers, file names, web addresses.
 
 `-F` still finds the text anywhere in a line. `grep -F "PA-1.5"` would also find a model called

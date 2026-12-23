@@ -17,7 +17,7 @@ options:
     text: Give up when no complete line arrives within this many seconds.
   - flags: ["-n"]
     arg: NUM
-    text: Stop after NUM characters, without waiting for Enter.
+    text: Stop after NUM characters, without waiting for Enter. Pressing Enter earlier also ends the input.
   - flags: ["-N"]
     arg: NUM
     text: Read exactly NUM characters, line breaks included.
@@ -56,8 +56,8 @@ read -r -p "Which product? " product
 echo "Ordering: $product"
 ```
 
-Run a script with these lines, and it waits until you've typed an answer and pressed Enter. Input can
-also come from somewhere else, which is handy for trying it out. The question isn't shown then:
+Run a script with these lines, and it waits until you've typed an answer and pressed Enter. To try it out
+without typing, hand it a text with `<<<`. The question isn't shown then:
 
 ```run
 cat order.sh
@@ -108,8 +108,8 @@ echo "$first / $rest"
 Ada / Lovelace, London
 ```
 
-`IFS` holds the characters that separate the parts. Written in front of `read`, it only counts for
-that one command:
+`IFS` holds the characters that separate the parts. Written in front of `read`, it only counts for that one
+command:
 
 ```run
 IFS=';' read -r product price stock < stock.csv
@@ -127,22 +127,22 @@ desk costs 140, 12 left
 `read` takes one line at a time and fails at the end of the file, which ends the loop:
 
 ```run
-while IFS=';' read -r item price _; do echo "$item: $price"; done < stock.csv
+while IFS=';' read -r product price stock; do
+  echo "$product: $((price * stock))"
+done < stock.csv
 ```
 
 ```output
-desk: 140
-lamp: 25
+desk: 1680
+lamp: 1000
 ```
-
-The `_` is a name for what you don't need, here the rest of the line.
 
 To keep whole lines exactly, with their leading spaces, empty `IFS`: `while IFS= read -r line`.
 
 ## Don't wait for ever
 
-With `-t`, `read` gives up after some seconds and returns a status above 128, so a script can go on
-with a default:
+With `-t`, `read` gives up after some seconds and returns a status above 128, so a script can go on with a
+default:
 
 ```run
 read -r -t 1 colour || echo "no answer, using blue"
@@ -157,7 +157,9 @@ no answer, using blue
 - **`echo Ada | read -r name` leaves `name` empty.** Every part of a pipeline runs in its own copy of the
   shell. Write `read -r name <<< Ada`, or `read -r name < <(command)`.
 - **`read -r $name`**: give the variable's name, without `$`.
-- **The last line of a file is skipped.** When it has no line break at the end, `read` fills the variable
-  but reports the end. Write `while IFS= read -r line || [[ -n $line ]]; do`.
-- **`Illegal option -s`, or `-a`**: the script was started with `sh`, whose `read` knows fewer options.
-  Run it with `bash`.
+- **The last line of a file is skipped.** When it has no line break at the end, `read` fills the variable but
+  reports the end. Write `while IFS= read -r line || [[ -n $line ]]; do`.
+- **`read: -p: no coprocess`**: the shell is zsh, as in the terminal of a Mac, where `-p` means something else.
+  Put the lines in a Bash script.
+- **`Illegal option -s`, or `-a`**: the script was started with `sh`, whose `read` knows fewer options. Run it
+  with `bash`.

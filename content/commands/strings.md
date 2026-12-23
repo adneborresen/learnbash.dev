@@ -13,6 +13,8 @@ options:
     text: Show where each piece starts; BASE is d for decimal, x for hexadecimal or o for octal.
   - flags: ["-f"]
     text: Print the file name in front of each piece of text.
+  - flags: ["-a"]
+    text: Look at the whole file, not only at some parts of a program. Most versions do that anyway.
 related: [commands/xxd, commands/grep, commands/less]
 exercises: []
 setup: |

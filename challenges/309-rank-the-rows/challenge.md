@@ -11,7 +11,7 @@ check: state
 ## Story
 
 The next newsletter opens with last month's best sellers. Wanjiru has exported the sales to
-`~/sales.txt`, sorted by product code. This time the fields are separated by `:`
+`~/sales.txt`, sorted by product code. This time the fields are separated by `:`, in this order:
 
 ```
 code:product:sold:price

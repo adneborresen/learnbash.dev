@@ -32,8 +32,8 @@ su - ada
 `su` asks for **Ada's** password, then the prompt is hers: you're in her home folder, with her
 settings. `exit` or Ctrl+D brings you back. Without a name, `su -` switches to root.
 
-`su` relies on the other user's password. On most servers root has none, so `su -` can never work
-there; people use `sudo` with their own password instead. When you may use `sudo`, it opens the
+`su` relies on the other user's password. On Ubuntu and most cloud servers root has none, so `su -`
+can't work there; people use `sudo` with their own password instead. When you may use `sudo`, it opens the
 way to every user:
 
 ```sh

@@ -79,8 +79,8 @@ spaces matter: `[-f` would be the name of another command, and Bash says `[-f: c
 
 Always put the variable in double quotes. With `invoice 0318.txt`, an unquoted `[ -f $1 ]` becomes
 `[ -f invoice 0318.txt ]`, and Bash complains: `binary operator expected`. Without any argument it
-becomes `[ -f ]`, which is even worse. That only tests whether the text `-f` is empty, so the answer
-is always yes.
+becomes `[ -f ]`, which is worse, because there is no message. With nothing behind it, `-f` is only a
+piece of text, and `[` says yes to any text that isn't empty.
 
 It also helps to end the target of `cp` with a slash: `cp "$1" ~/archive/`. Then `cp` refuses to
 make a file called `archive` if the folder is missing, instead of quietly replacing one invoice with

@@ -64,7 +64,8 @@ ls orders | wc -l
 2
 ```
 
-`ls | wc -l` is a quick way to count the files in a folder. Hidden files aren't included.
+`ls | wc -l` is a quick way to count the files in a folder. Folders are
+counted too, hidden files aren't.
 
 ## Lines, words and bytes
 
@@ -123,4 +124,5 @@ grep -c '' unfinished.txt
 - **`-c` doesn't mean "characters".** It counts bytes. Use `-m` for characters.
 - **Spaces in front of the number.** On macOS, `wc -l < file` prints some. In calculations they do no harm; to
   compare as text, remove them with `tr -d ' '`.
-- **A word counted once per line.** To count words that repeat, use `sort | uniq -c`.
+- **`wc: lamp: No such file or directory`.** `wc` can't count one particular word: in `wc -w lamp may.txt`, `lamp` is
+  taken for a file. Print each match on its own line and count those: `grep -o lamp may.txt | wc -l`.

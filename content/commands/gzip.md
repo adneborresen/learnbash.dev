@@ -141,6 +141,6 @@ pg_dump shop | gzip > shop-2025-03-02.sql.gz
   only logs that have been rotated, such as `access.log.1`.
 - **"already has .gz suffix -- unchanged"**: it's compressed already. A second round gains nothing.
 - **"not in gzip format"**: the name ends in `.gz`, but the content is something else, often an error
-  page saved by a download. `file NAME` tells.
+  page saved by a download. `head -n 5 NAME` shows it.
 - **`cat file.gz`** fills the terminal with nonsense. Use `zcat`. On macOS, `zcat` wants a name
   ending in `.Z`; there, use `gzip -dc file.gz`.

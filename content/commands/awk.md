@@ -52,7 +52,7 @@ Oslo 175.00
 
 The program goes in **single** quotes, so that the shell leaves the `$` alone. The comma in `print` puts
 a space between the values. It works on the output of other commands just as well:
-`ls -l | awk '{ print $5, $9 }'`.
+`df -h | awk '{ print $5, $6 }'` shows how full each file system is.
 
 ## Another separator
 
@@ -263,8 +263,19 @@ Desk, oak
 Lamp
 ```
 
-Debian and Ubuntu come with a smaller `awk` (`mawk`). If yours doesn't know `--csv`, install the package
-`gawk`.
+Older versions don't know it: Debian and Ubuntu come with a smaller `awk` (`mawk`), and in Ubuntu 24.04 even
+the package `gawk` is only version 5.2. There, `gawk` can be told what a field looks like. The quotes stay
+in the result:
+
+```run
+awk -v FPAT='[^,]*|"[^"]*"' '{ print $2 }' quoted.csv
+```
+
+```output
+name
+"Desk, oak"
+Lamp
+```
 
 ## Usual mistakes
 

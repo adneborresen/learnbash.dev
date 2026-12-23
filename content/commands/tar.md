@@ -152,7 +152,7 @@ images/logo.svg
 ```
 
 With a full path, `tar` removes the first `/` and says so
-(<code>Removing leading `/' from member names</code>). That's harmless: it only makes sure that
+(``Removing leading `/' from member names``). That's harmless: it only makes sure that
 unpacking can't overwrite `/etc`.
 
 ## Usual mistakes
@@ -161,9 +161,8 @@ unpacking can't overwrite `/etc`.
   write to `site`. `tar -cfz site.tar.gz site` creates an archive called `z`: the `f` must be last.
 - **"Cowardly refusing to create an empty archive"**: you said where to write but not what to pack.
 - **"Not found in archive"**: the name must match completely, folders included. Copy it from the list.
-- **"This does not look like a tar archive"**: `file NAME` tells what it really is. A download is
-  often an error page.
+- **"This does not look like a tar archive"**: look at it with `head -n 5 NAME`. A download is often
+  an error page.
 - **Packing files while they change** gives "file changed as we read it". For a database, make an
   export first and pack that.
-- On macOS, `tar` is a different program (bsdtar). The options on this page up to `-C` and
-  `--exclude` work the same.
+- On macOS, `tar` is a different program (bsdtar), but the options on this page work there too.

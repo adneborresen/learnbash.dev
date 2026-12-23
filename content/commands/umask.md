@@ -27,8 +27,9 @@ ls -ld report.txt reports | cut -d ' ' -f 1
 drwxr-xr-x
 ```
 
-The umask lists what is **taken away** from new files. Programs ask for 666 for files (read and write for everybody) and 777 for
-folders. With a umask of 022, the write permission (2) for the group and for all others is removed:
+The umask lists what is **taken away** from new files. Programs ask for 666 for files (read and write for
+everybody) and 777 for folders. With a umask of 022, the write permission (2) for the group and for all others
+is removed:
 
 | umask | New file | New folder | Meaning |
 |---|---|---|---|
@@ -37,7 +38,7 @@ folders. With a umask of 022, the write permission (2) for the group and for all
 | 027 | 640 `rw-r-----` | 750 `rwxr-x---` | your group may read, others nothing |
 | 077 | 600 `rw-------` | 700 `rwx------` | only you |
 
-The first of the four digits stands for special permissions and is nearly always 0.
+The 0 in front adds nothing: 0022 and 022 are the same.
 
 ## Make new files private
 
@@ -52,10 +53,10 @@ ls -l secret.txt report.txt | cut -d ' ' -f 1
 -rw-------
 ```
 
-`ls` sorts by name: the first line is `report.txt`, which existed already. The umask only counts when a file is created. Change
-existing files with `chmod`.
+`ls` sorts by name: the first line is `report.txt`, which existed already. The umask only counts when a file
+is created. Change existing files with `chmod`.
 
-To have it for one command only, use a subshell:
+To have it for one command only, use a subshell. The first line here goes back to the usual value:
 
 ```run
 umask 022
@@ -69,7 +70,8 @@ ls -l key.txt | cut -d ' ' -f 1
 -rw-------
 ```
 
-That's safer than creating the file and then using `chmod 600`: in the moment between, others could have read it.
+That's safer than creating the file and then using `chmod 600`: in the moment between, others could have read
+it.
 
 ## In letters
 
@@ -88,13 +90,14 @@ u=rwx,g=rx,o=rx
 
 ## Keep it
 
-A umask lasts until the shell ends, and programs you start inherit it. For every new terminal, put the line `umask 027` into
-`~/.bashrc`. Services and cron jobs don't read that file; set it in the script itself.
+A umask lasts until the shell ends, and programs you start inherit it. For every new terminal, put the line
+`umask 027` into `~/.bashrc`. Services and cron jobs don't read that file; set it in the script itself.
 
 ## Usual mistakes
 
-- **Reading it as the permission itself.** `umask 644` takes away reading and writing from you. You want `umask 022`.
-- **New files aren't executable, whatever the umask.** It can only take away, and programs don't ask for `x` on files. Use
-  `chmod +x`.
-- **A folder where the group should always write** needs more than a umask, because everybody has their own. See
-  [permissions](/guides/permissions/).
+- **Reading it as the permission itself.** `umask 644` takes away reading and writing from you. You want
+  `umask 022`.
+- **New files aren't executable, whatever the umask.** It can only take away, and programs don't ask for `x`
+  on files. Use `chmod +x`.
+- **A folder where the group should always write** needs more than a umask, because everybody has their own.
+  See [permissions](/guides/permissions/).

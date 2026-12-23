@@ -131,12 +131,13 @@ Use symbolic links unless you have a reason not to: you can see where they lead.
 `rm current` removes the link and leaves the target alone.
 
 Don't put a slash at the end. `current/` means the folder behind the link, and `rm -r current/` deletes
-everything in that folder.
+everything in that folder, although it ends with an error message.
 
 ## Usual mistakes
 
 - **`failed to create symbolic link 'current': File exists`.** The name is taken. If it's an old link, use
-  `ln -sfn`. Often the two names are simply in the wrong order.
+  `ln -sfn`. Often the two names are in the wrong order.
 - **`hard link not allowed for directory`.** The `-s` is missing.
-- **The link works here, but not from another place.** It contains a relative path that is wrong as
-  seen from the link's folder. Create it again with `-r`.
+- **`No such file or directory` for a link that `ls` shows.** The link is broken: its path is wrong as seen from
+  the link's folder, or the target was moved or deleted. Look at the path with `readlink`, then create the link
+  again with `-sfr`.

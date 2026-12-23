@@ -47,8 +47,8 @@ the shop answers
 exit status: 124
 ```
 
-The first finished in time, so nothing special happened. The second was stopped after one second. `timeout` prints nothing about it, but the
-exit status is 124.
+The first finished in time, so nothing special happened. The second was stopped after one second. `timeout`
+prints nothing about it, but the exit status is 124.
 
 Times are in seconds. `0.5` is half a second, `10m` ten minutes, `2h` two hours, and `0` means no limit.
 
@@ -75,7 +75,8 @@ esac
 
 ## When it doesn't stop
 
-`timeout` sends `TERM`, which a program can ignore. With `-k`, it gets some more time and is then ended with `KILL`:
+`timeout` sends `TERM`, which a program can ignore. With `-k`, it gets some more time and is then ended with
+`KILL`:
 
 ```run
 timeout -k 1 2 ./stuck.sh; echo "exit status: $?"
@@ -86,7 +87,8 @@ Killed
 exit status: 137
 ```
 
-Without `-k`, `timeout` would wait for this script for ever. In scripts that nobody watches, use both: `timeout -k 10 60 COMMAND`.
+Without `-k`, `timeout` would wait for this script for ever. In scripts that nobody watches, use both:
+`timeout -k 10 60 COMMAND`.
 
 ## Wait for something, but not for ever
 
@@ -100,12 +102,14 @@ timeout 2 bash -c 'until [ -f ready ]; do sleep 0.2; done' || echo "gave up"
 gave up
 ```
 
-Many programs have limits themselves that fit better, such as `curl --max-time 10`, `ping -c 3` or `ssh -o ConnectTimeout=5`.
+Many programs have limits themselves that fit better, such as `curl --max-time 10`, `ping -c 3` or
+`ssh -o ConnectTimeout=5`.
 
 ## Usual mistakes
 
-- **`timeout: failed to run command … No such file or directory`**: `timeout` can only start programs, not functions, aliases or built-ins
-  such as `cd`. Use `timeout 5 bash -c '…'`.
-- **`timeout 5 cmd1 | cmd2`** only limits `cmd1`. Usually that's enough, because `cmd2` ends when no more input comes.
+- **`timeout: failed to run command … No such file or directory`**: `timeout` can only start programs, not
+  functions, aliases or built-ins such as `cd`. Use `timeout 5 bash -c '…'`.
+- **`timeout 5 cmd1 | cmd2`** only limits `cmd1`. Usually that's enough, because `cmd2` ends when no more
+  input comes.
 - **`timeout: command not found` on a Mac.** It comes with the GNU coreutils (`brew install coreutils`).
 - **Forgetting that the work is half done.** What the command wrote before it was stopped is still there.

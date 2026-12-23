@@ -10,7 +10,10 @@ check_result() {
   [ -s "$file" ] || fail "~/$1 is empty: no line matched the search."
   same_text "$file" "$wanted" && return
   other=$(grep -vxFf "$wanted" "$file" | head -n 1)
-  [ -z "$other" ] || fail "~/$1 has a line that doesn't $2: $other"
+  if [ -n "$other" ]; then
+    grep -qxFe "$other" "$LEARNER_HOME/helpdesk.txt" || fail "~/$1 should have complete lines of ~/helpdesk.txt. This one is different: $other"
+    fail "~/$1 has a line that doesn't $2: $other"
+  fi
   total=$(grep -c . "$wanted") found=$(sort -u "$file" | grep -c .)
   [ "$found" = "$total" ] || fail "~/$1 has $found of the $total lines that $2."
   fail "~/$1 should have each line once, in the order of the log, and no empty lines."

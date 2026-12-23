@@ -135,8 +135,8 @@ order,customer
 
 ## Usual mistakes
 
-- **`output file suffixes exhausted`**: there are more parts than names with this number of letters. Give
-  more with `-a 3`, or make the parts larger.
+- **`output file suffixes exhausted`**: `-a` allows too few letters for all the parts. Leave it out, and the
+  names get longer by themselves. A Mac doesn't do that: there, give more letters with `-a 3`.
 - **Parts of an earlier run are still there.** `split` overwrites parts with the same name, but doesn't
   delete others, and `cat part-*` then joins too many. Use an empty folder.
 - **Splitting a `.gz` file and opening one part.** The parts only make sense together. To get parts that

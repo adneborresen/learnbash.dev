@@ -86,9 +86,9 @@ find restore -type f | sort
 
 ```output
 Archive:  photos.zip
-   creating: restore/photos/
-  inflating: restore/photos/lamp.txt
-  inflating: restore/photos/desk.txt
+   creating: photos/
+  inflating: photos/lamp.txt
+  inflating: photos/desk.txt
 restore/photos/desk.txt
 restore/photos/lamp.txt
 ```

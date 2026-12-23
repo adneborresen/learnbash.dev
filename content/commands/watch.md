@@ -15,7 +15,7 @@ options:
   - flags: ["-g", "--chgexit"]
     text: Stop as soon as the output changes.
   - flags: ["-e", "--errexit"]
-    text: Stop repeating when the command fails.
+    text: Stop repeating when the command fails, and leave after a key press.
   - flags: ["-c", "--color"]
     text: Show the colours that the command prints.
   - flags: ["-b", "--beep"]
@@ -34,8 +34,8 @@ setup: |
 watch ls -l uploads
 ```
 
-The screen shows the output of `ls -l uploads` and is renewed every two seconds. Press Ctrl+C to stop. On this machine you can
-try it with `watch date` or `watch -n 1 'ps aux | tail -n 5'`.
+The screen shows the output of `ls -l uploads` and is renewed every two seconds. Press Ctrl+C to stop. On this
+machine you can try it with `watch date` or `watch -n 1 'ps aux | tail -n 5'`.
 
 Useful examples:
 
@@ -48,8 +48,9 @@ Useful examples:
 
 ## Quote the command
 
-Without quotes, your shell sees `|`, `>` and `$` first. `watch ps aux | grep nginx` sends the full-screen output of `watch` into `grep`, which shows
-nothing useful. In quotes, everything belongs to the repeated command:
+Without quotes, your shell sees `|`, `>` and `$` first. `watch ps aux | grep nginx` sends the full-screen
+output of `watch` into `grep`, which shows nothing useful. In quotes, everything belongs to the repeated
+command:
 
 ```sh
 watch 'ps aux | grep [n]ginx'
@@ -59,7 +60,8 @@ Take single quotes. In double quotes, `$(date)` or `$count` would be filled in o
 
 ## Wait until something changes
 
-With `-g`, `watch` ends when the output is different from the time before. That tells you when a long job is finished:
+With `-g`, `watch` ends when the output is different from the time before. That tells you when a long job is
+finished:
 
 ```run
 (sleep 3; echo "import: done" > status.txt) &
@@ -88,6 +90,8 @@ while sleep 5; do date; df -h /; done >> disk.log
 ## Usual mistakes
 
 - **`watch ll` says `not found`.** The command runs in `sh`, which doesn't know your aliases and functions.
-- **Lines are missing at the bottom.** Only what fits on the screen is shown. Add `| head` or `| tail` inside the quotes.
-- **Repeating something heavy.** `watch -n 1 du -sh /` starts to read the whole disk again and again. Choose a longer time.
+- **Lines are missing at the bottom.** Only what fits on the screen is shown. Add `| head` or `| tail` inside
+  the quotes.
+- **Repeating something heavy.** `watch -n 1 du -sh /` starts to read the whole disk again and again. Choose a
+  longer time.
 - **`watch: command not found` on a Mac.** It isn't part of the system there (`brew install watch`).

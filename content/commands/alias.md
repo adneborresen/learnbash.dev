@@ -28,8 +28,8 @@ orders
 monday.txt  tuesday.txt
 ```
 
-Bash replaces the first word of a command by the text of the alias, then runs it. What you type
-after it stays, so options and names can follow:
+Bash replaces the first word of a command by the text of the alias, then runs it. What you type after it
+stays, so options and names can follow:
 
 ```run
 orders -r
@@ -70,8 +70,8 @@ alias orders='ls orders'
 
 ## Run the original command
 
-Many systems have aliases for `ls` and `grep`, for colours. To run the command without them, put a
-backslash or `command` in front:
+Many systems have aliases for `ls` and `grep`, for colours. To run the command without them, put a backslash
+or `command` in front:
 
 ```run
 type ls
@@ -107,5 +107,5 @@ desk 2
   when you define the alias. Use single quotes.
 - **`alias rm='rm -i'` as a safety net** fails you on the first machine that doesn't have it. Get used to
   typing `rm -i` or looking first with `ls`.
-- **`sudo` doesn't know the alias.** Bash only replaces the first word. With `alias sudo='sudo '` (a space
-  at the end), the next word is looked up too.
+- **`sudo` doesn't know the alias.** Bash only replaces the first word. With `alias sudo='sudo '` (a space at
+  the end), the next word is looked up too.

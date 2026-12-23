@@ -22,8 +22,8 @@ Change `~/price.sh` so that others can tell a price from a problem:
 
 - `./price.sh mug`: as now, it prints `8.50` and succeeds.
 - `./price.sh lamp`: there is no such product in `~/prices.txt`. The text `No price for lamp` goes
-  to the **error output**, nothing goes to the normal output, and the script ends with exit
-  status **1**.
+  to the **error output** (number 2, standard error), nothing goes to the normal output, and the
+  script ends with exit status **1**.
 
 Leave `~/invoice.sh` and `~/prices.txt` alone. When you are done, `./invoice.sh lamp` no longer adds
 a line to `~/invoice.txt`.
@@ -57,8 +57,9 @@ A script answers in two ways, and other programs rely on both: what it prints, a
 
 **`exit 1`** ends the script immediately with status 1. Without `exit`, the status of a script is
 the status of its last command. Here that was `echo "No price for lamp"`. It printed its text
-perfectly well, so the script reported success while announcing a failure. By convention, 1 means "it
-didn't work" and 2 "you called me the wrong way", but any number from 1 to 255 counts as failure.
+perfectly well, so the script reported success while announcing a failure. Many programs use 1 for
+"it didn't work" and 2 for "you called me the wrong way", but any number from 1 to 255 counts as
+failure.
 
 **`>&2`** sends the output of a command to the error output. Results belong on the normal output and
 everything else on the error output, because only the first goes into files, pipes and `$( )`:

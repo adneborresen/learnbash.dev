@@ -47,6 +47,14 @@ setup: |
   echo "stock updated"
   EOF
   chmod +x stock-sync.sh
+  # a "database" that keeps a lot in memory
+  cat > shopdb <<'EOF'
+  #!/bin/bash
+  printf -v data '%*s' 8000000 ''
+  sleep 1000
+  EOF
+  chmod +x shopdb
+  setsid ./shopdb > /dev/null 2>&1 &
 ---
 
 ## Everything that runs
@@ -74,8 +82,8 @@ Without `head` the list is long. `ps aux | less` lets you scroll and search with
 | `START`, `TIME` | when it started; how much processor time it has used |
 | `COMMAND` | the command; names in `[ ]` are parts of the Linux kernel |
 
-`ps -ef` shows nearly the same and adds `PPID`, the process that started it. Both spellings are common, because `ps` understands
-the options of two old Unix families: `aux` is written without a dash.
+`ps -ef` shows nearly the same and adds `PPID`, the process that started it. Both spellings are common,
+because `ps` understands the options of two old Unix families: `aux` is written without a dash.
 
 `ps` alone only lists what runs in this terminal.
 
@@ -91,8 +99,9 @@ ps -ef | grep '[s]tock-sync'
 learner … /bin/bash ./stock-sync.sh
 ```
 
-With a plain `grep stock-sync` you'd find the `grep` command itself as well. The brackets avoid that: `[s]tock` matches
-`stock`, but not the text `[s]tock`. [`pgrep -a stock-sync`](/commands/pgrep/) is shorter still.
+With a plain `grep stock-sync` you'd find the `grep` command itself as well. The brackets avoid that:
+`[s]tock` matches `stock`, but not the text `[s]tock`. [`pgrep -a stock-sync`](/commands/pgrep/) is shorter
+still.
 
 ## Choose the columns
 
@@ -105,28 +114,30 @@ ps -o pid,user,etime,cmd -p $!
 … learner … /bin/bash ./stock-sync.sh
 ```
 
-Useful ones: `pid`, `ppid`, `user`, `%cpu`, `%mem`, `rss`, `stat`, `lstart` (when it was started), `etime` (how long ago), `comm` (the
-name) and `cmd` (the full command). An `=` behind a name leaves out its title, which is handy in scripts: `ps -o etime= -p "$pid"`.
+Useful ones: `pid`, `ppid`, `user`, `%cpu`, `%mem`, `rss`, `stat`, `lstart` (when it was started), `etime`
+(how long ago), `comm` (the name) and `cmd` (the full command). An `=` behind a name leaves out its title,
+which is handy in scripts: `ps -o etime= -p "$pid"`.
 
 ## Who uses the most?
 
+The minus puts the largest first:
+
 ```run
-ps aux --sort=-%mem | head -n 4
+ps aux --sort=-%mem | head -n 2
 ```
 
 ```output
 USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
-...
+root … /bin/bash ./shopdb
 ```
 
-For the processor, use `--sort=-%cpu`. That number is an average since the process started, so for what is busy *right now*,
-[`top`](/commands/top/) is better.
+Of all processes, `shopdb` holds the most memory. For the processor, use `--sort=-%cpu`. That number is an
+average since the process started, so for what is busy *right now*, [`top`](/commands/top/) is better.
 
 ## Who started whom?
 
 ```run
 ps -f --forest -u learner
-kill %1; sleep 1
 ```
 
 ```output
@@ -135,7 +146,6 @@ learner … -bash
 learner …  \_ /bin/bash ./stock-sync.sh
 learner …  |   \_ sleep 90
 learner …  \_ ps -f --forest -u learner
-...
 ```
 
 ## What is it doing?
@@ -151,9 +161,13 @@ The first letter of `STAT`:
 | `Z` | a zombie: it has ended, but its parent hasn't taken notice yet |
 | `I` | an idle part of the kernel |
 
+More letters behind it are details: `s` is the first process of a session, `l` has several threads, and `+` is
+in front in its terminal.
+
 ## Usual mistakes
 
 - **`ps` shows almost nothing.** Add `aux` or `-ef` to see more than this terminal.
 - **`ps -aux` with a dash** happens to work here, but means something else on other systems. Write `ps aux`.
-- **On a Mac there's no `--sort` or `--forest`.** Use `ps aux -m` (memory first) or `ps aux -r` (processor first).
+- **On a Mac there's no `--sort` or `--forest`.** Use `ps aux -m` (memory first) or `ps aux -r` (processor
+  first).
 - **Passwords on a command line** are visible here to every user of the machine.

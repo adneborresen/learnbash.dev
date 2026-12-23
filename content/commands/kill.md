@@ -57,16 +57,16 @@ saving first
 [1]+  Done                    ./export.sh
 ```
 
-`$!` is the ID of the last command you started in the background. For any other process, type the number that `pgrep` or `ps`
-shows.
+`$!` is the ID of the last command you started in the background. For any other process, type the number that
+`pgrep` or `ps` shows. If you only know the port it uses, [`lsof`](/commands/lsof/) finds the number.
 
-`kill` doesn't end anything itself. It sends a **signal**, and without further options that is `TERM`: "please stop". The program gets the chance to
-save its work, remove temporary files and close its connections.
+`kill` doesn't end anything itself. It sends a **signal**, and without further options that is `TERM`: "please
+stop". The program gets the chance to save its work, remove temporary files and close its connections.
 
 ## When it doesn't listen
 
-A program can ignore `TERM`, or hang so badly that it doesn't react. Give it a few seconds. Only then use `KILL`, which the system
-carries out without asking the program:
+A program can ignore `TERM`, or hang so badly that it doesn't react. Give it a few seconds. Only then use
+`KILL`, which the system carries out without asking the program:
 
 ```run
 ./stuck.sh &
@@ -80,7 +80,8 @@ kill -KILL $!; sleep 1
 [1]+  Killed                  ./stuck.sh
 ```
 
-`kill -9` is the same signal by number. Don't start with it: half-written files, lock files and damaged data are the price.
+`kill -9` is the same signal by number. Don't start with it: half-written files, lock files and damaged data
+are the price.
 
 ## The signals worth knowing
 
@@ -92,7 +93,9 @@ kill -KILL $!; sleep 1
 | `HUP` | 1 | the terminal was closed; many services read their settings again |
 | `STOP`, `CONT` | 19, 18 | pause, go on |
 
-`kill -l` lists them all, and translates numbers. An exit status above 128 also contains one:
+Write the names rather than the numbers. Some numbers differ between systems: on a Mac, 19 is `CONT`.
+
+`kill -l` lists all signals, and translates numbers. An exit status above 128 also contains one:
 
 ```run
 kill -l 137
@@ -120,8 +123,10 @@ nobody there
 ## Usual mistakes
 
 - **`arguments must be process or job IDs`**: `kill` wants numbers. By name, use [`pkill`](/commands/pkill/).
-- **`Operation not permitted`**: the process belongs to somebody else. Only root may stop it: `sudo kill PID`. First make sure it's the right one.
+- **`Operation not permitted`**: the process belongs to somebody else. Only root may stop it: `sudo kill PID`.
+  First make sure it's the right one.
 - **`No such process`**: it has already ended, or the number is mistyped.
 - **It comes back.** Something starts it again. Stop a service with `systemctl stop NAME`, not with `kill`.
-- **A zombie (`Z` in `ps`) can't be killed**, because it has ended already. It disappears when its parent process takes notice or ends.
+- **A zombie (`Z` in `ps`) can't be killed**, because it has ended already. It disappears when its parent
+  process takes notice or ends.
 - **`kill 1234` for a number you saw an hour ago.** Numbers are used again. Look it up fresh.

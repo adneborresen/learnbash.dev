@@ -54,10 +54,11 @@ pgrep -a sync-orders
 … /bin/bash jobs/sync-orders website
 ```
 
-Alone it prints the process ID, ready for another command. `-a` adds the full command, so that you can see whether it's the right one.
+Alone it prints the process ID, ready for another command. `-a` adds the full command, so that you can see
+whether it's the right one.
 
-The pattern may be a part of the name, and it's a regular expression: `^sync` matches names that start with `sync`. `-x`
-wants the whole name.
+The pattern may be a part of the name, and it's a regular expression: `^sync` matches names that start with
+`sync`. `-x` wants the whole name.
 
 ## Search in the options too
 
@@ -102,15 +103,19 @@ pkill sync-orders; sleep 1
 [1]+  Terminated              jobs/sync-orders website
 ```
 
-`-o` makes sure there's only one, the oldest. For services that start helpers, that's usually the main process. To send a signal to
-all that match, use [`pkill`](/commands/pkill/) with the same pattern.
+`-o` makes sure there's only one, the oldest. For services that start helpers, that's usually the main
+process. To send a signal to all that match, use [`pkill`](/commands/pkill/) with the same pattern.
 
 ## Compared with `ps aux | grep`
 
-`ps aux | grep sync` also finds the `grep` itself, and matches in every column, such as the user's name. `pgrep` never lists itself.
+`ps aux | grep sync` also finds the `grep` itself, and matches in every column, such as the user's name.
+`pgrep` never lists itself.
 
 ## Usual mistakes
 
-- **Nothing found, although it runs.** The process has another name than the program you typed. Try `pgrep -af PATTERN`, or look through `ps aux`.
-- **Names over 15 characters** are cut off by Linux, so a longer pattern never matches. `pgrep` prints a warning. Use `-f`.
+- **Nothing found, although it runs.** The process has another name than the program you typed. Try
+  `pgrep -af PATTERN`, or look through `ps aux`.
+- **Names over 15 characters** are cut off by Linux, so a longer pattern never matches. `pgrep` prints a
+  warning. Use `-f`.
 - **`pgrep -f` in a script finds the script**, when the pattern is part of its own command line.
+- **On a Mac, `-a` doesn't show the commands.** Use `pgrep -fl PATTERN` there.

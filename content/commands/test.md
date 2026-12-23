@@ -39,7 +39,7 @@ options:
     arg: NAME
     text: Succeed if a variable with this name is set.
 related: [syntax/if, syntax/test, syntax/file-tests, syntax/compare-numbers, syntax/compare-strings]
-exercises: [is-it-there, compare-words, compare-numbers, only-if]
+exercises: [is-it-there, compare-words, compare-numbers]
 setup: |
   mkdir -p orders
   printf 'desk 2\n' > orders/monday.txt
@@ -116,13 +116,13 @@ order more
 no name given
 ```
 
-Put `!` in front to turn the answer round: `[ ! -d backup ]`. For "and" and "or", join two tests with
-`&&` and `||` outside the brackets.
+Put `!` in front to turn the answer round: `[ ! -d backup ]`. For "and" and "or", join two tests with `&&` and
+`||` outside the brackets.
 
 ## `[[ ]]` in Bash
 
-`[[ … ]]` does all of this and is part of Bash's language, not a command. Variables inside need no
-quotes, `<` and `>` compare texts, and `==` accepts patterns:
+`[[ … ]]` does all of this and is part of Bash's language, not a command. An empty variable or one with spaces
+is no problem without quotes, `<` and `>` compare texts, and `==` accepts patterns on its right side:
 
 ```run
 file="old orders.txt"
@@ -133,8 +133,10 @@ file="old orders.txt"
 a text file
 ```
 
-Use it in Bash scripts. `[ … ]` is for scripts that must run in every shell. For numbers, `(( stock < 10 ))`
-is easier to read.
+To compare with the plain text in a variable, quote that one: `[[ $file == "$name" ]]`.
+
+Use `[[ ]]` in Bash scripts. `[ … ]` is for scripts that must run in every shell. For numbers,
+`(( stock < 10 ))` is easier to read.
 
 ## Usual mistakes
 
@@ -151,9 +153,10 @@ name=""
 -bash: [: too many arguments
 ```
 
-- **`[ $stock > 10 ]`** compares nothing: it creates a file called `10`. Write `-gt`.
+- **`[ $stock > 10 ]`** compares nothing: it creates a file called `10`, and is always true. Write `-gt`.
 - **`[-f file]`** gives `[-f: command not found`. Put a space after `[`.
-- **`[ $a == $b ]` in `sh`** fails on some systems. A single `=` works everywhere.
+- **`[: unexpected operator`** in a script that runs with `sh`: Ubuntu's `sh` doesn't know `==`. A single `=`
+  works everywhere.
 - **`[ 1.5 -gt 1 ]`** gives `integer expression expected`. Bash only has whole numbers.
 - **A script of your own called `test`** never runs by its name, because the built-in comes first. Start it
   with `./test`.

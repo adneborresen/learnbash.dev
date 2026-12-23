@@ -64,6 +64,8 @@ The `Correct.` line follows, then `else` with `Wrong word.` and `fi`.
 | `[[ -z $a ]]` | `$a` is empty, or was never set |
 | `[[ -n $a ]]` | `$a` isn't empty |
 
+The tests for files that you know, such as `-f`, work in it too.
+
 Inside `[[ ]]`, Bash doesn't split variables at spaces, so `$1` needs no quotes there. The
 right-hand side of `==` is the exception. Without quotes it is a **pattern**, like the ones for file
 names. That is useful if you mean it: `[[ $file == *.jpg ]]`. It is a hole in your door if you

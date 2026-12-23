@@ -39,7 +39,7 @@ python3 isn't installed
 
 ## Several programs with the same name
 
-The first folder in `PATH` wins. `-a` shows all of them, the one that runs first:
+The first folder in `PATH` wins. `-a` shows all of them, with the one that runs at the top:
 
 ```run
 PATH=~/bin:$PATH
@@ -51,7 +51,7 @@ which -a stock-report
 /usr/local/bin/stock-report
 ```
 
-This explains many a surprise after installing a second version of something.
+If a program behaves differently from what its manual says, you may be running another copy of it.
 
 ## In Bash, `type` knows more
 
@@ -86,7 +86,8 @@ rsync is installed
 ```
 
 `which` differs between systems: some versions print a message such as `no python3 in (/usr/bin:…)`
-when they find nothing, others stay silent, and small systems may not have it at all.
+when they find nothing, others stay silent, and small systems may not have it at all. In zsh, the shell
+of a Mac, `which` is built in and does know aliases and functions.
 
 ## Usual mistakes
 

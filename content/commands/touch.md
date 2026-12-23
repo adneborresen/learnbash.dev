@@ -70,7 +70,8 @@ ls -l notes.txt
 ```
 
 `-d` also understands words such as `yesterday 12:00`, `2 hours ago` or `last friday`. This helps when
-you test something that depends on a file's age, such as a script that deletes old files.
+you test something that depends on a file's age, such as a script that deletes old files. The `touch` of macOS
+doesn't know such words, only complete dates.
 
 `-r` copies the date of another file:
 

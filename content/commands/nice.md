@@ -32,11 +32,12 @@ ps -o ni,cmd -p $!
  15 /bin/bash ./report.sh
 ```
 
-Every process has a **niceness** from -20 to 19. The nicer it is to others, the less processor time it gets when several want it at
-once. Normal is 0.
+Every process has a **niceness** from -20 to 19. The nicer it is to others, the less processor time it gets
+when several want it at once. Normal is 0.
 
-A nice process isn't slowed down when the processor has nothing else to do. It only steps back when somebody else needs it. That makes `nice`
-a good habit for backups, reports and compressing files on a server that has visitors:
+A nice process isn't slowed down when the processor has nothing else to do. It only steps back when somebody
+else needs it. That makes `nice` a good habit for backups, reports and compressing files on a server that has
+visitors:
 
 ```sh
 nice -n 19 tar -czf backup.tar.gz /srv/shop
@@ -68,7 +69,8 @@ kill $!; sleep 1
 [1]+  Terminated              nice -n 15 ./report.sh
 ```
 
-Here `-n` is the value itself; for `nice`, it's added to the current one.
+Here `-n` is the new value itself; for `nice`, it's added to the current one. (On a Mac, `renice -n` adds as
+well.)
 
 ## Only root can be less nice
 
@@ -87,16 +89,19 @@ The niceness stays as it was. As an administrator, use `sudo nice -n -5 COMMAND`
 
 ## The disk is the problem, not the processor
 
-`nice` is about processor time. For a command that reads and writes a lot, add `ionice`, which does the same for the disk:
+`nice` is about processor time. For a command that reads and writes a lot, add `ionice`, which does the same
+for the disk:
 
 ```sh
 ionice -c 3 nice -n 19 rsync -a /srv/shop/ /backup/shop/
 ```
 
-`-c 3` means: only when nobody else uses the disk. Whether it has an effect depends on how the disk is managed by the system.
+`-c 3` means: only when nobody else uses the disk. Whether it has an effect depends on how the disk is managed
+by the system.
 
 ## Usual mistakes
 
 - **`nice -10 COMMAND` means *plus* 10**, an old way to write `-n 10`. Minus 10 would be `-n -10`.
-- **Expecting a limit.** `nice` doesn't keep a program below 50 %. When the machine is otherwise idle, it still uses everything.
+- **Expecting a limit.** `nice` doesn't keep a program below 50 %. When the machine is otherwise idle, it
+  still uses everything.
 - **`nice` in front of a pipeline** only counts for the first command. Use `nice bash -c 'cmd1 | cmd2'`.

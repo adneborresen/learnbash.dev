@@ -44,8 +44,8 @@ setup: |
   EOF
 ---
 
-Simple variables need no `declare`: `name=Ada` is enough. You need it for a lookup table, and it's useful for the
-rest of this page.
+Simple variables need no `declare`: `name=Ada` is enough. You need it for a lookup table, and it's useful for
+the rest of this page.
 
 ## A lookup table
 
@@ -64,8 +64,8 @@ Without `declare -A` the keys don't work: Bash makes a normal, numbered list, an
 
 ## See what is in a variable
 
-`declare -p` shows the kind, the value and every space in it. This is the best way to look at a variable that behaves
-strangely:
+`declare -p` shows the kind, the value and every space in it. This is the best way to look at a variable that
+behaves strangely:
 
 ```run
 name="desk lamp "
@@ -80,8 +80,8 @@ declare -a items=([0]="pen" [1]="note book")
 
 ## `local`: variables inside a function
 
-`local` is `declare` for functions: the variable disappears when the function ends, and one with the same name outside
-isn't touched.
+`local` is `declare` for functions: the variable disappears when the function ends, and one with the same name
+outside isn't touched.
 
 ```run
 cat vat.sh
@@ -101,8 +101,8 @@ echo "price is still $price"
 price is still 50
 ```
 
-`local` takes the same options, such as `local -a list` or `local -i count`. `declare` in a function makes local variables
-as well; add `-g` if you want a global one.
+`local` takes the same options, such as `local -a list` or `local -i count`. `declare` in a function makes
+local variables as well; add `-g` if you want a global one.
 
 ## `readonly`: values that must not change
 
@@ -117,8 +117,8 @@ VAT=25
 -bash: VAT: readonly variable
 ```
 
-There's no way back within the same shell. A script reports the error and goes on with its next line, with the old
-value.
+There's no way back within the same shell. A script prints the error, abandons the function or loop it's in,
+and goes on with the next line and the old value.
 
 ## Numbers, upper and lower case
 

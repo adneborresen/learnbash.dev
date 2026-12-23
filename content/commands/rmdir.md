@@ -77,6 +77,8 @@ rmdir: removing directory, 'uploads/2025'
 rmdir: removing directory, 'uploads'
 ```
 
+It stops with an error at the first folder that still contains something else, and leaves that one alone.
+
 ## Remove all empty folders inside a folder
 
 `find` finds them. Print them first, then replace `-print` with `-delete`:
@@ -93,7 +95,7 @@ b
 ```
 
 A folder that only becomes empty because its last subfolder was deleted is removed as well: `-delete`
-works from the inside to the outside.
+works from the inside to the outside. If nothing is left in the end, `cache` itself goes too.
 
 ## Usual mistakes
 

@@ -79,8 +79,8 @@ join -1 1 -2 2 -v 2 customers.txt sorted.txt
 C9 1011 9.90
 ```
 
-`-a 1` prints the matches and also the lonely lines of the first file. `-e` fills the gaps, if `-o auto`
-is there too:
+`-a 1` prints the matches and also the lines of the first file that found no partner. `-e` fills the gaps,
+if `-o auto` is there too:
 
 ```run
 join -1 1 -2 2 -a 1 -o auto -e none customers.txt sorted.txt
@@ -125,7 +125,7 @@ C2 Baker 41.00
 
 - **`is not sorted`** in the message, or lines are missing: sort both files first, by the field you join
   on. Sort them as text: `sort -n` gives an order that `join` doesn't accept.
-- **Sorted, and still an error.** `sort` and `join` must use the same language settings. In a script, put
-  `export LC_ALL=C` above both.
+- **Sorted, and still an error.** With `join -t ';'`, sort with the same separator: `sort -t ';' -k 1,1`.
+  Both must also use the same language settings. In a script, put `export LC_ALL=C` above them.
 - **Nothing matches.** Look for what you can't see: a space at the end, a Windows line ending (`cat -A`
   shows it as `^M`), or `017` against `17`. `join` compares text, not numbers.

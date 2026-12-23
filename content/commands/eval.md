@@ -14,8 +14,8 @@ setup: |
 
 ## What it does
 
-Bash reads a line, fills in the variables and runs it. `eval` makes it read the result once more, as if you had typed
-it:
+Bash reads a line, fills in the variables and runs it. `eval` makes it read the result once more, as if you
+had typed it:
 
 ```run
 count='ls -d * | wc -l'
@@ -45,7 +45,8 @@ That's fine: the text comes from a program you trust. Always put the double quot
 
 ## Why to avoid it
 
-`eval` runs whatever is in the text. If a part comes from a person, a file name or a file, that part can be a command:
+`eval` runs whatever is in the text. If a part comes from a person, a file name or a file, that part can be a
+command:
 
 ```run
 name='lamp; echo I could have deleted everything'
@@ -57,8 +58,8 @@ Searching for lamp
 I could have deleted everything
 ```
 
-Quoting inside the text doesn't help, because the value can contain quotes as well. Nearly always, there's something
-better.
+Quoting inside the text doesn't help, because the value can contain quotes as well. Nearly always, there's
+something better.
 
 ## What to use instead
 
@@ -102,7 +103,7 @@ echo "${!item}"
 ## Usual mistakes
 
 - **`eval $text` without quotes**: spaces and `*` are changed before `eval` sees them. Write `eval "$text"`.
-- **`eval` to get rid of quotes in a variable**, such as `opts='-l "my file"'`. That's the sign that you want an
-  array.
-- **When there's no way around it**, prepare each value with `printf '%q'`, which adds the backslashes that make it
-  harmless: `eval "$(printf 'copy=%q' "$name")"`.
+- **`eval` to get rid of quotes in a variable**, such as `opts='-l "my file"'`. That's the sign that you want
+  an array.
+- **When there's no way around it**, prepare each value with `printf '%q'`, which adds the backslashes that
+  make it harmless: `eval "$(printf 'copy=%q' "$name")"`.

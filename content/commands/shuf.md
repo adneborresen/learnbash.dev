@@ -32,13 +32,22 @@ setup: |
 
 ## Shuffle lines
 
-Run it twice, and the order is different each time:
-
 ```run
 shuf names.txt
 ```
 
-The file stays as it was. `shuf -o names.txt names.txt` changes the file itself.
+One possible result:
+
+```
+Dora
+Ben
+Ada
+Chen
+Emil
+```
+
+Run it again, and the order is different. The file stays as it was. `shuf -o names.txt names.txt` changes
+the file itself.
 
 ## Pick some at random
 
@@ -78,7 +87,7 @@ echo "It's $side."
 ```
 
 ```output
-It's …ea….
+It's ….
 ```
 
 ## The same order again
@@ -97,6 +106,8 @@ Ada
 Dora
 Ben
 ```
+
+With a small file and a long list, it stops with `end of file`: the source must be large enough.
 
 ## Usual mistakes
 

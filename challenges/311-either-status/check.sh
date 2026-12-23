@@ -7,7 +7,7 @@ case $given in
   6) fail "6 parcels are lost. The late ones have to be counted too." ;;
   56 | 60) fail "$given includes lines where only the product matches, such as CHOCOLATE BOX. The status is at the end of the line." ;;
   42 | 33) fail "$given includes lines where only the product matches. Each of the two words needs its own \$." ;;
-  0) fail "There are such parcels. Without -E, grep looks for the character | itself." ;;
+  0) fail "There are such parcels. Did the search have -E, capital letters, and no spaces around the |?" ;;
   31) fail "31 includes the returned parcels. Count only LATE and LOST." ;;
 esac
 fail "$given is not the number of lines with the status LATE or LOST. Read the lines your search finds."

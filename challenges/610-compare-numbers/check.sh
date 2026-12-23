@@ -11,7 +11,7 @@ for test in "25:two people:" "9:one person: 9 is less than 20." "100:two people:
   IFS=: read -r weight people note <<<"$test"
   said=${says%%@*} said=${said%$'\n'} says=${says#*@$'\n'}
   [ "$said" = "$weight kg: $people" ] || {
-    [ -z "$complaint" ] || note="  Bash says: ${complaint#*parcel.sh: }"
+    [ -z "$complaint" ] || note=" Bash says: ${complaint#*parcel.sh: }"
     fail "./parcel.sh $weight should print: $weight kg: $people  It printed: ${said:-nothing}${note:+ $note}"
   }
 done

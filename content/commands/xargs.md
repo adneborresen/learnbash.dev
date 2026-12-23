@@ -16,7 +16,7 @@ options:
   - flags: ["-n", "--max-args"]
     arg: NUM
     text: Give the command at most this many arguments at a time.
-  - flags: ["-L"]
+  - flags: ["-L", "--max-lines"]
     arg: NUM
     text: Use at most this many lines of input for each run.
   - flags: ["-P", "--max-procs"]
@@ -197,12 +197,16 @@ found in:
 
 ```sh
 # Replace text in all files that contain it
-grep -rlZ 'old text' site | xargs -0 sed -i 's/old text/new text/g'
+grep -rlZ 'old text' site | xargs -0 -r sed -i 's/old text/new text/g'
 # Delete the files named in a list (look first: xargs -d '\n' echo rm < list.txt)
 xargs -d '\n' rm -- < list.txt
 # Put a list on one line, and remove extra spaces
 xargs < cities.txt
+# Too many files for one command ("Argument list too long"); look first with echo rm
+printf '%s\0' *.log | xargs -0 rm --
 ```
+
+`printf` is part of Bash, so the limit doesn't apply to it, and `xargs` splits the list into runs that fit.
 
 `find … -exec COMMAND {} +` does the same as `find … -print0 | xargs -0 COMMAND` and is shorter. `xargs` is
 for lists that come from elsewhere, and for `-P`.
@@ -216,6 +220,8 @@ carries on after a failure, unless a command exits with 255.
 
 - **`unmatched single quote`**: quotes and backslashes in the input are special, as in `it's.txt`. Use
   `-d '\n'` or `-0`.
+- **`xargs -d` doesn't work on a Mac.** Its version has no such option. Turn the line ends into null bytes
+  instead: `tr '\n' '\0' < list.txt | xargs -0 …`.
 - **`xargs: cd: No such file or directory`.** `xargs` only runs programs. Built-in commands such as `cd`,
   aliases and your functions don't exist for it.
 - **`xargs rm` with names that contain spaces** can delete the wrong files. Use `-print0` and `-0`, and

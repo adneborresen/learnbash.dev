@@ -19,6 +19,10 @@ options:
     text: Show tabs as ^I.
   - flags: ["-v", "--show-nonprinting"]
     text: Show control characters in a readable form, such as ^M; tabs and line ends stay as they are.
+  - flags: ["-e"]
+    text: Show line ends as $ and control characters in a readable form, like -vE.
+  - flags: ["-t"]
+    text: Show tabs as ^I and control characters in a readable form, like -vT.
 related: [commands/less, commands/head, commands/tail, commands/tac, syntax/here-document]
 exercises: [read-the-welcome-note, get-your-prompt-back, ask-for-help]
 setup: |

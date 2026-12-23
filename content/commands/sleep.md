@@ -39,12 +39,17 @@ The number is in seconds. A letter behind it changes the unit:
 | `sleep 1h 30m` | both added together |
 | `sleep infinity` | until it's ended |
 
-Fractions, letters and several numbers are extras of GNU `sleep`, which Linux systems have. In scripts for every system, use whole seconds.
+Fractions, letters and several numbers are extras of GNU `sleep`, which Linux systems have. In scripts for
+every system, use whole seconds.
 
 ## Try again until it works
 
 ```run
-until ./ready.sh; do echo "not ready yet"; sleep 1; done; echo "ready"
+until ./ready.sh; do
+  echo "not ready yet"
+  sleep 1
+done
+echo "ready"
 ```
 
 ```output
@@ -53,7 +58,8 @@ not ready yet
 ready
 ```
 
-Without the `sleep`, the loop would ask as fast as it can and keep the processor busy. Add a limit, so that it can't go on for ever:
+Without the `sleep`, the loop would ask as fast as it can and keep the processor busy. Add a limit, so that it
+can't go on for ever:
 
 ```sh
 for try in 1 2 3 4 5; do
@@ -73,13 +79,14 @@ while true; do
 done
 ```
 
-Ctrl+C stops it. The time that the work itself takes is added to each round. For fixed times of day, and for anything that must go on after you log out, use
-[`crontab`](/commands/crontab/). To look at something repeatedly, use [`watch`](/commands/watch/).
+Ctrl+C stops it. The time that the work itself takes is added to each round. For fixed times of day, and for
+anything that must go on after you log out, use [`crontab`](/commands/crontab/). To look at something
+repeatedly, use [`watch`](/commands/watch/).
 
 ## Usual mistakes
 
-- **`sleep` instead of checking.** `sleep 10` in the hope that a server has started is too long on a good day and too short on a bad one. Ask in a loop
-  whether it's ready.
+- **`sleep` instead of checking.** `sleep 10` in the hope that a server has started is too long on a good day
+  and too short on a bad one. Ask in a loop whether it's ready.
 - **To wait for a background command, use `wait`.** It returns the moment the command has finished.
 - **`sleep 5 minutes`** gives `invalid time interval`. Write `5m`, without a space.
 - **`sleep: missing operand`**: often a variable that is empty. Use a default: `sleep "${delay:-5}"`.

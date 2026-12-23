@@ -28,6 +28,10 @@ options:
     text: Show for each folder the size of everything inside it.
   - flags: ["-p"]
     text: Show the permissions of each file.
+  - flags: ["-u"]
+    text: Show the owner of each file.
+  - flags: ["-g"]
+    text: Show the group of each file.
   - flags: ["-D"]
     text: Show the date of the last change of each file.
   - flags: ["-F"]
@@ -39,7 +43,7 @@ options:
   - flags: ["-t"]
     text: Sort by date of the last change, oldest first.
   - flags: ["-r"]
-    text: Reverse the order of the names.
+    text: Turn the order around, so that names go from z to a, and with -t the newest comes first.
   - flags: ["--dirsfirst"]
     text: List folders before files.
   - flags: ["--gitignore"]
@@ -49,6 +53,8 @@ options:
   - flags: ["--charset"]
     arg: NAME
     text: Draw the lines with characters from this set. With ascii, only plain characters are used.
+  - flags: ["-C"]
+    text: Always use colours, also when the output goes through a pipe or into a file.
   - flags: ["-J"]
     text: Print the tree as JSON.
   - flags: ["-o"]
@@ -89,7 +95,8 @@ webshop
 7 directories, 5 files
 ```
 
-Without a name, `tree` shows the current folder. The last line counts everything it showed.
+Without a name, `tree` shows the current folder. The last line counts everything shown, the top
+folder included.
 
 ## Keep it short
 
@@ -179,7 +186,7 @@ webshop/public
 ## Usual mistakes
 
 - **`command not found`.** Many systems don't include `tree`. On Debian and Ubuntu, install it with
-  `apt install tree`. Without it, `find webshop` lists the same names, one path per line.
+  `sudo apt install tree`. Without it, `find webshop` lists the same names, one path per line.
 - **It prints for minutes.** The folder is large, as `/` or a home folder can be. Press Ctrl+C and add
   `-L 2`.
 - **A file is missing from the tree.** Its name starts with a dot. Add `-a`.

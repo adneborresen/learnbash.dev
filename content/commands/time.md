@@ -32,9 +32,9 @@ sys	0m0.…s
 | `user` | time the processor spent on the program itself |
 | `sys` | time the processor spent on work for it in the system, such as reading files |
 
-`sleep` only waits, so nearly all of its time is in `real`. When `real` is much longer than the other two together, the program was
-waiting for the disk, the network or its turn. When `user` is long, it calculates a lot. With several processors at work, `user` can
-be longer than `real`.
+`sleep` only waits, so nearly all of its time is in `real`. When `real` is much longer than the other two
+together, the program was waiting for the disk, the network or its turn. When `user` is long, it calculates a
+lot. With several processors at work, `user` can be longer than `real`.
 
 ## A pipeline or several commands
 
@@ -94,13 +94,13 @@ after about … seconds
 
 ## Compare fairly
 
-The second run is often faster, because the files are still in memory. Measure several times and compare the later runs. This machine
-runs inside your browser, so its times are longer than those of a real server.
+The second run is often faster, because the files are still in memory. Measure several times and compare the
+later runs. This machine runs inside your browser, so its times are longer than those of a real server.
 
 ## Usual mistakes
 
-- **`time cmd > times.txt` doesn't save the times.** They're printed by the shell on the error output, not by the command. Write
-  `{ time cmd; } 2> times.txt`.
+- **`time cmd > times.txt` doesn't save the times.** They're printed by the shell on the error output, not by
+  the command. Write `{ time cmd; } 2> times.txt`.
 - **`time cmd1 && cmd2`** only measures `cmd1`. Use braces.
-- **`sudo time cmd` or `/usr/bin/time cmd` looks different.** That's a separate program with the same name. Its `-v` option also shows the
-  memory used.
+- **`sudo time cmd` or `/usr/bin/time cmd` looks different.** That's a separate program with the same name.
+  On Linux, its `-v` option also shows the memory used.

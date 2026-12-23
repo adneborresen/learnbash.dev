@@ -14,7 +14,7 @@ On Monday the shop switches to a new system. It reads the products from a file, 
 one line it doesn't understand, and the whole import stops. The export of the old system,
 `~/export.txt`, isn't ready for that.
 
-Its fields are separated by `;`
+Its fields are separated by `;`, in this order:
 
 ```
 code;name;category;brand;stock

@@ -1,0 +1,111 @@
+---
+title: "Read-only file system"
+description: The whole disk is mounted so that nothing can be written. By choice, or because Linux protects it after an error.
+category: Files and permissions
+keywords: ["cannot touch: Read-only file system", EROFS, "remount rw", "disk suddenly read-only", "errors=remount-ro", "mount read-write"]
+related: [commands/mount, commands/dmesg, commands/df, errors/permission-denied]
+exercises: []
+setup: |
+  allow_sudo
+  mkdir -p /srv/archive
+  mount -t tmpfs archivedisk /srv/archive
+  printf '2025: 9120 orders\n' > /srv/archive/orders-2025.txt
+  chown -R learner:learner /srv/archive
+  mount -o remount,ro /srv/archive
+---
+
+## What it means
+
+A disk, a USB stick or a part of a disk can be mounted as read-only. Then nobody can write to it, not even root,
+whatever the permissions of the files say:
+
+```run
+touch /srv/archive/new.txt
+rm /srv/archive/orders-2025.txt
+```
+
+```output
+touch: cannot touch '/srv/archive/new.txt': Read-only file system
+rm: cannot remove '/srv/archive/orders-2025.txt': Read-only file system
+```
+
+Reading still works:
+
+```run
+cat /srv/archive/orders-2025.txt
+```
+
+```output
+2025: 9120 orders
+```
+
+## Which disk is it?
+
+`df` shows where the disk of a file is mounted, and `mount` with which options:
+
+```run
+df /srv/archive/orders-2025.txt
+mount | grep /srv/archive
+```
+
+```output
+Filesystem     1K-blocks  Used Available Use% Mounted on
+archivedisk    …
+archivedisk on /srv/archive type tmpfs (ro,relatime)
+```
+
+`ro` means read-only, `rw` means that writing is allowed.
+
+## Find out why before you change it
+
+**It's meant to be so.** Backups, installation media, snap packages and many containers are read-only
+on purpose. Write somewhere else.
+
+**There was an error.** If a disk that worked yesterday is suddenly read-only, Linux has probably found a problem and
+stopped all writing, so that nothing gets worse. The kernel's log says so:
+
+```sh
+sudo dmesg | grep -iE 'error|read-only|remount'
+```
+
+```
+EXT4-fs error (device sda2): ext4_journal_check_start: Detected aborted journal
+EXT4-fs (sda2): Remounting filesystem read-only
+```
+
+The disk may be failing. Copy the important files to another disk first: reading still works. Then let the
+file system be checked and repaired, which needs it to be unmounted:
+
+```sh
+sudo umount /dev/sdb1
+sudo fsck /dev/sdb1
+```
+
+For the disk the system runs from, start the machine from a rescue system. In a cloud, look at the
+provider's status page too: a lost connection to the storage has the same effect.
+
+**The device is locked.** SD cards have a small switch on the side. USB sticks that were pulled out without
+being unmounted can come back read-only until they've been checked.
+
+## Allow writing again
+
+If the disk is healthy, mount it again with writing allowed. The files stay as they are:
+
+```run
+sudo mount -o remount,rw /srv/archive
+touch /srv/archive/new.txt
+ls /srv/archive
+```
+
+```output
+new.txt  orders-2025.txt
+```
+
+This lasts until the next restart. After that, `/etc/fstab` decides: look for `ro` in the options of
+its line. If Linux refuses with an error, the disk has a problem that needs `fsck`.
+
+## Usual mistakes
+
+- **`sudo` or `chmod`.** The permissions aren't the reason, so neither changes anything.
+- **`fsck` on a disk in use.** It can destroy data. Unmount it first.
+- **Remounting and carrying on** after an error. The next write may be lost. Make a copy first.

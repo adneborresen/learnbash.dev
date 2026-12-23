@@ -33,8 +33,8 @@ setup: |
 
 ## Clean up, however the script ends
 
-First the commands, in single quotes, then when to run them. `EXIT` means: when the script ends, whether it reached its
-last line, called `exit` or was stopped with Ctrl+C.
+First the commands, in single quotes, then when to run them. `EXIT` means: when the script ends, whether it
+reached its last line, called `exit` or was stopped with Ctrl+C.
 
 ```run
 cat report.sh
@@ -66,8 +66,8 @@ Set the trap directly after creating what it cleans up. The exit status stays th
 | `EXIT` | not a signal: the script ends |
 | `ERR` | not a signal: a command fails, where `set -e` would stop |
 
-After the trap's commands the script *goes on*, unless they contain `exit`. The customary status is 128 plus the
-signal's number, so 143 for `TERM`:
+After the trap's commands the script *goes on*, unless they contain `exit`. The customary status is 128 plus
+the signal's number, so 143 for `TERM`:
 
 ```run
 cat copy.sh
@@ -87,8 +87,8 @@ exit status: 124
 
 `timeout` sent `TERM` after two seconds. (124 is its own way of saying that time was up.)
 
-While a normal command runs, Bash waits for it to end before it runs the trap. `wait` is interrupted at once, which is why the
-script starts the long command in the background.
+While a normal command runs, Bash waits for it to end before it runs the trap. `wait` is interrupted at once,
+which is why the script starts the long command in the background.
 
 ## Change it back, or ignore a signal
 
@@ -103,15 +103,16 @@ trap -p
 trap -- 'echo "not now"' SIGINT
 ```
 
-`-` restores the normal behaviour. An empty text ignores the signal: `trap '' INT` makes Ctrl+C do nothing, also in the
-programs you start. `KILL` and `STOP` can't be caught or ignored.
+`-` restores the normal behaviour. An empty text ignores the signal: `trap '' INT` makes Ctrl+C do nothing,
+also in the programs you start. `KILL` and `STOP` can't be caught or ignored.
 
 ## Usual mistakes
 
-- **Double quotes around the commands.** Variables are then filled in when the trap is *set*, not when it runs. Use single
-  quotes.
-- **A second `trap … EXIT` replaces the first.** If there are several things to clean up, call a function from one trap.
+- **Double quotes around the commands.** Variables are then filled in when the trap is *set*, not when it
+  runs. Use single quotes.
+- **A second `trap … EXIT` replaces the first.** If there are several things to clean up, call a function from
+  one trap.
 - **An `INT` trap without `exit`**: Ctrl+C no longer stops the script.
 - **Cleaning up after `kill -9`** isn't possible. The script gets no chance to do anything.
-- **`trap 'rm -rf "$dir"' EXIT` before `dir` is set** can delete the wrong thing, or nothing. Create it first, and stop the
-  script if that fails: `dir=$(mktemp -d) || exit 1`.
+- **`trap 'rm -rf "$dir"' EXIT` before `dir` is set** can delete the wrong thing, or nothing. Create it first,
+  and stop the script if that fails: `dir=$(mktemp -d) || exit 1`.

@@ -41,6 +41,9 @@ setup: |
   mkdir -p /srv/shop
   echo '<h1>Shop</h1>' > /srv/shop/index.html
   start_web_server /srv/shop 8080
+  mkdir -p /mnt/usb
+  mount -t tmpfs -o uid=1000 tmpfs /mnt/usb
+  echo 'lamp.jpg' > /mnt/usb/photos.txt
 ---
 
 ## Who has this file open?
@@ -53,11 +56,11 @@ sleep 1; lsof orders.log
 ```output
 [1] …
 COMMAND PID    USER FD   TYPE DEVICE SIZE/OFF NODE NAME
-tail    … learner 3r REG … orders.log
+tail    … learner 3r   REG    …       22 … orders.log
 ```
 
-`PID` is the process ID. `FD` is the number under which the process has opened the file, and how: `r` for reading, `w` for writing, `u` for both.
-`cwd` in that column means the process is *in* that folder.
+`PID` is the process ID. `FD` is the number under which the process has opened the file, and how: `r` for
+reading, `w` for writing, `u` for both. `cwd` in that column means the process is *in* that folder.
 
 `lsof -t` prints only the process IDs, for another command: `ps -p "$(lsof -t orders.log)"`.
 
@@ -70,23 +73,25 @@ sudo lsof -nP -i :8080
 ```
 
 ```output
-COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME
-busybox-e … nobody … TCP 127.0.0.1:8080 (LISTEN)
+COMMAND   PID   USER FD   TYPE DEVICE SIZE/OFF NODE NAME
+busybox-e … nobody 3u  IPv4    …      0t0  TCP 127.0.0.1:8080 (LISTEN)
 ```
 
-`-n` and `-P` keep addresses and ports as numbers. Use `sudo`: without it, you only see your own processes, and nothing at all is printed for the
-others. All programs that wait for connections:
+(`busybox-e` is the small web server on this machine.) `-n` and `-P` keep addresses and ports as numbers. Use
+`sudo`: without it, you only see your own processes, and nothing at all is printed for the others. All
+programs that wait for connections:
 
 ```run
 sudo lsof -nP -iTCP -sTCP:LISTEN
 ```
 
 ```output
-COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME
-busybox-e … nobody … TCP 127.0.0.1:8080 (LISTEN)
+COMMAND   PID   USER FD   TYPE DEVICE SIZE/OFF NODE NAME
+busybox-e … nobody 3u  IPv4    …      0t0  TCP 127.0.0.1:8080 (LISTEN)
 ```
 
-`ss -ltnp` answers the same question and is there on nearly every Linux server.
+If that program is in the way, end it with `sudo kill` and its PID, or choose another port. `ss -ltnp` answers
+the same question and is there on nearly every Linux server.
 
 ## The disk is full, but the files are gone
 
@@ -99,7 +104,7 @@ lsof +L1
 
 ```output
 COMMAND PID    USER FD   TYPE DEVICE SIZE/OFF NLINK NODE NAME
-tail … orders.log (deleted)
+tail    … learner 3r   REG    …       22     0 … /home/learner/orders.log (deleted)
 ```
 
 The space is free again when the process closes the file. So restart the program in question, or end it:
@@ -113,10 +118,26 @@ lsof +L1
 [1]+  Terminated              tail -f orders.log > /dev/null
 ```
 
-## A folder or disk is busy
+## A disk can't be removed because it's busy
 
-When `umount` answers `target is busy`, `sudo lsof +D /mnt/usb` shows who is using something in there. Often it's a shell that is standing in
-that folder: `cd` out of it.
+`umount` refuses while somebody uses the disk. Give `lsof` the folder where the disk appears, and it lists
+everything that's open on the whole disk:
+
+```run
+tail -f /mnt/usb/photos.txt > /dev/null &
+sudo umount /mnt/usb
+sudo lsof /mnt/usb
+```
+
+```output
+[1] …
+umount: can't unmount /mnt/usb: Resource busy
+COMMAND PID    USER FD   TYPE DEVICE SIZE/OFF NODE NAME
+tail    … learner 3r   REG   …        9    … /mnt/usb/photos.txt
+```
+
+On most systems, `umount` says `target is busy` instead. Often it's a shell that is standing in that folder
+(`cwd` under `FD`): `cd` out of it.
 
 ## What does a process have open?
 
@@ -126,16 +147,17 @@ lsof -a -p $$ -d cwd,0
 
 ```output
 COMMAND PID    USER  FD   TYPE DEVICE SIZE/OFF NODE NAME
-bash    … learner cwd … /home/learner
-bash    … learner 0u … /dev/ttyS0
+bash    … learner cwd    DIR    … … /home/learner
+bash    … learner   0u   CHR   4,64      0t0   … /dev/ttyS0
 ```
 
-This is a quick way to find a program's log: `sudo lsof -p PID | grep log`. `-a` means that all conditions must hold. Without
-it, `lsof` shows whatever matches any of them.
+This is a quick way to find a program's log: `sudo lsof -p PID | grep log`. `-a` means that all conditions
+must hold. Without it, `lsof` shows whatever matches any of them.
 
 ## Usual mistakes
 
 - **Empty output** means "nobody", or "nobody you're allowed to see". Try again with `sudo`.
 - **`lsof` alone** prints thousands of lines. Give a file, a port or a process.
-- **`lsof -i 8080`** is an error: the port needs a colon, `-i :8080`.
-- **`lsof /srv/shop`** only looks at the folder itself. For everything in it, use `+D`.
+- **`lsof -i 8080`** gives `unknown protocol name`: the port needs a colon, `-i :8080`.
+- **`lsof /srv/shop`** only looks at the folder itself, unless a disk is mounted there. For everything in it,
+  use `lsof +D /srv/shop`.

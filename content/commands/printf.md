@@ -52,7 +52,8 @@ printf '%.0f\n' 24.9
 25
 ```
 
-`%03d` means at least 3 digits, filled up with zeros. `%.2f` rounds to 2 decimals.
+`%03d` means at least 3 digits, filled up with zeros. `%.2f` rounds to 2 decimals. Exactly half goes to
+the even neighbour: `%.0f` makes 2 out of 2.5, and 4 out of 3.5.
 
 ## Columns
 
@@ -125,14 +126,15 @@ photo-007.jpg
 
 ## Today's date
 
-Bash can print the time without starting `date`. The letters are the same, and `-1` means now:
+Bash can print the date without starting `date`, in the same way as `date +%Y-%m-%d`. `-1` means now.
+This needs Bash 4.2 or newer; the one that comes with a Mac is older.
 
 ```run
-printf '%(%Y-%m-%d)T\n' -1
+printf 'Report of %(%Y-%m-%d)T\n' -1
 ```
 
 ```output
-…-…-…
+Report of 20…
 ```
 
 ## Print any text safely
@@ -157,5 +159,7 @@ price\ list\ \(new\).csv
   `$((10#$month))` to say that it's an ordinary one.
 - **`invalid number`** for `%d`: it's not a whole number. `%d` doesn't round `3.7`; use `%.0f`.
 - **`printf '-x\n'`** ends with `invalid option`. Write `printf -- '-x\n'` or `printf '%s\n' '-x'`.
+- **A column shifts where a word has an accent.** The width counts bytes, and é has two. `column -t` counts
+  characters.
 - **A comma in the number.** `24,90` is only understood where the language settings use a decimal comma,
   and there `24.90` isn't. `LC_ALL=C` always wants the point.

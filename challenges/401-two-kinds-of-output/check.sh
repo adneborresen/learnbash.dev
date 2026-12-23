@@ -20,6 +20,7 @@ if ! same_text totals.txt "$EXPECTED/results"; then
   [ -s totals.txt ] || fail "~/totals.txt is empty: the normal output went somewhere else."
   errors=$(lines_of errors totals.txt)
   [ "$errors" = 0 ] || fail "~/totals.txt contains error messages, $errors of 3. Only the normal output belongs there."
+  [ "$(lines_of results totals.txt)" -le 7 ] || fail "~/totals.txt has the counts of more than one run: $(grep -c '' totals.txt) lines instead of 7. A single > replaces what is in the file."
   fail "~/totals.txt should have exactly the 7 lines of normal output. $(lines_of results totals.txt) of its $(grep -c '' totals.txt) lines are right."
 fi
 
@@ -28,6 +29,7 @@ if ! same_text problems.txt "$EXPECTED/errors"; then
   [ -s problems.txt ] || fail "~/problems.txt is empty: the error messages went somewhere else, probably to your screen."
   results=$(lines_of results problems.txt)
   [ "$results" = 0 ] || fail "~/problems.txt contains normal output, $results of 7 lines. Only the error messages belong there."
-  fail "~/problems.txt should have exactly the 3 error messages, as the script prints them."
+  [ "$(lines_of errors problems.txt)" -le 3 ] || fail "~/problems.txt has the error messages of more than one run: $(grep -c '' problems.txt) lines instead of 3. A single arrow, 2>, replaces what is in the file."
+  fail "~/problems.txt should have exactly the 3 error messages, as the script prints them. $(lines_of errors problems.txt) of its $(grep -c '' problems.txt) lines are right."
 fi
 pass "Separated: 7 lines for Nia, 3 error messages for Marek."

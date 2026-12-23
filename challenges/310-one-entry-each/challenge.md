@@ -11,7 +11,7 @@ check: state
 ## Story
 
 The shop moves to a new address in January, and every supplier should get a letter about it.
-Last year somebody made the list by hand. One supplier got three letters, and another none.
+Last time, somebody made the list by hand: one supplier got three letters, and another none.
 
 `~/purchases.txt` has everything the shop has bought since July. The fields are separated by `,`
 and there is no header line:

@@ -13,7 +13,7 @@ options:
     text: Show only jobs that are running.
   - flags: ["-s"]
     text: Show only jobs that are paused.
-related: [syntax/and-background, commands/nohup, commands/kill, commands/wait, guides/processes-and-signals]
+related: [syntax/background, commands/nohup, commands/kill, commands/wait, guides/processes-and-signals]
 exercises: [in-the-background, pause-and-resume]
 ---
 
@@ -28,11 +28,13 @@ It's paused, not ended. `fg` brings it back:
 | `bg` | go on in the **b**ack**g**round, while you use the prompt |
 | `jobs` | show what's there |
 
-This happens to everybody who presses Ctrl+Z in an editor to undo something. `fg`, and the text is still there.
+It often happens in an editor such as `vi`, when Ctrl+Z was meant to undo something. Type `fg`, and the text is
+still there.
 
 ## Start in the background and look
 
-A command with `&` at the end leaves you the prompt. Bash prints the job's number in brackets and its process ID:
+A command with `&` at the end leaves you the prompt. Bash prints the job's number in brackets and its process
+ID:
 
 ```run
 sleep 100 &
@@ -51,8 +53,8 @@ jobs
 
 ## Pick a job by its number
 
-`%1` means job number 1. It works with `fg`, `bg`, `kill` and `wait`. Here `kill -STOP` pauses a job, like Ctrl+Z does with a
-program in front:
+`%1` means job number 1. It works with `fg`, `bg`, `kill` and `wait`. Here `kill -STOP` pauses a job, like
+Ctrl+Z does with a program in front:
 
 ```run
 kill -STOP %1; sleep 1
@@ -79,11 +81,12 @@ jobs
 ```
 
 ```output
-...
+[1]-  Terminated              sleep 100
+[2]+  Terminated              sleep 200
 ```
 
-Bash reports the end (`Terminated`, `Done`, or `Exit 1` after a failure) just before the next prompt, never in the middle of what
-you type.
+Bash reports the end (`Terminated`, `Done`, or `Exit 1` after a failure) just before the next prompt, never in
+the middle of what you type.
 
 ## Bring a job to the front
 
@@ -113,9 +116,12 @@ If you know beforehand, start it with [`nohup`](/commands/nohup/), or in `tmux`.
 
 ## Usual mistakes
 
-- **`jobs` prints nothing, although the program runs.** It only shows jobs of this shell, not those from another terminal or a
-  script. Use `ps` or `pgrep` for everything else.
-- **`kill 1` instead of `kill %1`.** Without `%`, the number is a process ID, and 1 is the first process of the whole system.
-- **The output of a background job lands in the middle of your line.** Send it to a file: `./export.sh > export.log 2>&1 &`.
-- **A background job stops with `Stopped (tty input)`**: it wants to ask something. Bring it back with `fg`.
+- **`jobs` prints nothing, although the program runs.** It only shows jobs of this shell, not those from
+  another terminal or a script. Use `ps` or `pgrep` for everything else.
+- **`kill 1` instead of `kill %1`.** Without `%`, the number is a process ID, and 1 is the first process of
+  the whole system.
+- **The output of a background job lands in the middle of your line.** Send it to a file:
+  `./export.sh > export.log 2>&1 &`.
+- **A background job is `Stopped` right after the start**: it wants to read from the keyboard, perhaps to ask
+  something. `jobs -l` then says `Stopped (tty input)`. Bring it to the front with `fg` and answer.
 - **`fg: no job control`**: jobs only exist at the prompt, not in scripts.

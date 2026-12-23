@@ -46,8 +46,8 @@ desk, 3 in total
 lamp, 2 in total
 ```
 
-That's useful when the first argument is special and all others are a list. After `shift`, `"$@"` is
-exactly the list:
+That's useful when the first argument is special and all others are a list. After `shift`, `"$@"` is exactly
+the list:
 
 ```run
 cat pack.sh
@@ -105,8 +105,8 @@ shift 2; echo "exit status $?, still $# argument"
 exit status 1, still 1 argument
 ```
 
-A loop that relies on `shift 2` to get to the end can therefore run for ever: here, `./order.sh --to`
-would. Check that the value is there: `[[ $# -ge 2 ]] || exit 2`.
+A loop that relies on `shift 2` to get to the end can therefore run for ever: here, `./order.sh --to` would.
+Check that the value is there: `[[ $# -ge 2 ]] || exit 2`.
 
 ## Usual mistakes
 
