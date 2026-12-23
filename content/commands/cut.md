@@ -2,7 +2,7 @@
 title: cut
 description: Prints selected columns of each line, chosen by a separator or by character position.
 category: Working with text
-keywords: [extract column, select fields, split by comma, csv column, first characters of a line, substring]
+keywords: [extract column, select fields, split by comma, csv column, first characters of a line]
 usage: cut OPTION... [FILE]...
 options:
   - flags: ["-f", "--fields"]

@@ -2,7 +2,7 @@
 title: "Read-only file system"
 description: The whole disk is mounted so that nothing can be written. By choice, or because Linux protects it after an error.
 category: Files and permissions
-keywords: ["cannot touch: Read-only file system", EROFS, emergency_ro, "remount rw", "disk suddenly read-only", "errors=remount-ro", "mount read-write", "mac mkdir read-only file system", "ntfs read-only"]
+keywords: ["cannot touch: Read-only file system", EROFS, emergency_ro, "remount rw", "disk suddenly read-only", "errors=remount-ro", "mount read-write", "mac mkdir read-only file system", "ntfs read-only", Input/output error]
 related: [commands/mount, commands/dmesg, commands/df, errors/permission-denied]
 exercises: []
 setup: |

@@ -2,7 +2,7 @@
 title: Regular expressions, step by step
 description: "Learn regular expressions with grep on one small file: any character, lists, repeats, groups, words, then a date and a price built piece by piece."
 category: Understand the shell
-keywords: [regex tutorial, learn regex, regex for beginners, regular expression examples, regex cheat sheet, grep -E, "grep -P", greedy, back reference, word boundary, date regex, price regex]
+keywords: [regex tutorial, learn regex, regex for beginners, regular expression examples, regex cheat sheet, grep -E, "grep -P", greedy, back reference, word boundary, date regex, price regex, regex, regular expression]
 related: [guides/wildcards-and-regular-expressions, commands/grep, syntax/regex-match, guides/sed-step-by-step, errors/invalid-regular-expression]
 exercises: [any-digit, how-many-times, whole-words, rearrange]
 setup: |

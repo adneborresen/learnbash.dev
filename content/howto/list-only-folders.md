@@ -77,6 +77,19 @@ Folder: photos
 If there may be no folder at all, begin the loop with `[ -d "$d" ] || continue`. Otherwise it runs once with the name
 `*/`.
 
+To run a command in each folder, go into it inside round brackets. After them, the loop is back where it was:
+
+```run
+for d in */; do
+  (cd "$d" && pwd)
+done
+```
+
+```output
+/home/learner/shop/old orders
+/home/learner/shop/photos
+```
+
 ## The other way round: only files
 
 ```run

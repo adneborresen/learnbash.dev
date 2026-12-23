@@ -2,7 +2,7 @@
 title: "Quotes: `'…'` and `\"…\"`"
 description: Quotes keep a text with spaces together. Single quotes keep everything as it is, double quotes still replace variables.
 category: Basics
-keywords: [single quotes, double quotes, quotation marks, text with spaces, string literal, "difference between ' and \""]
+keywords: [single quotes, double quotes, quotation marks, text with spaces, string literal, "difference between ' and \"", variable not expanding in single quotes, single quotes vs double quotes]
 related: [guides/quoting, syntax/word-splitting, syntax/escape, syntax/ansi-c-quoting, errors/unexpected-eof-matching]
 exercises: [names-with-spaces, keep-it-together]
 setup: |

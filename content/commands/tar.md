@@ -2,7 +2,7 @@
 title: tar
 description: Packs a folder into one archive file such as backup.tar.gz, and unpacks it again.
 category: Archives and copies
-keywords: [extract tar.gz, unpack archive, compress folder, create archive, tgz, untar, "tar xzf", backup folder, "Removing leading / from member names"]
+keywords: [extract tar.gz, unpack archive, compress folder, create archive, tgz, untar, "tar xzf", backup folder, "Removing leading / from member names", file changed as we read it]
 usage: tar [OPTION]... -f ARCHIVE [FILE]...
 options:
   - flags: ["-c", "--create"]

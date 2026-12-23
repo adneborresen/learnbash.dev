@@ -2,7 +2,7 @@
 title: "The website is down: what to check"
 description: "A checklist from the outside in: name, connection, web server, application, certificate. What each error means and where to look next."
 category: Work on servers
-keywords: [site not reachable, 502 bad gateway, 503 service unavailable, connection refused, nginx not starting, troubleshoot website, curl status code, dns not resolving, certificate expired, apache not starting]
+keywords: [site not reachable, 502 bad gateway, 503 service unavailable, connection refused, nginx not starting, troubleshoot website, curl status code, dns not resolving, certificate expired, apache not starting, "curl: (52) Empty reply from server", "curl: (56) Recv failure: Connection reset by peer"]
 related: [commands/curl, commands/ss, commands/systemctl, errors/connection-refused, guides/host-a-website, guides/read-logs]
 exercises: [did-it-answer, is-anybody-listening, ask-the-server, is-the-site-up, site-says-forbidden, wrong-host]
 setup: |
@@ -49,6 +49,7 @@ What you get tells you where to go on:
 | `Could not resolve host` | The name isn't known | 2 |
 | `Connection timed out` | The machine or a firewall doesn't answer | 3 |
 | `Connection refused`, `Couldn't connect to server` | The machine is there, but nothing listens on the port | 4 |
+| `Empty reply from server`, `Recv failure: Connection reset by peer` | Something is there and hung up without an answer | [below](#somebody-hangs-up) |
 | `SSL certificate problem` | Certificate expired or wrong | 6 |
 | 502, 503, 504 | The web server runs, the application behind it doesn't | 5 |
 | 500 | The application runs and has an error | 5 |
@@ -177,6 +178,16 @@ See [disk full](/guides/disk-full/) and [server is slow](/guides/server-is-slow/
 A 403 or 404 for a file that exists: does the web server look in the right folder
 (`sudo nginx -T | grep root`), and may it [read](/guides/permissions/) it, every folder on the way
 included?
+
+### Somebody hangs up
+
+`curl: (52) Empty reply from server` and `curl: (56) Recv failure: Connection reset by peer` mean: the connection was made and then closed, with no answer.
+The usual reasons:
+
+- **It's an `https` port, and you asked with `http://`.** Try `https://`, with `-k` for this one test if it's your own certificate.
+- **The program crashed over your request.** Ask again and look at its log at the same moment.
+- **It runs in a container and listens only on `127.0.0.1` in there.** Docker takes your connection, finds nobody inside and closes it. The program has to
+  listen on `0.0.0.0`.
 
 ## 6. The certificate
 

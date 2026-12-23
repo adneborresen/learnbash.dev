@@ -2,7 +2,7 @@
 title: How do I unpack a .tar.gz, .zip or other archive?
 description: The right command for every kind of archive, how to look inside first, and a small function that picks the command for you.
 category: Files and folders
-keywords: [extract tar.gz, unzip, open archive, untar, extract tar.xz, tgz, decompress, extract any archive, unpack zip linux, 7zip, unpack 7z]
+keywords: [extract tar.gz, unzip, open archive, untar, extract tar.xz, tgz, decompress, extract any archive, unpack zip linux, 7zip, unpack 7z, open tar.gz, open zip file]
 related: [commands/tar, commands/zip, commands/gzip, commands/xz]
 exercises: [look-before-you-unpack, one-file-from-the-archive]
 setup: |

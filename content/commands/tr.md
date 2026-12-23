@@ -133,7 +133,8 @@ name      price
 lamp      24.95
 ```
 
-`unexpand -a` does the opposite.
+`unexpand -t 10` does the opposite. Without `-t`, both count in columns of 8, and `unexpand` then needs `-a` to change more than the spaces at the
+beginning of a line.
 
 ## Files from Windows
 

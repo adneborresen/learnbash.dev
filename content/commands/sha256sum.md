@@ -2,7 +2,7 @@
 title: sha256sum
 description: Calculates a file's checksum, or checks files against a list, to see whether they are intact.
 category: Archives and copies
-keywords: [checksum, verify download, hash a file, file integrity, compare files, md5sum, sha256]
+keywords: [checksum, verify download, hash a file, file integrity, compare files, md5sum, sha256, checksum file]
 usage: sha256sum [OPTION]... [FILE]...
 options:
   - flags: ["-c", "--check"]

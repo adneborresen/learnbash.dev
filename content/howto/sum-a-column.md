@@ -66,7 +66,8 @@ awk '{ sum += $3; n++ } END { if (n > 0) print sum / n }' parcels.txt
 4.8625
 ```
 
-`if (n > 0)` is there for an empty file. Without it, `awk` stops with `division by zero`.
+`if (n > 0)` is there for an empty file. Without it, some versions of `awk` stop with `division by zero`. The one on Ubuntu
+and Debian prints `-nan` and reports no error.
 
 ## Only some of the rows
 

@@ -2,7 +2,7 @@
 title: systemctl
 description: Starts, stops and checks services such as web servers and databases, on systems with systemd.
 category: Disk and system
-keywords: [start service, restart service, service status, enable at boot, stop service, systemd, unit file, failed service, systemd tutorial, is a service running]
+keywords: [start service, restart service, service status, enable at boot, stop service, systemd, unit file, failed service, systemd tutorial, is a service running, list running services, list services, show running services]
 usage: systemctl [OPTION]... COMMAND [UNIT]...
 options:
   - flags: ["--now"]
@@ -93,6 +93,13 @@ Starting now and starting at every boot are two different things:
 sudo systemctl enable nginx          # at every boot, from the next one on
 sudo systemctl enable --now nginx    # and also right now
 sudo systemctl disable --now nginx   # neither
+```
+
+## Which services are there?
+
+```sh
+systemctl list-units --type=service --state=running    # what runs now
+systemctl list-unit-files --type=service --state=enabled    # what starts with the system
 ```
 
 ## What has failed?

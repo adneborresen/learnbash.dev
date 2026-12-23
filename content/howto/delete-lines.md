@@ -2,7 +2,7 @@
 title: How do I delete lines from a file?
 description: Remove the lines that contain a word, or lines by number, with sed, keep a copy, and see first which lines would go.
 category: Files and folders
-keywords: [remove lines containing, delete line from file, remove line by number, sed delete line, delete first line, remove empty lines, remove matching lines, remove last line]
+keywords: [remove lines containing, delete line from file, remove line by number, sed delete line, delete first line, remove empty lines, remove matching lines, remove last line, remove blank lines, delete empty lines]
 related: [commands/sed, commands/grep, howto/remove-duplicate-lines, howto/show-line-number-n]
 exercises: [only-some-lines, edit-the-file-itself, no-blank-lines, drop-the-noise]
 setup: |

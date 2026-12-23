@@ -58,7 +58,7 @@ function build(): HTMLDialogElement {
       }),
     );
     const meant = entries && respell(entries, query);
-    note.textContent = !entries ? "Loading…" : query === "" ? "Try: grep, $?, permission denied, loop over files" : results.length === 0 ? "Nothing found. Try another word, or fewer." : meant ? `No page has “${query}”. These are for “${meant}”.` : "";
+    note.textContent = !entries ? "Loading…" : query === "" ? "Try: grep, $?, permission denied, loop over files" : results.length === 0 ? "Nothing found. Try another word, or fewer." : meant ? `Results for “${meant}”, not for “${query}”.` : "";
     select(0);
   };
 

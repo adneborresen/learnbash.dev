@@ -2,7 +2,7 @@
 title: "Bash, sh and zsh: what's the difference?"
 description: "Which shell your script really runs in, what only works in Bash, what zsh does differently, and which one to choose."
 category: Understand the shell
-keywords: [sh vs bash, zsh vs bash, dash, posix shell, bashism, macos zsh, which shell, portable script, bad substitution, difference between sh and bash]
+keywords: [sh vs bash, zsh vs bash, dash, posix shell, bashism, macos zsh, which shell, portable script, bad substitution, difference between sh and bash, "Syntax error: Bad for loop variable"]
 related: [syntax/shebang, guides/terminal-shell-bash, errors/unexpected-token, errors/bad-substitution, guides/open-a-terminal, guides/bash-versions, guides/scripts-in-containers-and-ci]
 exercises: [save-your-commands]
 setup: |
@@ -73,6 +73,7 @@ People call these *bashisms*. If your script begins with `#!/bin/sh`, avoid them
 | `(( n > 5 ))` | `[ "$n" -gt 5 ]` |
 | `a=(x y z)` | No arrays. Use `set -- x y z` and `"$@"` |
 | `{1..5}` | `$(seq 5)`, or a `while` loop |
+| `for ((i = 0; i < 3; i++))` | A `while` loop. dash says `Syntax error: Bad for loop variable` |
 | `${v//old/new}`, `${v^^}` | `sed`, `tr` |
 | `<<< "text"` | `printf '%s\n' "text" \|` |
 | `<(command)` | A temporary file |

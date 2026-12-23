@@ -2,7 +2,7 @@
 title: How do I stop a program that hangs?
 description: "Get your prompt back when a program doesn't react: Ctrl+C, Ctrl+\\, Ctrl+Z and kill, or from another terminal, and kill -9 last."
 category: Programs and the machine
-keywords: [terminal frozen, ctrl c not working, force quit, terminal stuck, kill frozen process, program not responding, cancel command, unkillable process, ctrl s froze terminal, "kill -9", stop a running command, stop command in terminal]
+keywords: [terminal frozen, ctrl c not working, force quit, terminal stuck, kill frozen process, program not responding, cancel command, unkillable process, ctrl s froze terminal, "kill -9", stop a running command, stop command in terminal, ctrl+c, control alt delete, ctrl alt delete, task manager]
 related: [commands/kill, commands/jobs, howto/stop-a-program-by-name, guides/processes-and-signals, commands/timeout]
 exercises: [get-your-prompt-back, pause-and-resume, it-wont-listen, endless-loop]
 setup: |

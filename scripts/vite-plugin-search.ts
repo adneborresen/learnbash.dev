@@ -18,6 +18,22 @@ const ID = "virtual:search-index";
 const KIND: Record<DocKind, SearchKind> = { commands: "Command", syntax: "Bash syntax", errors: "Error message", guides: "Guide", howto: "How do I …?" };
 const plain = (s: string) => s.replace(/`/g, "");
 
+/** Headings that say nothing about the page they are on. */
+const EVERYWHERE = /^(usual mistakes|what it means|in (a )?scripts?|on a mac|look first|a complete example|when it doesn't work|if it doesn't do what you expect|in short|did it work\?|which one\?|recipes|on other systems|worth knowing|text|see also|questions)$/i;
+
+/** What a page has inside: its headings, its mistakes, and the messages in its tables. */
+function insideOf(body: string): string {
+  const text = body.replace(/^ *(```+)[^]*?^ *\1$/gm, "");
+  const found = [...text.matchAll(/^(?:#{2,3} (.+)|\s*- \*\*(.+?)\*\*|\| (`[^`|]+`)[^|]*\|)/gm)].flatMap(([, heading, mistake, cell]) => {
+    // Only the way to the page about it.
+    if (/^\[[^\]]*\]\(\/errors\//.test(heading ?? mistake ?? cell)) return [];
+    const words = plain((heading ?? mistake ?? cell).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")).replace(/[.:]$/, "").trim();
+    // From a table only what could be a message.
+    return EVERYWHERE.test(words) || (cell && !/[a-z]{2,} \S.* \S/i.test(words)) ? [] : [words];
+  });
+  return [...new Set(found)].join(" · ");
+}
+
 /** The words of the glossary: the search shows what they mean. */
 function glossaryEntries(docs: LoadedDoc[]): SearchEntry[] {
   const doc = docs.find((d) => d.url === GLOSSARY_URL);
@@ -49,6 +65,7 @@ export function searchEntries(): SearchEntry[] {
         text: plain(d.meta.description),
         // Separated, so that a phrase can't be found across two keywords.
         words: [d.slug, ...d.meta.keywords].join(" · "),
+        inside: d.url === GLOSSARY_URL ? undefined : insideOf(d.body) || undefined,
         options: d.meta.options.length > 0 ? d.meta.options.flatMap((o) => o.flags).join(" ") : undefined,
       }),
     ),

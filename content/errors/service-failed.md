@@ -2,7 +2,7 @@
 title: "failed because the control process exited with error code"
 description: "A service such as nginx didn't start. Where the real reason is written, and the usual ones: a mistake in the settings, a taken port, permissions."
 category: Running commands
-keywords: ["job for nginx.service failed", "failed (Result: exit-code)", "Main process exited, code=exited", "Control process exited, code=exited", "Start request repeated too quickly", "service could not be found", "service not found", "failed because a timeout was exceeded", "code=exited, status=203/EXEC", "code=exited, status=200/CHDIR", "code=exited, status=217/USER", "service won't start"]
+keywords: ["job for nginx.service failed", "failed (Result: exit-code)", "Main process exited, code=exited", "Control process exited, code=exited", "Start request repeated too quickly", "service could not be found", "service not found", "failed because a timeout was exceeded", "code=exited, status=203/EXEC", "code=exited, status=200/CHDIR", "code=exited, status=217/USER", "service won't start", "status=1/FAILURE"]
 related: [commands/systemctl, commands/journalctl, guides/run-a-script-as-a-service, errors/address-already-in-use, guides/website-is-down]
 exercises: [port-already-taken, fix-the-config]
 ---

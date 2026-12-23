@@ -2,7 +2,7 @@
 title: ls
 description: Lists the files and folders in a folder, with sizes, dates and permissions if you ask for them.
 category: Files and folders
-keywords: [list files, show files, folder contents, hidden files, file size, directory listing, dir, list files sorted by date, list hidden files, list files one per line]
+keywords: [list files, show files, folder contents, hidden files, file size, directory listing, dir, list files sorted by date, list hidden files, list files one per line, who owns this file, file owner]
 usage: ls [OPTION]... [FILE]...
 options:
   - flags: ["-l"]

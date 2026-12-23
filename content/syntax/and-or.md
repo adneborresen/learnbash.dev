@@ -2,7 +2,7 @@
 title: "And, or: `&&` and `||`"
 description: "Run a command only if the one before worked (&&), or only if it failed (||)."
 category: Basics
-keywords: [double ampersand, double pipe, run if successful, run if failed, chain commands, "|| true", "|| exit 1", short circuit, two conditions]
+keywords: [double ampersand, double pipe, run if successful, run if failed, chain commands, "|| true", "|| exit 1", short circuit, two conditions, run command if previous succeeds]
 related: [syntax/exit-status, syntax/if, syntax/semicolon, syntax/command-group, syntax/strict-mode]
 exercises: [and-or, it-carried-on]
 setup: |

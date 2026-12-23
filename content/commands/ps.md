@@ -2,7 +2,7 @@
 title: ps
 description: Lists the processes that are running now, with their IDs, users and commands.
 category: Processes
-keywords: [running programs, list processes, process id, PID, task manager, memory usage, what is running]
+keywords: [running programs, list processes, process id, PID, task manager, memory usage, what is running, ps aux, show all processes]
 usage: ps [OPTION]...
 options:
   - flags: ["-e", "-A"]

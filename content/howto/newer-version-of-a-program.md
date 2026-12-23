@@ -47,6 +47,7 @@ bash install.sh
 It adds three lines to `~/.bashrc`. Open a new terminal, and install the version with long support:
 
 ```sh
+sudo apt install libatomic1
 nvm install --lts
 node --version
 ```
@@ -55,12 +56,16 @@ node --version
 v26.15.1
 ```
 
+Since version 25, Node.js needs the small library `libatomic1`, and Ubuntu 24.04 on a server doesn't have it. Without it, `node` says
+`error while loading shared libraries: libatomic.so.1`.
+
 `nvm install 24` adds another one, `nvm use 24` changes to it in this terminal, and `nvm alias default 24` for all new ones. If a file `.nvmrc` with the
 number is in the folder of the project, `nvm use` alone is enough.
 
-**Services, cron jobs and scripts don't find this `node`**: they don't read [`~/.bashrc`](/guides/startup-files/). Give them the whole path, which
-`which node` shows, such as `/home/ada/.nvm/versions/node/v26.15.1/bin/node`. On a server that runs one program in one version, the packages of the
-project are simpler.
+**Services and cron jobs don't find this `node`, and neither do the scripts that they start**: they don't read
+[`~/.bashrc`](/guides/startup-files/). A script that you start in your terminal does find it. Give them the whole path, which
+`which node` shows, such as `/home/ada/.nvm/versions/node/v26.15.1/bin/node`. On a server that runs one program in one version, a [container](/guides/docker-basics/) or the packages of the company
+NodeSource are simpler.
 
 ## Python: uv
 
@@ -86,7 +91,7 @@ Python 3.12.3
 ```
 
 The new one is `python3.14`, and `python3` is still that of the system. For a project, make a virtual environment with it. Inside, `python` is the
-new version:
+new version. There's no `pip` in it: install packages with `uv pip install NAME`.
 
 ```sh
 uv venv --python 3.14
@@ -100,9 +105,10 @@ Python 3.14.11
 
 ## Any other program: the project's own packages
 
-Many projects have packages for Ubuntu, Debian and Fedora: Docker, PostgreSQL, Node.js, Go, Grafana. Their page "Install on Linux" says how. Mostly there
-are three steps: save the key of the project, add the address of its packages in `/etc/apt/sources.list.d/`, and install with `apt`. From then on,
-updates come with all the others.
+Many projects have packages for Ubuntu, Debian and Fedora, for example Docker, PostgreSQL and Grafana. Not all do: Go has only an archive for
+`/usr/local`, and the packages for Node.js come from a company, NodeSource. The page "Install on Linux" of the project says how. Mostly there
+are three steps: save the key of the project, add the address of its packages in `/etc/apt/sources.list.d/`, and install with `apt`. From then on, `sudo apt upgrade`
+updates them with all the others. The [automatic updates](/howto/install-updates-automatically/) leave them out, unless you allow it.
 
 You trust the project like Ubuntu itself, because its packages are installed as root. So take the instructions from its own website, not from a
 blog. If `apt update` complains later, see [Failed to fetch](/errors/failed-to-fetch/).
@@ -133,5 +139,7 @@ The first line is the one that runs. (`/bin` is only a link to `/usr/bin`.) [Whe
 - **`sudo npm install -g …`** with a Node.js from `nvm`: `sudo` finds none, or the old one of the system. You don't need `sudo` there, because all of it is in your home folder.
 - **Packages of a newer Ubuntu or Debian** in the list of sources. They bring the newer basic library with them, and in the end half of
   the system. That's hard to undo.
-- **A newer version "for security".** Distributions put the corrections into the old version: `18.19.1` with `-6ubuntu5` isn't the `18.19.1` of the
-  project. A program from another source, on the other hand, gets corrections only if you look after it.
+- **A newer version "for security".** Often it isn't needed: distributions put the corrections into the old version, so nginx `1.24.0-2ubuntu7.23` isn't
+  the `1.24.0` of the project. But look first: `apt policy nodejs` shows only `noble/universe`, and no line with `noble-security`. So there was no
+  correction since the release. For programs in `universe`, they often come only with Ubuntu Pro, or not at all. And a program from another source gets
+  corrections only if you look after it.

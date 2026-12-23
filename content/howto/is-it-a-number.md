@@ -106,7 +106,8 @@ The first pattern is an empty text, the second anything that contains a characte
 
 ## From text to a number
 
-You don't have to convert anything. For Bash, every value is text, and `$(( ))` reads it as a number:
+You don't have to convert anything, unless there's a zero in front: write `$((10#$month + 1))` for a month such as `08`. For Bash, every value is
+text, and `$(( ))` reads it as a number:
 
 ```run
 stock="42"

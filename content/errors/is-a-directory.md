@@ -2,7 +2,7 @@
 title: "Is a directory"
 description: You gave a folder to a command that works on files. Name a file inside it, or use the option for whole folders.
 category: Files and permissions
-keywords: ["cannot remove: Is a directory", "cp -r not specified; omitting directory", "is a directory (not copied)", "read error: Is a directory", EISDIR, "grep: Is a directory", "delete a folder", "copy a folder"]
+keywords: ["cannot remove: Is a directory", "cp: -r not specified; omitting directory", "is a directory (not copied)", "read error: Is a directory", EISDIR, "grep: Is a directory", "delete a folder", "copy a folder"]
 related: [commands/rm, commands/cp, commands/ls, errors/not-a-directory, errors/directory-not-empty]
 exercises: [make-room, search-every-folder]
 setup: |

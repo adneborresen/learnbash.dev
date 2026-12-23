@@ -324,6 +324,11 @@ ERROR disk full
 ```
 ````
 
+The site's search looks at the title, the keywords (at most 16), the description, the headings, the bold beginnings under "Usual
+mistakes", and messages in the first column of a table. So a heading in the words of a reader is worth more than a clever one. If
+people search for something and don't find it, add their words as a keyword, but only where the page answers it, and a line to
+"the search answers what people ask" in `tests/content.test.ts`.
+
 - A `run` block gets a Run button that types it into a real terminal on the page. The tests run
   every one, in order, on one machine, and compare the `output` block that follows.
 - `setup` runs as root in the learner's home folder, with the helpers of setup-lib.sh loaded. Afterwards

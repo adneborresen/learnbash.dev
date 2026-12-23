@@ -2,7 +2,7 @@
 title: nmcli
 description: Sets up network connections with NetworkManager, on Fedora, Red Hat and most desktops. Wi-Fi, a fixed address, DNS servers.
 category: Network
-keywords: [networkmanager, connect to wifi terminal, wifi command line, static ip fedora, static ip red hat, set dns server linux, restart network connection, list wifi networks, nmtui, device unmanaged, ifcfg, wifi password]
+keywords: [networkmanager, connect to wifi terminal, wifi command line, static ip fedora, static ip red hat, set dns server linux, restart network connection, list wifi networks, nmtui, device unmanaged, ifcfg, wifi password, wifi from terminal]
 usage: nmcli [OPTION]... device|connection|general|radio [COMMAND]
 options:
   - flags: ["-a", "--ask"]

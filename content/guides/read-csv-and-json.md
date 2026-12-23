@@ -2,7 +2,7 @@
 title: Read CSV and JSON in Bash
 description: "Take values out of CSV files and JSON in a script: with read, awk and jq, and when each of them is the wrong tool."
 category: Write better scripts
-keywords: [parse csv bash, parse json bash, jq tutorial, comma separated values, read columns, json to csv, api response, loop over json array, excel]
+keywords: [parse csv bash, parse json bash, jq tutorial, comma separated values, read columns, json to csv, api response, loop over json array, excel, csv file, csv, json file]
 related: [commands/jq, guides/jq-step-by-step, commands/awk, syntax/read-lines, commands/cut, commands/curl]
 exercises: [split-the-record, read-the-json, pick-from-the-json, pass-a-value, cheapest-per-category, csv-column, orders-from-json]
 setup: |

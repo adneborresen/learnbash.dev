@@ -219,7 +219,8 @@ cache:1
 ```
 
 - **Look with `--scan`, not with `KEYS`.** `KEYS '*'` stops the server for everybody until it has gone through all names.
-- **Delete many:** `redis-cli --scan --pattern 'cache:*' | xargs -r redis-cli del`. `FLUSHALL` deletes everything, in all databases, without asking.
+- **Delete many:** `redis-cli --scan --pattern 'cache:*' | xargs -r -d '\n' redis-cli del`. Without `-d '\n'`, `xargs` cuts a name with a space
+  into two, and deletes the wrong keys. `FLUSHALL` deletes everything, in all databases, without asking.
 - **In a script, write `redis-cli -e`.** Without `-e`, the [exit status](/syntax/exit-status/) is 0 even after an error such as `ERR unknown command`.
 - **Password:** put it into the variable `REDISCLI_AUTH`. With `-a`, others can see it in the list of processes. `NOAUTH Authentication required.` means that
   it's missing.

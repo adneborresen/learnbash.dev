@@ -2,7 +2,7 @@
 title: bc
 description: Calculates with decimals and very large numbers, which Bash itself can't do.
 category: Data and calculation
-keywords: [calculator, decimal numbers, floating point in bash, divide, calculate on the command line, compare decimals, square root]
+keywords: [calculator, decimal numbers, floating point in bash, divide, calculate on the command line, compare decimals, square root, calculator in terminal]
 usage: bc [OPTION]... [FILE]...
 options:
   - flags: ["-l", "--mathlib"]

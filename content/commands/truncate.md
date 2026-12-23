@@ -2,7 +2,7 @@
 title: truncate
 description: "Sets the size of a file: empties a log, cuts bytes off the end, or creates a large file. fallocate also reserves the space."
 category: Files and folders
-keywords: [empty a file, clear log file, fallocate, create file of size, shrink file, cut off end of file, remove last character, swap file, sparse file]
+keywords: [empty a file, clear log file, fallocate, create file of size, shrink file, cut off end of file, remove last character, swap file, sparse file, empty a file without deleting, clear file content]
 usage: truncate -s SIZE FILE...
 options:
   - flags: ["-s", "--size"]

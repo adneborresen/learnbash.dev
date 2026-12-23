@@ -2,7 +2,7 @@
 title: Get help on the command line
 description: Find out what a command does and which options it has with --help, man and help, and how to read what they print.
 category: Start here
-keywords: [manual, man pages, documentation, how to use a command, list of options, synopsis]
+keywords: [manual, man pages, documentation, how to use a command, list of options, synopsis, get help for a command, help with a command]
 related: [commands/man, commands/help, commands/type, guides/keyboard-shortcuts, guides/commands-from-an-ai]
 exercises: [ask-for-help, read-the-manual]
 setup: |

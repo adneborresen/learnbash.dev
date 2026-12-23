@@ -2,7 +2,7 @@
 title: nano
 description: A small text editor for the terminal that shows its most important keys at the bottom.
 category: Reading files
-keywords: [edit file, text editor, exit nano, save in nano, quit nano, write file, editor]
+keywords: [edit file, text editor, exit nano, save in nano, quit nano, write file, editor, notepad, edit a text file]
 usage: nano [OPTION]... [[+LINE] FILE]...
 options:
   - flags: ["-l", "--linenumbers"]

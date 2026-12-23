@@ -117,6 +117,9 @@ ls -la ~ /root /opt /srv /usr/local/bin
 history | tail -n 50
 ```
 
+`apt-mark showmanual` lists the packages that belong to the basic system or that somebody asked for, without those that only came along (Fedora:
+`dnf repoquery --userinstalled`).
+
 `/usr/local/bin` and `/opt` hold what people added by hand, and nobody updates those. Old shell
 histories are often the only documentation there is.
 

@@ -2,7 +2,7 @@
 title: apt
 description: Installs, updates and removes programs on Debian, Ubuntu and systems based on them.
 category: Disk and system
-keywords: [install package, update system, upgrade ubuntu, remove program, apt-get, package manager, install software, update all packages, clean up ubuntu]
+keywords: [install package, update system, upgrade ubuntu, remove program, apt-get, package manager, install software, update all packages, clean up ubuntu, apt install, apt update]
 usage: apt [OPTION]... COMMAND [PACKAGE]...
 options:
   - flags: ["-y", "--yes"]

@@ -40,6 +40,8 @@ printf '%.2f\n' "$percent"
 
 [How do I round a number?](/howto/round-a-number/) has more, such as rounding up.
 
+`bc -l` also knows pi, in a roundabout way: `echo '4*a(1)' | bc -l` prints `3.14159265358979323844`.
+
 ## If `bc` isn't installed
 
 Many servers and containers come without it, but nearly all have `awk`. Hand the variables over with `-v`:

@@ -2,7 +2,7 @@
 title: "If and else: `if … then … fi`"
 description: Runs commands only when a condition is true, with elif and else for the other cases.
 category: Tests and decisions
-keywords: [bash if else, if then else, else if, condition, if statement, one line if, if not]
+keywords: [bash if else, if then else, else if, condition, if statement, one line if, if not, elif]
 related: [syntax/test, syntax/file-tests, syntax/compare-strings, syntax/compare-numbers, syntax/case]
 exercises: [only-if, otherwise, release-check, fizzbuzz]
 setup: |

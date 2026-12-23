@@ -2,7 +2,7 @@
 title: How do I find my IP address?
 description: Show the address of a machine in its own network and the one that the internet sees, in the terminal and in a script.
 category: Network
-keywords: [what is my ip, ip address linux, public ip, local ip, get ip in bash script, hostname -I, ifconfig, external ip, ip address]
+keywords: [what is my ip, ip address linux, public ip, local ip, get ip in bash script, hostname -I, external ip, ip address]
 related: [commands/ip, commands/hostname, howto/what-uses-this-port, howto/is-the-website-up]
 exercises: []
 setup: |

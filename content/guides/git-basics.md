@@ -2,7 +2,7 @@
 title: "Git explained: commits, branches, conflicts and remotes"
 description: "What a commit, the staging area, a branch, HEAD and a remote are, shown with one small script. Merge, solve a conflict, and push when it's rejected."
 category: Write better scripts
-keywords: [git tutorial, learn git, git for beginners, what is a commit, git branch, git merge, resolve merge conflict, staging area, what is HEAD, git remote origin, github ssh key]
+keywords: [git tutorial, learn git, what is a commit, git branch, git merge, resolve merge conflict, staging area, what is HEAD, git remote origin, github ssh key, git config, git ignore file, git clone, "Please tell me who you are", "Support for password authentication was removed", "Authentication failed for https://github.com"]
 related: [commands/git, guides/ssh-keys, commands/diff, guides/test-your-scripts, guides/scripts-in-containers-and-ci, howto/keep-passwords-out-of-scripts, errors/permission-denied-publickey]
 exercises: [spot-the-change, your-own-key]
 ---
@@ -272,4 +272,4 @@ More messages, and how to undo things, are on the [git page](/commands/git/).
 | `Your local changes to the following files would be overwritten by checkout`, or `cannot pull with rebase: You have unstaged changes` | Commit first, or put the changes aside: `git stash`, later `git stash pop` |
 | `fatal: refusing to merge unrelated histories` | The repository on the website was created with a file. Join the two: `git pull --no-rebase --allow-unrelated-histories origin main` |
 | `` syntax error near unexpected token `<<<' `` | A script still has the marks of a conflict in it |
-| GitHub asks for a password and refuses it | The address begins with `https://`. Take the one with `git@github.com:`, or a token instead of the password |
+| GitHub asks for a password and refuses it: `Support for password authentication was removed`, then `fatal: Authentication failed for 'https://github.com/…'` | The address begins with `https://`. Take the one with `git@github.com:`, or a token instead of the password |

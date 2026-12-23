@@ -2,7 +2,7 @@
 title: alias
 description: Gives a command, with its options, a short name of your own.
 category: Shell built-ins
-keywords: [shortcut, abbreviation, custom command, rename a command, bashrc, unalias]
+keywords: [shortcut, abbreviation, custom command, rename a command, bashrc, unalias, create alias, make an alias]
 usage: alias [NAME[='COMMAND']]...
 options:
   - flags: ["-p"]

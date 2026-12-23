@@ -2,7 +2,7 @@
 title: "Permission denied"
 description: Your user may not read, write, open or run this file or folder. Find out who may, then choose the smallest change.
 category: Files and permissions
-keywords: ["bash: ./script.sh: Permission denied", "cannot open directory: Permission denied", "cannot create regular file: Permission denied", "access denied", EACCES, "126", "sudo echo permission denied"]
+keywords: ["bash: ./script.sh: Permission denied", "cannot open directory: Permission denied", "cannot create regular file: Permission denied", "access denied", EACCES, "126", "sudo echo permission denied", permission denied when cd, cannot cd into a folder]
 related: [commands/chmod, commands/sudo, guides/permissions, guides/selinux, errors/operation-not-permitted, commands/chown, howto/use-port-80-without-root]
 exercises: [permission-denied, a-locked-folder, borrowed-powers, script-wont-start]
 setup: |
@@ -56,6 +56,8 @@ chmod +x report.sh
 ```output
 3 orders today
 ```
+
+The exit status of this error is 126. Some programs show only this number.
 
 `bash report.sh` works without `x`, because then Bash only reads the file. If the message stays although
 `x` is there, the file may be on a disk that is mounted with `noexec`, as `/tmp` or a USB stick is on
@@ -139,6 +141,9 @@ cat private/notes.txt
 ```output
 old notes
 ```
+
+`cd private` fails for the same reason: to go into a folder, you need its `x`. `cd` into somebody else's home folder therefore ends with
+`Permission denied`, and `sudo cd` can't help, because `cd` isn't a program. `sudo ls /home/ada` shows what is in there.
 
 A folder like that is often the reason why a web server answers "403 Forbidden" for a website in your home folder. On Debian and
 Ubuntu, home folders are closed to all other users, also to the web server's. Don't open yours. Put the website into a folder that's meant

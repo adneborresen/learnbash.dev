@@ -41,6 +41,8 @@ script". From another folder, or from cron, the script wouldn't find its file.
 - `dirname` cuts off the file name: `shop`.
 - `cd … && pwd` turns that into a full path. It happens inside `$( )`, so the script itself stays where it is.
 
+If you want only the name of the script, for example for a message, write `${0##*/}`. In `shop/count.sh`, that is `count.sh`.
+
 ## If the script is started through a link
 
 When `/usr/local/bin/count` is a link to the script, the line above gives `/usr/local/bin`. `realpath` follows

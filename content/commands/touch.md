@@ -2,7 +2,7 @@
 title: touch
 description: Creates empty files, and changes the date of files that already exist.
 category: Files and folders
-keywords: [create empty file, new file, make a file, change file date, modification time, timestamp]
+keywords: [create empty file, new file, make a file, change file date, modification time, timestamp, create file, create a file, create a new file, create file from terminal, make a new file]
 usage: touch [OPTION]... FILE...
 options:
   - flags: ["-c", "--no-create"]

@@ -2,7 +2,7 @@
 title: How do I answer a program's questions from a script?
 description: "Let a script run without anybody at the keyboard: the option that stops the questions, yes, answers through a pipe, and expect for passwords."
 category: Inside a script
-keywords: [answer yes automatically, auto yes, "yes | command", noninteractive, DEBIAN_FRONTEND, expect script, pipe input to a script, answer prompts in bash, silent install, sshpass, BatchMode, "sudo -n"]
+keywords: [answer yes automatically, auto yes, "yes | command", noninteractive, DEBIAN_FRONTEND, expect script, pipe input to a script, answer prompts in bash, silent install, sshpass, BatchMode, "sudo -n", yes]
 related: [howto/ask-yes-or-no, howto/ask-for-a-password, howto/keep-passwords-out-of-scripts, guides/ssh-keys, errors/a-terminal-is-required, errors/host-key-verification-failed, syntax/here-document, guides/cron]
 exercises: [one-line-of-input, your-own-key, log-in-with-a-key]
 setup: |

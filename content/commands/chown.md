@@ -2,7 +2,7 @@
 title: chown
 description: Changes which user and which group a file or folder belongs to.
 category: Permissions and users
-keywords: [change owner, change ownership, take ownership, file belongs to root, change user and group, change owner of a directory, recursively]
+keywords: [change owner, change ownership, take ownership, file belongs to root, change user and group, change owner of a directory, recursively, file owner, chmod vs chown, chown vs chmod]
 usage: chown [OPTION]... [OWNER][:GROUP] FILE...
 options:
   - flags: ["-R", "--recursive"]
@@ -124,4 +124,5 @@ write only where uploads go. Its user is called `www-data` on Debian and Ubuntu,
 - **"invalid user"**: the name is misspelt, or that user doesn't exist on this machine. `id ada` checks.
 - **`chown ada shopteam file`** treats `shopteam` as a file. Owner and group are one word:
   `ada:shopteam`.
-- **The owner is right and it's still refused.** Then the permissions are missing: see `chmod`.
+- **The owner is right and it's still refused.** Then the permissions are missing: see `chmod`. `chown` changes *who* the file belongs to, `chmod`
+  *what* the owner, the group and everybody else may do with it.

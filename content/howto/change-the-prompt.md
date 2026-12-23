@@ -48,6 +48,9 @@ learner in ~ $
 
 If only long paths bother you, keep `\w` and set `PROMPT_DIRTRIM=2`. Bash then shows the last two folders.
 
+`PROMPT_COMMAND` holds a command that Bash runs before each prompt. `PROMPT_COMMAND='history -a'`, for example, saves every line in the history file at
+once, and not only when you close the terminal.
+
 ## Colours
 
 ```sh

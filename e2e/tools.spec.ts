@@ -323,7 +323,7 @@ test("search: opened with /, finds pages, Enter goes there", async ({ page }) =>
   await expect(page.getByRole("option").first()).toContainText("command not found");
   await box.fill("chmd");
   await expect(page.getByRole("option").first()).toContainText("chmod");
-  await expect(page.locator(".search-note")).toHaveText("No page has “chmd”. These are for “chmod”.");
+  await expect(page.locator(".search-note")).toHaveText("Results for “chmod”, not for “chmd”.");
   await box.fill("grep");
   await expect(page.getByRole("option").first()).toContainText("grep");
   await expect(page.locator(".search-note")).toBeEmpty();

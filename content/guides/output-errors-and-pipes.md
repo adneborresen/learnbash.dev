@@ -2,7 +2,7 @@
 title: Output, errors and pipes
 description: "Where a command's text comes from and where it goes: input, output, error messages, files and pipes, from the beginning."
 category: Understand the shell
-keywords: [stdin stdout stderr, redirection, standard output, standard error, 2>&1, save output to file, file descriptor, log everything]
+keywords: [stdin stdout stderr, redirection, standard output, standard error, 2>&1, save output to file, file descriptor, log everything, stdout vs stderr]
 related: [syntax/pipe, syntax/redirect-output, syntax/redirect-errors, commands/tee, syntax/dev-null]
 exercises: [save-the-evidence, two-kinds-of-output, everything-in-one-log, filter-the-errors, quiet-night-job]
 setup: |

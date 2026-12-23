@@ -2,7 +2,7 @@
 title: cat
 description: Prints the contents of files, one after the other.
 category: Reading files
-keywords: [show file, print file, read file, display file contents, join files, concatenate, merge files]
+keywords: [show file, print file, read file, display file contents, join files, concatenate, merge files, view file contents, see file contents, show content of a file]
 usage: cat [OPTION]... [FILE]...
 options:
   - flags: ["-n", "--number"]

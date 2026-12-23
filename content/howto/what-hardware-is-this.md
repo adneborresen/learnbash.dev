@@ -2,7 +2,7 @@
 title: How do I see what hardware a machine has?
 description: "Show the processor, memory, disks, cards and model of a Linux machine in the terminal, and find out whether it's a virtual one."
 category: Programs and the machine
-keywords: [hardware info linux, cpu model, how much ram, graphics card linux, lscpu, lspci, dmidecode, is this a virtual machine, serial number, motherboard, cpu temperature, lm-sensors]
+keywords: [hardware info linux, cpu model, how much ram, graphics card linux, lscpu, lspci, dmidecode, is this a virtual machine, serial number, motherboard, cpu temperature, lm-sensors, gpu, usb devices, lsusb]
 related: [commands/nproc, commands/free, commands/lsblk, howto/which-linux-is-this, commands/dmesg]
 exercises: []
 ---
@@ -93,8 +93,9 @@ sudo apt install lm-sensors
 sensors
 ```
 
-It prints a line for each sensor, for example `Core 0: +45.0°C (high = +80.0°C, crit = +100.0°C)`. Near `high`, the processor slows itself down; look at
-fans and dust. If there's nothing, `sudo sensors-detect` looks for more sensors. On a Raspberry Pi, it's `vcgencmd measure_temp`.
+It prints a line for each sensor, for example `Core 0: +45.0°C (high = +80.0°C, crit = +100.0°C)`. From `high` on, all fans should be running. Near `crit`, the processor slows itself
+down to protect itself; look at fans and dust. If there's nothing, `sudo sensors-detect` looks for more sensors. Press Enter at each question, but answer `yes` to the last
+one, whether it should add the lines to `/etc/modules`. Then restart. On a Raspberry Pi, it's `vcgencmd measure_temp`.
 
 In a virtual machine you get `No sensors found!`. The provider looks after the temperature there. (Ours is one too, so the example line isn't from us.)
 

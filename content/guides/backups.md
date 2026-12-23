@@ -2,7 +2,7 @@
 title: Backups that work
 description: "Plan and write a backup with tar or rsync: what to copy, where to, how many to keep, how to check them, and how to practise the restore."
 category: Work on servers
-keywords: [backup script, tar backup, rsync backup, incremental backup, restore, rotate backups, 3-2-1 rule, database dump, restic, borg, backup to s3, rclone]
+keywords: [backup script, tar backup, rsync backup, incremental backup, restore, rotate backups, 3-2-1 rule, database dump, restic, borg, backup to s3, rclone, encrypt backup, backup to external drive, backup to usb]
 related: [commands/tar, commands/rsync, guides/cron, commands/sha256sum, guides/script-template, guides/databases-from-the-shell]
 exercises: [trustworthy-backup, an-exact-copy, is-it-intact, rotate-the-backups, backup-is-empty, backup-with-date]
 setup: |
@@ -160,6 +160,32 @@ ls -i daily/*/shop.conf | cut -d' ' -f1 | uniq | wc -l
 Both days show the file, and it has one and the same number: it exists only once on the disk. If you
 delete `daily/monday`, `tuesday` stays complete.
 
+## To a USB disk
+
+For the computer at home, an external disk is the simplest. Most desktops mount it when you plug it in, under `/media/ada/` and its name. Otherwise
+[mount it yourself](/guides/add-a-disk/). The script has to make sure that it's there. If it isn't, the folder is an empty one on your own disk, and
+the backup would land right next to the original:
+
+```sh
+#!/bin/bash
+set -euo pipefail
+disk=/media/ada/BACKUP
+
+if ! mountpoint -q "$disk"; then
+  echo "The backup disk isn't there." >&2
+  exit 1
+fi
+rsync -a --delete ~/documents/ "$disk/documents/"
+sync
+echo "Done. $(df -h --output=avail "$disk" | tail -n 1 | tr -d ' ') left on the disk."
+```
+
+`sync` waits until everything is really written. Then unmount the disk, unplug it and put it away: what isn't connected can't be deleted or encrypted by
+anybody. Two disks that take turns are better than one.
+
+Many new disks and sticks are formatted with exFAT, which can't keep permissions and links. For a disk that only sees Linux,
+[give it ext4](/commands/mkfs/) first. That deletes what is on it.
+
 ## To another machine
 
 ```sh
@@ -195,12 +221,13 @@ rclone check --one-way /srv/backups cloud:shop-backups/web01
     30000 web01/shop-2026-12-22.tar.gz
     30000 web01/shop-2026-12-23.tar.gz
 2026/12/23 21:40:57 NOTICE: S3 bucket shop-backups path web01: 0 differences found
+2026/12/23 21:40:57 NOTICE: S3 bucket shop-backups path web01: 2 matching files
 ```
 
 - **`copy`, not `sync`.** `rclone sync` also deletes there what is gone here. After an accident, that would be your backup.
 - **Encrypt first** what nobody else should read, for example [with `gpg`](/commands/gpg/), or let `restic` do it (see [below](#ready-made-tools)).
-- **Whoever breaks into the server has the keys too.** Give them only the right to add files, and switch on versions or a lock against deleting in the
-  control panel of the provider.
+- **Whoever breaks into the server has the keys too.** Give them the rights to list, read and write, but not to delete. `rclone copy` needs these
+  three. Writing can still overwrite an old backup, so also switch on versions or a lock in the control panel of the provider.
 - To get a file back: `rclone copy cloud:shop-backups/web01/shop-2026-12-22.tar.gz .`
 
 We tried this on Ubuntu 24.04 with an S3 server of our own, not with one of these companies.

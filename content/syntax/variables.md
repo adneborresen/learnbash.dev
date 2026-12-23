@@ -2,7 +2,7 @@
 title: "Variable: `name=value`"
 description: A name for a value. Set it with name=value, without spaces, and use it with a dollar sign in front.
 category: Variables and expansion
-keywords: [assign, set variable, store a value, dollar sign, constant, readonly, string variable, concatenate strings, append to string]
+keywords: [assign, set variable, store a value, dollar sign, constant, readonly, string variable, concatenate strings, append to string, spaces around equals sign, "space around ="]
 related: [syntax/quoting, syntax/environment-variables, syntax/command-substitution, syntax/default-values, syntax/special-variables]
 exercises: [remember-a-value, keep-it-together]
 ---
