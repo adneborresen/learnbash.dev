@@ -8,7 +8,7 @@ exercises: []
 ---
 
 It depends on the keyboard. In the tables, `AltGr+7` means: hold AltGr, the key to the right of the space bar, and press 7.
-A key has the name of what it types without Shift.
+A key has the name of what it types without Shift, only the number keys are always called 1 to 0.
 
 If nothing appears, or only with the next letter, [press the space bar](#nothing-appears).
 

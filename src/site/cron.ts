@@ -79,10 +79,22 @@ export function parseCron(line: string): CronJob | string {
   }
   const words = text.split(/\s+/);
   if (words.length < 5) return `A schedule has five fields: ${FIELD_NAMES.join(", ")}. ${words.length === 1 ? "Here is only one" : `Here are only ${words.length}`}.`;
+  const other = foreign(words);
+  if (other) return other;
   const fields = words.slice(0, 5);
   const command = new RegExp(`^(?:\\S+\\s+){5}([\\s\\S]*)$`).exec(`${text} `)![1].trim();
   const parsed = schedule(fields);
   return typeof parsed === "string" ? parsed : { fields, command, schedule: parsed };
+}
+
+/** A schedule for Quartz or Spring (seconds first), or for AWS (the year last): both write ? in one of the two day fields. */
+function foreign(words: string[]): string | undefined {
+  const mark = words.slice(0, 7).indexOf("?");
+  if (words.length < 6 || mark < 2 || mark > 5) return undefined;
+  const seconds = mark === 3 || mark === 5;
+  const fields = words.slice(seconds ? 1 : 0, seconds ? 6 : 5).map((f) => (f === "?" ? "*" : f));
+  const sunday = /\d/.test(fields[4]) ? " There, 1 is Sunday. For cron, it's Monday." : "";
+  return `This is a schedule for ${seconds ? "Quartz or Spring, with the seconds in front" : "AWS, with the year at the end"}. cron has neither ${seconds ? "seconds" : "years"} nor "?". Write: ${fields.join(" ")}${sunday}`;
 }
 
 function schedule(fields: string[]): Schedule | string {

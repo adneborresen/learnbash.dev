@@ -788,6 +788,7 @@ describe("cron schedules", () => {
       ["", "five time fields"], ["* * * *", "only 4"], ["0 25 * * *", "from 0 to 23"], ["0 0 0 * *", "from 1 to 31"], ["*/0 * * * *", "step of 0"],
       ["5/15 * * * *", "5-59/15 or */15"], ["0 22-2 * * *", "22-23,0-2"], ["0 0 * * fri-mon", "5-6,0-1"], ["1,2, * * * *", "minute"], ["0 0 ? * 1", "day of the month"],
       ["0 0 * january *", "month"], ["@every_minute x", "@hourly"], ["PATH=/bin:/usr/bin", "variable"], ["# 0 3 * * * x", "comment"], ["~ * * * *", "random"],
+      ["0 0 12 * * ?", "Write: 0 12 * * *"], ["0 0 12 ? * MON-FRI", "Write: 0 12 * * MON-FRI"], ["0 10 ? * 2 *", "Write: 0 10 * * 2 There, 1 is Sunday"],
     ]) {
       const result = parseCron(line);
       expect(typeof result, line).toBe("string");

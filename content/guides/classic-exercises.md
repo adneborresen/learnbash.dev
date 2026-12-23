@@ -207,6 +207,7 @@ is_prime() {
   for ((d = 2; d * d <= $1; d++)); do
     if (($1 % d == 0)); then return 1; fi
   done
+  return 0
 }
 if is_prime 91; then echo "91 is a prime number"; else echo "91 isn't"; fi
 for n in {1..50}; do if is_prime "$n"; then printf '%d ' "$n"; fi; done; echo
