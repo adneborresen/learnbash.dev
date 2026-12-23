@@ -2,7 +2,7 @@
 title: Make a slow script faster
 description: "Find the slow line of a Bash script, then replace loops that start a program for every line, use what's built in, and know what isn't worth it."
 category: Write better scripts
-keywords: [bash performance, slow bash script, speed up script, optimise shell script, profile bash script, bash loop slow, while read slow, avoid subshell, xtrace timing]
+keywords: [bash performance, slow bash script, script takes too long, speed up script, optimise shell script, profile bash script, bash loop slow, while read slow, avoid subshell, xtrace timing]
 related: [howto/measure-the-time, commands/time, guides/awk-step-by-step, guides/parallel, syntax/parameter-expansion, guides/bash-or-python]
 exercises: [parts-of-a-path, add-it-up, do-it-to-each]
 setup: |
@@ -73,13 +73,14 @@ LOTTE 124
 [`awk`](/guides/awk-step-by-step/) can add up how long each line of the script took:
 
 ```run
-cat > slowest.sh <<'END'
+cat > slowest.sh <<'EOF'
 #!/usr/bin/env bash
 # slowest.sh SCRIPT: the three lines of SCRIPT that take the most time
 trace=$(mktemp)
 trap 'rm -f -- "$trace"' EXIT
 export LC_ALL=C PS4='+ $EPOCHREALTIME $LINENO '
 bash -x "$@" 2> "$trace" > /dev/null
+echo "+ $EPOCHREALTIME end" >> "$trace"
 awk '
   $1 ~ /^\++$/ {
     if (line) spent[line] += $2 - last
@@ -87,7 +88,7 @@ awk '
   }
   END { for (l in spent) printf "%.2f s in line %d\n", spent[l], l }
 ' "$trace" | sort -rn | head -n 3
-END
+EOF
 bash slowest.sh slow.sh
 ```
 
@@ -99,8 +100,11 @@ bash slowest.sh slow.sh
 
 Line 4 takes most of the time. The rest of the script could be twice as fast and nobody would notice.
 
+`slowest.sh` really runs the script, with everything it does. Don't try it on one that deletes or sends something.
+
 (The time belongs to the line that was printed last, so a line that starts a `$( )` adds a little to the one before
-it. `EPOCHREALTIME` needs Bash 5, and as root Bash ignores a `PS4` from outside.)
+it. The `end` that is added to the list gives the last command its time too. `EPOCHREALTIME` needs Bash 5, and as root
+Bash ignores a `PS4` from outside.)
 
 ## Use what is built in
 
@@ -166,11 +170,12 @@ sys	0m…s
 same result
 ```
 
-These forms are explained in [parameter expansion](/syntax/parameter-expansion/).
+These forms are explained in [parameter expansion](/syntax/parameter-expansion/). `${t^^}` needs Bash 4, so it doesn't
+work with the [old version](/guides/bash-versions/) on macOS.
 
 ## One program for the whole file
 
-Bash is good at starting programs and slow at reading lines. With thousands of lines, a loop takes its time even
+Bash is made for starting programs, not for reading long files. With thousands of lines, a loop takes its time even
 if it starts nothing. Here are the orders of a year, 1000 lines, first with the better loop, then with one `awk`:
 
 ```run
@@ -195,9 +200,9 @@ sys	0m…s
 same result
 ```
 
-This is the largest step of all: from two programs for each line to one for everything. Whenever you see
-`while read` around a file and only text is changed in it, ask whether `awk`, `sed`, `cut` or `sort` could take the
-whole file. The loop is right when something has to be **done** for each line, such as copying a file or asking a
+With the step before, that's as good as it gets: from two programs for each line to one for the whole file. Whenever
+you see `while read` around a file and only text is changed in it, ask whether `awk`, `sed`, `cut` or `sort` could take
+all of it. The loop is right when something has to be **done** for each line, such as copying a file or asking a
 server.
 
 The same goes for `find`. `-exec gzip {} \;` starts `gzip` for every file, `-exec gzip {} +` once for many.
@@ -247,7 +252,9 @@ If it doesn't matter where in the line the word is, `grep` can take the list its
 ## Don't do it at all
 
 **Not more than needed.** Throw lines away first, then sort: `grep ERROR app.log | sort`, not the other way round.
-`grep -m 1` stops at the first match. `find` with `-maxdepth` or `-prune` leaves out whole folders.
+`grep -m 1` stops at the first match. `find` with `-maxdepth` or `-prune` leaves out whole folders. On most systems,
+`LC_ALL=C sort` takes a fraction of the time with large files, because it only compares bytes. Then all capital letters
+come before the small ones.
 
 **Not in every round.** A value that is always the same belongs in front of the loop: today's date, the name of the
 machine, the contents of a settings file.
@@ -257,8 +264,10 @@ machine, the contents of a settings file.
 ```run
 cat > report.sh <<'END'
 #!/usr/bin/env bash
+set -euo pipefail
 if [[ year2.txt -ot total.txt ]]; then echo "still up to date"; exit; fi
-awk '{ sum += $2 } END { print sum }' year2.txt > total.txt
+awk '{ sum += $2 } END { print sum }' year2.txt > total.new
+mv total.new total.txt
 echo "calculated: $(< total.txt)"
 END
 bash report.sh
@@ -269,6 +278,9 @@ bash report.sh
 calculated: 136150
 still up to date
 ```
+
+The result gets its real name only when it's complete. If `awk` wrote to `total.txt` directly and was interrupted, half
+a result would be "up to date" from then on.
 
 ## Waiting? Do it side by side
 

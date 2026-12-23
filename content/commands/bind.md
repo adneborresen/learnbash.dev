@@ -154,7 +154,8 @@ on Windows, run `cat -v`, press the key, and leave with Ctrl+C.
 - **The key does nothing at all.** The action may be misspelt: `bind` and `~/.inputrc` accept any name without a message. `bind -q NAME`
   says `unknown function name` if it doesn't exist.
 - **`bind` lines in `~/.inputrc`.** That file contains only what comes after `bind`, without the outer quotes.
-- **Some keys stopped working**, such as Home or Ctrl+←, after you created `~/.inputrc`. The line `$include /etc/inputrc` is missing.
+- **Some keys stopped working after you created `~/.inputrc`**, such as Home and End in PuTTY. Your system's file defines them. The
+  line `$include /etc/inputrc` is missing.
 - **It works in Bash, but `psql` and `python3` changed as well.** They use the same library and read the same file. Lines between
   `$if Bash` and `$endif` only apply to Bash.
 - **`bind: warning: line editing not enabled`**: a script has no keyboard. Put `bind` lines in `~/.bashrc`, below the line that returns

@@ -201,8 +201,8 @@ Let's Encrypt gives you a certificate that everybody accepts, free of charge.
 ## Usual mistakes
 
 - **The command doesn't end.** `echo |` is missing in front of `s_client`. Press Ctrl+C.
-- **`Could not read certificate from <stdin>`**, in older versions `unable to load certificate`: there was no
-  connection, so `x509` got nothing. Leave out `2> /dev/null` to see why.
+- **`Could not find certificate from <stdin>`**, in older versions `Could not read certificate` or `unable to load
+  certificate`: there was no connection, so `x509` got nothing. Leave out `2> /dev/null` to see why.
 - **`-connect https://shop.example.com/`**: it wants a name and a port, `shop.example.com:443`.
 - **"bad decrypt"**: the password is wrong, or the options aren't the ones used for encrypting. **"bad magic
   number"**: this file wasn't encrypted with `openssl enc`.

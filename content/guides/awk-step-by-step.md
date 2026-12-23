@@ -54,8 +54,8 @@ Ines
 - The program is the text in single quotes. The quotes keep the shell from filling in `$2` itself.
 - What is in the braces is done **for every line**. There's no loop to write.
 - `$2` is the second column. `awk` calls the columns fields.
-- `-F ,` says that commas separate them. Without it, fields end at spaces, any number of them. That's right
-  for the output of `ps` or `df`, and wrong here: only one line has a space.
+- `-F ,` says that commas separate them. Without it, fields end at spaces and tabs, any number of them. That's
+  right for the output of `ps` or `df`, and wrong here, where only one line has a space.
 
 Several values with commas between them are printed with a space in between. Text goes in double quotes:
 
@@ -103,7 +103,8 @@ Ines 7
 Karim 8
 ```
 
-`&&` is "and", `||` is "or", `!` is "not". `NR > 1` leaves out the heading.
+`&&` is "and", `||` is "or", `!` is "not". `NR > 1` leaves out the heading. Without it, `name hours` would be printed
+too: `hours` isn't a number, so `awk` compares it with 7 as text.
 
 A pattern between slashes is searched for in the whole line, and with `~` in one field. If you leave out the
 braces, the line is printed as it is:
@@ -185,17 +186,21 @@ The first line with `Ines` makes the drawer `total["Ines"]`, the later ones add 
 through the names of the drawers, in no particular order. That's why `sort` is behind it.
 
 Counting works the same way: `count[$2]++` adds 1. Two fields can name a drawer together, separated by a space
-here:
+here. How often did everybody do each task?
 
 ```run
-awk -F , 'NR > 1 { sum[$1 " " $2]++ } END { for (k in sum) print k, sum[k] }' \
-  hours.csv | sort | head -n 3
+awk -F , '
+  NR > 1 { count[$2 " " $3]++ }
+  END    { for (both in count) print both, count[both] }
+' hours.csv | sort
 ```
 
 ```output
-2026-06-01 Ines 1
-2026-06-01 Karim 1
-2026-06-02 Ines 1
+Ines packing 2
+Ines returns 1
+Karim Packing 1
+Karim returns 1
+Lotte stock count 1
 ```
 
 ## 7. Tidy columns
@@ -241,7 +246,7 @@ Karim: 11
 ```
 
 Two values next to each other, without a comma, are joined to one text: `who ": " sum`. The `+ 0` makes sure that
-there's a 0 and not nothing if no line matches.
+there's a 0 and not nothing if no line matches. In a `-v` value, a backslash is special: `\t` becomes a tab.
 
 ## 9. Change text
 
@@ -289,13 +294,30 @@ awk -F , 'NR > 1 {
 02.06. L stock-count 11
 ```
 
+To correct a column and keep the table, assign to the field and print the line:
+
+```run
+awk -F , -v OFS=, '
+  NR > 1 { $3 = tolower($3) }
+         { print }
+' hours.csv | tail -n 2
+```
+
+```output
+2026-06-03,Karim,packing,8
+2026-06-03,Ines,returns,2.5
+```
+
+When a field changes, `awk` puts the line together again, with `OFS` between the fields. Without `-v OFS=,` these lines
+would have spaces instead of commas. The file itself stays as it is.
+
 ## 10. A program in a file
 
 When the program has more than a few lines, give it a file. There are no quotes around it any more, and there's
 room for comments:
 
 ```run
-cat > report.awk <<'END'
+cat > report.awk <<'EOF'
 # Hours per person, with the longest day and a total.
 # Usage: awk -v min=HOURS -f report.awk hours.csv
 
@@ -327,7 +349,7 @@ END {
   close("sort")
   printf form, "all", sum, ""
 }
-END
+EOF
 awk -v min=10 -f report.awk hours.csv
 ```
 
@@ -379,5 +401,7 @@ all        31.5
 - **All lines match.** `$2 = "Ines"` with one `=` changes the field. Comparing needs `==`.
 - **The last field never matches.** The file may have been made on Windows, and the last field ends with an
   invisible character. See [Windows line endings](/howto/windows-line-endings/).
-- **`syntax error`** shows the place with `^`. Often a closing brace is missing, or there's an apostrophe in the
-  program: it ends the single quotes. In a file, as in step 10, apostrophes do no harm.
+- **`syntax error`** or **`unexpected newline`**: the `^` shows how far `awk` could read. Often a closing brace is
+  missing before that.
+- **Only a `>` appears.** There's an apostrophe in the program. It ends the single quotes, and the shell waits for the
+  next one. Press Ctrl+C. In a file, as in step 10, apostrophes do no harm.

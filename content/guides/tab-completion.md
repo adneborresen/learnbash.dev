@@ -231,7 +231,7 @@ suggest() {
   COMP_WORDS=("$@")
   COMP_CWORD=$(( $# - 1 ))
   _stock "$1" "${COMP_WORDS[COMP_CWORD]}" "${COMP_WORDS[COMP_CWORD - 1]}"
-  echo "$*| ${COMPREPLY[*]}"
+  echo "$* -> ${COMPREPLY[*]:-nothing}"
 }
 
 suggest stock re
@@ -245,18 +245,20 @@ bash test-completion.sh
 ```
 
 ```output
-stock re| remove report
-stock remove desk| desk-lamp desk-oak
-stock report | --shop --file
-stock report --shop b| bergen
-stock report --file exports/m| exports/may.csv
-stock report --file notes| 
+stock re -> remove report
+stock remove desk -> desk-lamp desk-oak
+stock report  -> --shop --file
+stock report --shop b -> bergen
+stock report --file exports/m -> exports/may.csv
+stock report --file notes -> nothing
 ```
 
-An empty word, `''`, stands for "after a space, nothing typed yet".
+An empty word, `''`, stands for "after a space, nothing typed yet". `notes.txt` is in this folder, and isn't suggested,
+because it's no `.csv` file.
 
-To see what happens at a real Tab, let the function write to a file: `declare -p COMP_WORDS COMP_CWORD >>
-/tmp/tab.log`. Don't use `echo` in it. The text would appear in the middle of the line you're typing.
+To see what happens at a real Tab, let the function write to a file:
+`declare -p COMP_WORDS COMP_CWORD >> ~/tab.log`. Don't use `echo` without a file in it. The text would appear in the
+middle of the line you're typing.
 
 ## Usual mistakes
 
@@ -266,8 +268,10 @@ To see what happens at a real Tab, let the function write to a file: `declare -p
 - **`--shop=o` isn't completed.** Bash cuts words at `=` too, so the word before `o` is `=`. This line below
   `local` puts it right:
   `if [[ $prev == = ]]; then prev=${COMP_WORDS[COMP_CWORD - 2]}; fi`.
+- **A suggestion with a space arrives as two arguments.** Bash adds backslashes to file names only. For other words, do
+  it yourself: `printf -v item '%q' "$item"` in the loop, before `item` is compared.
 - **The function was changed and Tab does the same as before.** Load the file again with `source`.
-- **It works in your terminal and not on a Mac.** `mapfile` needs Bash 4, and the Bash of macOS is older. The standard
-  shell there is zsh, which has a completion system of its own.
+- **It works in your terminal and not on a Mac.** `mapfile` and `compopt` need Bash 4, and the Bash of macOS is older.
+  The standard shell there is zsh, which has a completion system of its own.
 - **Completion is a help, not a check.** People can still type anything. Your command has to look at its arguments
   itself: see [arguments and options](/guides/command-line-options/).

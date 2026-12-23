@@ -33,7 +33,7 @@ first in your `PATH`, and that may be a different one on a Mac.
 | openSUSE Leap 15.6, 16.0 | 4.4, 5.2 |
 | CentOS 7 | 4.2 |
 | Fedora and Arch | the newest |
-| macOS, all versions | 3.2, from 2007 |
+| macOS, all versions | 3.2, from 2006 |
 | Alpine | none, until you install it |
 
 An update of the system repairs mistakes in its Bash, but stays with the version. A newer one comes with the next

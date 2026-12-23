@@ -101,8 +101,8 @@ sudo visudo -f /etc/sudoers.d/webteam
 
 ## Usual mistakes
 
-- **Editing `/etc/sudoers` with an ordinary editor.** After a typing mistake, `sudo` refuses to work for
-  everybody, also for you. `visudo` prevents that.
+- **Editing `/etc/sudoers` with an ordinary editor.** After a typing mistake, the rule doesn't work, and
+  versions of `sudo` before 1.9.3 then refuse to work for everybody, also for you. `visudo` prevents that.
 - **`sudo` for your own files.** In your home folder you don't need it. If something there says
   `Permission denied`, see [that page](/errors/permission-denied/).
 - **Trying it again with `sudo su`.** It needs the same right. `su -` alone asks for the password of

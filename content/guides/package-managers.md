@@ -84,7 +84,7 @@ Debian. If the command is missing, ask the lists:
 ```sh
 apt-file search bin/dig            # Debian, Ubuntu: first install apt-file, then sudo apt-file update
 dnf provides '*/bin/dig'           # Fedora, Red Hat
-apk search cmd:dig                 # Alpine
+apk search -e cmd:dig              # Alpine
 pacman -F dig                      # Arch: first sudo pacman -Fy
 ```
 

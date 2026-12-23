@@ -139,7 +139,7 @@ enough:
 ```run
 cat > order.sh <<'END'
 #!/usr/bin/env bash
-if [[ $1 -gt 100 ]]; then echo "a large order"; else echo "a normal order"; fi
+if [[ $1 -gt 100 ]]; then echo "large order"; else echo "normal order"; fi
 END
 bash order.sh 120
 bash order.sh 'x[$(touch gotcha)]'
@@ -147,8 +147,8 @@ ls gotcha; rm gotcha
 ```
 
 ```output
-a large order
-a normal order
+large order
+normal order
 gotcha
 ```
 
@@ -193,7 +193,7 @@ gotcha
 ```
 
 `*` became a list of names, and `tar` found two of its options in it: "after every record, run this command".
-A file called `-rf` does the same to `rm *`: now it deletes folders as well.
+In the same way, a file called `-rf` makes `rm *` delete folders as well.
 
 **The fix:** put a folder in front, so that no name begins with a dash. Or end the options with `--`, which most
 commands understand:
