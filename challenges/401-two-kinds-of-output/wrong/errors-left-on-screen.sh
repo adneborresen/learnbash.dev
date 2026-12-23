@@ -1,0 +1,1 @@
+./nightly.sh > totals.txt

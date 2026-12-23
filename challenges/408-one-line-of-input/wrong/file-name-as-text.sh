@@ -1,0 +1,1 @@
+./pickup.sh <<< today.txt
