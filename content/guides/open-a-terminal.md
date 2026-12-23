@@ -158,4 +158,4 @@ site.
 - **There's no prompt, only an empty line.** A command is still running or waiting. Press Ctrl+C.
 - **You can't find `|`, `~` or `\` on your keyboard.** See [where they are on it](/howto/type-special-characters/).
 
-Next: [the first ten commands](/guides/first-ten-commands/).
+Next: [the first ten commands](/guides/first-ten-commands/), then [your first script](/guides/your-first-script/).

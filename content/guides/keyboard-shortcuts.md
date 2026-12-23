@@ -18,7 +18,7 @@ for a week. Take one more key from the others when you notice you're doing somet
 | ↑ and ↓ | Walk through earlier commands |
 | Ctrl+R | Search earlier commands |
 | Ctrl+C | Stop the running command, or drop the line you're typing |
-| Ctrl+L | Clear the screen; the command you're typing stays |
+| Ctrl+L | [Clear the screen](/commands/clear/); the command you're typing stays |
 
 **Tab** does more than save keys. If nothing happens, even when you press it twice, no name starts
 that way: you've found a typo before running the command. A name with a space is written the way Bash

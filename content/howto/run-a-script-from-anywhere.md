@@ -3,7 +3,7 @@ title: How do I run my script from anywhere?
 description: Make a script a command of your own that works in every folder, by putting it into ~/bin and that folder into the PATH.
 category: Inside a script
 keywords: [add script to path, make script a command, custom command, run script without path, run without ./, "~/bin", "~/.local/bin", /usr/local/bin, global script]
-related: [guides/where-commands-come-from, errors/command-not-found, howto/folder-of-the-script, commands/chmod, howto/set-a-variable-for-good]
+related: [guides/where-commands-come-from, errors/command-not-found, howto/folder-of-the-script, commands/chmod, howto/set-a-variable-for-good, guides/your-first-script]
 exercises: [find-your-own-commands, run-the-helper, which-one-runs]
 setup: |
   allow_sudo

@@ -2,7 +2,7 @@
 title: Permissions explained
 description: "Who may read, change and run a file on Linux: how to read ls -l, change permissions, share a folder with a team, and find out what blocks you."
 category: Work on servers
-keywords: [file permissions, chmod explained, rwx, "755", "644", owner group others, setgid, sticky bit, umask, permission denied, "777"]
+keywords: [file permissions, chmod explained, rwx, "755", "644", owner group others, setgid, sticky bit, umask, permission denied, "777", setuid]
 related: [commands/chmod, commands/chown, errors/permission-denied, guides/selinux, commands/umask, commands/sudo, commands/setfacl]
 exercises: [read-the-permissions, permissions-in-numbers, a-locked-folder, the-team-folder, cannot-write-together, site-says-forbidden]
 setup: |

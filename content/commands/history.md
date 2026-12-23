@@ -2,7 +2,7 @@
 title: history
 description: Lists the commands you typed before, so you can find and repeat them.
 category: Shell built-ins
-keywords: [previous command, last command, repeat a command, search old commands, Ctrl+R, bash_history, "!!", history expansion]
+keywords: [clear history, previous command, last command, repeat a command, search old commands, Ctrl+R, bash_history, "!!", history expansion, history with time, HISTTIMEFORMAT]
 usage: history [NUM]
 options:
   - flags: ["-c"]
@@ -18,7 +18,7 @@ options:
     text: Read the whole history file and add it to the list.
   - flags: ["-w"]
     text: Replace the history file with the list of this shell.
-related: [guides/keyboard-shortcuts, errors/event-not-found, guides/startup-files]
+related: [guides/keyboard-shortcuts, errors/event-not-found, guides/startup-files, commands/clear]
 exercises: [that-command-again]
 setup: |
   printf 'desk 140\nlamp 25\n' > prices.txt

@@ -3,7 +3,7 @@ title: The first ten commands
 description: "Ten commands are enough to look around, read files and tidy up: a short tour you can type along with."
 category: Start here
 keywords: [basic linux commands, bash for beginners, essential commands, getting started, most used commands]
-related: [guides/get-help, guides/keyboard-shortcuts, guides/cheat-sheet, guides/linux-folders, guides/glossary]
+related: [guides/get-help, guides/keyboard-shortcuts, guides/cheat-sheet, guides/linux-folders, guides/glossary, guides/your-first-script]
 exercises: [look-around, find-your-desk, make-a-backup, rename-and-clean]
 setup: |
   mkdir -p shop/orders shop/photos
@@ -223,6 +223,7 @@ Remove the DIRECTORY(ies), if they are empty.
 | find files | [find](/commands/find/) |
 | save what a command prints | [`>`](/syntax/redirect-output/) |
 | give one command's result to the next | [the pipe](/syntax/pipe/) |
+| put several commands into a file | [your first script](/guides/your-first-script/) |
 | read what others have written | [what the symbols mean](/guides/symbols/) |
 
 The [course](/) teaches these one at a time, with an exercise for each.

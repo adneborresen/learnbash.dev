@@ -7,6 +7,8 @@ import {
   type DocKind,
 } from "../src/site/routes.ts";
 import { PARTS } from "../src/content/parts.ts";
+import { OTHER_COMMANDS, SEE } from "../src/site/explain-commands.ts";
+import { SMALL_COMMANDS } from "../src/site/explain.ts";
 import { loadAllExercises } from "./lib/challenges.ts";
 import { loadDocs, type LoadedDoc } from "./lib/docs.ts";
 import { headingId } from "./lib/markdown.ts";
@@ -27,6 +29,13 @@ function glossaryEntries(docs: LoadedDoc[]): SearchEntry[] {
   });
 }
 
+/** The commands without a page of their own, with the line that explains them on /explain/. */
+function otherCommands(docs: LoadedDoc[]): SearchEntry[] {
+  const known = new Set(docs.flatMap((d) => [d.slug, ...d.slug.split("-"), ...d.meta.keywords]));
+  const small = Object.entries(SMALL_COMMANDS).filter(([name]) => !known.has(name));
+  return [...Object.entries(OTHER_COMMANDS), ...small].map(([name, text]) => ({ title: name, url: Object.hasOwn(SEE, name) ? SEE[name] : `${EXPLAIN_URL}#${encodeURIComponent(name)}`, kind: "Other command", text, words: "" }));
+}
+
 export function searchEntries(): SearchEntry[] {
   const { challenges, practice } = loadAllExercises();
   const { docs } = loadDocs();
@@ -44,6 +53,7 @@ export function searchEntries(): SearchEntry[] {
       }),
     ),
     ...glossaryEntries(docs),
+    ...otherCommands(docs),
     ...challenges.map((c): SearchEntry => {
       const part = PARTS.findIndex((p) => p.id === c.meta.module);
       return {
@@ -73,7 +83,7 @@ export function searchEntries(): SearchEntry[] {
     page("Explain a command", EXPLAIN_URL, "Paste a command line and see what each part does", "explainshell · what does this command do · is this command safe"),
     page("chmod calculator", CHMOD_URL, "Permissions as a number, as letters and in words: 755, 644, rwxr-xr-x", "chmod 755 · chmod 644 · chmod 777 · permissions calculator · file permissions · octal"),
     page("When does this cron job run?", CRON_URL, "Paste a crontab line and see when it runs, and what is wrong with it", "cron calculator · crontab guru · cron expression · crontab schedule · cron every 5 minutes · cron generator · cron to systemd timer · oncalendar"),
-    page("Regular expression tester", REGEX_URL, "Try a pattern as grep, sed and Bash read it: what it finds, and what each part means", "regex tester · regex101 · regexp · grep pattern test · sed replace test · posix regex · extended regular expression"),
+    page("Regular expression tester", REGEX_URL, "Try a pattern as grep, sed and Bash read it: what it finds, and what each part means", "regex tester · regex online · regex101 · regexp · grep pattern test · sed replace test · posix regex · extended regular expression"),
     page("Prompt builder", PROMPT_URL, "Choose what the prompt shows and in which colours; get the lines for Bash or zsh", "PS1 generator · bash prompt generator · zsh prompt · customise the terminal · change prompt colour · git branch in the prompt · bashrc"),
     page("Quiz", QUIZ_URL, "What does Bash print? Short questions that come back until they stick", "test questions"),
     page("Your progress", PROGRESS_URL, "What you've solved; move it to another browser; save the site for offline use; certificates", "export import backup certificate · work offline · save for offline use · delete my progress · reset progress · start over"),

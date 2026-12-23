@@ -2,7 +2,7 @@
 title: Put a website on your own server
 description: "From an empty Ubuntu server to a site with https: the domain, nginx, a server block, copying the files with rsync, certbot, and what to do with 403, 404 and 502."
 category: Work on servers
-keywords: [host website, nginx tutorial, nginx server block, sites-available, sites-enabled, certbot nginx, let's encrypt, point domain to server, welcome to nginx, conflicting server name, nginx reverse proxy, nginx 403 forbidden]
+keywords: [host website, nginx tutorial, nginx server block, sites-available, sites-enabled, let's encrypt, point domain to server, welcome to nginx, conflicting server name, nginx reverse proxy, nginx 403 forbidden, nginx]
 related: [guides/first-hour-on-a-server, guides/website-is-down, commands/rsync, howto/when-does-a-certificate-expire, commands/ufw]
 exercises: [go-live, an-exact-copy, site-says-forbidden, did-it-answer]
 setup: |

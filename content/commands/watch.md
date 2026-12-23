@@ -22,7 +22,7 @@ options:
     text: Beep when the command fails.
   - flags: ["-x", "--exec"]
     text: Start the command directly, without a shell in between.
-related: [commands/tail, commands/top, commands/sleep, syntax/while-loop]
+related: [commands/tail, commands/top, commands/sleep, syntax/while-loop, commands/clear]
 exercises: []
 setup: |
   echo "import: running" > status.txt

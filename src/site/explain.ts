@@ -510,7 +510,7 @@ function quotedLine(word: string): { text: string; note: string } | undefined {
 }
 
 /** Built into Bash or too small for a page of their own. More, which the site itself doesn't use, are in explain-commands.ts. */
-const SMALL_COMMANDS: Record<string, string> = {
+export const SMALL_COMMANDS: Record<string, string> = {
   true: "Does nothing, successfully.",
   false: "Does nothing, and reports failure.",
   ":": "Does nothing, successfully.",
@@ -529,7 +529,6 @@ const SMALL_COMMANDS: Record<string, string> = {
   local: "Makes a variable that only exists inside this function.",
   let: "Calculates with whole numbers.",
   eval: "Joins its arguments and runs them as a command. Dangerous with text from elsewhere.",
-  clear: "Clears the terminal.",
   readlink: "Prints where a symbolic link points.",
   getent: "Looks something up in the system's lists of users, groups or machines.",
   namei: "Follows a path step by step, to see where permission is missing.",

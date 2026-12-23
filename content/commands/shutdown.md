@@ -2,7 +2,7 @@
 title: shutdown
 description: "Switches a machine off or restarts it, now or later, with a warning to everybody who is logged in."
 category: Disk and system
-keywords: [reboot, restart server, poweroff, turn off computer, halt, restart linux, schedule reboot, cancel shutdown, reboot required, system restart required]
+keywords: [reboot, restart server, poweroff, turn off computer, halt, restart linux, schedule reboot, cancel shutdown, reboot required, system restart required, shutdown at a time]
 usage: shutdown [OPTION]... [TIME] [MESSAGE]
 options:
   - flags: ["-r", "--reboot"]

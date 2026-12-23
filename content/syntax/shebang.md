@@ -2,8 +2,8 @@
 title: "Shebang: `#!/bin/bash`"
 description: The first line of a script says which program runs it, so that you can start it by its name.
 category: Basics
-keywords: ["#!", hashbang, run a script, run script, first line of a script, interpreter, "/usr/bin/env bash", "bin bash", "#!/bin/bash"]
-related: [commands/chmod, errors/bad-interpreter, guides/bash-sh-zsh, guides/script-template, guides/where-commands-come-from]
+keywords: ["#!", hashbang, first line of a script, interpreter, "/usr/bin/env bash", "bin bash", "#!/bin/bash"]
+related: [commands/chmod, errors/bad-interpreter, guides/bash-sh-zsh, guides/script-template, guides/where-commands-come-from, guides/your-first-script]
 exercises: [save-your-commands, script-wont-start]
 setup: |
   printf '10:02 192.0.2.7 200\n10:05 192.0.2.9 404\n' > visits.log

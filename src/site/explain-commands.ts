@@ -50,6 +50,8 @@ export const SEE: Record<string, string> = {
 
 /** Commands without a page. */
 export const OTHER_COMMANDS: Record<string, string> = {
+  setsid: "Starts a program in a session of its own, so that it doesn't end with the terminal.", logname: "Prints the name with which you logged in.",
+  csh: "The C shell, an old shell with a language of its own.", tcsh: "A newer C shell. Its scripts aren't Bash.", "fc-list": "Lists the fonts that are installed.",
   // Shells and small built-ins
   noglob: "In Zsh: the next command gets its wildcards as they are.",
   zsh: "Starts zsh: another shell, the usual one on a Mac.", dash: "Starts dash: the small, fast shell behind sh on Debian and Ubuntu.", ksh: "Starts the Korn shell.", fish: "Starts fish: a shell with its own language. Bash scripts don't run in it.", busybox: "Many small Linux commands in one program; the next word says which one.",

@@ -29,7 +29,7 @@ How to write one: [authoring.md](authoring.md#documents). The models are `conten
 | Searching | grep find which locate |
 | Working with text | sort uniq cut tr sed awk tee paste join comm diff cmp column fold rev shuf split xargs printf iconv dos2unix pv |
 | Shell built-ins | echo ulimit read export alias source type history test set shift exit unset declare eval exec wait trap getopts mapfile jobs help command pushd umask time let printenv true disown complete bind |
-| Processes | ps top kill pkill pgrep nohup nice timeout watch lsof sleep flock crontab tmux killall pstree stty tput strace at script |
+| Processes | ps top kill pkill pgrep nohup nice timeout watch lsof sleep flock crontab tmux killall pstree stty tput clear strace at script |
 | Permissions and users | chmod chown chgrp sudo su id whoami groups useradd usermod userdel groupadd passwd last w chage visudo chattr getent setfacl |
 | Archives and copies | tar gzip xz zip rsync dd sha256sum base64 patch bzip2 zstd md5sum openssl gpg |
 | Disk and system | df du mount free uptime uname date cal env hostname who dmesg systemctl journalctl apt man lsblk apk dnf fdisk mkfs vmstat nproc logger git make shutdown dpkg ldd logrotate sysctl |
@@ -73,7 +73,7 @@ The title is the message as people see it, without the changing parts.
 
 | Category | Pages |
 |---|---|
-| Start here | open-a-terminal first-ten-commands symbols get-help commands-from-an-ai keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary learning-plan from-windows for-teachers what-is-linux install-linux linux-certifications project-ideas classic-exercises fun-in-the-terminal modern-tools |
+| Start here | open-a-terminal first-ten-commands your-first-script symbols get-help commands-from-an-ai keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary learning-plan from-windows for-teachers what-is-linux install-linux linux-certifications project-ideas classic-exercises fun-in-the-terminal modern-tools |
 | Understand the shell | how-bash-reads-a-line quoting filenames-with-spaces characters-and-bytes wildcards-and-regular-expressions output-errors-and-pipes where-commands-come-from startup-files bash-sh-zsh which-text-tool awk-step-by-step sed-step-by-step regular-expressions find-step-by-step jq-step-by-step linux-and-macos dotfiles ubuntu-26-04 |
 | Write better scripts | script-template style-guide strict-mode debug-a-script pitfalls safe-loops-over-files command-line-options read-csv-and-json use-a-web-api dates-and-times parallel test-your-scripts one-liners bash-or-python scripts-in-containers-and-ci git-basics bigger-scripts secure-scripts faster-scripts tab-completion bash-versions |
 | Work on servers | permissions ssh-keys cron read-logs processes-and-signals disk-full server-is-slow website-is-down backups first-hour-on-a-server run-a-script-as-a-service interview-questions package-managers networking-basics add-a-disk fstab lvm selinux systemd-timers host-a-website vim-basics how-linux-starts docker-basics build-from-source databases-from-the-shell share-folders wireguard |

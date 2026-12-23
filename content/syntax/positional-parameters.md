@@ -3,7 +3,7 @@ title: "Arguments: `$1`, `$2` and `\"$@\"`"
 description: What stands after the name of a script or function when it's called. The script reads it as $1, $2 and so on.
 category: Variables and expansion
 keywords: [script arguments, command-line arguments, parameters, pass a value to a script, dollar one, "$@", "$#", "$*", all arguments, positional parameters]
-related: [commands/shift, syntax/default-values, syntax/getopts, syntax/functions, guides/command-line-options]
+related: [commands/shift, syntax/default-values, syntax/getopts, syntax/functions, guides/command-line-options, guides/your-first-script]
 exercises: [greet-by-name, every-argument, how-do-i-use-this]
 setup: |
   touch lamp.png 'desk lamp.png'

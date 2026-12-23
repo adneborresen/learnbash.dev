@@ -2,7 +2,7 @@
 title: How do I add swap to a server?
 description: "Create a swap file on a Linux server, switch it on for good, choose its size, and know when more swap doesn't help."
 category: Programs and the machine
-keywords: [swap file, create swapfile, swapon, mkswap, fallocate, fstab swap, swappiness, out of memory, more virtual memory, how much swap, remove swap]
+keywords: [swap file, create swapfile, swapon, mkswap, fallocate, fstab swap, swappiness, out of memory, how much swap, remove swap, swap]
 related: [commands/free, howto/what-uses-the-memory, commands/truncate, errors/killed, guides/server-is-slow]
 exercises: []
 ---

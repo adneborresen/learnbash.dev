@@ -2,7 +2,7 @@
 title: "Associative array: `declare -A`"
 description: "A table that finds a value by its name: a price for an item, a count for a word. It needs declare -A first."
 category: Variables and expansion
-keywords: [dictionary, hash map, hash table, key value, lookup table, map, count words]
+keywords: [dictionary, hash map, hash table, key value, lookup table, map, word frequency]
 related: [syntax/arrays, commands/declare, syntax/for-loop, commands/awk]
 exercises: [look-it-up, stock-report, count-by-extension, merge-configs, wordcount-table]
 setup: |

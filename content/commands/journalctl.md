@@ -2,7 +2,7 @@
 title: journalctl
 description: Reads the system's log on systems with systemd, for one service, one day or as it happens.
 category: Disk and system
-keywords: [service log, system log, read logs, why did the service fail, systemd log, follow log, boot log]
+keywords: [service log, system log, read logs, why did the service fail, systemd log, follow log, boot log, journalctl last hour]
 usage: journalctl [OPTION]...
 options:
   - flags: ["-u", "--unit"]

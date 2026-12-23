@@ -2,7 +2,7 @@
 title: printenv
 description: Prints the value of an environment variable, as the programs you start will see it.
 category: Shell built-ins
-keywords: [show environment variable, print PATH, value of a variable, is the variable exported, list environment variables, check environment]
+keywords: [show environment variable, print PATH, value of a variable, is the variable exported, list environment variables, check environment, print all variables]
 usage: printenv [OPTION]... [NAME]...
 options:
   - flags: ["-0", "--null"]

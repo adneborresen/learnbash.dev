@@ -10,7 +10,7 @@ options:
     text: Take this type of terminal instead of the one in the variable TERM.
   - flags: ["-S"]
     text: Read several names from the input, one per line.
-related: [howto/print-in-colour, commands/stty, errors/term-not-set, howto/show-progress, howto/change-the-prompt, guides/fun-in-the-terminal]
+related: [howto/print-in-colour, commands/stty, errors/term-not-set, howto/show-progress, howto/change-the-prompt, guides/fun-in-the-terminal, commands/clear]
 exercises: []
 ---
 

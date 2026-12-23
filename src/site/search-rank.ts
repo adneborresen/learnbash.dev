@@ -3,7 +3,7 @@
 
 import { EXPLAIN_URL, SYMBOLS_URL } from "./routes.ts";
 
-export type SearchKind = "Command" | "Bash syntax" | "Error message" | "Guide" | "How do I …?" | "Course" | "Practice" | "Word" | "Page" | "Explain";
+export type SearchKind = "Command" | "Bash syntax" | "Error message" | "Guide" | "How do I …?" | "Course" | "Practice" | "Word" | "Page" | "Explain" | "Other command";
 
 export interface SearchEntry {
   title: string;
@@ -18,7 +18,7 @@ export interface SearchEntry {
 
 /** Reference pages answer a question directly; exercises come after them. */
 const KIND_BONUS: Record<SearchKind, number> = {
-  Command: 5, "Bash syntax": 5, "Error message": 4, Guide: 4, "How do I …?": 5, Page: 3, Word: 3, Explain: 0, Course: 1, Practice: 0,
+  Command: 5, "Bash syntax": 5, "Error message": 4, Guide: 4, "How do I …?": 5, Page: 3, Word: 3, Explain: 0, Course: 1, Practice: 0, "Other command": 0,
 };
 
 /** Signs that make up longer ones, such as =~ and 2>&1. */
@@ -46,7 +46,7 @@ const NOISE = new Set(["a", "mean", "means", "meaning", "an", "the", "to", "of",
 function commandOf(entries: SearchEntry[], query: string): SearchEntry | undefined {
   const line = query.replace(/^\s*\$\s+/, "").trim(); // the prompt, copied along
   const name = /^(?:sudo\s+)?([a-z0-9_-]+)(?=\s.*(?:\s-|[|><$;&*~/="'.@])|\s+-)/.exec(line)?.[1];
-  return name ? entries.find((e) => e.kind === "Command" && e.title === name) : undefined;
+  return name ? entries.find((e) => (e.kind === "Command" || e.kind === "Other command") && e.title === name) : undefined;
 }
 
 /** Without the marks, and without what a name leaves behind: "env: 'python': No such file" becomes "env: no such file". */
@@ -107,20 +107,22 @@ function almost(a: string, b: string): boolean {
 }
 
 /** All words of the site, with how much they count: more in titles. */
-const vocabularies = new WeakMap<SearchEntry[], { text: string; words: Map<string, number> }>();
+const vocabularies = new WeakMap<SearchEntry[], { text: string; words: Map<string, number>; pages: SearchEntry[]; others: Map<string, SearchEntry> }>();
 function vocabulary(entries: SearchEntry[]) {
   let known = vocabularies.get(entries);
   if (!known) {
     const words = new Map<string, number>();
+    const pages = entries.filter((e) => e.kind !== "Other command");
+    const others = new Map(entries.filter((e) => e.kind === "Other command").map((e) => [e.title, e]));
     const add = (text: string, weight: number) => {
       for (const w of small(text).match(/[a-z]{4,}/g) ?? []) words.set(w, (words.get(w) ?? 0) + weight);
     };
-    for (const e of entries) {
+    for (const e of pages) {
       add(e.title, 5);
       add(e.words, 2);
       add(e.text, 1);
     }
-    known = { text: small(entries.map((e) => `${e.title}\n${e.words}\n${e.text}\n${e.options ?? ""}`).join("\n")), words };
+    known = { pages, others, text: small(pages.map((e) => `${e.title}\n${e.words}\n${e.text}\n${e.options ?? ""}`).join("\n")), words };
     vocabularies.set(entries, known);
   }
   return known;
@@ -129,10 +131,10 @@ function vocabulary(entries: SearchEntry[]) {
 /** The query with its typing mistakes corrected ("chmd" is chmod), if there is a word that isn't on any page and nearly one that is. */
 export function respell(entries: SearchEntry[], query: string): string | undefined {
   if (query.includes(": ")) return undefined; // a message
-  const { text, words } = vocabulary(entries);
+  const { text, words, others } = vocabulary(entries);
   let changed = false;
   const corrected = wordsOf(query).map((word) => {
-    if (!/^[a-z]{4,}$/.test(word) || text.includes(word)) return word;
+    if (!/^[a-z]{4,}$/.test(word) || text.includes(word) || others.has(word)) return word;
     // "directorys" is found as directory.
     if (word.endsWith("s") && text.includes(word.slice(0, -1))) return word;
     const near = [...words].filter(([w]) => almost(word, w)).sort((a, b) => b[1] - a[1])[0];
@@ -168,8 +170,17 @@ function rankPages(entries: SearchEntry[], query: string, limit: number): Search
   if (words.length === 0) return [];
   // Every word must be found; in a longer question one may be missing. If
   // that finds nothing, the pages with at least half of the words are better than none.
-  const strict = rankBy(entries, all, words, words.length > 2 ? 1 : 0);
-  const found = strict.length > 0 ? strict : rankBy(entries, all, words, Math.floor(words.length / 2));
+  const { pages, others } = vocabulary(entries);
+  const strict = rankBy(pages, all, words, words.length > 2 ? 1 : 0);
+  const found = strict.length > 0 ? strict : rankBy(pages, all, words, Math.floor(words.length / 2));
+  // "lsusb", "install lsusb": a command without a page of its own, but with an explanation. If a page is about this word, it comes first.
+  for (const word of words) {
+    const other = words.length <= 3 && others.get(word);
+    if (!other || (words.length > 1 && strict.length > 0)) continue;
+    const about = found[0] && !/^(Course|Practice)$/.test(found[0].kind) && fit(`${small(found[0].title)} · ${small(found[0].words)}`, word) >= 0.9;
+    if (!about) found.unshift(other);
+    else if (found[0].url !== other.url) found.splice(1, 0, other);
+  }
   return found.slice(0, limit);
 }
 

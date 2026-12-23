@@ -3,7 +3,7 @@ title: How do I fix a terminal that shows garbage?
 description: "Type reset when letters turn into strange signs, stty sane when you can't see what you type, and find out what ^M, ^[[A or Ã© mean."
 category: Programs and the machine
 keywords: [terminal broken, strange characters, weird symbols, reset terminal, stty sane, can't see what I type, "^M", "^[[A", encoding, question marks, garbled output]
-related: [guides/keyboard-shortcuts, howto/windows-line-endings, commands/iconv, commands/strings, howto/change-the-prompt]
+related: [guides/keyboard-shortcuts, howto/windows-line-endings, commands/iconv, commands/strings, howto/change-the-prompt, commands/clear]
 exercises: []
 setup: |
   printf 'Jos\351;Oslo\nZo\353;Leeds\n' > customers.txt
