@@ -2,7 +2,7 @@
 title: tr
 description: Replaces, deletes or squeezes single characters in the text that passes through it.
 category: Working with text
-keywords: [uppercase, lowercase, replace characters, remove spaces, delete newlines, convert line endings, change case, replace newline with comma, replace spaces with underscores]
+keywords: [uppercase, lowercase, replace characters, remove spaces, delete newlines, convert line endings, change case, replace newline with comma, replace spaces with underscores, replace tabs with spaces, expand tabs]
 usage: tr [OPTION]... SET1 [SET2]
 options:
   - flags: ["-d", "--delete"]
@@ -118,6 +118,22 @@ tr -s ' ' '\n' < stock.txt | sort | uniq -c
 ```
 
 To join lines with commas and none at the end, use `paste -sd , list.txt`.
+
+## Tabs into spaces
+
+`tr '\t' ' '` makes one space of each tab, and columns no longer stand below each other. `expand` puts in as many spaces as it takes to reach the next column,
+here every 10 characters:
+
+```run
+printf 'name\tprice\nlamp\t24.95\n' | expand -t 10
+```
+
+```output
+name      price
+lamp      24.95
+```
+
+`unexpand -a` does the opposite.
 
 ## Files from Windows
 

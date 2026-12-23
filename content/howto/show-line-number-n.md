@@ -2,7 +2,7 @@
 title: How do I show only line 5 of a file?
 description: Print one line or a range of lines by their numbers with sed, and look at the place an error message names.
 category: Files and folders
-keywords: [print specific line, nth line of a file, get line by number, print lines 10 to 20, line range, go to line, sed -n p, replace nth line, replace a line by number]
+keywords: [print specific line, nth line of a file, get line by number, print lines 10 to 20, line range, go to line, sed -n p, replace nth line, replace a line by number, line number]
 related: [commands/sed, commands/head, commands/nl, howto/delete-lines, commands/tail]
 exercises: [middle-of-the-file, only-some-lines]
 setup: |

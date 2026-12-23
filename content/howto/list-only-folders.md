@@ -2,7 +2,7 @@
 title: How do I list only the folders?
 description: Show the folders in a folder without the files, with ls -d */ or find, with hidden ones, and loop over them in a script.
 category: Files and folders
-keywords: [list directories only, show only directories, ls only folders, "ls -d */", subfolders, loop over directories, list only files]
+keywords: [list directories only, show only directories, ls only folders, "ls -d */", subfolders, loop over directories, list only files, run command in all subfolders]
 related: [commands/ls, commands/find, commands/tree, syntax/glob, howto/count-files]
 exercises: [once-for-each, the-right-kind]
 setup: |

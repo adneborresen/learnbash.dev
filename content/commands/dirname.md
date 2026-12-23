@@ -2,7 +2,7 @@
 title: dirname
 description: Prints the folder part of a path, that is, the path without its last name.
 category: Files and folders
-keywords: [folder of a file, parent folder, path without file name, directory from path, script folder]
+keywords: [folder of a file, parent folder, path without file name, directory from path, script folder, parent directory]
 usage: dirname [OPTION] NAME...
 options:
   - flags: ["-z", "--zero"]

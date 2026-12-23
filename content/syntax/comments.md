@@ -2,7 +2,7 @@
 title: "Comment: `#`"
 description: "Bash ignores everything from a # to the end of the line: notes for people, or lines switched off for a while."
 category: Basics
-keywords: [hash, number sign, pound, note in a script, comment out, multi-line comment, block comment]
+keywords: [hash, number sign, pound, note in a script, comment out, multi-line comment, block comment, comment multiple lines]
 related: [syntax/shebang, syntax/quoting, syntax/here-document, guides/script-template]
 exercises: []
 ---

@@ -2,7 +2,7 @@
 title: who
 description: Lists the people who are logged in, where from, and since when.
 category: Disk and system
-keywords: [logged in users, who is on the server, active sessions, last login, users online, w command]
+keywords: [logged in users, who is on the server, active sessions, last login, users online, w command, log out user, kick user]
 usage: who [OPTION]...
 options:
   - flags: ["-b", "--boot"]
@@ -81,3 +81,4 @@ For the server above:
   the old one, `gnuwho`.
 - **Old sessions.** A connection that broke off can stay in the list for hours. `who -u` shows how long
   it's been idle and its process ID; `sudo kill` with that number ends it.
+  With systemd, `sudo loginctl terminate-user ben` ends all sessions of a user, with everything that runs in them.

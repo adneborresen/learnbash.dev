@@ -2,7 +2,7 @@
 title: nc
 description: Opens a plain network connection, to test whether a port is reachable or to send data by hand.
 category: Network
-keywords: [netcat, check port, port open, test connection, telnet alternative, listen on port, is the port open]
+keywords: [netcat, check port, port open, test connection, telnet alternative, listen on port, is the port open, port is open]
 usage: nc [OPTION]... HOST PORT
 options:
   - flags: ["-z"]

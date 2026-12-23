@@ -2,7 +2,7 @@
 title: awk
 description: Works with columns - prints them, filters rows by their values, and adds up or counts per group.
 category: Working with text
-keywords: [print column, sum a column, filter rows, columns, csv, group by, average, gawk, table]
+keywords: [print column, sum a column, filter rows, columns, csv, group by, average, gawk, table, multiple delimiters, several separators]
 usage: awk [OPTION]... 'PROGRAM' [FILE]...
 options:
   - flags: ["-F", "--field-separator"]
@@ -66,7 +66,15 @@ awk -F , '{ print $2, $1 }' stock.csv
 0 desk
 ```
 
-`-F :` is right for `/etc/passwd`, `-F '\t'` for files with tabs.
+`-F :` is right for `/etc/passwd`, `-F '\t'` for files with tabs. If there are several separators, put them in brackets:
+
+```run
+echo 'oslo:12,5' | awk -F '[:,]' '{ print $1, $3 }'
+```
+
+```output
+oslo 5
+```
 
 ## Only certain rows
 

@@ -2,7 +2,7 @@
 title: "Startup files: .bashrc, .bash_profile and the others"
 description: Which files Bash reads when it starts, why a setting works in one window and not in another, and where to put yours.
 category: Understand the shell
-keywords: [bashrc vs bash_profile, bash configuration, dotfiles, login shell, interactive shell, make alias permanent, reload bashrc, .profile]
+keywords: [bashrc vs bash_profile, bash configuration, dotfiles, login shell, interactive shell, make alias permanent, reload bashrc, .profile, reset bashrc, restore default bashrc]
 related: [commands/alias, commands/export, guides/where-commands-come-from, commands/source, guides/terminal-shell-bash]
 exercises: [a-shorter-name, find-your-own-commands, desk-setup, command-vanished]
 ---
@@ -161,6 +161,17 @@ A mistake in this file can make every new shell complain, or even close at once.
 keep the old window open and try a new one. `bash -n ~/.bashrc` finds syntax errors without running
 anything. If a new window closes at once, repair the file in the old one, or start `bash --norc`,
 which doesn't read it.
+
+## Back to the original
+
+When an account is made, it gets its `~/.bashrc` from the folder `/etc/skel`. There the original still is:
+
+```sh
+mv ~/.bashrc ~/bashrc.old
+cp /etc/skel/.bashrc ~/
+```
+
+Then open a new terminal, and take over from `~/bashrc.old` what you still want.
 
 ## Scripts and cron don't read any of this
 

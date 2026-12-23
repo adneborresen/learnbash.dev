@@ -2,7 +2,7 @@
 title: How do I check whether my script runs as root?
 description: Compare EUID with 0 to require sudo or to refuse it, find out who called sudo, and start a script again with sudo.
 category: Inside a script
-keywords: [check if root, run as root, require sudo, EUID, id -u, script needs sudo, permission check, SUDO_USER, not as root]
+keywords: [check if root, run as root, require sudo, EUID, id -u, script needs sudo, permission check, SUDO_USER, not as root, check root]
 related: [commands/sudo, commands/id, errors/permission-denied, howto/write-a-file-with-sudo, commands/whoami]
 exercises: [borrowed-powers, who-am-i]
 setup: |

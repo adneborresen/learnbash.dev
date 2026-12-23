@@ -2,7 +2,7 @@
 title: How do I check the arguments of my script?
 description: Test how many arguments a Bash script got, whether a file exists or a number is one, and print a usage message if not.
 category: Inside a script
-keywords: [check number of arguments, argument missing, usage message, "$#", no arguments supplied, validate arguments, required parameter, exit 2, check if argument is a file]
+keywords: [check number of arguments, argument missing, usage message, "$#", no arguments supplied, validate arguments, required parameter, exit 2, check if argument is a file, argument was given]
 related: [syntax/positional-parameters, guides/command-line-options, syntax/file-tests, howto/is-it-a-number, syntax/default-values]
 exercises: [how-do-i-use-this, say-when-it-fails, every-argument, args-parser]
 setup: |

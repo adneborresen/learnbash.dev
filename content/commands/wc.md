@@ -2,7 +2,7 @@
 title: wc
 description: Counts the lines, words and characters of a file or of a command's output.
 category: Reading files
-keywords: [count lines, count words, number of lines, word count, count characters, count files, count lines of code, count lines in all files]
+keywords: [count lines, count words, number of lines, word count, count characters, count files, count lines of code, count lines in all files, line count without filename]
 usage: wc [OPTION]... [FILE]...
 options:
   - flags: ["-l", "--lines"]

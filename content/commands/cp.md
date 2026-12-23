@@ -2,7 +2,7 @@
 title: cp
 description: Copies files, and with -r whole folders, to another place or another name.
 category: Files and folders
-keywords: [copy, copy file, copy folder, duplicate file, backup file, copy directory, copy recursively]
+keywords: [copy, copy file, copy folder, duplicate file, backup file, copy directory, copy recursively, copy hidden files]
 usage: cp [OPTION]... SOURCE... DEST
 options:
   - flags: ["-r", "-R", "--recursive"]

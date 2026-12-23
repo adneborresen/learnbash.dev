@@ -2,7 +2,7 @@
 title: dig
 description: Asks DNS which address belongs to a name, and shows all other records of a domain.
 category: Network
-keywords: [dns lookup, resolve name, nslookup, mx record, find ip of domain, dns records, name server, txt record]
+keywords: [dns lookup, resolve name, nslookup, mx record, find ip of domain, dns records, name server, txt record, dns]
 usage: dig [@SERVER] NAME [TYPE] [+OPTION]...
 options:
   - flags: ["+short"]

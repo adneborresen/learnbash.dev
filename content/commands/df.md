@@ -2,7 +2,7 @@
 title: df
 description: Shows how much space is used and free on each disk or file system.
 category: Disk and system
-keywords: [disk space, free space, disk full, how much space is left, disk usage, inodes]
+keywords: [disk space, free space, disk full, how much space is left, disk usage, inodes, check disk space]
 usage: df [OPTION]... [FILE]...
 options:
   - flags: ["-h", "--human-readable"]

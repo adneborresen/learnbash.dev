@@ -2,7 +2,7 @@
 title: stat
 description: Shows everything the system knows about a file, such as its size, dates, permissions and owner.
 category: Files and folders
-keywords: [file details, file size in bytes, permissions in numbers, modification time, inode, file metadata, octal permissions]
+keywords: [file details, file size in bytes, permissions in numbers, modification time, inode, file metadata, octal permissions, file size]
 usage: stat [OPTION]... FILE...
 options:
   - flags: ["-c", "--format"]

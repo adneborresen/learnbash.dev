@@ -2,7 +2,7 @@
 title: How do I change the Bash prompt?
 description: "Set PS1 to choose what the Bash prompt shows: only the folder, colours, the time, the exit status or the Git branch."
 category: Programs and the machine
-keywords: [PS1, customise prompt, shorten prompt, prompt colour, show git branch, bash prompt too long, prompt escape codes, PROMPT_COMMAND]
+keywords: [PS1, customise prompt, shorten prompt, prompt colour, show git branch, bash prompt too long, prompt escape codes, PROMPT_COMMAND, terminal title, change window title]
 related: [guides/startup-files, howto/print-in-colour, howto/set-a-variable-for-good, syntax/special-variables]
 exercises: [a-shorter-name, desk-setup]
 ---
@@ -68,6 +68,25 @@ PS1='\W $(branch) \$ '
 
 In single quotes, `$( )` is stored as it is and runs again for each prompt. In double quotes, it would run once, and the
 prompt would always show the branch of that moment.
+
+## The title of the window
+
+The title of the window or tab is set with a code as well. Text between `\e]0;` and `\a` goes there and not onto the screen:
+
+```sh
+printf '\e]0;%s\a' "Backup is running"
+```
+
+If your prompt sets a title itself, yours is gone after the command. On Ubuntu and Debian it does: `echo "$PS1"` begins with `\[\e]0;`. For a title that
+stays, put yours into the prompt, at the very end of `~/.bashrc`:
+
+```sh
+PS1="$PS1"'\[\e]0;web01: \w\a\]'
+```
+
+It has to come after `$PS1`. The last title counts, and Ubuntu's is in `$PS1`.
+
+(The terminal on this site has no title to change.)
 
 ## Usual mistakes
 

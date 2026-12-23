@@ -2,7 +2,7 @@
 title: How do I get the folder of my script?
 description: Find the folder a Bash script is in, so that it can use the files next to it, wherever it's started from.
 category: Inside a script
-keywords: [script directory, directory of the script, path of the script, current script path, dirname "$0", BASH_SOURCE, SCRIPT_DIR, relative path in script]
+keywords: [script directory, directory of the script, path of the script, current script path, dirname "$0", BASH_SOURCE, SCRIPT_DIR, relative path in script, script name]
 related: [commands/dirname, commands/cd, guides/where-commands-come-from, commands/realpath]
 exercises: [run-the-helper]
 setup: |

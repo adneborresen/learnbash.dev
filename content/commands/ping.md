@@ -2,7 +2,7 @@
 title: ping
 description: Checks whether another machine answers, and how long the answer takes.
 category: Network
-keywords: [test connection, is the server reachable, latency, packet loss, network problem, internet connection]
+keywords: [test connection, is the server reachable, latency, packet loss, network problem, internet connection, stop ping]
 usage: ping [OPTION]... HOST
 options:
   - flags: ["-c"]

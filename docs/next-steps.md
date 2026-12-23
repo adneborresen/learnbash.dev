@@ -69,6 +69,7 @@ or real hardware). Small examples were also tried in containers of Ubuntu 26.04,
 - **Ubuntu's installer**: how much of the disk it gives to the system, in `guides/lvm`.
 - **Certificates**: `guides/host-a-website` was tried with Let's Encrypt's test server, not with the real one. Its limits, and the lifetime of
   certificates in `howto/when-does-a-certificate-expire`, change now and then.
+- **Temperature**: `sensors` in `howto/what-hardware-is-this`, on a real computer and on a Raspberry Pi.
 - **Mail**: `howto/send-an-email`.
 - **GitHub and GitLab**: the names in their menus and what `ssh -T` answers, in `guides/git-basics`. They change often.
 - **WireGuard with real devices** (`guides/wireguard`): the app on a phone, port forwarding in a router at home, and a server that also runs Docker.

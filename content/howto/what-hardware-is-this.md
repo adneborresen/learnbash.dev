@@ -2,7 +2,7 @@
 title: How do I see what hardware a machine has?
 description: "Show the processor, memory, disks, cards and model of a Linux machine in the terminal, and find out whether it's a virtual one."
 category: Programs and the machine
-keywords: [hardware info linux, system specs, cpu model, how much ram, graphics card linux, lscpu, lspci, dmidecode, is this a virtual machine, serial number, motherboard, lshw]
+keywords: [hardware info linux, cpu model, how much ram, graphics card linux, lscpu, lspci, dmidecode, is this a virtual machine, serial number, motherboard, cpu temperature, lm-sensors]
 related: [commands/nproc, commands/free, commands/lsblk, howto/which-linux-is-this, commands/dmesg]
 exercises: []
 ---
@@ -85,6 +85,18 @@ sudo dmidecode -s system-serial-number
 
 The first command shows every memory slot, also the empty ones: `Size: No Module Installed`. So you know what fits before
 you open the case. `baseboard` is the motherboard. In a virtual machine, most of this is invented or missing.
+
+## How hot is it?
+
+```sh
+sudo apt install lm-sensors
+sensors
+```
+
+It prints a line for each sensor, for example `Core 0: +45.0°C (high = +80.0°C, crit = +100.0°C)`. Near `high`, the processor slows itself down; look at
+fans and dust. If there's nothing, `sudo sensors-detect` looks for more sensors. On a Raspberry Pi, it's `vcgencmd measure_temp`.
+
+In a virtual machine you get `No sensors found!`. The provider looks after the temperature there. (Ours is one too, so the example line isn't from us.)
 
 ## Everything in one file
 

@@ -40,7 +40,7 @@ function fit(text: string, word: string): number {
 }
 
 /** Common words that say nothing about the topic. */
-const NOISE = new Set(["a", "mean", "means", "meaning", "an", "the", "to", "of", "in", "on", "how", "do", "does", "i", "is", "what", "whats", "bash", "linux", "command", "and", "with", "my", "me"]);
+const NOISE = new Set(["check", "get", "a", "mean", "means", "meaning", "an", "the", "to", "of", "in", "on", "how", "do", "does", "i", "is", "what", "whats", "bash", "linux", "command", "and", "with", "my", "me"]);
 
 /** The page of the command in a pasted command line, such as "sudo ls -la /srv". */
 function commandOf(entries: SearchEntry[], query: string): SearchEntry | undefined {
@@ -193,6 +193,11 @@ function rankBy(entries: SearchEntry[], all: string[], words: string[], mayMiss:
   const core = words.join(" ");
   // "bash starts with" is the keyword "starts with", though "with" alone says nothing.
   const plain = all.filter((w) => w !== "bash" && w !== "linux").join(" ");
+  // "how to check my linux version" is the keyword "linux version", and "how to check my ip" is "my ip".
+  const asked = phrase.replace(/ check$/, "").replace(/^bash (?=check|get|how)/, "").replace(/^(?:(?:how|do|does|i|can|to|you|check|get|the|a|an|if|whether|what|is|are) )+/, "");
+  const forms = [phrase, core, plain, asked, asked.replace(/^my /, "")];
+  // Who wants to check or get something doesn't ask what a word means.
+  const wantsToDo = all.some((w) => w === "check" || w === "get" || w === "to");
   const found: Array<{ entry: SearchEntry; score: number }> = [];
   for (const entry of entries) {
     const title = small(entry.title);
@@ -212,10 +217,10 @@ function rankBy(entries: SearchEntry[], all: string[], words: string[], mayMiss:
     const name = wordsOf(title).join(" ");
     if (name === phrase || name === core) score += 60;
     // "delete a folder" also finds the keyword "delete folder", best as a keyword of its own.
-    else if (all.length > 1 && extra.split(" · ").some((k) => k === phrase || k === core || k === plain)) score += 55;
+    else if (all.length > 1 && extra.split(" · ").some((k) => forms.includes(k))) score += 55;
     else if (all.length === 1 && /[a-z]/.test(phrase) && extra.split(" · ").includes(phrase)) score += 20;
-    else if (all.length > 1 && [phrase, core, plain].some((p) => p.includes(" ") && (title.includes(p) || extra.includes(p)))) score += 30;
-    found.push({ entry, score: score + KIND_BONUS[entry.kind] - missing * 10 });
+    else if (all.length > 1 && forms.some((p) => p.includes(" ") && (title.includes(p) || extra.includes(p)))) score += 30;
+    found.push({ entry, score: score + KIND_BONUS[entry.kind] - missing * 10 - (wantsToDo && entry.kind === "Word" ? 40 : 0) });
   }
   found.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, "en"));
   return found.map((f) => f.entry);

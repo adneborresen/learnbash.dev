@@ -2,7 +2,7 @@
 title: free
 description: Shows how much memory is used and how much is available for programs.
 category: Disk and system
-keywords: [memory usage, ram, free memory, available memory, swap, out of memory, check ram]
+keywords: [memory usage, ram, free memory, available memory, swap, out of memory, check ram, ram usage]
 usage: free [OPTION]...
 options:
   - flags: ["-h", "--human"]
