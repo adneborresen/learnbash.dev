@@ -244,6 +244,35 @@ Object.assign(ROLES, {
   hostname: { args: ["The new name."] },
   pushd: { args: ["The folder to go to."] },
   cal: { rest: "The month or year to show." },
+  tmux: { args: ["What tmux should do, for example new, ls or attach."], rest: "Part of what it should do." },
+  tput: { args: ["What to ask for: bold, setaf (a colour), sgr0 (normal again), cols, lines…"], rest: "A value for it." },
+  stty: { rest: "The setting to change (sane repairs all of them; size prints the size)." },
+  chattr: { rest: "The file to protect or release." },
+  lsattr: { rest: "The file or folder to look at." },
+  chage: { rest: "The user." },
+  vmstat: { args: ["A new line after this many seconds.", "How many lines."] },
+  complete: { rest: "The command that gets this completion." },
+  compgen: { args: ["The beginning of the word."] },
+  lsof: { rest: "The file or folder: who has it open?" },
+  truncate: { rest: "The file to cut or extend." },
+  fallocate: { rest: "The file to reserve space for." },
+  ulimit: { args: ["The new limit."] },
+  bzip2: { rest: "The file to compress." },
+  xz: { rest: "The file to compress." },
+  zstd: { rest: "The file to compress." },
+  bunzip2: { rest: "The file to unpack." },
+  unxz: { rest: "The file to unpack." },
+  bzcat: FILE, xzcat: FILE, zstdcat: FILE,
+  xzgrep: ROLES.grep, bzgrep: ROLES.grep,
+  script: { args: ["The file to record in."] },
+  scriptreplay: { args: ["The file with the recording."] },
+  mkfifo: { rest: "The name of the pipe." },
+  dos2unix: { rest: "The file to change." },
+  unix2dos: { rest: "The file to change." },
+  ifconfig: { args: ["The network card."] },
+  renice: { args: ["How nice: from -20 to 19."], rest: "The number of the process." },
+  traceroute: { args: ["The machine to reach."] },
+  getconf: { args: ["The limit or setting to print."], rest: "The place it applies to." },
 });
 
 /** Options that no page lists: rare ones, and those of commands without a page. A word after the option is its value. */
@@ -255,7 +284,12 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
     "-v": "Prints each line as it is read.", "-s": "Reads the commands from the input.",
     "-o SETTING": "Turns on the setting that follows, like set -o.",
   },
-  shopt: { "-s": "Turns the option on.", "-u": "Turns the option off.", "-q": "Prints nothing; the exit status tells whether the option is on.", "-p": "Prints the settings as commands." },
+  declare: {
+    "-a": "It's a list.", "-A": "It's a lookup table: names instead of numbers.", "-i": "It holds whole numbers.", "-r": "It can't be changed any more.", "-x": "Programs started from here receive it.",
+    "-n": "The variable is another name for the one given.", "-g": "Also inside a function, it exists everywhere.", "-l": "Its text becomes small letters.", "-u": "Its text becomes capitals.",
+    "-p": "Prints the variable as a command that would create it.", "-f": "Prints functions.", "-F": "Prints only the names of functions.",
+  },
+  shopt: { "-s": "Turns the option on.", "-u": "Turns the option off.", "-q": "Prints nothing; the exit status tells whether the option is on.", "-p": "Prints the settings as commands.", "-o": "Means the options of set -o." },
   readlink: { "-f": "Follows every link and prints the full path of what is at the end.", "-e": "Like -f, but fails if it doesn't exist." },
   unzip: { "-l": "Only lists what is inside.", "-d FOLDER": "Unpacks into this folder.", "-p": "Prints the file instead of saving it.", "-o": "Replaces existing files without asking.", "-q": "Reports nothing." },
   zip: { "-r": "Includes everything inside folders.", "-e": "Asks for a password to encrypt it.", "-q": "Reports nothing." },
@@ -263,6 +297,7 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
   dirs: { "-v": "One folder per line, with its number.", "-c": "Empties the list." },
   renice: { "-n": "How nice the program should be: from -20 (first in line) to 19 (last).", "-p": "What follows are process IDs.", "-u": "What follows are users." },
   grep: {
+    "-x": "The whole line must match.", "-n": "Prints the line numbers.", "--exclude-dir NAME": "Leaves out folders with this name.", "-I": "Skips files that aren't text.",
     "-h": "Leaves out the file names.", "-H": "Prints the file name before each line.", "-m NUM": "Stops after this many matching lines.", "-a": "Treats every file as text.",
     "-s": "No messages about files that can't be read.", "-Z": "Ends each file name with a zero byte, for xargs -0.", "-f FILE": "Reads the patterns from a file, one per line.",
     "-b": "Prints the position of each match.", "-z": "Lines end with a zero byte.", "-P": "Perl-style regular expressions.",
@@ -279,9 +314,26 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
   mount: { "--bind": "Makes a folder appear in a second place.", "-a": "Mounts everything listed in /etc/fstab." },
   sftp: { "-q": "Reports only errors.", "-b FILE": "Runs the commands in this file.", "-P PORT": "The port of the server.", "-i FILE": "Uses this private key." },
   hash: { "-r": "Forgets all remembered places." },
+  lsattr: { "-a": "Shows hidden files too.", "-d": "Shows the folder itself, not what's in it.", "-R": "Also in the folders inside." },
+  compgen: { "-W LIST": "Prints the words of this list that fit.", "-X PATTERN": "Leaves out what matches this pattern (with a ! in front: everything else).", "-G PATTERN": "Prints the names that match this pattern.", "-f": "Prints names of files.", "-d": "Prints names of folders.", "-c": "Prints names of commands.", "-A KIND": "Prints names of this kind, for example function or variable.", "-v": "Prints names of variables.", "-u": "Prints names of users.", "-a": "Prints names of aliases.", "-b": "Prints names of built-ins." },
+  pidof: { "-x": "Finds scripts too.", "-s": "Prints only one number." },
+  scriptreplay: { "-T FILE": "The file with the times.", "-t FILE": "The file with the times.", "-d NUM": "This many times faster.", "-m SECONDS": "No pause is longer than this." },
+  fallocate: { "-l SIZE": "How much space.", "-d": "Gives back the parts that contain only zeros." },
+  xzgrep: { "-c": "Counts the lines instead of printing them.", "-i": "Ignores upper and lower case." },
+  "ssh-add": { "-l": "Lists the keys that are loaded.", "-D": "Forgets all keys.", "-d": "Forgets this key.", "-t SECONDS": "Forgets the key after this time." },
+  ssh: { "-s": "Asks for a subsystem of the server, such as sftp." },
+  sort: { "-C": "Only checks whether the lines are in order; the exit status is the answer." },
+  tail: { "-z": "Lines end with a zero byte." },
+  head: { "-z": "Lines end with a zero byte." },
+  date: { "-f FILE": "Reads the dates from a file, one per line." },
+  local: { "-n": "The variable is another name for the one given.", "-r": "It can't be changed any more.", "-a": "It's a list.", "-A": "It's a lookup table.", "-i": "It holds whole numbers." },
+  readonly: { "-p": "Lists all of them.", "-a": "It's a list.", "-A": "It's a lookup table.", "-f": "What follows are functions." },
+  rsync: { "--include PATTERN": "Copies what matches this, although a later --exclude would leave it out.", "-m": "Leaves out folders in which nothing is copied.", "--link-dest FOLDER": "Files that are the same in this older copy become hard links to it and take no space." },
+  curl: { "--fail-with-body": "Counts an error from the server as a failure, and still prints the answer.", "-G": "Puts the data into the address, behind a ?.", "--data-urlencode DATA": "Data to send; special characters are written as %20 and the like." },
 };
 MORE_OPTIONS.sh = MORE_OPTIONS.bash;
 MORE_OPTIONS.zgrep = MORE_OPTIONS.grep;
+MORE_OPTIONS.typeset = MORE_OPTIONS.declare;
 
 function moreOptions(name: string): OptionInfo[] {
   if (!Object.hasOwn(MORE_OPTIONS, name)) return [];
@@ -414,6 +466,23 @@ const SMALL_COMMANDS: Record<string, string> = {
   cal: "Prints a calendar.",
   factor: "Splits numbers into prime factors.",
   umount: "Detaches a disk or partition from its folder.",
+  ".": "Runs a file in this same shell, like source.",
+  lsattr: "Shows the special marks of files, such as i (can't be changed).",
+  compgen: "Prints the completions that would fit, as Tab would offer them.",
+  complete: "Tells Bash what Tab should offer behind a command.",
+  pidof: "Prints the process IDs of a program.",
+  scriptreplay: "Plays a recording made with script.",
+  fallocate: "Reserves space on the disk for a file.",
+  bunzip2: "Unpacks a .bz2 file.",
+  bzcat: "Prints what is inside a .bz2 file.",
+  unxz: "Unpacks a .xz file.",
+  xzcat: "Prints what is inside a .xz file.",
+  xzgrep: "Searches inside .xz files, like grep.",
+  zstdcat: "Prints what is inside a .zst file.",
+  unzstd: "Unpacks a .zst file.",
+  unix2dos: "Changes the ends of the lines to those of Windows.",
+  getconf: "Prints a limit or setting of the system.",
+  crond: "The program that starts the jobs of cron.",
   yes: "Prints y (or its argument) over and over, to answer questions.",
 };
 
@@ -717,7 +786,7 @@ class Reader {
   /** > file, 2>&1, < file, <<EOF and so on. */
   private redirection(): boolean {
     const rest = this.src.slice(this.i);
-    const m = /^(\d*)(&>>|&>|<<<|<<-|<<|<>|>>|>\||>&|<&|>|<)/.exec(rest);
+    const m = /^(\d*|\{[A-Za-z_]\w*\}(?=[<>]))(&>>|&>|<<<|<<-|<<|<>|>>|>\||>&|<&|>|<)/.exec(rest);
     if (!m || /^[<>]\(/.test(rest) || (m[1] && !isWordEnd(this.src[this.i - 1]) && this.i > 0)) return false;
     const [op, fd, kind] = m;
     let at = this.i + op.length;
@@ -727,6 +796,11 @@ class Reader {
     const length = end - this.i;
     const from = fd === "2" ? "error messages" : fd === "" || fd === "1" ? "the output" : `file descriptor ${fd}`;
     const errors = fd === "2";
+    if (fd.startsWith("{")) {
+      const name = fd.slice(1, -1);
+      this.push(length, target === "-" ? `Closes the file whose number is in the variable ${name}.` : `Opens ${target ? short(target) : "a file"} for ${kind === "<" ? "reading" : "writing"} and puts the number that Bash gives it into the variable ${name}.${kind === ">" ? " What was in the file is replaced." : ""}`, this.page(kind.startsWith("<") ? "redirect-input" : "redirect-output"));
+      return true;
+    }
     if (kind === "<<" || kind === "<<-") {
       const word = target.replace(/^\\/, "").replace(/^(["'])(.*)\1$/, "$2");
       const raw = word !== target;
@@ -747,7 +821,8 @@ class Reader {
       if (/^\d$/.test(target)) {
         const to = target === "1" ? "the same place as the output" : target === "2" ? "where the error messages go" : `file descriptor ${target}`;
         this.push(length, `Sends ${from} to ${to}.`, this.page("redirect-errors"));
-      } else if (target === "-") this.push(length, `Closes ${fd ? from : "the output"}.`);
+      } else if (/^"?\$\{?\w+\}?"?$/.test(target)) this.push(length, `Sends ${from} to the open file whose number is in ${target.replace(/"/g, "")}.`, this.page("redirect-output"));
+      else if (target === "-") this.push(length, `Closes ${fd ? from : "the output"}.`);
       else this.push(length, `Writes the output and the error messages to ${target}.`, outPage);
       return true;
     }
@@ -906,7 +981,7 @@ class Reader {
     }
     if (c.runsAfter !== undefined && c.positional >= c.runsAfter) {
       if (c.name === "env" && /^[A-Za-z_]\w*=/.test(word)) return this.push(word.length, "Sets this variable for the command that follows.");
-      if (c.name === "time" && (word === "{" || Object.hasOwn(KEYWORDS, word))) {
+      if (c.name === "time" && (["{", "for", "select", "case", "[["].includes(word) || Object.hasOwn(KEYWORDS, word))) {
         this.command = undefined;
         return this.commandWord(word);
       }

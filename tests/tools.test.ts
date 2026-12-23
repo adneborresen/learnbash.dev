@@ -96,6 +96,7 @@ describe("explaining a command line", () => {
     expect(exec).toContain("{} → Stands for what was found.");
     expect(exec.at(-1)).toMatch(/^\\; → The end of the command that find runs/);
     expect(notes("timeout 5 head f")[2]).toBe("head → Prints the first lines.");
+    expect(notes("time for f in a b; do head f; done")[1]).toMatch(/^for f → Repeats/);
   });
 
   test("redirections", () => {
@@ -106,6 +107,11 @@ describe("explaining a command line", () => {
     expect(notes("x > f 2>&1")[2]).toBe("2>&1 → Sends error messages to the same place as the output.");
     expect(notes("echo no >&2").at(-1)).toBe(">&2 → Sends the output to where the error messages go.");
     expect(notes("x &> /dev/null").at(-1)).toBe("&> /dev/null → Throws the output and the error messages away.");
+    // A number that Bash chooses, kept in a variable.
+    expect(notes("exec {log}> run.log")[1]).toMatch(/^\{log\}> run.log → Opens run.log for writing .* into the variable log/);
+    expect(notes('echo x >&"$log"').at(-1)).toBe('>&"$log" → Sends the output to the open file whose number is in $log.');
+    expect(notes("exec {log}>&-").at(-1)).toBe("{log}>&- → Closes the file whose number is in the variable log.");
+    expect(notes("echo {a,b}>x").at(-1)).toBe(">x → Writes the output to x. What was in the file is replaced.");
     expect(notes("head file2>x").map((l) => l.split(" → ")[0])).toEqual(["head", "file2", ">x"]);
   });
 
