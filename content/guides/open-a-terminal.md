@@ -3,7 +3,7 @@ title: Open a terminal
 description: How to get Bash on Windows with WSL, on macOS and on Linux, or in your browser, and how to check that it works.
 category: Start here
 keywords: [install bash, bash on windows, wsl, git bash, mac terminal, command prompt, linux terminal, online terminal, termux, chromebook linux, bash on ipad, bash on android]
-related: [guides/what-is-linux, guides/first-ten-commands, guides/terminal-shell-bash, guides/keyboard-shortcuts, guides/bash-sh-zsh, guides/install-linux]
+related: [guides/what-is-linux, guides/first-ten-commands, guides/terminal-shell-bash, guides/keyboard-shortcuts, guides/bash-sh-zsh, guides/install-linux, howto/type-special-characters]
 exercises: [look-around]
 ---
 
@@ -156,5 +156,6 @@ site.
   (BIOS or UEFI). Look for "virtualisation", "VT-x" or "SVM" there.
 - **Nothing happens when you type a password.** It's being read. Type it to the end and press Enter.
 - **There's no prompt, only an empty line.** A command is still running or waiting. Press Ctrl+C.
+- **You can't find `|`, `~` or `\` on your keyboard.** See [where they are on it](/howto/type-special-characters/).
 
 Next: [the first ten commands](/guides/first-ten-commands/).

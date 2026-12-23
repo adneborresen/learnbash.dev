@@ -223,5 +223,6 @@ Remove the DIRECTORY(ies), if they are empty.
 | find files | [find](/commands/find/) |
 | save what a command prints | [`>`](/syntax/redirect-output/) |
 | give one command's result to the next | [the pipe](/syntax/pipe/) |
+| read what others have written | [what the symbols mean](/guides/symbols/) |
 
 The [course](/) teaches these one at a time, with an exercise for each.

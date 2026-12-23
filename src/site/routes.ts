@@ -11,6 +11,7 @@ export const REFERENCE_URL = "/reference/";
 export const GUIDES_URL = "/guides/";
 export const HOWTO_URL = "/howto/";
 export const EXPLAIN_URL = "/explain/";
+export const SYMBOLS_URL = "/guides/symbols/";
 export const CHMOD_URL = "/chmod/";
 export const CRON_URL = "/cron/";
 export const REGEX_URL = "/regex/";

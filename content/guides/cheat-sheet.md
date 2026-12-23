@@ -3,14 +3,15 @@ title: Bash cheat sheet
 description: The essentials of Bash and the most common Linux commands on one page, in tables, to look up or to print.
 category: Start here
 keywords: [bash cheatsheet, quick reference, linux commands list, bash syntax overview, summary, pdf, printable]
-related: [guides/keyboard-shortcuts, guides/script-template, guides/one-liners, guides/pitfalls]
+related: [guides/symbols, guides/keyboard-shortcuts, guides/script-template, guides/one-liners, guides/pitfalls]
 exercises: [desk-ready, incident-handover, release-check]
 setup: |
   printf 'desk lamp,30\nbookend,12\n' > prices.csv
 ---
 
 One page to keep next to you. Print it with the print command of your browser. The
-[reference](/reference/) has a page with examples for nearly everything here.
+[reference](/reference/) has a page with examples for nearly everything here, and [what the symbols mean](/guides/symbols/) lists every
+`$`, `&` and bracket.
 
 ## Move around and look
 

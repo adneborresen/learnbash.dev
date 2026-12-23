@@ -3,7 +3,7 @@ title: "Backslash: `\\`"
 description: Takes the special meaning from the next character, so that a space, a dollar or a star is just that.
 category: Basics
 keywords: [escape character, escape space, literal dollar sign, special characters, backslash]
-related: [syntax/quoting, syntax/line-continuation, syntax/ansi-c-quoting, guides/filenames-with-spaces]
+related: [guides/symbols, syntax/quoting, syntax/line-continuation, syntax/ansi-c-quoting, guides/filenames-with-spaces]
 exercises: [names-with-spaces]
 setup: |
   printf 'order 1042: 3 lamps\n' > 'order 1042.txt'

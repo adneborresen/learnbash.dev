@@ -1,7 +1,7 @@
 // Finds pages for what someone types. Works on a small list with every page
 // of the site (scripts/vite-plugin-search.ts), so it needs no server.
 
-import { EXPLAIN_URL } from "./routes.ts";
+import { EXPLAIN_URL, SYMBOLS_URL } from "./routes.ts";
 
 export type SearchKind = "Command" | "Bash syntax" | "Error message" | "Guide" | "How do I …?" | "Course" | "Practice" | "Word" | "Page" | "Explain";
 
@@ -21,17 +21,19 @@ const KIND_BONUS: Record<SearchKind, number> = {
   Command: 5, "Bash syntax": 5, "Error message": 4, Guide: 4, "How do I …?": 5, Page: 3, Word: 3, Explain: 0, Course: 1, Practice: 0,
 };
 
+/** Signs that make up longer ones, such as =~ and 2>&1. */
+const isSign = (ch: string | undefined) => ch !== undefined && "|&<>=!~".includes(ch);
 const isWordChar = (ch: string | undefined) => ch !== undefined && /[a-z0-9]/.test(ch);
 
 /** How well one word fits a text: 0 (not at all) to 1 (a whole word at the start). */
 function fit(text: string, word: string): number {
   let best = 0;
   for (let i = text.indexOf(word); i >= 0; i = text.indexOf(word, i + 1)) {
-    // A sign isn't part of a longer one either: | is not in ||.
+    // A sign isn't part of a longer one either: | is not in ||, and ~ not in =~.
     const first = word[0];
     const last = word[word.length - 1];
-    const starts = isWordChar(first) ? !isWordChar(text[i - 1]) : text[i - 1] !== first;
-    const ends = isWordChar(last) ? !isWordChar(text[i + word.length]) : text[i + word.length] !== last;
+    const starts = isWordChar(first) ? !isWordChar(text[i - 1]) : text[i - 1] !== first && !(isSign(first) && isSign(text[i - 1]));
+    const ends = isWordChar(last) ? !isWordChar(text[i + word.length]) : text[i + word.length] !== last && !(isSign(last) && isSign(text[i + word.length]));
     best = Math.max(best, starts && ends ? (i === 0 ? 1 : 0.9) : starts ? 0.6 : word.length > 2 ? 0.25 : 0);
   }
   return best;
@@ -144,8 +146,15 @@ export function searchPages(entries: SearchEntry[], query: string, limit = 12): 
   const found = rankPages(entries, (!command && respell(entries, query)) || query, limit);
   const error = errorOf(entries, query);
   if (error) return [error, ...found.filter((e) => e !== error)].slice(0, limit);
-  if (!command) return found;
   const line = query.trim();
+  // A sign alone, such as ~ or [, has several meanings: the page with all of them comes right after the one about it.
+  const symbols = /^[^\p{L}\p{N}\s]{1,3}$/u.test(line) && entries.find((e) => e.url === SYMBOLS_URL);
+  if (symbols) {
+    const others = found.filter((e) => e !== symbols);
+    const about = /^(Bash syntax|Command)$/.test(others[0]?.kind ?? "") ? 1 : 0;
+    return [...others.slice(0, about), symbols, ...others.slice(about)].slice(0, limit);
+  }
+  if (!command) return found;
   const explain: SearchEntry = { title: line, url: `${EXPLAIN_URL}#${encodeURIComponent(line)}`, kind: "Explain", text: "See what each part of this command line does.", words: "" };
   return [command, explain, ...found.filter((e) => e !== command)].slice(0, limit);
 }

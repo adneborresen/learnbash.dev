@@ -124,7 +124,7 @@ read it. Older versions run every pasted line immediately; read those before you
 
 - **On a Mac** the Alt key is called Option, and types special characters. In Terminal, tick "Use
   Option as Meta key" in the settings under Profiles, Keyboard. Or press Esc and then the letter:
-  Esc, B is Alt+B.
+  Esc, B is Alt+B. If your keyboard needs Option for [`|`, `\` or `{`](/howto/type-special-characters/#mac), leave the box empty.
 - **In a browser**, as on this page, some keys belong to the browser. Ctrl+W closes the tab, so use
   Alt+Backspace here.
 

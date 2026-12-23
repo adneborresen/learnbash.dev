@@ -3,7 +3,7 @@ title: Quoting in Bash
 description: When to use single quotes, double quotes, a backslash or no quotes at all, and how to put a quote inside a quote.
 category: Understand the shell
 keywords: [single vs double quotes, escape, apostrophe in string, quotes inside quotes, special characters, literal dollar sign]
-related: [syntax/quoting, syntax/word-splitting, guides/how-bash-reads-a-line, guides/filenames-with-spaces, syntax/ansi-c-quoting]
+related: [syntax/quoting, guides/symbols, syntax/word-splitting, guides/how-bash-reads-a-line, guides/filenames-with-spaces, syntax/ansi-c-quoting]
 exercises: [names-with-spaces, keep-it-together, say-it-clearly]
 setup: |
   printf 'desk lamp;30\nbookend;12\nlamp shade;18\n' > prices.txt
