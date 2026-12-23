@@ -117,6 +117,18 @@ describe("mistakes in a script", () => {
     expect(texts('echo "~/list.txt is missing"')).toEqual([]);
   });
 
+  test("the body of a function can be in parentheses", () => {
+    expect(texts('f() (\n  local x=$1\n  (cd /tmp && ls "$x")\n  return 3\n)\nf a')).toEqual([]);
+    expect(texts("f() (\n  echo a\n)\nreturn 3")).toHaveLength(1);
+  });
+
+  test("a variable of a loop behind a pipe that nobody needs afterwards", () => {
+    const loop = 'ls | while IFS= read -r f; do\n  name=${f%.txt}\n  echo "$name"\ndone';
+    expect(texts(`${loop}\nname=$1\necho "$name"`)).toEqual([]);
+    expect(texts(`one() {\n  ${loop}\n}\ntwo() {\n  local name=$1\n  echo "$name"\n}`)).toEqual([]);
+    expect(texts(`${loop}\necho "last: $name"`)).toHaveLength(1);
+  });
+
   test("a variable that can't contain spaces needs no quotes", () => {
     expect(texts('n=3\nhead -n $n list.txt\nif [ $n -gt 2 ]; then echo ok; fi')).toEqual([]);
     expect(texts('for i in {1..3}; do\n  touch $i.txt\ndone')).toEqual([]);

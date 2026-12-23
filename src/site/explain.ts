@@ -776,11 +776,11 @@ class Reader {
   }
 
   private casePattern(): void {
-    const m = /^\(?((?:\\.|'[^']*'|"[^"]*"|[^)\\'"])*)\)/.exec(this.src.slice(this.i));
+    const m = /^\(?((?:\\[\s\S]|'[^']*'|"[^"]*"|[^)\\'"])*)\)/.exec(this.src.slice(this.i));
     if (!m) return this.word();
     const pattern = m[1].trim();
     this.cases[this.cases.length - 1] = false;
-    this.push(m[0].length, pattern === "*" ? "In every other case:" : `When it matches ${pattern.split("|").map((p) => p.trim()).join(" or ")}:`, this.page("case"));
+    this.push(m[0].length, pattern === "*" ? "In every other case:" : `When it matches ${pattern.replaceAll("\\\n", " ").split("|").map((p) => p.trim()).join(" or ")}:`, this.page("case"));
   }
 
   /** > file, 2>&1, < file, <<EOF and so on. */

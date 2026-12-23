@@ -78,6 +78,7 @@ class Outline {
     /** Open braces since a function's own one. */
     let depth = nested ? 1 : 0;
     let opens = false;
+    const bodies: boolean[] = [];
     let hereText = false;
 
     const end = (sign: string) => {
@@ -132,6 +133,12 @@ class Outline {
         continue;
       }
       if (SEPARATORS.has(text)) {
+        // A function's body can be in ( ) as well.
+        if (text === "(") {
+          bodies.push(opens);
+          if (opens) depth++;
+          opens = false;
+        } else if (text === ")" && bodies.pop()) depth--;
         end(text);
         continue;
       }
@@ -515,7 +522,11 @@ export function scriptHints(script: string): ScriptHint[] {
     }
     if (/\bdone\b[^;]*\)/.test(lines[stop] ?? "")) continue; // all of it is inside of $( … )
     const inside = lines.slice(i + (/\bdo\b/.test(l) ? 0 : 1), stop + 1).join("\n");
-    const behind = all.words.filter((w) => w.line > stop + 1).flatMap((w) => namesUsed(w.text));
+    // Up to the end of the function, or until the variable gets a new value.
+    const next = lines.findIndex((l, j) => j > stop && /^(\}|\s*(function\s+)?[\w-]+\s*\(\))/.test(l));
+    const last = next < 0 ? lines.length : next + 1;
+    const behind = all.words.filter((w) => w.line > stop + 1 && w.line <= last)
+      .flatMap((w) => namesUsed(w.text).filter((name) => !all.assignments.some((a) => a.line > stop + 1 && a.line < w.line && a.text.startsWith(`${name}=`))));
     const lost = [...inside.matchAll(/(?:^|[;\s(])([A-Za-z_]\w*)(?:\+?=(?!=)|\+\+|\s*[-+]=)/g)].map((m) => m[1]).find((n) => behind.includes(n));
     if (lost && !script.includes("lastpipe")) mistake(i + 1, `After a ‹|›, the loop runs in a process of its own: what it does to ‹${lost}› is lost behind ‹done›. Write ‹done < <(command)› or ‹done < file› instead of the pipe.`, "/syntax/read-lines/");
   }
