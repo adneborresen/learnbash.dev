@@ -3,6 +3,7 @@
 // commands and options in the reference pages (virtual:command-data). It never
 // runs anything. What it doesn't know it says, rather than guessing.
 import { describeChmod } from "./file-mode.ts";
+import { regexUrl } from "./routes.ts";
 
 export interface OptionInfo {
   flags: string[];
@@ -500,6 +501,23 @@ function describeVariable(expression: string): string {
   return "the value of a variable, changed on the way";
 }
 
+/** For the pattern of grep and the s/…/…/ of sed: the page that shows what it finds. Nothing for plain text, and for what the shell still changes. */
+function patternUrl(c: Command, word: string): string | undefined {
+  const quoted = /^'([^']*)'$/.exec(word)?.[1] ?? /^"([^"$`\\]*)"$/.exec(word)?.[1] ?? /^[\w.^$-]+$/.exec(word)?.[0];
+  if (quoted === undefined || quoted.startsWith("$")) return undefined;
+  const has = (...flags: string[]) => flags.some((f) => c.seen.has(f));
+  const ignoreCase = has("-i", "--ignore-case");
+  if (["grep", "egrep", "zgrep"].includes(c.name)) {
+    if (has("-F", "-P", "-e", "-f", "--fixed-strings", "--perl-regexp", "--regexp", "--file") || !/[\\^$.*[+?|({]/.test(quoted)) return undefined;
+    return regexUrl({ re: quoted, basic: c.name !== "egrep" && !has("-E", "--extended-regexp"), ignoreCase });
+  }
+  if (c.name !== "sed" || has("-e", "-f", "--expression", "--file")) return undefined;
+  const m = /^s([/|#,:@])((?:\\.|(?!\1)[^\\])+)\1((?:\\.|(?!\1)[^\\])*)\1[gpIi0-9]*$/.exec(quoted);
+  if (!m || (m[1] !== "/" && quoted.includes(`\\${m[1]}`))) return undefined;
+  const [re, replacement] = [m[2], m[3]].map((part) => part.replaceAll("\\/", "/"));
+  return regexUrl({ re, basic: !has("-E", "-r", "--regexp-extended"), ignoreCase: /[Ii]/.test(quoted.slice(quoted.lastIndexOf(m[1]))), replacement });
+}
+
 interface Command {
   name: string;
   info?: CommandInfo;
@@ -900,8 +918,9 @@ class Reader {
     if (dd && Object.hasOwn(DD, dd)) return this.push(word.length, DD[dd]);
     if (c.name === "date" && /^["']?\+/.test(word)) return this.push(word.length, "How to print the date: % and a letter stand for a part of it, such as %Y for the year.", undefined, this.substitutions(word));
     const role = this.role(c, word);
+    const url = c.positional === 0 ? patternUrl(c, word) : undefined;
     c.positional++;
-    this.push(word.length, role, undefined, this.substitutions(word));
+    this.push(word.length, role, url, this.substitutions(word));
   }
 
   private role(c: Command, word: string): string {

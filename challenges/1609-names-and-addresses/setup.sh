@@ -2,8 +2,6 @@
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
 allow_sudo
-# No answer from the DNS here. Without this, every question about an unknown name takes ten seconds.
-echo 'options timeout:1 attempts:1' > /etc/resolv.conf
 cat >> /etc/hosts <<'EOF'
 
 # in the shop

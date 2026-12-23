@@ -3,7 +3,7 @@
 import type { Plugin } from "vite";
 import type { SearchEntry, SearchKind } from "../src/site/search-rank.ts";
 import {
-  challengeUrl, CHMOD_URL, CRON_URL, EXPLAIN_URL, GUIDES_URL, HOME_URL, HOWTO_URL, PLAYGROUND_URL, PRACTICE_URL, practiceUrl, PROGRESS_URL, QUIZ_URL, REFERENCE_URL, START_URL,
+  challengeUrl, CHMOD_URL, CRON_URL, EXPLAIN_URL, GUIDES_URL, HOME_URL, HOWTO_URL, PLAYGROUND_URL, PRACTICE_URL, practiceUrl, PROGRESS_URL, QUIZ_URL, REFERENCE_URL, REGEX_URL, START_URL,
   type DocKind,
 } from "../src/site/routes.ts";
 import { PARTS } from "../src/content/parts.ts";
@@ -73,6 +73,7 @@ export function searchEntries(): SearchEntry[] {
     page("Explain a command", EXPLAIN_URL, "Paste a command line and see what each part does", "explainshell · what does this command do · is this command safe"),
     page("chmod calculator", CHMOD_URL, "Permissions as a number, as letters and in words: 755, 644, rwxr-xr-x", "chmod 755 · chmod 644 · chmod 777 · permissions calculator · file permissions · octal"),
     page("When does this cron job run?", CRON_URL, "Paste a crontab line and see when it runs, and what is wrong with it", "cron calculator · crontab guru · cron expression · crontab schedule · cron every 5 minutes · cron generator"),
+    page("Regular expression tester", REGEX_URL, "Try a pattern as grep, sed and Bash read it: what it finds, and what each part means", "regex tester · regex101 · regexp · grep pattern test · sed replace test · posix regex · extended regular expression"),
     page("Quiz", QUIZ_URL, "What does Bash print? Short questions that come back until they stick", "test questions"),
     page("Your progress", PROGRESS_URL, "What you've solved; move it to another browser; certificates", "export import backup certificate"),
   ];

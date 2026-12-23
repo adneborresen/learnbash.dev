@@ -192,6 +192,12 @@ number: 1041
 in it. Don't quote the pattern in either: quotes make it plain text. [`case`](/syntax/case/) and
 `${name%.*}` use wildcards.
 
+## Try one out
+
+The [tester for regular expressions](/regex/) marks what a pattern finds in a text, and says what each
+part of it means. It reads patterns as `grep`, `sed` and Bash do. Many other testers on the web are made
+for JavaScript or Python, which have signs of their own.
+
 ## A small collection
 
 | Looking for | Regular expression, with `-E` |

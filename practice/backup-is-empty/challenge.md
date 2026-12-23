@@ -74,7 +74,7 @@ Usual mistakes:
 
 - **`tar -czf "$archive" data`** packs the link and not one file. The archive isn't empty any more, so
   this looks like a repair until you need it. `tar -h` follows links.
-- **`tar … *`** leaves out files whose names start with a dot, here `.shop.conf`.
+- **`tar … *`** in the data folder leaves out the names in it that start with a dot, here `.shop.conf`.
 - **Repairing only the path.** When the disk with the data is missing one night, you're back at the
   beginning.
 

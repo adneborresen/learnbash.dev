@@ -29,6 +29,7 @@ const PAGES: Array<[string, string]> = [
   ["/explain/", "/src/pages/explain.ts"],
   ["/chmod/", "/src/pages/chmod.ts"],
   ["/cron/", "/src/pages/cron.ts"],
+  ["/regex/", "/src/pages/regex.ts"],
   ["/quiz/", "/src/pages/quiz.ts"],
   ["/start/", "/src/pages/start.ts"],
   ["/progress/", "/src/pages/progress.ts"],

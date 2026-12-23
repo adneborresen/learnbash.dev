@@ -362,6 +362,38 @@ test("cron: a line in words, its next times and its mistakes", async ({ page }) 
   await expect(page.locator("#explanation dt").first()).toHaveText("tar");
 });
 
+test("regular expressions: what a pattern finds, its parts and its mistakes", async ({ page }) => {
+  await page.goto("/explain/#" + encodeURIComponent("grep -oE '#[0-9a-f]{3,6}' style.css"));
+  await page.getByRole("link", { name: "Try this pattern" }).click();
+  await expect(page.getByLabel("Regular expression")).toHaveValue("#[0-9a-f]{3,6}");
+  await expect(page.locator("#found")).toHaveText("1 of 8 lines match, in 2 places.");
+  await expect(page.locator("#lines mark")).toHaveText(["#0af", "#ff8800"]);
+  await expect(page.locator("#parts dd").nth(1)).toHaveText("A digit from 0 to 9 or a small letter from a to f, 3 to 6 times");
+
+  await page.getByLabel("Text to look through").fill("on 04/05/2026\nand no date");
+  await page.getByLabel("Regular expression").fill("([0-9]+)/([0-9]+)/([0-9]+)");
+  await expect(page.locator("#groups tbody td")).toHaveText(["04/05/2026", "04", "05", "2026"]);
+  await page.getByLabel("Replace with").fill("\\3-\\2-\\1");
+  await expect(page.locator("#replaced-lines .line").first()).toHaveText("on 2026-05-04");
+  await expect(page.locator("#commands pre").nth(2)).toHaveText("sed -E 's/([0-9]+)\\/([0-9]+)\\/([0-9]+)/\\3-\\2-\\1/g' file.txt");
+  await page.getByLabel("Replace with").fill("\\4");
+  await expect(page.locator("#replacement-problem")).toContainText("only 3 pairs");
+
+  // The link holds the pattern and the text. One of the examples keeps the text.
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await page.goto("about:blank");
+  await page.goBack();
+  await expect(page.getByLabel("Text to look through")).toHaveValue("on 04/05/2026\nand no date");
+  await page.getByRole("link", { name: "[0-9]+", exact: true }).click();
+  await expect(page.locator("#found")).toHaveText("1 of 2 lines match, in 3 places.");
+
+  await page.getByLabel("Regular expression").fill("\\d+");
+  await expect(page.locator("#found")).toHaveText("1 of 2 lines match, in 2 places.");
+  await expect(page.locator("#warnings")).toContainText("Write [0-9].");
+  await page.getByLabel("Regular expression").fill("([0-9]+");
+  await expect(page.locator("#regex-problem")).toContainText("( is never closed");
+});
+
 test("quiz: answers are explained and remembered", async ({ page }) => {
   await page.goto("/quiz/");
   await expect(page.locator("#quiz-progress")).toContainText("0 of");
@@ -431,7 +463,7 @@ test.describe("offline", () => {
   });
 });
 
-for (const url of ["/", "/practice/", "/reference/", "/guides/", "/howto/", "/playground/", "/explain/#ls%20-la%20%7C%20grep%20x", "/chmod/", "/cron/", "/quiz/", "/start/", "/progress/", "/commands/grep/", "/challenges/greet-by-name/"]) {
+for (const url of ["/", "/practice/", "/reference/", "/guides/", "/howto/", "/playground/", "/explain/#ls%20-la%20%7C%20grep%20x", "/chmod/", "/cron/", "/regex/", "/quiz/", "/start/", "/progress/", "/commands/grep/", "/challenges/greet-by-name/"]) {
   test(`phone: ${url} fits without sideways scrolling`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(url);

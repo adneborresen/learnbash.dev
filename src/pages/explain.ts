@@ -5,7 +5,7 @@ import "./hub.css";
 import "./explain.css";
 import data from "virtual:command-data";
 import { describeCron, parseCron } from "../site/cron.ts";
-import { CRON_URL } from "../site/routes.ts";
+import { CRON_URL, REGEX_URL } from "../site/routes.ts";
 import { explainCommand, type ExplainedPart } from "../site/explain.ts";
 import { commandWarnings, type Warning } from "../site/explain-warnings.ts";
 
@@ -48,8 +48,11 @@ function render(parts: ExplainedPart[], warnings: Warning[]) {
     if (part.url) {
       const a = document.createElement("a");
       a.href = part.url;
-      a.textContent = "More";
-      a.setAttribute("aria-label", `More about ${part.text}`);
+      if (part.url.startsWith(REGEX_URL)) a.textContent = "Try this pattern";
+      else {
+        a.textContent = "More";
+        a.setAttribute("aria-label", `More about ${part.text}`);
+      }
       dd.append(" ", a);
     }
     list.append(dt, dd);

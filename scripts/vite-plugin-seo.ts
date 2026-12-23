@@ -22,6 +22,7 @@ import {
   PRIVACY_URL,
   QUIZ_URL,
   REFERENCE_URL,
+  REGEX_URL,
   SITE_ORIGIN,
   START_URL,
 } from "../src/site/routes.ts";
@@ -45,6 +46,7 @@ export const PAGE_URLS = [
   EXPLAIN_URL,
   CHMOD_URL,
   CRON_URL,
+  REGEX_URL,
   PLAYGROUND_URL,
   LICENSES_URL,
   PRIVACY_URL,

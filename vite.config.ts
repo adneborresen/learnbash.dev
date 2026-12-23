@@ -39,6 +39,7 @@ export default defineConfig({
         explain: page("explain/index.html"),
         chmod: page("chmod/index.html"),
         cron: page("cron/index.html"),
+        regex: page("regex/index.html"),
         quiz: page("quiz/index.html"),
         start: page("start/index.html"),
         progress: page("progress/index.html"),

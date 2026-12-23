@@ -46,6 +46,8 @@ contains a number
 but isn't one
 ```
 
+The [tester for regular expressions](/regex/) shows what a pattern finds, and what each part of it means.
+
 ## Take out the parts
 
 After a match, the array `BASH_REMATCH` holds what was found: the whole match in element 0, and what each

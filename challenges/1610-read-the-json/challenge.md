@@ -74,6 +74,9 @@ most servers leave them out to save space.
 | `.events[0]` | the first entry of the list `events`; counting begins at 0 |
 | `.events[-1].place` | the place of the last entry |
 
+As soon as there are brackets or spaces in a filter, put it in single quotes: `jq '.events[0]'`. Those
+signs mean something to the shell, too.
+
 Without `-r` the result is JSON again: `"K7/22/B"`, with quotes. That's right if another program that
 reads JSON comes next. For a message, a variable or a file name you want the text itself, so use `-r`:
 

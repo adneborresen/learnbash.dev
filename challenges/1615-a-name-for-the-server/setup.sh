@@ -33,8 +33,6 @@ EOF
 read -r type key _ < /etc/dropbear/dropbear_ed25519_host_key.pub
 printf '%s %s %s\n' web01.shop.test "$type" "$key" '[storage.shop.test]:2222' "$type" "$key" > .ssh/known_hosts
 host_names web01.shop.test storage.shop.test
-# No answer from the DNS here. Without this, ssh nas takes ten seconds to say that it doesn't know the name.
-echo 'options timeout:1 attempts:1' > /etc/resolv.conf
 
 # account USER MACHINE KEY
 account() {

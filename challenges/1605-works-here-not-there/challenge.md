@@ -47,7 +47,8 @@ cd
 env -i HOME="$HOME" PATH=/usr/bin:/bin ~/shelf/make-list.sh
 ```
 
-In the crontab, the two arrows you know from the night jobs of part 4 send all output into a file.
+In the crontab, `>>` and `2>&1` work as they did with the nightly job in part 4: together they add all
+output to a file.
 
 ## Hint 3
 

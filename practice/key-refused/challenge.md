@@ -49,8 +49,8 @@ It is required that your private key files are NOT accessible by others.
 This private key will be ignored.
 ```
 
-Whoever can read a private key can use it. So `ssh` refuses one that others may read, and goes on
-without it. Copying files out of a backup often changes permissions like that.
+Whoever can read a private key can use it, unless it has a passphrase. So `ssh` refuses one that others
+may read, and goes on without it. Copying files out of a backup often changes permissions like that.
 
 ```sh
 chmod 600 ~/.ssh/shop_key

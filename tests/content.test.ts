@@ -127,7 +127,7 @@ test("the search answers what people ask", () => {
     "permission denied": "/errors/permission-denied/", "check if file exists": "/syntax/file-tests/", "bash for loop": "/syntax/for-loop/",
     "read file line by line": "/syntax/read-lines/", "find large files": "/howto/biggest-files-and-folders/", "disk full": "/guides/disk-full/", "command not found": "/errors/command-not-found/",
     "2>&1": "/syntax/redirect-errors/", "$?": "/syntax/exit-status/", "&&": "/syntax/and-or/", "|": "/syntax/pipe/", "extract tar.gz": "/howto/unpack-any-archive/", "count lines": "/commands/wc/",
-    "cron every 5 minutes": "/cron/", "chmod calculator": "/chmod/", "scp folder": "/commands/scp/", "undo rm": "/howto/recover-a-deleted-file/",
+    "cron every 5 minutes": "/cron/", "chmod calculator": "/chmod/", "regex tester": "/regex/", "scp folder": "/commands/scp/", "undo rm": "/howto/recover-a-deleted-file/",
     "bash string contains": "/howto/string-contains/", "generate password": "/howto/make-a-password/", "tmux": "/commands/tmux/", "unbound variable": "/errors/unbound-variable/", "run script": "/syntax/shebang/", "find exec": "/commands/find/", "learn linux": "/", "cheat sheet": "/guides/cheat-sheet/", "copy file to server": "/commands/scp/",
     // Pasted messages and whole questions, with their punctuation.
     "bash: gti: command not found": "/errors/command-not-found/", "zsh: command not found: brew": "/errors/command-not-found/", "bash: ./a.sh: Permission denied": "/errors/permission-denied/",

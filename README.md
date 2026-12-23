@@ -9,8 +9,8 @@ Learn Bash and Linux in a real Linux system that runs entirely in your browser (
 - a **reference** (commands, Bash syntax, error messages), **guides** and short answers to
   everyday questions (**How do I …?**), whose examples run on the page,
 - **tools**: a playground, a command explainer that also warns about mistakes, a chmod
-  calculator, a crontab explainer, a quiz, a test that finds the right part to start with, and
-  a search that knows the words people use.
+  calculator, a crontab explainer, a tester for regular expressions, a quiz, a test that finds
+  the right part to start with, and a search that knows the words people use.
 
 No account, no ads, and it works offline.
 
@@ -58,18 +58,20 @@ Build outputs land in `build/`: `build/image/` (kernel, initramfs, `packages.txt
   the Node tests), `browser-vm.ts` (lazy-loads v86 + the snapshot), `terminal-view.ts` (xterm.js +
   mobile key bar), `agent-client.ts` (guest agent protocol).
 - `index.html` (landing), `challenge.html`, `doc.html`, `practice/`, `reference/`, `guides/`,
-  `howto/`, `playground/`, `explain/`, `chmod/`, `cron/`, `quiz/`, `start/`, `progress/`,
-  `licenses/`, `privacy/`, `404.html`, `src/pages/` – the pages. The build writes one page per exercise from `challenge.html` and one per document
-  from `doc.html`. The licenses page is generated from the image's package list.
+  `howto/`, `playground/`, `explain/`, `chmod/`, `cron/`, `regex/`, `quiz/`, `start/`,
+  `progress/`, `licenses/`, `privacy/`, `404.html`, `src/pages/` – the pages. The build writes
+  one page per exercise from `challenge.html` and one per document from `doc.html`. The licenses
+  page is generated from the image's package list.
 - `scripts/vite-plugin-*.ts` – what the build adds: header and footer, exercises, documents, quiz,
   search index, metadata, licenses, and the service worker (`scripts/service-worker.js`).
 - `public/_headers` – caching and security headers (Cloudflare Pages format).
 - `functions/` – server code (Cloudflare Pages Functions): `/api/feedback` saves learner
   feedback and `/api/usage` anonymous counts of what happens on challenge pages
   (`src/feedback/`), in a Cloudflare D1 database bound as `FEEDBACK_DB`.
-- `src/site/` – shared styles, URLs, progress (saved in the browser's localStorage), and the logic
-  of the tools: explainer (`explain.ts`, `explain-warnings.ts`), search (`search-rank.ts`),
-  highlighting, permissions, cron, quiz. It needs no browser, so `tests/tools.test.ts` covers it.
+- `src/site/` – shared styles, URLs, progress (saved in the browser's localStorage), and the
+  logic of the tools: explainer (`explain.ts`, `explain-warnings.ts`), search
+  (`search-rank.ts`), highlighting, permissions, cron, regular expressions, quiz. It needs no
+  browser, so `tests/tools.test.ts` and `tests/regex.test.ts` cover it.
 - `dev/` – developer pages (engine playground).
 - `docs/` – how to write content (`authoring.md`), the plans of the course, the practice exercises
   and the documents, and measurements from the first prototype (`spike-results.md`).

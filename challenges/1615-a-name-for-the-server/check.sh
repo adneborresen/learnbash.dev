@@ -34,6 +34,7 @@ esac
 out=$(as_learner timeout 20 ssh -o BatchMode=yes nas 'whoami' 2> /run/learnbash/ssh.err)
 if [ "$out" != backup ]; then
   err=$(< /run/learnbash/ssh.err)
+  [[ $key != *.pub ]] || fail "ssh nas goes to the right place, but IdentityFile names ${key//$LEARNER_HOME/\~}, the public half of the key. ssh needs the private one, without .pub."
   [[ $err == *"are too open"* ]] && fail "ssh doesn't use the key ${key//$LEARNER_HOME/\~}, because others may read it."
   [[ $err == *"Permission denied"* ]] && fail "ssh nas goes to the right place, but the server refuses. Which key does it get? It only accepts ~/.ssh/storage_key."
   fail "ssh nas has the right settings, but doesn't get in${err:+: ${err##*$'\n'}}"

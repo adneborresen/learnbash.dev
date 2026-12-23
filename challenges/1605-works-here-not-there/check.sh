@@ -33,25 +33,30 @@ cd
 exec env -i HOME=/home/learner LOGNAME=learner USER=learner PATH=/bin:/usr/bin:/sbin:/usr/sbin SHELL=/bin/sh "$@" /bin/sh -c '\''exec "$SHELL" -c "$1"'\'' sh "$job"
 END'
 
+# morning CODE: starts the job after a change to the files. Afterwards $log is the log, and $lost the first
+# line that the job printed without adding it there. (What tee shows and writes to the log is fine.)
+morning() {
+  prepare="$as_cron
+$1" seconds=10 run_script .as-cron.sh "$job" "${settings[@]}"
+  log=$(cat "$sandbox/shelf/job.log" 2> /dev/null)
+  lost=$(printf '%s\n%s\n' "$err" "$out" | grep -v '^$' | grep -m 1 -vxFf <(printf '%s\n' "$log"))
+}
+
 # A good morning, with new prices.
-prepare="$as_cron
-rm -f shelf/list.txt list.txt
+morning "rm -f shelf/list.txt list.txt
 printf 'garden bench,100.00\nbird house,20.00\nrain barrel,40.00\n' > shelf/prices.csv
-echo 'a line of yesterday' > shelf/job.log" seconds=10 run_script .as-cron.sh "$job" "${settings[@]}"
+echo 'a line of yesterday' > shelf/job.log"
 list=$(cat "$sandbox/shelf/list.txt" 2> /dev/null)
-log=$(cat "$sandbox/shelf/job.log" 2> /dev/null)
 problem=$(printf '%s\n%s\n%s\n' "${log#a line of yesterday}" "$err" "$out" | grep -m 1 -iE 'not found|cannot|no such|denied|error')
 [ "$list" = "$(printf '%-20s %7.2f EUR\n' "garden bench" 117 "bird house" 23.4 "rain barrel" 46.8)" ] ||
   fail "Started by cron, the job doesn't write the right ~/shelf/list.txt.${problem:+ It says: ${problem##*/make-list.sh: }}"
 
-[ "$log" != "a line of yesterday" ] || fail "The list is right now, also in cron. But nothing the job prints is added to ~/shelf/job.log."
 [[ $log == "a line of yesterday"* ]] || fail "The list is right, and there is a log. But every run replaces it: what yesterday's run had to say is gone."
+[ -z "$lost" ] || fail "The list is right now, also in cron. But what the job prints isn't added to ~/shelf/job.log: $lost"
 
 # A bad morning.
-prepare="$as_cron
-rm -f shelf/prices.csv shelf/job.log" seconds=10 run_script .as-cron.sh "$job" "${settings[@]}"
-log=$(cat "$sandbox/shelf/job.log" 2> /dev/null)
-# (What tee shows as well as writing it to the log is fine.)
-lost=$(printf '%s\n%s\n' "$err" "$out" | grep -v '^$' | grep -m 1 -vxFf <(printf '%s\n' "$log"))
+morning "rm -f shelf/prices.csv shelf/job.log"
 [ -z "$lost" ] || fail "On a morning without prices.csv, this message isn't in ~/shelf/job.log, and nobody would see it: $lost"
+[ -n "$log" ] || [ ! -s "$sandbox/job.log" ] || fail "The job has a log now, but cron starts in your home folder: it ends up in ~/job.log, not in ~/shelf/job.log."
+[ -n "$log" ] || fail "On a morning without prices.csv there is no new list, and ~/shelf/job.log doesn't say a word about it."
 pass "Tomorrow at six, the list will be ready. And if not, the log knows why."

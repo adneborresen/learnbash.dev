@@ -29,8 +29,9 @@ END
     evening north north
     ./stocktake.sh > .north.out 2> .north.err; echo $? > .north.status
     for ((i = 0; i < 20; i++)); do [ -e .ended.north ] && [ -e .ended.south ] && break; read -r -t 0.1 <> .pause; done
-    rm .began.*
+    if [[ $(<.north.out) != *Total* ]]; then rm .began.*; last=yes; fi
   fi
+  [ -n "$last" ] || echo exit > stocktake.sh     # there is something to say already
   evening south south' seconds=20 run_script stocktake.sh
 echo "$out" > "$sandbox/.south.out"
 echo "$status" > "$sandbox/.south.status"

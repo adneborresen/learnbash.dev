@@ -1,0 +1,24 @@
+/* The tester for regular expressions. The rest is in calculator.css and explain.css. */
+.regex .field { margin: 12px 0 0; }
+.regex .field label { display: block; margin-bottom: 4px; }
+.regex .field input, .regex .field textarea { width: 100%; }
+.regex .field textarea { overflow-x: auto; white-space: pre; font-family: var(--mono); font-size: 0.95rem; }
+/* An underscore in a pattern must not vanish in the underline. */
+.regex td a { text-underline-offset: 4px; }
+.regex #pattern { font-size: 1.1rem; }
+.regex .inputs { margin-top: 12px; align-items: end; }
+.regex .inputs .check { flex-direction: row; min-height: 42px; align-items: center; }
+.regex .inputs .check label { font-weight: 400; }
+.regex .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.regex h2 { margin-top: 28px; }
+.regex #found { margin: 0 0 8px; }
+.lines { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; overflow-x: auto; line-height: 1.7; }
+.lines .other { color: var(--muted); }
+.lines mark { background: var(--accent); color: var(--accent-text); border-radius: 3px; padding: 1px 0; }
+/* Two matches side by side stay two. */
+.lines mark + mark { margin-left: 2px; }
+#groups td { white-space: pre; }
+.commands { list-style: none; padding: 0; margin: 0; }
+.commands li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; margin: 0 0 14px; }
+.commands span { grid-column: 1 / -1; font-weight: 600; font-size: 0.95rem; }
+.commands pre { margin: 0; background: var(--term-bg); color: #e6e6e6; padding: 10px 14px; border-radius: var(--radius); overflow-x: auto; }

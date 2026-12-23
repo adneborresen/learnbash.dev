@@ -160,6 +160,9 @@ grep -E 'ERROR|WARN' app.log
 08:40 WARN  stock low: desk lamp
 ```
 
+The [tester for regular expressions](/regex/) shows what a pattern finds, and says what each part of it
+means.
+
 A dot matches any character. To search for a real dot, or for any text without special characters,
 use `-F`: `grep -F '5.0' app.log`.
 
