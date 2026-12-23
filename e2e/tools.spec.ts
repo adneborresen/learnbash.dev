@@ -293,7 +293,7 @@ test.describe("offline", () => {
   });
 });
 
-for (const url of ["/", "/practice/", "/reference/", "/guides/", "/playground/", "/explain/#ls%20-la%20%7C%20grep%20x", "/quiz/", "/start/", "/progress/", "/commands/grep/", "/challenges/greet-by-name/"]) {
+for (const url of ["/", "/practice/", "/reference/", "/guides/", "/howto/", "/playground/", "/explain/#ls%20-la%20%7C%20grep%20x", "/quiz/", "/start/", "/progress/", "/commands/grep/", "/challenges/greet-by-name/"]) {
   test(`phone: ${url} fits without sideways scrolling`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(url);

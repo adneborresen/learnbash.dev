@@ -3,7 +3,7 @@
 import type { Plugin } from "vite";
 import type { SearchEntry, SearchKind } from "../src/site/search-rank.ts";
 import {
-  challengeUrl, EXPLAIN_URL, GUIDES_URL, HOME_URL, PLAYGROUND_URL, PRACTICE_URL, practiceUrl, PROGRESS_URL, QUIZ_URL, REFERENCE_URL, START_URL,
+  challengeUrl, EXPLAIN_URL, GUIDES_URL, HOME_URL, HOWTO_URL, PLAYGROUND_URL, PRACTICE_URL, practiceUrl, PROGRESS_URL, QUIZ_URL, REFERENCE_URL, START_URL,
   type DocKind,
 } from "../src/site/routes.ts";
 import { PARTS } from "../src/content/parts.ts";
@@ -11,7 +11,7 @@ import { loadAllExercises } from "./lib/challenges.ts";
 import { loadDocs } from "./lib/docs.ts";
 
 const ID = "virtual:search-index";
-const KIND: Record<DocKind, SearchKind> = { commands: "Command", syntax: "Bash syntax", errors: "Error message", guides: "Guide" };
+const KIND: Record<DocKind, SearchKind> = { commands: "Command", syntax: "Bash syntax", errors: "Error message", guides: "Guide", howto: "How do I …?" };
 const plain = (s: string) => s.replace(/`/g, "");
 
 export function searchEntries(): SearchEntry[] {
@@ -53,6 +53,7 @@ export function searchEntries(): SearchEntry[] {
     page("Playground", PLAYGROUND_URL, "An empty Linux machine with an editor, to try anything", "terminal sandbox editor share script · online bash · online shell · online terminal · online linux · bash compiler · try bash"),
     page("Reference", REFERENCE_URL, "Commands, Bash syntax and error messages with examples you can run", "cheat sheet commands list"),
     page("Guides", GUIDES_URL, "How the shell works, explained step by step", "articles tutorials"),
+    page("How do I …?", HOWTO_URL, "Short answers to everyday questions, each with an example that was run", "howto recipes questions answers faq snippets"),
     page("Explain a command", EXPLAIN_URL, "Paste a command line and see what each part does", "explainshell · what does this command do · is this command safe"),
     page("Quiz", QUIZ_URL, "What does Bash print? Short questions that come back until they stick", "test questions"),
     page("Your progress", PROGRESS_URL, "What you've solved; move it to another browser; certificates", "export import backup certificate"),

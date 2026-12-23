@@ -16,7 +16,7 @@ function filter(input: HTMLInputElement) {
     }
     list.hidden = inList === 0;
     const heading = list.previousElementSibling as HTMLElement | null;
-    if (heading?.tagName === "H3") heading.hidden = inList === 0;
+    if (heading?.classList.contains("category")) heading.hidden = inList === 0;
     shown += inList;
   }
   document.getElementById("no-match")!.hidden = shown > 0;

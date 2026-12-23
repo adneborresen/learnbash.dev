@@ -276,7 +276,7 @@ Why the solution works, the usual mistakes, and another way to do it.
 
 ## Documents
 
-One Markdown file per page in `content/commands/`, `content/syntax/`, `content/errors/` or
+One Markdown file per page in `content/commands/`, `content/syntax/`, `content/errors/`, `content/howto/` or
 `content/guides/`. The file name is the address: `content/commands/grep.md` is `/commands/grep/`.
 
 ````markdown

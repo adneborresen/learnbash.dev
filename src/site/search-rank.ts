@@ -1,7 +1,7 @@
 // Finds pages for what someone types. Works on a small list with every page
 // of the site (scripts/vite-plugin-search.ts), so it needs no server.
 
-export type SearchKind = "Command" | "Bash syntax" | "Error message" | "Guide" | "Course" | "Practice" | "Page";
+export type SearchKind = "Command" | "Bash syntax" | "Error message" | "Guide" | "How do I …?" | "Course" | "Practice" | "Page";
 
 export interface SearchEntry {
   title: string;
@@ -14,7 +14,7 @@ export interface SearchEntry {
 
 /** Reference pages answer a question directly; exercises come after them. */
 const KIND_BONUS: Record<SearchKind, number> = {
-  Command: 5, "Bash syntax": 5, "Error message": 4, Guide: 4, Page: 3, Course: 1, Practice: 0,
+  Command: 5, "Bash syntax": 5, "Error message": 4, Guide: 4, "How do I …?": 5, Page: 3, Course: 1, Practice: 0,
 };
 
 const isWordChar = (ch: string | undefined) => ch !== undefined && /[a-z0-9]/.test(ch);

@@ -23,13 +23,13 @@ How to write one: [authoring.md](authoring.md#documents). The models are `conten
 | Category | Pages |
 |---|---|
 | Files and folders | ls cd pwd mkdir rmdir cp mv rm touch ln tree stat mktemp basename dirname realpath rename |
-| Reading files | cat less head tail wc nl tac nano vi strings xxd |
+| Reading files | cat less head tail wc nl tac nano vi strings xxd file |
 | Searching | grep find which |
 | Working with text | sort uniq cut tr sed awk tee paste join comm diff cmp column fold rev shuf split xargs printf iconv |
 | Shell built-ins | echo read export alias source type history test set shift exit unset declare eval exec wait trap getopts mapfile jobs help command pushd umask time let |
-| Processes | ps top kill pkill pgrep nohup nice timeout watch lsof sleep flock crontab |
+| Processes | ps top kill pkill pgrep nohup nice timeout watch lsof sleep flock crontab tmux |
 | Permissions and users | chmod chown chgrp sudo su id whoami groups useradd usermod userdel groupadd passwd |
-| Archives and copies | tar gzip zip rsync dd sha256sum base64 patch |
+| Archives and copies | tar gzip xz zip rsync dd sha256sum base64 patch |
 | Disk and system | df du mount free uptime uname date cal env hostname who dmesg systemctl journalctl apt man lsblk |
 | Network | curl wget ssh scp sftp ssh-keygen ping nc ss ip dig |
 | Data and calculation | jq bc seq expr factor numfmt |
@@ -67,7 +67,29 @@ The title is the message as people see it, without the changing parts.
 
 | Category | Pages |
 |---|---|
-| Start here | open-a-terminal first-ten-commands get-help keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash |
-| Understand the shell | how-bash-reads-a-line quoting filenames-with-spaces wildcards-and-regular-expressions output-errors-and-pipes where-commands-come-from startup-files bash-sh-zsh |
-| Write better scripts | script-template strict-mode debug-a-script pitfalls safe-loops-over-files command-line-options read-csv-and-json dates-and-times parallel test-your-scripts one-liners |
-| Work on servers | permissions ssh-keys cron read-logs processes-and-signals disk-full server-is-slow website-is-down backups first-hour-on-a-server interview-questions |
+| Start here | open-a-terminal first-ten-commands get-help keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary |
+| Understand the shell | how-bash-reads-a-line quoting filenames-with-spaces wildcards-and-regular-expressions output-errors-and-pipes where-commands-come-from startup-files bash-sh-zsh which-text-tool |
+| Write better scripts | script-template strict-mode debug-a-script pitfalls safe-loops-over-files command-line-options read-csv-and-json dates-and-times parallel test-your-scripts one-liners bash-or-python scripts-in-containers-and-ci |
+| Work on servers | permissions ssh-keys cron read-logs processes-and-signals disk-full server-is-slow website-is-down backups first-hour-on-a-server run-a-script-as-a-service interview-questions |
+
+## How do I …?: `content/howto/`
+
+Short answers to one question each. The models are `folder-of-the-script.md` and `ask-yes-or-no.md`.
+
+- The title is the question as people ask it: "How do I get the folder of my script?"
+- **The answer comes first**: a `sh` block with the command or the few lines to copy, before any heading.
+  Then two or three sentences on how it works, and a `run` example with real output (or, if the answer can
+  be run as it is, only that).
+- Then the variations people need next, each with a heading that names the situation, and the usual
+  mistakes. 25 to 80 lines. For everything beyond that, link to the page or the guide about the subject.
+- Choose the one way you'd recommend. Name a second one only if it's better in a situation you can state.
+- What a page elsewhere already answers in its first screen gets no page here.
+
+| Category | Pages |
+|---|---|
+| Text and variables | check-if-a-variable-is-set string-contains trim-spaces split-text-at-a-comma join-a-list name-without-extension last-part-of-a-path several-lines-in-a-variable remove-the-first-or-last-characters pad-with-zeros repeat-a-character is-it-a-number is-it-in-the-list loop-over-a-list sort-a-list first-and-last-of-a-list give-a-list-to-a-function get-a-result-from-a-function text-between-two-marks numbers-out-of-a-text variable-in-sed-or-awk url-encode |
+| Files and folders | find-files-with-a-text rename-many-files replace-text-in-many-files delete-old-files count-files biggest-files-and-folders compare-two-folders find-duplicate-files show-line-number-n delete-lines remove-duplicate-lines add-a-line-at-the-top add-a-line-once change-a-setting-in-a-file windows-line-endings is-the-folder-empty file-of-a-certain-size copy-without-some-files newest-file unpack-any-archive list-only-folders delete-a-file-with-a-strange-name recover-a-deleted-file count-how-often write-a-file-with-sudo |
+| Inside a script | folder-of-the-script ask-yes-or-no ask-for-a-password is-a-command-installed am-i-root print-in-colour show-progress try-again-when-it-fails write-a-log only-one-copy-at-a-time screen-and-file-at-once read-a-settings-file keep-passwords-out-of-scripts a-command-in-a-variable loop-up-to-a-variable measure-the-time repeat-every-few-seconds run-on-several-servers send-a-message-when-it-fails |
+| Numbers and dates | calculate-with-decimals round-a-number sum-a-column compare-versions make-a-password yesterdays-date days-between-two-dates date-in-a-file-name timestamp-to-date |
+| Programs and the machine | leave-vim which-linux-is-this which-shell-am-i-using terminal-shows-garbage copy-to-the-clipboard set-a-variable-for-good change-the-prompt is-a-program-running stop-a-program-by-name keep-running-after-logout run-at-startup check-disk-space-in-a-script pick-a-column |
+| Network | my-ip-address what-uses-this-port is-the-website-up wait-until-a-port-answers send-json-with-curl download-many-files |

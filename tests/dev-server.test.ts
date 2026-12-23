@@ -23,6 +23,7 @@ const PAGES: Array<[string, string]> = [
   ["/practice/", "/src/pages/practice.ts"],
   ["/reference/", "/src/pages/hub.ts"],
   ["/guides/", "/src/pages/hub.ts"],
+  ["/howto/", "/src/pages/hub.ts"],
   ["/commands/grep/", "/src/pages/doc.ts"],
   ["/playground/", "/src/pages/playground.ts"],
   ["/explain/", "/src/pages/explain.ts"],

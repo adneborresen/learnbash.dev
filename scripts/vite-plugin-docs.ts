@@ -1,10 +1,10 @@
 // Vite plugin: the documents in content/ (command and syntax pages, error
-// messages, guides). Each becomes a static page at /<kind>/<slug>/ made from
+// messages, guides, how-tos). Each becomes a static page at /<kind>/<slug>/ made from
 // doc.html; the index pages list them. Works the same in the dev server.
 import fs from "node:fs";
 import path from "node:path";
 import type { Connect, Plugin } from "vite";
-import { DOC_KINDS, docFromPath, GUIDES_URL, REFERENCE_URL, challengeUrl, practiceUrl, type DocKind } from "../src/site/routes.ts";
+import { DOC_KINDS, docFromPath, GUIDES_URL, HOWTO_URL, REFERENCE_URL, challengeUrl, practiceUrl, type DocKind } from "../src/site/routes.ts";
 import type { CommandData } from "../src/site/explain.ts";
 import { escapeHtml, highlightBash } from "../src/site/highlight.ts";
 import { loadAllExercises } from "./lib/challenges.ts";
@@ -14,7 +14,7 @@ import { fillIn } from "./vite-plugin-challenges.ts";
 import { withHeadTags } from "./vite-plugin-seo.ts";
 
 const PAGE = "doc.html";
-const KIND_NAME: Record<DocKind, string> = { commands: "Command", syntax: "Bash syntax", errors: "Error message", guides: "Guide" };
+const KIND_NAME: Record<DocKind, string> = { commands: "Command", syntax: "Bash syntax", errors: "Error message", guides: "Guide", howto: "Question" };
 
 const code = (s: string) => `<code>${escapeHtml(s)}</code>`;
 /** `backticks` in a title or description become code. */
@@ -61,7 +61,7 @@ export function docPage(template: string, doc: LoadedDoc, site: Site): string {
     headings.length > 2
       ? `<nav class="toc" aria-label="On this page"><p>On this page</p><ul>${headings.map((h) => `<li><a href="#${h.id}">${h.text}</a></li>`).join("")}</ul></nav>`
       : "";
-  const [hubName, hubUrl] = doc.kind === "guides" ? ["Guides", GUIDES_URL] : ["Reference", REFERENCE_URL];
+  const [hubName, hubUrl] = doc.kind === "guides" ? ["Guides", GUIDES_URL] : doc.kind === "howto" ? ["How do I …?", HOWTO_URL] : ["Reference", REFERENCE_URL];
   const title = doc.kind === "commands" ? `${meta.title} command: examples and options` : plain(meta.title);
   return withHeadTags(
     fillIn(PAGE, withLayout(template, doc.url), [
@@ -81,9 +81,9 @@ export function docPage(template: string, doc: LoadedDoc, site: Site): string {
   );
 }
 
-/** The lists on /reference/, below a heading for each kind, and on /guides/. */
+/** The lists on /reference/, below a heading for each kind, and on /guides/ and /howto/. */
 function docList(site: Site, kind: DocKind): string {
-  const level = kind === "guides" ? "h2" : "h3";
+  const level = kind === "guides" || kind === "howto" ? "h2" : "h3";
   return CATEGORIES[kind]
     .map((category) => {
       const docs = site.docs.filter((d) => d.kind === kind && d.meta.category === category);

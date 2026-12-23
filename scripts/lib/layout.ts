@@ -5,6 +5,7 @@ import {
   EXPLAIN_URL,
   GUIDES_URL,
   HOME_URL,
+  HOWTO_URL,
   LICENSES_URL,
   PLAYGROUND_URL,
   PRACTICE_URL,
@@ -26,6 +27,7 @@ const NAV: Array<[url: string, label: string]> = [
 function activeEntry(url: string): string | undefined {
   if (url === HOME_URL || url.startsWith("/challenges/")) return "/#challenges";
   if (/^\/(commands|syntax|errors)\//.test(url)) return REFERENCE_URL;
+  if (url.startsWith(HOWTO_URL)) return GUIDES_URL;
   return NAV.map(([entry]) => entry).find((entry) => url.startsWith(entry));
 }
 
@@ -54,6 +56,7 @@ export function footerHtml(): string {
     [QUIZ_URL, "Quiz"],
     [REFERENCE_URL, "Reference"],
     [GUIDES_URL, "Guides"],
+    [HOWTO_URL, "How do I …?"],
     [EXPLAIN_URL, "Explain a command"],
     [PLAYGROUND_URL, "Playground"],
     [PROGRESS_URL, "Your progress"],

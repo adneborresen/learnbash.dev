@@ -1,5 +1,5 @@
 // Loads and compiles the documents in content/: command pages, syntax pages,
-// error messages and guides (see docs/authoring.md). Every ```run block in
+// error messages, guides and "How do I …?" (see docs/authoring.md). Every ```run block in
 // them is run in the real VM by tests/docs.test.ts and its output compared
 // with the ```output block that follows, so the pages can't be wrong about
 // what a command prints.
@@ -23,6 +23,7 @@ export const CATEGORIES: Record<DocKind, readonly string[]> = {
   syntax: ["Basics", "Variables and expansion", "Tests and decisions", "Loops and functions", "Input and output", "Script options"],
   errors: ["Running commands", "Files and permissions", "Syntax errors", "Scripts"],
   guides: ["Start here", "Understand the shell", "Write better scripts", "Work on servers"],
+  howto: ["Text and variables", "Files and folders", "Inside a script", "Numbers and dates", "Programs and the machine", "Network"],
 };
 
 const optionSchema = z

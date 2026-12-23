@@ -9,6 +9,7 @@ export const PRACTICE_URL = "/practice/";
 export const PLAYGROUND_URL = "/playground/";
 export const REFERENCE_URL = "/reference/";
 export const GUIDES_URL = "/guides/";
+export const HOWTO_URL = "/howto/";
 export const EXPLAIN_URL = "/explain/";
 export const QUIZ_URL = "/quiz/";
 export const START_URL = "/start/";
@@ -39,7 +40,7 @@ export function practiceIdFromPath(pathname: string): string | undefined {
 }
 
 /** The kinds of documents: folders in content/ and the first part of their URL. */
-export const DOC_KINDS = ["commands", "syntax", "errors", "guides"] as const;
+export const DOC_KINDS = ["commands", "syntax", "errors", "guides", "howto"] as const;
 export type DocKind = (typeof DOC_KINDS)[number];
 
 export function docUrl(kind: DocKind, slug: string): string {

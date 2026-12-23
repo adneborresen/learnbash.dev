@@ -34,6 +34,7 @@ export default defineConfig({
         practice: page("practice/index.html"),
         reference: page("reference/index.html"),
         guides: page("guides/index.html"),
+        howto: page("howto/index.html"),
         playground: page("playground/index.html"),
         explain: page("explain/index.html"),
         quiz: page("quiz/index.html"),
