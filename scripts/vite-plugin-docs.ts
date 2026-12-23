@@ -81,14 +81,15 @@ export function docPage(template: string, doc: LoadedDoc, site: Site): string {
   );
 }
 
-/** The lists on /reference/ and /guides/. */
+/** The lists on /reference/, below a heading for each kind, and on /guides/. */
 function docList(site: Site, kind: DocKind): string {
+  const level = kind === "guides" ? "h2" : "h3";
   return CATEGORIES[kind]
     .map((category) => {
       const docs = site.docs.filter((d) => d.kind === kind && d.meta.category === category);
       if (docs.length === 0) return "";
       const items = docs.map((d) => `<li><a href="${d.url}"><span class="name">${inline(d.meta.title)}</span> <span class="what">${inline(d.meta.description)}</span></a></li>`);
-      return `<h3>${category}</h3>\n<ul class="doc-list ${kind}">\n${items.join("\n")}\n</ul>\n`;
+      return `<${level} class="category">${category}</${level}>\n<ul class="doc-list ${kind}">\n${items.join("\n")}\n</ul>\n`;
     })
     .join("");
 }

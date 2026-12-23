@@ -2,7 +2,7 @@
 .hub { max-width: 1040px; margin: 0 auto; padding: 24px 16px 56px; }
 .hub h1 { font-size: 2rem; line-height: 1.2; margin: 8px 0 10px; }
 .hub h2 { font-size: 1.4rem; margin: 36px 0 8px; }
-.hub h3 { font-size: 1.05rem; margin: 22px 0 8px; color: var(--muted); }
+.hub .category { font-size: 1.05rem; margin: 22px 0 8px; color: var(--muted); }
 .hub .lead { color: var(--muted); font-size: 1.12rem; margin: 0 0 18px; max-width: 44em; }
 .muted { color: var(--muted); }
 .jump { display: flex; flex-wrap: wrap; gap: 6px 18px; }
