@@ -118,6 +118,8 @@ export function commandWarnings(line: string, parts: ExplainedPart[]): Warning[]
       danger("Runs whatever that address sends, right now and without showing it to you. Save it to a file and read it first, unless you trust the site completely.");
     }
     // eval "$(ssh-agent)" and the like are the normal way to start those.
+    const suffix = c.name === "sed" && plain.map((w) => /^-[a-zA-Z]*?i([Enrsez]+)$/.exec(w)).find((m) => m);
+    if (suffix) mistake(`Everything after -i is the ending for a copy of the old file. This makes a copy called FILE${suffix[1]} and doesn't turn on -${suffix[1]}. Write -i as an option of its own.`);
     if (c.name === "eval" && c.inside.length === 0) danger("eval runs text as a command. If part of it comes from a file, a person or the internet, so can the command.");
 
     // sort list.txt > list.txt

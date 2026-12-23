@@ -275,6 +275,7 @@ const MORE_OPTIONS: Record<string, Record<string, string>> = {
   lsof: { "-d LIST": "Only these file descriptors." },
   ulimit: { "-S": "The limit that the user may raise again.", "-H": "The limit that only root can raise.", "-a": "All limits.", "-n": "How many files may be open at once.", "-s": "The size of the stack.", "-u": "How many processes one user may have." },
   mount: { "--bind": "Makes a folder appear in a second place.", "-a": "Mounts everything listed in /etc/fstab." },
+  sftp: { "-q": "Reports only errors.", "-b FILE": "Runs the commands in this file.", "-P PORT": "The port of the server.", "-i FILE": "Uses this private key." },
   hash: { "-r": "Forgets all remembered places." },
 };
 MORE_OPTIONS.sh = MORE_OPTIONS.bash;
@@ -972,6 +973,12 @@ class Reader {
         c.noMoreOptions = false;
       } else if (exact.arg) c.pending = { ...exact, flag };
       return this.push(written.length, exact.text, page);
+    }
+    // sed -i.bak, -Ei.bak: whatever follows the i belongs to it.
+    const inPlace = c.name === "sed" ? /^-([a-zA-Z]*?)i(.+)$/.exec(word) : null;
+    if (inPlace) {
+      const others = [...inPlace[1]].map((l) => `-${l}: ${sentence(find(`-${l}`)?.text ?? "another option.")} `).join("");
+      return this.push(written.length, `${others}-i: Changes the file itself, and keeps a copy of the old one with ${short(inPlace[2])} at the end of its name.`, page);
     }
     // Several one-letter options together (-la), the last one perhaps with its value (-n5).
     if (!word.startsWith("--") && options.length > 0) {

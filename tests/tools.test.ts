@@ -172,6 +172,7 @@ describe("explaining a command line", () => {
       expect.stringContaining("Starts Bash"), expect.stringContaining("Prints each command"), "The script to run.", expect.stringContaining("An option for the script"),
     ]);
     expect(notes("bash -c 'echo hi'")[2]).toBe("'echo hi' → COMMANDS for -c: runs the commands in the next word instead of a script. In single quotes: the text is taken exactly as it is.");
+    expect(notes("sed -Ei.bak 's/a/b/' f")[1]).toMatch(/^-Ei\.bak → -E: .* -i: Changes the file itself, and keeps a copy .* with \.bak/);
     expect(notes("chmod -x run.sh")[1]).toBe("-x → The permissions to set.");
     expect(notes("find . ! -name x")[2]).toContain("Not:");
     expect(notes("dd if=a.img of=/dev/sdb")[1]).toContain("read from");
@@ -205,6 +206,7 @@ describe("explaining a command line", () => {
       ["for f in $(ls *.jpg); do echo $f; done", /split at spaces/],
       ["echo “hi”", /typographic/],
       ["ls –l", /long dash/],
+      ["sed -iE 's/a+/b/' f", /copy called FILEE/],
       ["name = Ada", /without spaces/],
       ["[[-f x ]]", /space after \[\[/],
       ['if ["$a" = b ]; then echo x; fi', /space after \[,/],
@@ -212,7 +214,7 @@ describe("explaining a command line", () => {
     for (const [line, warning] of cases) expect(warn(line), line).toEqual(expect.arrayContaining([expect.stringMatching(warning)]));
     for (const line of [
       'echo "rm -rf /"', "grep -r 'rm -rf /' .", "rm notes.txt", "rm -i *.log", "curl -o x.sh https://x.example", "curl -s https://x.example | jq .", "sort a.txt > b.txt",
-      'eval "$(ssh-agent -s)"', "chmod 755 run.sh", "jq '.[] | [.a, .b]' f.json", "for f in *.jpg; do rm -- \"$f\"; done", "echo hi | sudo tee /etc/motd", "sort -o a.txt a.txt", "kill 123", "git push", "a=1 b=2 ls",
+      'eval "$(ssh-agent -s)"', "chmod 755 run.sh", "jq '.[] | [.a, .b]' f.json", "for f in *.jpg; do rm -- \"$f\"; done", "echo hi | sudo tee /etc/motd", "sort -o a.txt a.txt", "kill 123", "sed -i.bak 's/a/b/' f", "sed -Ei 's/a/b/' f", "git push", "a=1 b=2 ls",
     ]) expect(warn(line), line).toEqual([]);
   });
 
