@@ -63,24 +63,30 @@ on purpose. On a Mac, so is the part of the disk with the system: `sudo mkdir /d
 inside your home folder works. Write somewhere else.
 
 **There was an error.** If a disk that worked yesterday is suddenly read-only, Linux has probably found
-a problem and stopped all writing, so that nothing gets worse. The kernel's log says so:
+a problem and stopped all writing, so that nothing gets worse. The kernel's log says so. (This practice machine
+has no disks. The output comes from an Ubuntu server.)
 
 ```sh
 sudo dmesg | grep -iE 'error|read-only|remount'
 ```
 
 ```
-EXT4-fs error (device sdb1): ext4_journal_check_start:…: Detected aborted journal
+I/O error, dev sdb, sector 1050624 op 0x1:(WRITE) flags 0x9800 phys_seg 1 prio class 2
+EXT4-fs error (device sdb1): ext4_journal_check_start:84: comm cat: Detected aborted journal
 EXT4-fs (sdb1): Remounting filesystem read-only
 ```
 
-The disk may be failing. Copy the important files to another disk first: reading still works. Then let
-the file system be checked and repaired, which needs it to be unmounted:
+Lines with `I/O error` mean that the disk itself is failing, or that the connection to it was lost. Copy the
+important files to another disk first, as far as they can be read. Then let the file system be checked and
+repaired, which needs it to be unmounted:
 
 ```sh
 sudo umount /dev/sdb1
 sudo fsck /dev/sdb1
 ```
+
+On Ubuntu 24.04, the same trouble looks different: `mount` still shows `rw`, and every program, even `cat`, only
+says `Input/output error`. The kernel's log has the lines above all the same.
 
 For the disk the system runs from, start the machine from a rescue system. In a cloud, look at the
 provider's status page too: a lost connection to the storage has the same effect.
@@ -104,7 +110,7 @@ new.txt  orders-2025.txt
 ```
 
 This lasts until the next restart. After that, `/etc/fstab` decides: look for `ro` in the options of its
-line. If Linux refuses with an error, the disk has a problem that needs `fsck`.
+line. If Linux refuses with an error, or you still can't write afterwards, the disk has a problem that needs `fsck`.
 
 ## Usual mistakes
 

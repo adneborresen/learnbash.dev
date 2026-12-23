@@ -96,9 +96,10 @@ level:
 | `user.warning` | it worked, but somebody should look at it |
 | `user.notice` | normal and worth knowing; used without `-p` |
 | `user.info` | everyday details |
-| `user.debug` | only for finding mistakes; often not stored |
+| `user.debug` | only for finding mistakes |
 
-This pays off when you search: `journalctl -t shop-backup -p err` shows only errors and worse.
+This pays off when you search: `journalctl -t shop-backup -p err` shows only errors and worse. Here the level stands alone,
+without `user.` in front.
 
 ## Send everything a program prints
 
@@ -140,7 +141,7 @@ shop-check: only 3 lamps left
 ```
 
 The usual version for Linux prints the level as a number and the time in front, as in
-`<12>Mar  2 09:14:07 shop-check: only 3 lamps left`. The one on this machine is smaller and only knows `-s`, `-t` and `-p`.
+`<12>Dec 23 12:35:10 shop-check: only 3 lamps left`. The one on this machine is smaller and only knows `-s`, `-t` and `-p`.
 
 ## Usual mistakes
 

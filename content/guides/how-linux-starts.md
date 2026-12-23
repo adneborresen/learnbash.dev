@@ -95,6 +95,9 @@ systemctl get-default            # which one this machine goes to
 sudo systemctl enable nginx      # start nginx on the way there, at every boot
 ```
 
+An Ubuntu server answers `graphical.target` to the first, even without a desktop. That's harmless: the target includes
+`multi-user.target`, and there's nothing else to start.
+
 `enable` hooks a service up to a target, mostly to `multi-user.target`. It's the line `WantedBy` in [the service's
 file](/guides/run-a-script-as-a-service/).
 
@@ -127,15 +130,17 @@ systemd-analyze blame
 ```
 
 ```
-Startup finished in 2.912s (kernel) + 11.460s (userspace) = 14.372s
-multi-user.target reached after 11.402s in userspace.
-6.012s systemd-networkd-wait-online.service
-1.840s snapd.service
- 911ms mysql.service
+Startup finished in 18.520s (kernel) + 1min 23.590s (userspace) = 1min 42.110s
+graphical.target reached after 1min 22.384s in userspace.
+30.832s dev-vda1.device
+20.612s apparmor.service
+16.671s pollinate.service
 ```
 
+This comes from an Ubuntu server in an emulator, so it's slow. On an ordinary one, all of it takes 10 to 30 seconds.
+
 The slowest service isn't always to blame. If nothing waits for it, it delays nobody. `systemd-analyze
-critical-chain` shows only the ones that others had to wait for.
+critical-chain` shows only the ones that others had to wait for: here `apparmor`, but not `pollinate`.
 
 ## It hangs: how far did it get?
 
@@ -147,13 +152,20 @@ page. SSH can't help before step 5.
 | `No bootable device`, or only the logo | Firmware: is the disk recognised? Is an old USB stick still plugged in? |
 | `grub>` or `grub rescue>` | Boot loader: its files are gone, often after a partition was deleted. Repair it from a live USB stick |
 | `Kernel panic … Unable to mount root fs` | Kernel, often after an update. Choose an older one in GRUB's menu, under "Advanced options" |
-| `(initramfs)` or `dracut:/#`, and nothing else happens | The main disk is missing or damaged. The lines above it name the disk to check with `fsck` |
+| `(initramfs)` or `dracut:/#`, and nothing else happens | The main disk is missing or damaged. The lines above it name the disk to check with `fsck`, or say `ALERT! … does not exist` |
 | `A start job is running for …`, or `Job … running (45s / 1min 30s)` | systemd waits for a disk or the network. Mostly it goes on when the time is up |
 | `You are in emergency mode` | A disk from `/etc/fstab` couldn't be mounted, see below |
 | The login works, but the website doesn't | `systemctl --failed`, then the log of that service |
 
 GRUB's menu is hidden on many machines. Right after the logo appears, press Esc, or hold Shift on an old machine with a BIOS. If that
-leads to `grub>` instead, you've pressed Esc once too often: restart and try again.
+leads to `grub>` instead, you've pressed Esc once too often: restart and try again. On a cloud server there's hardly any time for a key.
+On Ubuntu and Debian, these lines in a file such as `/etc/default/grub.d/99-menu.cfg` show the menu for five seconds from now on, after
+`sudo update-grub`:
+
+```sh
+GRUB_TIMEOUT_STYLE=menu
+GRUB_TIMEOUT=5
+```
 
 ## Emergency mode
 
@@ -167,7 +179,8 @@ Give root password for maintenance
 
 The most common reason is a line in `/etc/fstab` with a mistake in it, or for a disk that's no longer there. Without the word
 `nofail` in that line, systemd waits 90 seconds for the disk, and then refuses to go on. There's no SSH in this state, so you
-need the screen or the provider's console.
+need the screen or the provider's console. (Try SSH once all the same. On Ubuntu 24.04, the start often goes on behind this message, up
+to the normal login, and only the disk is missing. Then log in as usual and correct the file with `sudo`.)
 
 1. Log in with the password of root. (Newer versions ask `Enter root password for system maintenance`.) If root has none, Ubuntu
    says `Press Enter for maintenance` instead, and that's all it takes.
@@ -180,8 +193,9 @@ nano /etc/fstab
 exit
 ```
 
-After `exit`, systemd reads the file again and goes on with the start, up to the login. `systemctl reboot` can lead straight back
-to emergency mode, or hang, although the file is right by now. If you want a restart at this point, type `systemctl reboot -f`.
+After `exit`, systemd reads the file again and goes on with the start, up to the login. If it asks for the password again, and says
+`default.target is not inactive`, everything else is running already: type `systemctl reboot`. If that leads straight back to emergency
+mode, or hangs, although the file is right by now, `systemctl reboot -f` helps.
 
 If root has no password, Debian and Fedora say `Cannot open access to console, the root account is locked`. Then start from a
 live USB stick, or the rescue system of your provider, mount the disk there, and correct the file on it.

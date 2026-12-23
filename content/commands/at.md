@@ -125,7 +125,8 @@ can also do without:
 sudo systemd-run --uid=ada --on-active=2h /home/ada/export.sh
 ```
 
-`systemctl list-timers` shows it until it has run. For a short delay, `sleep` is enough:
+`systemctl list-timers` shows it until it has run, up to a minute late, and `sudo journalctl -t export.sh` what it printed.
+Unlike the jobs of `at`, it's lost when the machine restarts. For a short delay, `sleep` is enough:
 
 ```run
 (sleep 2; ./export.sh > export.log) &
@@ -143,12 +144,13 @@ This one ends when you close the terminal or restart the machine. Jobs of `at` d
 
 ## Usual mistakes
 
-- **You never see the output.** `at` sends it by mail, and most machines have no mail set up. Redirect it into a file, as above.
+- **You never see the output.** `at` sends it by mail, and most machines have no mail set up. The log then says
+  `Exec failed for mail command`. Redirect the output into a file, as above.
 - **It works in Bash, but not with `at`.** The commands are run by `sh`. Put them into a script that starts with `#!/bin/bash`, and
   give `at` the script.
 - **`Can't open /run/atd.pid to signal atd. No atd running?`** The job is stored, but nothing starts it. Start the service with
   `sudo systemctl enable --now atd`.
-- **`Garbled time`**: the date stands before the time, or a word is wrong.
+- **`Garbled time`**: the date stands before the time, or a word is wrong. The line above it names the place: `Last token seen: 09:30`.
 - **`You do not have permission to use at`**: the administrator only allows it for users in `/etc/at.allow`, or has put you into
   `/etc/at.deny`.
 - **On a Mac**, `at` accepts jobs but doesn't run them until root has switched its service `atrun` on.

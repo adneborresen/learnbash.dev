@@ -30,11 +30,11 @@ lsblk -f
 ```
 
 ```
-NAME   FSTYPE FSVER LABEL UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
-sda
-└─sda1 ext4   1.0         0e9f2d1b-86a4-4d6b-b7a5-51c2f3b6a0c7  183.2G    15% /
+NAME    FSTYPE FSVER LABEL           UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
 sdb
-└─sdb1 ext4   1.0   data  5a1d7c0e-3f52-4c0e-9a51-0d6f2b7a9e11
+└─sdb1  ext4   1.0   data            6b19796c-27d0-425a-a986-2e0185e7e783
+vda
+└─vda1  ext4   1.0   cloudimg-rootfs 49f4dbbd-3903-43fd-a853-f3182dc12f52   10.7G    15% /
 ```
 
 Find your disk by its name, and look at the column `FSTYPE`:
@@ -44,9 +44,9 @@ Find your disk by its name, and look at the column `FSTYPE`:
 | Nothing next to `sdb`, but a type next to `sdb1` | You named the whole disk. Mount the partition: `sudo mount /dev/sdb1 /mnt/data` |
 | A type, such as `ext4` | There is a file system. Leave out `-t`, then check the options |
 | Nothing next to the partition either | No file system yet, or its beginning is damaged |
-| `crypto_LUKS`, `LVM2_member`, `linux_raid_member` | It's inside another layer, which has to be opened first |
+| `crypto_LUKS`, `LVM2_member`, `linux_raid_member` | It's inside another layer, which has to be opened first. `mount` says `unknown filesystem type` here. For `LVM2_member`, see [LVM](/guides/lvm/) |
 
-`sudo blkid /dev/sdb1` asks the disk once more. No output at all means that it recognised nothing.
+`sudo blkid /dev/sdb1` asks the disk once more. If there's no `TYPE=` in the answer, it recognised nothing.
 
 ## What does the kernel say?
 
@@ -86,8 +86,9 @@ These are the usual lines:
 | `ntfs3…: volume is dirty and "force" flag is not set!` | Windows didn't let go of this disk properly. See [below](#the-file-system-is-damaged) |
 | `FAT-fs (sdb1): codepage cp437 not found`, `IO charset … not found` | A part of the kernel is missing, usually after an update. Restart the machine |
 
-Without `-t`, `mount` tries several types one after the other. Then the line can be about one that you've never heard of,
-such as `erofs`. It means the same as the first in the table.
+Without `-t`, `mount` tries several types one after the other. Then the kernel may write nothing, and the last line is an
+old one, or it's about a type that you've never heard of, such as `erofs`. Both mean the same as the first in the table.
+Say `-t ext4` to be sure.
 
 `uid=1000` and `umask` are options for `vfat`, `exfat` and `ntfs`, which don't know owners. On `ext4`, mount it
 without them, and use [`chown`](/commands/chown/) on the folder afterwards.
@@ -110,14 +111,17 @@ For some types, the kernel needs help from a program called `/sbin/mount.TYPE`:
 | A shared folder of Windows or a NAS (`//nas/photos`) | `cifs-utils` | `cifs-utils` |
 | A disk from Windows (`ntfs`) | `ntfs-3g` | `ntfs-3g` |
 
-For the first two, `mount` often gives the reason itself:
+For NFS, `mount` gives the reason itself:
 
 ```
 mount: /mnt/data: bad option; for several filesystems (e.g. nfs, cifs) you might need a /sbin/mount.<type> helper program.
 ```
 
-`unknown filesystem type 'exfat'` is a little different: the kernel itself doesn't know this type. On older systems,
-`exfat-fuse` helps. If it's a type that surely worked before, such as `vfat`, the kernel was perhaps just updated.
+For a shared folder of Windows, it may say `mount(2) system call failed: No route to host` instead: without the helper,
+the kernel doesn't know the address of `nas`.
+
+`unknown filesystem type 'exfat'` is a little different: the kernel itself doesn't know this type. On Ubuntu servers in a
+cloud, the package `linux-modules-extra-$(uname -r)` adds `exfat` and others. On older systems, `exfat-fuse` helps. If it's a type that surely worked before, such as `vfat`, the kernel was perhaps just updated.
 Restart the machine, and it finds its parts again.
 
 ## The file system is damaged

@@ -16,7 +16,7 @@ setup: |
 ---
 
 A full disk shows itself in odd ways: a service doesn't start, a website answers with errors, a
-database refuses to write, you can't even complete a name with Tab. The message is
+database refuses to write, files that you save or copy end up empty. The message is
 `No space left on device`. Work through these steps in order. Don't delete anything before step 4.
 
 ## 1. Which disk?

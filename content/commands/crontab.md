@@ -18,7 +18,7 @@ options:
     text: Work on the jobs of this user. Only root may do that.
   - flags: ["-T"]
     arg: FILE
-    text: Check whether the file is a valid list of jobs, without using it.
+    text: Check whether the file is a valid list of jobs, without using it. Debian and Ubuntu call this option -n.
 related: [guides/cron, commands/date, commands/flock, commands/nohup, commands/systemctl]
 exercises: [every-night-at-three, works-here-not-there, cron-never-runs, lost-changes]
 setup: |
@@ -133,11 +133,11 @@ Cron starts jobs without your `~/.bashrc`, in your home folder, with `sh` and a 
 - Write full paths: `/home/ada/backup.sh`, `/usr/local/bin/node`. Or put a line such as
   `PATH=/usr/local/bin:/usr/bin:/bin` at the top of the list.
 - Send the output to a file with `>> FILE 2>&1`. Otherwise cron tries to mail it to you, and on most machines
-  you never see it.
+  you never see it. On Ubuntu, the system's log then says `No MTA installed, discarding output`.
 - A `%` in the command means "new line". Write `\%`, for example `date +\%F`, or put the command in a script.
 
 To test a job without waiting, set it to `* * * * *` for a few minutes and watch the log. The system's own log
-says whether cron started it at all: `journalctl -u cron` on Debian and Ubuntu, `-u crond` on Fedora.
+says whether cron started it at all: `sudo journalctl -u cron` on Debian and Ubuntu, `-u crond` on Fedora.
 
 ## Usual mistakes
 

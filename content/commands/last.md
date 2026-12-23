@@ -20,7 +20,7 @@ options:
     text: Also show when the system was shut down.
   - flags: ["-s", "--since"]
     arg: TIME
-    text: Only show logins after this time, such as yesterday or 2025-03-01.
+    text: Only show logins after this time, such as yesterday or 2026-12-23.
   - flags: ["-t", "--until"]
     arg: TIME
     text: Only show logins before this time.
@@ -102,8 +102,8 @@ reboot   system boot  6.8.0-51-generic Sun Jan 12 06:10 - 08:27 (26+02:17)
 ```
 
 On 7 February somebody restarted it properly: there's a `shutdown` just before the `reboot`. On 6 February there's none, so the
-machine crashed or lost its power. Nobody recorded when that was, so the end in the last line is wrong. In the list of logins,
-sessions from that moment end with `crash`.
+machine crashed or lost its power. Nobody recorded when that was, so the end in the last line is wrong. Until the next proper
+restart it even says `still running`, twice in the same list. In the list of logins, sessions from that moment end with `crash`.
 
 ## Failed attempts
 

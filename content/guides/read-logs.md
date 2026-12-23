@@ -34,11 +34,11 @@ something goes wrong, the answer is usually there, among many lines that don't m
 
 | What | Where |
 |---|---|
-| Services on systems with systemd | The journal: `journalctl -u NAME` |
+| Services on systems with systemd | The journal: `sudo journalctl -u NAME` |
 | The system itself | `/var/log/syslog` (Debian, Ubuntu), `/var/log/messages` (Fedora, Red Hat), or the journal |
 | Logins | `/var/log/auth.log` or `/var/log/secure`, or the journal |
 | nginx, Apache | `/var/log/nginx/`, `/var/log/apache2/`, `/var/log/httpd/` |
-| Kernel and hardware | `sudo dmesg -T`, `journalctl -k` |
+| Kernel and hardware | `sudo dmesg -T`, `sudo journalctl -k` |
 | Containers | `docker logs NAME` |
 | Your own application | Its settings say where |
 
@@ -196,18 +196,20 @@ On most current systems, systemd collects the output of all services. This machi
 On a server:
 
 ```sh
-journalctl -u nginx                      # one service
-journalctl -u nginx -f                   # follow it
-journalctl -u nginx --since '1 hour ago'
-journalctl --since '2026-03-05 10:00' --until '2026-03-05 10:10'
-journalctl -p err -b                     # errors since the last start
-journalctl -b -1 -e                      # the end of the time before the last start
+sudo journalctl -u ssh                   # one service
+sudo journalctl -u ssh -f                # follow it
+sudo journalctl -u ssh --since '1 hour ago'
+sudo journalctl --since '2026-03-05 10:00' --until '2026-03-05 10:10'
+sudo journalctl -p err -b                # errors since the last start
+sudo journalctl -b -1 -e                 # the end of the time before the last start
 ```
 
-The last one is for a server that restarted by itself: it shows what happened just before. `-e`
-jumps to the end, `--no-pager` prints everything so that you can use `grep`.
+The last one is for a server that restarted by itself: it shows what happened just before. If the machine
+crashed, the lines break off in the middle of ordinary work. If somebody restarted it, the last ones are
+about stopping services. `-e` jumps to the end. In a pipe, all lines are printed, so you can use `grep`.
 
-`systemctl status nginx` shows the last ten lines as well, which is often enough.
+`sudo systemctl status ssh` shows the last ten lines as well, which is often enough. For nginx, the journal only
+has starts and stops: the requests and most errors are in its own files.
 
 ## Several logs together
 

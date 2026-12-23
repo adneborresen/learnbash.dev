@@ -132,6 +132,8 @@ sudo journalctl -u watch-inbox -f        # follow
 ```
 
 Every line that the script prints is there, with its time, errors included. Without `sudo`, most users see nothing.
+After a stop, `Killing process … (sleep) with signal SIGKILL` is normal here: the script has ended, and systemd removes the
+`sleep` that it was waiting for.
 
 ## It doesn't start
 
@@ -139,14 +141,15 @@ Every line that the script prints is there, with its time, errors included. With
 
 | It says | Cause |
 |---|---|
-| `status=203/EXEC` | The file can't be started: wrong path, no `x` permission, no or a wrong first line `#!` |
+| `status=203/EXEC` | The file can't be started: wrong path, no `x` permission, no or a wrong first line `#!`. Or it's in a folder that the user in `User=` may not enter, such as your home folder |
 | `status=217/USER` | The user in `User=` doesn't exist |
 | `status=200/CHDIR` | The folder in `WorkingDirectory=` doesn't exist |
 | `status=127` | The script ran, but a command in it wasn't found |
 | `Start request repeated too quickly` | It was started 5 times within 10 seconds and systemd gave up. The reason is further up in the journal |
+| `activating (auto-restart)` | It has failed, and systemd waits for `RestartSec` before it tries again |
 
 "It works in my terminal, but not as a service" has the same reasons as with cron. Your `.bashrc` isn't read, so
-`PATH` is short and your variables are missing. The current folder is `/`. You can try the script under the same
+`PATH` has only the folders of the system, without `~/bin`, and your variables are missing. The current folder is `/`. You can try the script under the same
 conditions. `env -i` starts a command with an empty environment:
 
 ```run
@@ -175,8 +178,9 @@ A loop with `sleep 86400` in a service is a timer built by hand. It runs at a di
 - **`&` or a pipe in `ExecStart`.** systemd isn't a shell: the script gets `&` or `|` as an argument. Leave out the
   `&`, and put the pipe into the script.
 - **A script with a mistake in it.** systemd starts it again and again. With `RestartSec=5` that never ends, because
-  5 starts take longer than 10 seconds. Watch the journal after the first start. If systemd should give up after a
+  5 starts take longer than 10 seconds, and `systemctl --failed` doesn't show it. Watch the journal after the first start. If systemd should give up after a
   while, add `StartLimitIntervalSec=60` and `StartLimitBurst=5` under `[Unit]`: five starts in a minute, no more.
-- **Forgotten `enable`.** The service runs, until the next reboot.
+- **Forgotten `enable`.** The service runs, until the next reboot. If `enable` answers `The unit files have no installation
+  config`, the section `[Install]` is missing.
 - **A changed unit file without `daemon-reload`.** systemd goes on with the old version, and warns about it in
   `status`.

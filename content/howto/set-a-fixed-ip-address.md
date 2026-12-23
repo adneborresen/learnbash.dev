@@ -80,11 +80,9 @@ sudo netplan try
 
 ```
 Do you want to keep these settings?
-
-
+…
 Press ENTER before the timeout to accept the new configuration
-
-
+…
 Changes will revert in 120 seconds
 ```
 
