@@ -13,7 +13,7 @@ options:
     text: Use all characters except the given ones.
   - flags: ["-t", "--truncate-set1"]
     text: Ignore the characters of the first set that have no partner in the second.
-related: [commands/sed, commands/cut, syntax/string-operations, syntax/redirect-input]
+related: [commands/sed, commands/cut, syntax/string-operations, syntax/redirect-input, guides/characters-and-bytes]
 exercises: [normalise-case, feed-a-file, caesar, most-common-word]
 setup: |
   printf 'Lamp OAK\ndesk Oak\n' > stock.txt

@@ -15,7 +15,7 @@ options:
     text: Leave out characters that are invalid.
   - flags: ["-l"]
     text: List the names of encodings. On small systems, the list shows only some of them.
-related: [commands/xxd, commands/tr, commands/sed, commands/cat]
+related: [commands/xxd, commands/tr, commands/sed, commands/cat, guides/characters-and-bytes]
 exercises: []
 setup: |
   printf 'Kr\374ger\nM\374ller\nOlsen\n' > customers-old.txt

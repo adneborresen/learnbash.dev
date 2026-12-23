@@ -18,7 +18,7 @@ options:
   - flags: ["--total"]
     arg: WHEN
     text: "Choose when the line with the total appears: auto, always, only or never."
-related: [commands/grep, commands/uniq, commands/ls, syntax/pipe]
+related: [commands/grep, commands/uniq, commands/ls, syntax/pipe, guides/characters-and-bytes]
 exercises: [count-the-lines, how-many-errors, lines-in-total]
 setup: |
   mkdir -p orders

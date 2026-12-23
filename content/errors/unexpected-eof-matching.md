@@ -135,7 +135,7 @@ bash: -c: line 1: unexpected EOF while looking for matching `"'
 ## Usual mistakes
 
 - **Curly quotes from a word processor or a web page.** For Bash, `“` and `”` are ordinary letters. If
-  only one of the two was replaced, the other has no partner.
+  only one of the two was replaced, the other has no partner. [How to find and replace them](/guides/characters-and-bytes/#signs-that-you-cant-see)
 - **A `'` in a comment** is harmless, since Bash ignores comments. But inside `$( … )` old versions
   stumble over it.
 - **A backslash before the closing quote.** In `"C:\shop\"`, the last `"` doesn't count. Write

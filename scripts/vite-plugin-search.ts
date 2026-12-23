@@ -66,7 +66,7 @@ export function searchEntries(): SearchEntry[] {
     page("The course", HOME_URL, "All parts, from the first command to complete tools", "start beginner lessons tutorial · learn bash · learn linux · learn shell scripting · training"),
     page("Where should I start?", START_URL, "Up to 16 questions that find the right part of the course for you", "level test placement assessment beginner advanced skills"),
     page("Practice", PRACTICE_URL, "Drills, scripts to write and broken machines to fix", "exercises"),
-    page("Playground", PLAYGROUND_URL, "An empty Linux machine with an editor, to try anything", "terminal sandbox editor share script · online bash · online shell · online terminal · online linux · bash compiler · try bash"),
+    page("Playground", PLAYGROUND_URL, "An empty Linux machine with an editor, to try anything", "terminal sandbox editor share script · online bash · online shell · online terminal · online linux · bash compiler · try bash · shellcheck online · bash syntax checker · bash validator · check my script · bash linter"),
     page("Reference", REFERENCE_URL, "Commands, Bash syntax and error messages with examples you can run", "cheat sheet commands list"),
     page("Guides", GUIDES_URL, "How the shell works, explained step by step", "articles tutorials"),
     page("How do I …?", HOWTO_URL, "Short answers to everyday questions, each with an example that was run", "howto recipes questions answers faq snippets"),

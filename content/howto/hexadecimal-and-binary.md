@@ -3,7 +3,7 @@ title: How do I convert hexadecimal or binary numbers?
 description: "Convert between hexadecimal, binary, octal and decimal in Bash with $(( )), printf and bc, also with leading zeros."
 category: Numbers and dates
 keywords: [hex to decimal, decimal to hex, binary to decimal, decimal to binary, hex to binary, convert base, "16#ff", "0xff", obase ibase, octal, colour code to rgb]
-related: [syntax/arithmetic, commands/bc, commands/printf, commands/xxd, errors/value-too-great-for-base]
+related: [syntax/arithmetic, commands/bc, commands/printf, commands/xxd, errors/value-too-great-for-base, guides/characters-and-bytes]
 exercises: [count-with-the-shell, beyond-whole-numbers]
 ---
 

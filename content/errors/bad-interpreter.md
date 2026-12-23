@@ -150,7 +150,7 @@ ready
 ## Usual mistakes
 
 - **Something before `#!`.** It has to be the very first thing in the file: no empty line, no space.
-  Some Windows editors put an invisible mark (BOM) there, and the message is
+  Some Windows editors put [an invisible mark (BOM)](/guides/characters-and-bytes/#a-mark-at-the-beginning-the-bom) there, and the message is
   `line 1: #!/bin/bash: No such file or directory`.
 - **A virtual environment for Python that was moved or renamed.** Its programs, such as `pip`, still name
   the old folder in their first line. Create the environment again. A space in the folder's name has the

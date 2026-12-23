@@ -3,7 +3,7 @@ title: "setlocale: LC_ALL: cannot change locale"
 description: A program should use a language that isn't installed on this machine. Often ssh sent the setting along from your own computer.
 category: Running commands
 keywords: ["cannot change locale", "perl: warning: Setting locale failed", "Please check that your locale settings", "Falling back to the standard locale", "Cannot set LC_CTYPE to default locale", "Cannot set LC_ALL to default locale", "Error: invalid locale settings", "unsupported locale setting", "locale docker", "locale ssh mac", "install language linux"]
-related: [syntax/environment-variables, commands/ssh, howto/shortcuts-for-ssh, guides/first-hour-on-a-server, guides/scripts-in-containers-and-ci]
+related: [syntax/environment-variables, commands/ssh, howto/shortcuts-for-ssh, guides/first-hour-on-a-server, guides/scripts-in-containers-and-ci, guides/characters-and-bytes]
 exercises: [pass-it-on]
 ---
 

@@ -3,7 +3,7 @@ title: How do I type a pipe, a tilde, a backslash or a brace on my keyboard?
 description: "The keys for the pipe, tilde, backslash, backtick, braces and brackets on 20 keyboards, with Windows, Linux and a Mac, and what to do if nothing appears."
 category: Programs and the machine
 keywords: [pipe on keyboard, tilde on keyboard, type backslash on mac, curly braces keyboard, backtick key, altgr, keyboard layout, change keyboard layout linux, setxkbmap, dead keys, german keyboard, hash key mac]
-related: [guides/symbols, guides/keyboard-shortcuts, guides/open-a-terminal, howto/copy-to-the-clipboard, syntax/quoting]
+related: [guides/symbols, guides/keyboard-shortcuts, guides/open-a-terminal, howto/copy-to-the-clipboard, syntax/quoting, guides/characters-and-bytes]
 exercises: []
 ---
 

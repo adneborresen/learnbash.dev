@@ -119,7 +119,7 @@ It also removes the invisible mark (BOM) that some Windows programs put at the b
 
 - **`dos2unix: command not found`.** It's rarely there from the start. Install it, or use `sed -i 's/\r$//' FILE`, which is on
   every Linux system.
-- **The line endings are right, but a program doesn't recognise the first word or column.** The file may begin with a BOM:
+- **The line endings are right, but a program doesn't recognise the first word or column.** The file may begin with a [BOM](/guides/characters-and-bytes/#a-mark-at-the-beginning-the-bom):
   `head -c 3 FILE | xxd` shows `efbb bf`. `sed -i '1s/^\xEF\xBB\xBF//' FILE` removes it.
 - **Strange signs instead of `ä` or `é`.** That's the encoding, not the line endings. See [`iconv`](/commands/iconv/).
 - **The `\r` keeps coming back.** Your editor or Git writes it again. How to stop that is under

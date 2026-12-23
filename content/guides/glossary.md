@@ -149,7 +149,7 @@ try what's behind them.
 - **Newline**: The invisible character at the end of a line, written `\n`. Files from Windows have `\r\n`, which
   confuses many commands. See [bad interpreter](/errors/bad-interpreter/).
 - **UTF-8**: The usual way to store text, in which one letter can take several bytes. See
-  [iconv](/commands/iconv/).
+  [Characters and bytes](/guides/characters-and-bytes/).
 - **Locale**: The settings for language and region. They decide how `sort` orders letters and how dates look.
 - **JSON**: A text format for data with names and nested lists, used by most web services. See
   [jq](/commands/jq/).

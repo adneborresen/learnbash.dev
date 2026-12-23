@@ -23,7 +23,7 @@ options:
     text: Turn a hex dump back into bytes. With -p, read plain digits.
   - flags: ["-i"]
     text: Print the bytes as a list for a C program.
-related: [commands/strings, commands/cat, commands/cmp, commands/base64, errors/null-byte]
+related: [commands/strings, commands/cat, commands/cmp, commands/base64, errors/null-byte, guides/characters-and-bytes]
 exercises: []
 setup: |
   printf 'port=80\r\nmode=live\r\n' > shop.conf

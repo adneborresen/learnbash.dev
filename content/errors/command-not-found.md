@@ -46,6 +46,12 @@ Ada
 
 The other way round, `[` and `!` need spaces: `if [$x = 1]` looks for a command called `[1`.
 
+## Copied from a web page
+
+If a command that exists isn't found, there may be a sign in the line that you can't see, such as a space that isn't one
+for Bash. Type the line yourself. In a script, `cat -A` shows it: [Signs that you can't
+see](/guides/characters-and-bytes/#signs-that-you-cant-see).
+
 ## Your own script
 
 A script in the current folder isn't found by its name alone, because the current folder isn't in

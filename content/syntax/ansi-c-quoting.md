@@ -3,7 +3,7 @@ title: "Tabs and line breaks: `$'\\t'`, `$'\\n'`"
 description: "In $'…', Bash turns backslash codes into the real characters: tab, line break, escape, or any Unicode character."
 category: Variables and expansion
 keywords: [newline in a string, tab character, escape sequences, new line variable, ANSI-C quoting, unicode character, colour codes]
-related: [syntax/quoting, syntax/escape, commands/printf, commands/echo, syntax/here-document]
+related: [syntax/quoting, syntax/escape, commands/printf, commands/echo, syntax/here-document, guides/characters-and-bytes]
 exercises: []
 setup: |
   printf 'lamp\t24\tOslo\ndesk\t180\tRome\n' > stock.tsv
