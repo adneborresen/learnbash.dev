@@ -66,7 +66,8 @@ df(1) - report file system space usage
 du(1) - estimate file space usage
 ```
 
-The number in brackets is the section. `-f` shows the same line for a name you know:
+The number in brackets is the section. If `-k` never finds anything, its index is missing: on most
+systems, `sudo mandb` creates it. `-f` shows the same line for a name you know:
 
 ```run
 man -f passwd

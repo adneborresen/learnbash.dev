@@ -15,6 +15,8 @@ options:
     text: Mount everything that is listed in /etc/fstab.
   - flags: ["-r"]
     text: Mount it read-only, so that nothing can be changed.
+  - flags: ["--bind"]
+    text: Show an existing folder in a second place as well.
 related: [commands/lsblk, commands/df, commands/lsof, errors/device-or-resource-busy, errors/read-only-file-system]
 exercises: []
 setup: |
@@ -34,6 +36,9 @@ sudo mkdir -p /mnt/usb
 sudo mount /dev/sdb1 /mnt/usb
 ls /mnt/usb
 ```
+
+On a desktop this happens by itself when you plug in a stick; its folder is then somewhere under `/media`
+or `/run/media`.
 
 This practice machine has no second disk. A file system in memory works the same way:
 
@@ -110,10 +115,11 @@ lamp.txt
 ## After every restart
 
 What you mount by hand is gone after a restart. Permanent ones are lines in `/etc/fstab`: device,
-folder, type, settings, and two numbers.
+folder, type, settings, and two numbers. The first is always `0` today. The second says when the disk is
+checked at the start: `1` for the one with `/`, `2` for others, `0` for never.
 
 ```
-UUID=1b3f-22c9  /srv/data  ext4  defaults,nofail  0  2
+UUID=5a1d7c0e-3f52-4c0e-9a51-0d6f2b7a9e11  /srv/data  ext4  defaults,nofail  0  2
 ```
 
 `sudo blkid` shows the UUID, which stays the same when disks change their order. `nofail` lets the
@@ -122,7 +128,7 @@ machine start even when the disk is missing. Test the file **before** you restar
 
 ## Usual mistakes
 
-- **"mount point does not exist"**: create the folder first.
+- **"mount point does not exist"**, or here "No such file or directory": create the folder first.
 - **Files have disappeared.** If the folder wasn't empty, its old contents are hidden while something
   is mounted there. After `umount` they're back.
 - **"wrong fs type, bad option, bad superblock"**: often the whole disk was named (`/dev/sdb`) instead

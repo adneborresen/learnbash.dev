@@ -16,8 +16,8 @@ setup: |
 
 ## What it means
 
-A disk, a USB stick or a part of a disk can be mounted as read-only. Then nobody can write to it, not even root,
-whatever the permissions of the files say:
+A disk, a USB stick or a part of a disk can be mounted as read-only. Then nobody can write to it, not
+even root, whatever the permissions of the files say:
 
 ```run
 touch /srv/archive/new.txt
@@ -58,11 +58,11 @@ archivedisk on /srv/archive type tmpfs (ro,relatime)
 
 ## Find out why before you change it
 
-**It's meant to be so.** Backups, installation media, snap packages and many containers are read-only
-on purpose. Write somewhere else.
+**It's meant to be so.** Backups, installation media, snap packages and many containers are read-only on
+purpose. Write somewhere else.
 
-**There was an error.** If a disk that worked yesterday is suddenly read-only, Linux has probably found a problem and
-stopped all writing, so that nothing gets worse. The kernel's log says so:
+**There was an error.** If a disk that worked yesterday is suddenly read-only, Linux has probably found
+a problem and stopped all writing, so that nothing gets worse. The kernel's log says so:
 
 ```sh
 sudo dmesg | grep -iE 'error|read-only|remount'
@@ -73,8 +73,8 @@ EXT4-fs error (device sda2): ext4_journal_check_start: Detected aborted journal
 EXT4-fs (sda2): Remounting filesystem read-only
 ```
 
-The disk may be failing. Copy the important files to another disk first: reading still works. Then let the
-file system be checked and repaired, which needs it to be unmounted:
+The disk may be failing. Copy the important files to another disk first: reading still works. Then let
+the file system be checked and repaired, which needs it to be unmounted:
 
 ```sh
 sudo umount /dev/sdb1
@@ -84,8 +84,8 @@ sudo fsck /dev/sdb1
 For the disk the system runs from, start the machine from a rescue system. In a cloud, look at the
 provider's status page too: a lost connection to the storage has the same effect.
 
-**The device is locked.** SD cards have a small switch on the side. USB sticks that were pulled out without
-being unmounted can come back read-only until they've been checked.
+**The device is locked.** SD cards have a small switch on the side. USB sticks that were pulled out
+without being unmounted can come back read-only until they've been checked.
 
 ## Allow writing again
 
@@ -101,8 +101,8 @@ ls /srv/archive
 new.txt  orders-2025.txt
 ```
 
-This lasts until the next restart. After that, `/etc/fstab` decides: look for `ro` in the options of
-its line. If Linux refuses with an error, the disk has a problem that needs `fsck`.
+This lasts until the next restart. After that, `/etc/fstab` decides: look for `ro` in the options of its
+line. If Linux refuses with an error, the disk has a problem that needs `fsck`.
 
 ## Usual mistakes
 

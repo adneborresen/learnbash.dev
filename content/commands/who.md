@@ -38,8 +38,8 @@ Look at it before you restart a server that others use.
 
 ## What are they doing?
 
-`w` shows the same people with their last command and how long they've been idle, below a line with
-the load:
+`w` shows the same people with the program they're running and how long they've been idle, below a line
+with the load:
 
 ```sh
 w
@@ -55,8 +55,9 @@ ada      pts/2    203.0.113.25     09:30   11:02   0.04s  0.04s -bash
 
 ## Earlier logins
 
-`last` reads the history of logins and restarts, newest first. `last ada` shows one person's,
-`sudo lastb` the failed attempts.
+`last` reads the history of logins and restarts, newest first. `last ada` shows one person's, `sudo lastb`
+the failed attempts. This practice machine keeps no history. Debian 13 no longer has these two commands;
+there, `lslogins` shows each account's last login.
 
 ## When was the system started?
 
@@ -64,8 +65,10 @@ ada      pts/2    203.0.113.25     09:30   11:02   0.04s  0.04s -bash
 who -b
 ```
 
+For the server above:
+
 ```
-         system boot  Feb  7 09:11
+         system boot  2025-02-07 08:29
 ```
 
 ## Usual mistakes
@@ -75,4 +78,4 @@ who -b
 - **Taking an empty list as proof.** Only real logins are recorded. Programs, cron jobs and
   `ssh server command` don't appear. `ps aux` shows everything that runs.
 - **Old sessions.** A connection that broke off can stay in the list for hours. `who -u` shows how long
-  it's been idle; ending its process ID ends it.
+  it's been idle and its process ID; `sudo kill` with that number ends it.

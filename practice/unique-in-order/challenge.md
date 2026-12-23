@@ -13,15 +13,15 @@ The scanner at the loading ramp writes a line to `~/scans.txt` each time it beep
 scanned several times: directly one after the other, or again much later.
 
 Save every parcel **once** to `~/parcels.txt`, in the order in which each one was scanned for the
-**first** time. Leave `~/scans.txt` unchanged. For example:
+**first** time, one per line. Leave `~/scans.txt` unchanged.
 
-| Scanned | Result |
-|---|---|
-| `P-7` | `P-7` |
-| `P-3` | `P-3` |
-| `P-3` | `P-5` |
-| `P-7` | |
-| `P-5` | |
+For example, if the scanner wrote `P-7`, `P-3`, `P-3`, `P-7`, `P-5`, the result would be
+
+```
+P-7
+P-3
+P-5
+```
 
 ## Hint 1
 
@@ -31,8 +31,8 @@ something has to remember which lines it has already seen, while the list goes p
 ## Hint 2
 
 An `awk` array can be that memory: `seen[$0]` is empty the first time a line comes along. If you
-count it up every time, `seen[$0]++` is 0 for the first one and more for all the others. A line should
-be printed when this is **not** (`!`) more than 0.
+count it up every time, `seen[$0]++` is 0 for the first one and more for all the others. Only a 0
+should print the line, and `!` in front turns "0" into "yes".
 
 ## Explanation
 

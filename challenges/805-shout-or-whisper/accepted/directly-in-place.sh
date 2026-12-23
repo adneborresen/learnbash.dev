@@ -1,10 +1,10 @@
-cat > ~/customs.sh <<'EOF'
+cat > ~/apron.sh <<'EOF'
 #!/bin/bash
-if [ -f ~/customs/"${1,,}".txt ]; then
-  echo "Customs note for ${1^^}"
-  cat ~/customs/"${1,,}".txt
+if [ -f ~/aprons/"${1,,}".txt ]; then
+  echo "Size ${1^^}"
+  cat ~/aprons/"${1,,}".txt
 else
-  echo "No note for ${1^^}" >&2
+  echo "No apron in size ${1^^}" >&2
   exit 1
 fi
 EOF

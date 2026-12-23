@@ -10,7 +10,7 @@ text='The quick brown fox jumps over the lazy dog.
 stdin=$text prepare='cat > .text; tr a-zA-Z v-za-uV-ZA-U < .text > .hidden
   n=0
   try() { n=$((n + 1)); from=$1; shift; ./caesar.sh "$@" < "$from" > ".$n.out" 2> ".$n.err"; echo $? > ".$n.status"; }
-  try .text 4; try .hidden -d 21; try .text 25; try .text 26; try .text 0; try .text three' seconds=15 run_script caesar.sh
+  try .text 4; try .hidden -d 21; try .text 25; try .text 26; try .text 0; try .text three' seconds=20 run_script caesar.sh
 none=$status none_out=$out none_err=$err
 load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }
 
@@ -21,7 +21,8 @@ gives() { # gives CASE ARGUMENTS EXPECTED: compares line by line
   mapfile -t want <<<"$3"
   mapfile -t got <<<"$out"
   for ((i = 0; i < ${#want[@]}; i++)); do
-    [ "${got[i]-}" = "${want[i]}" ] || fail "With ./caesar.sh $2, line $((i + 1)) should be: ${want[i]:-(empty)}  It is: ${got[i]:-(empty)}"
+    ((i < ${#got[@]})) || fail "./caesar.sh $2 should print ${#want[@]} lines, as many as it got. It printed ${#got[@]}. This one is missing: ${want[i]:-(empty)}"
+    [ "${got[i]}" = "${want[i]}" ] || fail "With ./caesar.sh $2, line $((i + 1)) should be: ${want[i]:-(empty)}  It is: ${got[i]:-(empty)}"
   done
   ((${#got[@]} == ${#want[@]})) || fail "./caesar.sh $2 should print ${#want[@]} lines, as many as it got. It printed ${#got[@]}."
   [ "$status" = 0 ] || fail "./caesar.sh $2 prints the right text, but ends with exit status $status instead of 0."

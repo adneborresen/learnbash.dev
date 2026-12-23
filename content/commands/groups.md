@@ -78,7 +78,7 @@ list. The new group counts after the next login.
 ## Usual mistakes
 
 - **"I was added to the group and still get Permission denied."** Log out and in again; closing one
-  window isn't always enough on a desktop. `newgrp accounts` starts a shell that has the group
-  already.
+  window isn't always enough on a desktop. On most systems, `newgrp accounts` starts a shell that has the
+  group already.
 - **Losing groups.** `usermod -G accounts ada`, without `-a`, removes Ada from every other additional
   group. Check with `groups ada` before and after.

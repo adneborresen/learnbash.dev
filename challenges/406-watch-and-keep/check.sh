@@ -3,6 +3,7 @@
 cd "$LEARNER_HOME" || exit 1
 unchanged stocktake.sh || fail "~/stocktake.sh was changed. Press Reset to get the original back; the task needs only the way you run it."
 [ -f stocktake.log ] || fail "~/stocktake.log is missing. Press Reset to get the earlier evenings back."
+running=$(running_command) # asked before reading the log: the script may end during this check
 before=$(< "$EXPECTED/stocktake.log")
 tonight=$(< "$EXPECTED/tonight")
 log=$(< stocktake.log)
@@ -19,5 +20,8 @@ fi
 added=${log#"$before"}
 while [[ $added == $'\n'"$tonight"* ]]; do added=${added#$'\n'"$tonight"}; done
 [ -z "$added" ] && pass "Watched and kept: the log has all three evenings."
-[[ $'\n'$tonight == "$added"* ]] && fail "Tonight's stocktake isn't complete in ~/stocktake.log. Is the script still running? It takes a few seconds."
+if [[ $'\n'$tonight == "$added"* ]]; then
+  [ -z "$running" ] || fail "Tonight's stocktake isn't complete in ~/stocktake.log yet: the script is still running. It takes a few seconds."
+  fail "~/stocktake.log has only the beginning of tonight's stocktake. Press Reset to get the old log back, and let the script run to its end."
+fi
 fail "Below 15 October, the log should have the 6 lines that ~/stocktake.sh prints, and nothing else. Reset brings the old log back."

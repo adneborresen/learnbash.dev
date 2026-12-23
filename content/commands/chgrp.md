@@ -82,8 +82,8 @@ drwxrwxr-x shopteam catalogue
 -rw-rw---- shopteam catalogue/lamps.txt
 ```
 
-New files still get the main group of whoever creates them. To make them inherit the folder's group,
-set the setgid bit on the folder with `chmod g+s`:
+New files still get the main group of whoever creates them. `chmod g+s` on the folder (the "setgid bit")
+makes them inherit the folder's group:
 
 ```run
 echo 'chair 89' > catalogue/before.txt

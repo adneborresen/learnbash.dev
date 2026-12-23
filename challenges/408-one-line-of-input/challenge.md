@@ -23,7 +23,7 @@ from last week, so the name isn't in today's list.
 Find the pick-up code for `Thandiwe van der Merwe` and enter it.
 
 See first how it normally works, with `./pickup.sh < ~/today.txt`. Read the names carefully: two of
-them look very similar.
+them look very much like this one.
 
 ## Hint 1
 

@@ -18,8 +18,8 @@ setup: |
 
 ## What it means
 
-"Device" is the disk, or the part of it, on which the file is. This page's machine has a very small one at
-`/srv/shop`:
+"Device" is the disk, or the part of it, on which the file is. This page's machine has a very small one
+at `/srv/shop`:
 
 ```run
 seq 100000 > /srv/shop/export.csv
@@ -64,9 +64,9 @@ du -h /srv/shop | sort -h | tail -n 5
 880K	/srv/shop
 ```
 
-On a real server, start at the top with `sudo du -xh -d 1 / | sort -h`, then do the same in the largest folder. `-x` stays on the
-one disk. Logs in `/var/log`, old packages, Docker images and forgotten backups are the
-usual ones.
+On a real server, start at the top with `sudo du -xh -d 1 / | sort -h`, then do the same in the largest
+folder. `-x` stays on the one disk. Logs in `/var/log`, old packages, Docker images and forgotten
+backups are the usual ones.
 
 ## Deleted, but still not free
 
@@ -74,6 +74,7 @@ A deleted file takes space as long as a program has it open. Here, `tail` is tha
 
 ```run
 tail -f /srv/shop/logs/debug.log > /dev/null &
+sleep 2
 rm /srv/shop/logs/debug.log
 df -h /srv/shop
 ```
@@ -129,16 +130,18 @@ Filesystem     Inodes IUsed IFree IUse% Mounted on
 maildisk           30    30     0  100% /srv/mails
 ```
 
-Every file needs an *inode*, and `IFree` is 0. Look for a folder with an enormous number of small files, such as
-sessions, caches or mail. `sudo du --inodes -x / | sort -n | tail` finds it.
+Every file needs an *inode*, and `IFree` is 0. Look for a folder with an enormous number of small files,
+such as sessions, caches or mail. `sudo du --inodes -x / | sort -n | tail` finds it.
 
 ## Other causes
 
-- **A quota.** `Disk quota exceeded` means that your own share is used up, not the disk. `quota` shows it.
-- **Reserved space.** Many Linux disks keep 5% for root. Then `df` shows 0 available for you, while root can
-  still write.
-- **Too many watched files.** Editors and development servers that watch a project for changes can fail with this
-  message although the disk has room. Then the setting `fs.inotify.max_user_watches` is too low.
+- **A quota.** `Disk quota exceeded` means that your own share is used up, not the disk. `quota` shows
+  it.
+- **Reserved space.** Many Linux disks keep 5% for root. Then `df` shows 0 available for you, while root
+  can still write.
+- **Too many watched files.** Editors and development servers that watch a project for changes can fail
+  with this message although the disk has room. Then the setting `fs.inotify.max_user_watches` is too
+  low.
 
 ## Usual mistakes
 

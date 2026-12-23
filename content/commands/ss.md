@@ -32,7 +32,6 @@ setup: |
   mkdir -p /srv/www
   echo 'Welcome to the shop' > /srv/www/index.html
   start_web_server /srv/www 8080
-  start_ssh_server
 ---
 
 ## What is listening?
@@ -43,12 +42,22 @@ ss -ltn
 
 ```output
 State     Recv-Q    Send-Q       Local Address:Port        Peer Address:Port
-LISTEN    0         0                127.0.0.1:22               0.0.0.0:*
 LISTEN    0         0                127.0.0.1:8080             0.0.0.0:*
 ```
 
 **l**istening, **t**cp, **n**umbers. Each line is a program that waits for connections. The number after
-the last colon of "Local Address:Port" is its port: here 22 (SSH) and 8080 (a web server).
+the last colon of "Local Address:Port" is its port, here 8080, a small web server.
+
+On a real server the list is longer. This one has SSH (22), a website (80) and a PostgreSQL database
+(5432):
+
+```
+State     Recv-Q    Send-Q       Local Address:Port        Peer Address:Port
+LISTEN    0         128                0.0.0.0:22               0.0.0.0:*
+LISTEN    0         128                   [::]:22                  [::]:*
+LISTEN    0         511                      *:80                     *:*
+LISTEN    0         244              127.0.0.1:5432             0.0.0.0:*
+```
 
 ## Which program is it?
 
@@ -60,7 +69,6 @@ sudo ss -ltnp
 
 ```output
 State     Recv-Q    Send-Q       Local Address:Port        Peer Address:Port    Process
-LISTEN    0         0                127.0.0.1:22               0.0.0.0:*        users:(("dropbear",pid=…,fd=3))
 LISTEN    0         0                127.0.0.1:8080             0.0.0.0:*        users:(("busybox-extras",pid=…,fd=3))
 ```
 
@@ -85,11 +93,13 @@ The address in front of the port decides:
 |---|---|
 | `127.0.0.1:5432` or `[::1]:5432` | only this machine itself |
 | `0.0.0.0:80` | everywhere, over IPv4 |
-| `*:80` or `[::]:80` | everywhere, over IPv6 and usually IPv4 too |
+| `[::]:80` | everywhere, over IPv6 |
+| `*:80` | everywhere, over IPv4 and IPv6 |
 | `192.168.1.20:80` | that one network |
 
 This explains two common problems. A website that works on the server but not from outside often listens
-only on `127.0.0.1`. And a database on `0.0.0.0` is open to the world unless a firewall protects it.
+only on `127.0.0.1`. And a database on `0.0.0.0` can be reached from everywhere, unless a firewall
+protects it.
 
 ## Open connections
 
@@ -105,11 +115,18 @@ The second shows only this machine's connections to a PostgreSQL database. `ss -
 ## In scripts
 
 ```run
-if ss -Hltn 'sport = :8080' | grep -q .; then echo "8080 is in use"; fi
+for port in 8080 9090; do
+  if ss -Hltn "sport = :$port" | grep -q .; then
+    echo "$port is in use"
+  else
+    echo "$port is free"
+  fi
+done
 ```
 
 ```output
 8080 is in use
+9090 is free
 ```
 
 `ss` itself succeeds even when nothing matches, so check whether it printed anything.

@@ -10,8 +10,9 @@ setup: |
   touch 'summer sale.txt' stock.txt
 ---
 
-Bash gives a meaning to many characters: a space separates words, `$` starts a variable, `*` stands for file names,
-`;` and `|` separate commands. Quotes take that meaning away. There are three strengths.
+Bash gives a meaning to many characters: a space separates words, `$` starts a variable, `*` stands
+for file names, `;` and `|` separate commands. Quotes take that meaning away. There are three
+strengths.
 
 | Written | `$name` and `$(…)` | Spaces, `*`, `;`, `\|` | Use it for |
 |---|---|---|---|
@@ -33,7 +34,8 @@ echo 'The lamp costs $30; order it with `lamp*` & pay later.'
 The lamp costs $30; order it with `lamp*` & pay later.
 ```
 
-They're right for patterns and small programs, because those are full of characters that Bash would like to change:
+They're right for patterns and small programs, because those are full of characters that Bash would
+like to change:
 
 ```run
 grep '^lamp' prices.txt
@@ -46,8 +48,8 @@ desk lamp
 lamp shade
 ```
 
-With double quotes, Bash would replace `$2` and `$1` by its own arguments, which are empty here, and `awk` would
-get another program.
+With double quotes, Bash would replace `$2` and `$1` by its own arguments, which are empty here, and
+`awk` would get another program.
 
 ## Double quotes: with variables filled in
 
@@ -60,7 +62,8 @@ echo "One $item, ordered on a $(date -d 2026-03-02 +%A)"
 One desk lamp, ordered on a Monday
 ```
 
-The value stays in one piece. That matters most for file names. Without the quotes, the command gets two:
+The value stays in one piece. That matters most for file names. Without the quotes, the command gets
+two:
 
 ```run
 file="summer sale.txt"
@@ -75,8 +78,8 @@ wc: sale.txt: No such file or directory
 0 summer sale.txt
 ```
 
-Inside double quotes, four characters still mean something: `$`, `` ` ``, `\` and `"` itself. Write a backslash in front of
-them to get the character:
+Inside double quotes, four characters still mean something: `$`, `` ` ``, `\` and `"` itself. Write
+a backslash in front of them to get the character:
 
 ```run
 echo "She said \"\$30\""
@@ -86,8 +89,8 @@ echo "She said \"\$30\""
 She said "$30"
 ```
 
-At the prompt, `!` is a fifth one: `"wow!wow"` looks for an earlier command (see
-[event not found](/errors/event-not-found/)). In scripts it isn't special.
+At the prompt, `!` is a fifth one: `"wow!wow"` looks for an earlier command (see [event not
+found](/errors/event-not-found/)). In scripts it isn't special.
 
 ## A backslash: only the next character
 
@@ -99,14 +102,16 @@ wc -l summer\ sale.txt
 0 summer sale.txt
 ```
 
-Tab completion writes names this way. For more than one special character, quotes are easier to read.
+Tab completion writes names this way. For more than one special character, quotes are easier to
+read.
 
-A backslash at the very end of a line is different: it joins the next line to this one. See
-[line continuation](/syntax/line-continuation/).
+A backslash at the very end of a line is different: it joins the next line to this one. See [line
+continuation](/syntax/line-continuation/).
 
 ## Quotes don't have to surround the whole word
 
-Quotes only switch the special meaning off and on again. You can start and stop them in the middle of a word:
+Quotes only switch the special meaning off and on again. You can start and stop them in the middle
+of a word:
 
 ```run
 folder="."
@@ -117,8 +122,8 @@ ls "$folder"/*.txt
  ./prices.txt   ./stock.txt  './summer sale.txt'
 ```
 
-`$folder` is protected and `*` is not, so it still matches files. `"$folder/*.txt"` would look for a file whose
-name contains a star.
+`$folder` is protected and `*` is not, so it still matches files. `"$folder/*.txt"` would look for a
+file whose name contains a star.
 
 ## An apostrophe in single quotes
 
@@ -137,13 +142,15 @@ It's sold out
 ```
 
 The first is the best when there's no `$` in the text. The second closes the quotes, adds an escaped
-apostrophe, and opens them again. The third is [`$'…'`](/syntax/ansi-c-quoting/), which also knows `\n` for a new line and `\t` for a tab.
+apostrophe, and opens them again. The third is [`$'…'`](/syntax/ansi-c-quoting/), which also knows
+`\n` for a new line and `\t` for a tab.
 
 If you forget, Bash waits for the closing quote with a `>`. Press Ctrl+C and start again.
 
 ## A variable in the middle of single quotes
 
-You want a shell variable in an `awk` or `sed` program. Don't break up the quotes: hand the value over properly.
+You want a shell variable in an `awk` or `sed` program. Don't break up the quotes: hand the value
+over properly.
 
 ```run
 limit=15
@@ -193,7 +200,8 @@ wc "${options[@]}"
 0 summer sale.txt
 ```
 
-`"${options[@]}"`, with the quotes, becomes one word for each item. `"$@"` does the same with a script's arguments.
+`"${options[@]}"`, with the quotes, becomes one word for each item. `"$@"` does the same with a
+script's arguments.
 
 ## When not to quote
 
@@ -202,7 +210,8 @@ wc "${options[@]}"
 - **The pattern in `[[ $name == *.txt ]]`** and the regular expression after `=~`. In quotes they're
   compared as plain text.
 - **Inside `(( … ))`**: numbers have no spaces.
-- **After `=` in an assignment**: `copy=$file` is safe. `copy="$file"` is too, and saves thinking about it.
+- **After `=` in an assignment**: `copy=$file` is safe. `copy="$file"` is too, and saves thinking
+  about it.
 
 ## Check what you wrote
 

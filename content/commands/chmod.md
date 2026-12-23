@@ -1,6 +1,6 @@
 ---
 title: chmod
-description: Changes the permissions of files and folders, so that people may read, change or run them, or not.
+description: Changes who may read, change or run your files and folders.
 category: Permissions and users
 keywords: [change permissions, make a script executable, "chmod +x", "chmod 755", "chmod 777", file mode, read only, access rights]
 usage: chmod [OPTION]... MODE FILE...
@@ -41,6 +41,9 @@ chmod u+x backup.sh
 backup done
 ```
 
+Most instructions write `chmod +x backup.sh`. Without the `u`, everybody gets the permission, not only
+you.
+
 ## Read the permissions
 
 `ls -l` shows them at the start of the line:
@@ -61,7 +64,7 @@ the others only read (`r--`).
 |---|---|---|
 | `r` | read it | list the names in it |
 | `w` | change it | create, rename and delete files in it |
-| `x` | run it | enter it and reach the files inside |
+| `x` | run it (a script also needs `r`) | enter it and reach the files inside |
 
 ## Add or remove one permission
 
@@ -84,17 +87,19 @@ Everything you don't mention stays as it was. With `=` you set a group's permiss
 ## Set all of them with a number
 
 Each digit is a sum of `r` = 4, `w` = 2 and `x` = 1; the three digits are for the owner, the group
-and the others. `640` means `rw-`, `r--`, `---`:
+and the others. `750` means 4+2+1, 4+1 and nothing, so `rwx`, `r-x`, `---`:
 
 ```run
-chmod 640 shop.conf
-stat -c '%a %A %n' shop.conf backup.sh
+chmod 750 backup.sh
+stat -c '%a %A %n' backup.sh shop.conf
 ```
 
 ```output
+750 -rwxr-x--- backup.sh
 640 -rw-r----- shop.conf
-760 -rwxrw---- backup.sh
 ```
+
+`stat -c '%a'` shows the number of any file.
 
 | Mode | Result | Typical use |
 |---|---|---|
@@ -120,6 +125,23 @@ find site -printf '%m %p\n' | sort
 755 site
 755 site/images
 ```
+
+## A folder for a team
+
+`g+s` on a folder makes new files in it belong to the folder's group, instead of the main group of
+whoever creates them. In the listing it's an `s` in place of the group's `x`:
+
+```run
+chmod g+s site
+stat -c '%a %A %n' site
+```
+
+```output
+2755 drwxr-sr-x site
+```
+
+As a number it's a fourth digit in front. `/tmp` has another one, `1777`, shown as a `t` at the end:
+everybody may create files there, but only delete their own.
 
 ## Usual mistakes
 

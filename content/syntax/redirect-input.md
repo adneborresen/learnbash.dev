@@ -97,5 +97,5 @@ The last one helps when a command in a loop or a cron job must not wait for the 
 - **`command < a.txt b.txt`** reads `a.txt` as the input, and `b.txt` becomes an argument. For several files, use
   `cat a.txt b.txt | command`.
 - **`command < in.txt > in.txt`** empties the file before it is read. Write to another file.
-- **`rm < list.txt`** deletes nothing and says `missing operand`. `rm` wants names as arguments. To turn lines into arguments, use
-  [`xargs`](/commands/xargs/).
+- **`rm < list.txt`** deletes nothing and says `missing operand`. `rm` wants names as arguments. To turn lines
+  into arguments, use [`xargs`](/commands/xargs/).

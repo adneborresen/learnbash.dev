@@ -36,7 +36,6 @@ options:
 related: [commands/sort, commands/paste, commands/comm, commands/awk]
 exercises: []
 setup: |
-  [ -e /dev/fd ] || ln -s /proc/self/fd /dev/fd
   printf 'C1 Olsen\nC2 Baker\nC3 Li\n' > customers.txt
   printf '1002 C2 240.00\n1005 C2 41.00\n1007 C1 89.50\n1011 C9 9.90\n' > orders.txt
   printf 'sku;name\n17;Desk, oak\n18;Lamp\n' > names.csv

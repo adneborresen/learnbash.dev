@@ -7,8 +7,8 @@ related: [commands/history, guides/first-ten-commands, guides/cheat-sheet, comma
 exercises: [that-command-again, get-your-prompt-back, pause-and-resume]
 ---
 
-You type every command, but you don't have to type every letter. Learn the first table by using it for a
-week. Take one more key from the others when you notice you're doing something by hand.
+You type every command, but you don't have to type every letter. Learn the first table by using it
+for a week. Take one more key from the others when you notice you're doing something by hand.
 
 ## The five to start with
 
@@ -23,8 +23,9 @@ week. Take one more key from the others when you notice you're doing something b
 **Tab** does more than save keys. If nothing is completed, no such name starts that way, so you've
 found a typo before running the command. Names with spaces are quoted for you.
 
-**Ctrl+R** asks for a part of the command: type `rsync` and the last line with `rsync` in it appears.
-Press Ctrl+R again for an older one, Enter to run it, → to edit it first, Ctrl+G to give up.
+**Ctrl+R** asks for a part of the command: type `rsync` and the last line with `rsync` in it
+appears. Press Ctrl+R again for an older one, Enter to run it, → to edit it first, Ctrl+G to give
+up.
 
 ## Move within the line
 
@@ -44,16 +45,17 @@ Press Ctrl+R again for an older one, Enter to run it, → to edit it first, Ctrl
 | Ctrl+U | Everything before the cursor |
 | Ctrl+K | Everything after the cursor |
 
-What these keys delete isn't lost: Ctrl+Y puts it back, also on a later line. So if you notice halfway
-through a command that something else has to be done first, press Ctrl+U, do the other thing, and press Ctrl+Y.
-Ctrl+_ undoes the last change.
+What these keys delete isn't lost: Ctrl+Y puts it back, also on a later line. So if you notice
+halfway through a command that something else has to be done first, press Ctrl+U, do the other
+thing, and press Ctrl+Y. Ctrl+_ undoes the last change.
 
 ## Reuse an earlier command
 
-Alt+. (Alt and a dot) inserts the last word of the previous command. Press it again for the one before
-that. It's the fastest way to do something else with the same file.
+Alt+. (Alt and a dot) inserts the last word of the previous command. Press it again for the one
+before that. It's the fastest way to do something else with the same file.
 
-The same can be written with `!`. Bash replaces it before it runs the line, and shows you the result:
+The same can be written with `!`. Bash replaces it before it runs the line, and shows you the
+result:
 
 ```run
 mkdir photos-2026
@@ -83,8 +85,8 @@ echo sudo echo cp site.conf /etc/shop/
 sudo echo cp site.conf /etc/shop/
 ```
 
-`!` followed by a word runs without asking. With `!rm` you'd better know what the last `rm` was: Ctrl+R
-shows the command before it runs.
+`!` followed by a word runs without asking. With `!rm` you'd better know what the last `rm` was:
+Ctrl+R shows the command before it runs.
 
 ## Control the running program
 
@@ -97,13 +99,13 @@ shows the command before it runs.
 | Ctrl+Q | Lets it go on after Ctrl+S |
 | Ctrl+\ | Stops it hard when Ctrl+C doesn't work |
 
-If a terminal suddenly shows nothing you type, press Ctrl+Q first. If it shows strange signs after you
-printed a binary file, type `reset` and press Enter.
+If a terminal suddenly shows nothing you type, press Ctrl+Q first. If it shows strange signs after
+you printed a binary file, type `reset` and press Enter.
 
 ## Write a long command in an editor
 
-Ctrl+X then Ctrl+E opens the current line in an editor. Save and close it, and Bash runs what you wrote.
-It uses the program in the variable `EDITOR`, so you may want this in `~/.bashrc`:
+Ctrl+X then Ctrl+E opens the current line in an editor. Save and close it, and Bash runs what you
+wrote. It uses the program in the variable `EDITOR`, so you may want this in `~/.bashrc`:
 
 ```sh
 export EDITOR=nano
@@ -111,16 +113,17 @@ export EDITOR=nano
 
 ## Copy and paste
 
-In most terminals, Ctrl+Shift+C copies the selected text and Ctrl+Shift+V pastes. On a Mac it's Cmd+C and
-Cmd+V. Plain Ctrl+C can't mean "copy" here: it already means "stop".
+In most terminals, Ctrl+Shift+C copies the selected text and Ctrl+Shift+V pastes. On a Mac it's
+Cmd+C and Cmd+V. Plain Ctrl+C can't mean "copy" here: it already means "stop".
 
-Bash doesn't run pasted text at once. It shows it highlighted and waits for Enter, so you can still read
-it. Older versions run every pasted line immediately; read those before you paste.
+Bash doesn't run pasted text at once. It shows it highlighted and waits for Enter, so you can still
+read it. Older versions run every pasted line immediately; read those before you paste.
 
 ## On a Mac, and in a browser
 
-- **On a Mac** the Alt key is called Option, and types special characters. In Terminal, tick "Use Option as
-  Meta key" in the settings under Profiles, Keyboard. Or press Esc and then the letter: Esc, B is Alt+B.
+- **On a Mac** the Alt key is called Option, and types special characters. In Terminal, tick "Use
+  Option as Meta key" in the settings under Profiles, Keyboard. Or press Esc and then the letter:
+  Esc, B is Alt+B.
 - **In a browser**, as on this page, some keys belong to the browser. Ctrl+W closes the tab, so use
   Alt+Backspace here.
 
@@ -138,10 +141,9 @@ reverse-search-history can be invoked via "\C-r".
 "\C-k": kill-line
 ```
 
-`\C-r` is Ctrl+R, and `\e` stands for Alt: `\eb` is Alt+B. You can add your own in the file `~/.inputrc`.
-The first line below
-keeps the system's settings, which Bash otherwise doesn't read any more. The other two make ↑ and ↓ search for
-commands that start with what you've already typed:
+`\C-r` is Ctrl+R, and `\e` stands for Alt: `\eb` is Alt+B. You can add your own in the file
+`~/.inputrc`. The first line below keeps the system's settings, which Bash otherwise doesn't read
+any more. The other two make ↑ and ↓ search for commands that start with what you've already typed:
 
 ```sh
 $include /etc/inputrc
@@ -149,5 +151,5 @@ $include /etc/inputrc
 "\e[B": history-search-forward
 ```
 
-The keys come from a library called readline, so they also work in `psql`, `python3` and many other programs that
-read lines. If you know `vi`, `set -o vi` in `~/.bashrc` gives you its keys instead.
+The keys come from a library called readline, so they also work in `psql`, `python3` and many other
+programs that read lines. If you know `vi`, `set -o vi` in `~/.bashrc` gives you its keys instead.

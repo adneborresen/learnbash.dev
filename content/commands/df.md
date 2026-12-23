@@ -24,6 +24,13 @@ options:
     text: Show only these columns, such as target,avail,pcent.
   - flags: ["--total"]
     text: Add a line with the sum of all file systems.
+  - flags: ["-P", "--portability"]
+    text: Keep each file system on one line, in a form that is the same on all systems.
+  - flags: ["-k"]
+    text: Show sizes in kibibytes (1024 bytes).
+  - flags: ["-B", "--block-size"]
+    arg: SIZE
+    text: Show sizes in this unit, such as M or G.
 related: [commands/du, commands/mount, commands/lsblk, guides/disk-full, errors/no-space-left-on-device]
 exercises: [how-full-is-it, disk-full]
 setup: |

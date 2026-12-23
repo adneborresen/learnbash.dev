@@ -8,7 +8,7 @@ options:
   - flags: ["-r", "--remove"]
     text: Delete the home folder and the user's mailbox as well.
   - flags: ["-f", "--force"]
-    text: Delete the account even if the user is logged in, and files that belong to others.
+    text: Delete the account even if the user is still logged in, without the usual checks.
 related: [commands/useradd, commands/usermod, commands/groupadd, commands/find, commands/tar]
 exercises: []
 setup: |

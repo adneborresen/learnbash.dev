@@ -91,6 +91,7 @@ because it can show progress and copy an exact part.
 - **`if` and `of` swapped**, or the wrong letter. Read the line once more before you press Enter.
 - **No `count` with `/dev/zero`.** It never ends by itself and fills the disk.
 - **It seems to hang.** Without `status=progress` it stays silent until the end. From another
-  terminal, `sudo pkill -USR1 -x dd` makes a running `dd` print how far it is.
+  terminal, `sudo pkill -USR1 -x dd` makes a running `dd` print how far it is. On macOS that ends it;
+  press Ctrl+T there.
 - **Very slow copies.** The default block size is only 512 bytes. Use `bs=1M` or `bs=4M`.
 - **`bs=1m`** is for macOS; Linux wants a capital `M`.

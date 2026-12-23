@@ -1,3 +1,4 @@
-mv ~/customs/no.txt ~/customs/NO.txt
-mv ~/customs/ch.txt ~/customs/CH.txt
-mv ~/customs/gb.txt ~/customs/GB.txt
+mv ~/aprons/s.txt ~/aprons/S.txt
+mv ~/aprons/m.txt ~/aprons/M.txt
+mv ~/aprons/l.txt ~/aprons/L.txt
+mv ~/aprons/xl.txt ~/aprons/XL.txt

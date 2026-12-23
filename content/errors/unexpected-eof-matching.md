@@ -9,8 +9,8 @@ exercises: [spot-the-typo, get-your-prompt-back]
 
 ## What it means
 
-EOF is the end of the file. Bash was looking for the second half of a pair, `"`, `'`, `)`, `}` or `` ` ``, and
-arrived at the end of the script without finding it. The sign it wanted is in the message:
+EOF is the end of the file. Bash was looking for the second half of a pair, `"`, `'`, `)`, `}` or
+`` ` ``, and arrived at the end of the script without finding it. The sign it wanted is in the message:
 
 ```run
 cat > report.sh <<'END'
@@ -24,12 +24,13 @@ bash report.sh
 report.sh: line 2: unexpected EOF while looking for matching `"'
 ```
 
-The closing `"` is missing in line 2. Older versions add a second line, `syntax error: unexpected end of file`.
+The closing `"` is missing in line 2. Older versions add a second line,
+`syntax error: unexpected end of file`.
 
 ## The line in the message is often the wrong one
 
-As soon as there are more quotes below, they are paired the wrong way round. Bash only notices that
-one is left over at the end:
+As soon as there are more quotes below, they are paired the wrong way round. Bash only notices that one
+is left over at the end:
 
 ```run
 cat > report.sh <<'END'
@@ -45,8 +46,9 @@ bash report.sh
 report.sh: line 4: unexpected EOF while looking for matching `"'
 ```
 
-Line 4 is correct. The text that begins in line 2 ends at the first `"` of line 3. Start at the line in the
-message and go up, until you find a line with an odd number of quotes. This command lists the lines whose number of `"` is odd:
+Line 4 is correct. The text that begins in line 2 ends at the first `"` of line 3. Start at the line in
+the message and go up, until you find a line with an odd number of quotes. This command lists the lines
+whose number of `"` is odd:
 
 ```run
 awk -F '"' 'NF % 2 == 0 { print NR ": " $0 }' report.sh
@@ -74,8 +76,8 @@ bash note.sh
 note.sh: line 2: unexpected EOF while looking for matching `''
 ```
 
-The `'` in `shop's` ends the text. Between single quotes, nothing can protect it, not even a `\`. Use double
-quotes:
+The `'` in `shop's` ends the text. Between single quotes, nothing can protect it, not even a `\`. Use
+double quotes:
 
 ```run
 echo "The shop's new hours"
@@ -129,8 +131,9 @@ bash: -c: line 1: unexpected EOF while looking for matching `"'
 
 ## Usual mistakes
 
-- **Curly quotes from a word processor or a web page.** For Bash, `“` and `”` are ordinary letters. If only one
-  of the two was replaced, the other has no partner.
-- **A `'` in a comment** is harmless, since Bash ignores comments. But inside `$( … )` old versions stumble over
-  it.
-- **A `\` before the closing quote**: in `"C:\shop\"`, the last `"` doesn't count. Write `"C:\shop\\"`.
+- **Curly quotes from a word processor or a web page.** For Bash, `“` and `”` are ordinary letters. If
+  only one of the two was replaced, the other has no partner.
+- **A `'` in a comment** is harmless, since Bash ignores comments. But inside `$( … )` old versions
+  stumble over it.
+- **A backslash before the closing quote.** In `"C:\shop\"`, the last `"` doesn't count. Write
+  `"C:\shop\\"`.

@@ -71,8 +71,8 @@ Two usual mistakes:
 
 - **A space:** in `./nightly.sh 2 > problems.txt` the `2` is an ordinary word that the script
   receives, and `>` redirects the results as always. The `2` must touch the arrow.
-- **The same file twice:** `> all.txt 2> all.txt` damages the file. How to collect both streams in
-  one file is a later challenge.
+- **The same file twice:** `> all.txt 2> all.txt` damages the file, because the streams overwrite each
+  other. A later challenge shows how to collect both in one file.
 
 This is also why a saved result can look complete although something went wrong: the warning was on
 the screen, not in the file.

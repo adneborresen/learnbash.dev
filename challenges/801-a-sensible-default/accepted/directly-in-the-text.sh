@@ -1,4 +1,4 @@
-cat > ~/label.sh <<'EOF'
+cat > ~/reserve.sh <<'EOF'
 #!/bin/bash
-echo "Order $1: copies ${2:-1}, printer ${3:-packing-table}"
+echo "Reserved: ${2:-1} x $1, for ${3:-7} days"
 EOF

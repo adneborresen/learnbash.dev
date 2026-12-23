@@ -25,8 +25,8 @@ A binary file contains instructions for a processor instead of text. The system 
 -bash: ./shoptool: cannot execute binary file: Exec format error
 ```
 
-"Exec format error" means that it isn't a program in a form that this machine can run. Nearly always it was made for
-another kind of processor or another operating system.
+"Exec format error" means that it isn't a program in a form that this machine can run. Nearly always it
+was made for another kind of processor or another operating system.
 
 ## Compare the file with your machine
 
@@ -54,12 +54,13 @@ $ file shoptool
 shoptool: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked
 ```
 
-`ELF` is a program for Linux. `Mach-O` is one for a Mac, `PE32` one for Windows. Here the machine is an `i686`, and the
-program is for ARM. Download the version for your machine. A Mac with an M processor, a Raspberry Pi and some cloud
-servers are ARM, most other computers `x86_64`.
+`ELF` is a program for Linux. `Mach-O` is one for a Mac, `PE32` one for Windows. Here the machine is an
+`i686`, and the program is for ARM. Download the version for your machine. A Mac with an M processor, a
+Raspberry Pi and some cloud servers are ARM, most other computers `x86_64`.
 
-In a container, the message is often `exec user process caused: exec format error`: the image was built on another kind of
-computer. Build it for the right one, for example with `docker build --platform linux/amd64`.
+In a container, the message is often `exec user process caused: exec format error`: the image was built
+on another kind of computer. Build it for the right one, for example with
+`docker build --platform linux/amd64`.
 
 ## You gave a program to Bash
 
@@ -83,11 +84,13 @@ Leave out `bash`: a program is started by its name alone. The same goes for `sou
 20…
 ```
 
-The same happens with `ssh server 'bash /usr/bin/uptime'`, and in containers whose entry point is a shell.
+The same happens with `ssh server 'bash /usr/bin/uptime'`, and in containers whose entry point is a
+shell.
 
 ## The download is broken
 
-Look at the size and at the beginning of the file. A program starts with `ELF` after one invisible character:
+Look at the size and at the beginning of the file. A program starts with `ELF` after one invisible
+character:
 
 ```run
 ls -l shoptool | cut -d ' ' -f 5
@@ -100,8 +103,8 @@ echo
 ^?ELF
 ```
 
-A size of 0 or a few bytes, or a text at the beginning, shows that something else was downloaded. If
-the start is a web page, Bash even tries to run it as a script:
+A size of 0 or a few bytes, or a text at the beginning, shows that something else was downloaded. If the
+start is a web page, Bash even tries to run it as a script:
 
 ```run
 ./installer
@@ -118,6 +121,7 @@ An archive isn't a program either. Files ending in `.tar.gz` or `.zip` have to b
 
 ## Usual mistakes
 
-- **`chmod +x` as a remedy.** It only helps with `Permission denied`. It doesn't turn a file into a program.
-- **Compiled on another computer.** A program that you built on your laptop may not run on the server. Build it
-  there, or for its processor.
+- **`chmod +x` as a remedy.** It only helps with `Permission denied`. It doesn't turn a file into a
+  program.
+- **Compiled on another computer.** A program that you built on your laptop may not run on the server.
+  Build it there, or for its processor.

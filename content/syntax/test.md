@@ -107,7 +107,8 @@ With `[ ]`, use a separate pair of brackets for each question and join them outs
 ```
 
 - **`[[ $a=$b ]]` is always true.** Without spaces around `=`, it's one piece of text, and that isn't empty.
-- **`[ $stock > 5 ]`** is true for every number, and creates a file called `5`. Write `[ "$stock" -gt 5 ]` or `(( stock > 5 ))`.
+- **`[ $stock > 5 ]`** is true for every number, and creates a file called `5`. Write `[ "$stock" -gt 5 ]` or
+  `(( stock > 5 ))`.
 - **`[[: not found`**: the script was started with `sh`. Start it with `bash`, or use `[ ]`.
 - **Brackets around a command**: `if [[ grep -q desk "$file" ]]` gives
   [`conditional binary operator expected`](/errors/conditional-binary-operator/). A command is a condition by

@@ -12,8 +12,8 @@ check: state
 `~/stock.csv` is made for programs: the fields are separated by commas and nothing lines up. Priya
 wants to print the list.
 
-Save it as a table in `~/stock.txt`. Every column starts at the same position on all lines, and spaces
-fill the gaps, like this:
+Save it as a table in `~/stock.txt`. Every column starts at the same position on all lines, and
+spaces fill the gaps, like this:
 
 ```
 Room         Seats  Has
@@ -28,8 +28,8 @@ Blue lounge  12     sofa
 
 ## Hint 1
 
-You don't have to count characters. One small command does nothing but line up columns. It only has to
-know what separates the fields.
+You don't have to count characters. One small command does nothing but line up columns. It only has
+to know what separates the fields.
 
 ## Hint 2
 
@@ -46,8 +46,8 @@ column -t -s , ~/stock.csv > ~/stock.txt
 ones up with spaces. `-s ,` says that a comma separates the fields. Without it, `column` splits at
 spaces: `Tea pot` becomes two columns, and the commas stay.
 
-Changing the commas into spaces first (`tr ',' ' '`) has the same problem. Afterwards nobody can tell
-which spaces were commas. Changing them into tabs looks right only as long as no value is
+Changing the commas into spaces first (`tr ',' ' '`) has the same problem. Afterwards nobody can
+tell which spaces were commas. Changing them into tabs looks right only as long as no value is
 longer than a tab is wide, because a tab jumps to the next multiple of eight.
 
 `awk` can do it with fixed widths, if you know how long the values are:
@@ -56,6 +56,6 @@ longer than a tab is wide, because a tab jumps to the next multiple of eight.
 awk -F , '{ printf "%-26s %-12s %-6s %s\n", $1, $2, $3, $4 }' ~/stock.csv
 ```
 
-`column` is good for reading along at the end of any pipeline, for example `head ~/stock.csv | column -t
--s ,`. It knows nothing about quotes, though: in `"Mug, large",blue` it splits at the comma inside the
-quotes. Files like that need a program that really reads CSV.
+`column` is good for reading along at the end of any pipeline, for example
+`head ~/stock.csv | column -t -s ,`. It knows nothing about quotes, though: in `"Mug, large",blue`
+it splits at the comma inside the quotes. Files like that need a program that really reads CSV.

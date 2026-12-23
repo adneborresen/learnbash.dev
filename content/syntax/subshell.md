@@ -25,8 +25,8 @@ desk.png  lamp.png
 ```
 
 The copy has everything your shell has: variables, functions, the current folder. When the brackets close, the
-copy ends, and its changes to these are gone. Files that it created or deleted aren't restored. That's useful
-for settings that should apply to a few commands only. Here `umask 077` makes new files private:
+copy ends, and its changes to these are gone. That's useful for settings that should apply to a few commands
+only. What the commands did to files stays. Here `umask 077` makes new files private:
 
 ```run
 (umask 077; touch private.txt)

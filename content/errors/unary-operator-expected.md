@@ -9,7 +9,8 @@ exercises: [compare-words, keep-it-together]
 
 ## What it means
 
-`[` got a comparison with only one side. A variable that is empty and has no quotes disappears from the line:
+`[` got a comparison with only one side. A variable that is empty and has no quotes disappears from the
+line:
 
 ```run
 status=
@@ -119,13 +120,14 @@ file='my orders.csv'
 -bash: [: my: binary operator expected
 ```
 
-The cure is the same: `[ -f "$file" ]`. With more words, it's
-[too many arguments](/errors/too-many-arguments/).
+The cure is the same: `[ -f "$file" ]`. With more words, it's [too many
+arguments](/errors/too-many-arguments/).
 
 ## Usual mistakes
 
-- **Leaving it, because the script goes on.** The test counts as failed, so the script takes the `else` branch,
-  whatever the variable should have been.
-- **`[ x$status = xopen ]`** in old scripts avoids the empty value, but breaks on spaces. Quotes do both.
-- **No quotes in `[ -n $status ]`.** It's true even when the variable is empty, without any message. Write
-  `[ -n "$status" ]`.
+- **Leaving it, because the script goes on.** The test counts as failed, so the script takes the `else`
+  branch, whatever the variable should have been.
+- **`[ x$status = xopen ]`** in old scripts avoids the empty value, but breaks on spaces. Quotes do
+  both.
+- **No quotes in `[ -n $status ]`.** It's true even when the variable is empty, without any message.
+  Write `[ -n "$status" ]`.

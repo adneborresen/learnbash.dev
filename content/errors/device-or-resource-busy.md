@@ -27,8 +27,8 @@ sudo umount /mnt/usb
 umount: can't unmount /mnt/usb: Resource busy
 ```
 
-The words depend on the program and the system: `Device or resource busy` on most, `Resource busy` on this
-page's machine and on a Mac, `target is busy` from the `umount` of Ubuntu and Debian.
+The words depend on the program and the system: `Device or resource busy` on most, `Resource busy` on
+this page's machine and on a Mac, `target is busy` from the `umount` of Ubuntu and Debian.
 
 ## It's your own terminal
 
@@ -53,6 +53,7 @@ This puts the stick back and lets a program use a file on it:
 sudo mount -t tmpfs usbstick /mnt/usb
 sudo touch /mnt/usb/shop.log
 tail -f /mnt/usb/shop.log &
+sleep 2
 sudo umount /mnt/usb
 ```
 
@@ -61,8 +62,8 @@ sudo umount /mnt/usb
 umount: can't unmount /mnt/usb: Resource busy
 ```
 
-`lsof` with the place where it's mounted lists who has files open there. `sudo` shows the programs of all
-users:
+`lsof` with the place where it's mounted lists who has files open there. `sudo` shows the programs of
+all users:
 
 ```run
 sudo lsof /mnt/usb
@@ -73,8 +74,8 @@ COMMAND PID    USER FD   TYPE DEVICE SIZE/OFF NODE NAME
 tail    … learner … /mnt/usb/shop.log
 ```
 
-`PID` is the number of the process. Close the program in its own way if it has one: save the file, stop the service. Otherwise
-end it with `kill`:
+`PID` is the number of the process. Close the program in its own way if it has one: save the file, stop
+the service. Otherwise end it with `kill`:
 
 ```run
 kill %1
@@ -87,8 +88,8 @@ sudo umount /mnt/usb && echo "done"
 done
 ```
 
-`kill %1` works here because it's a job of this shell. For any other process, use its number: `kill PID`.
-`fuser -m /mnt/usb` prints only the numbers.
+`kill %1` works here because it's a job of this shell. For any other process, use its number:
+`kill PID`. `fuser -m /mnt/usb` prints only the numbers.
 
 ## Nothing is found, but it's still busy
 
@@ -113,8 +114,9 @@ rmdir: failed to remove '/mnt/usb': Resource busy
 Unmount it, then delete it. Be careful with `rm -r`: it deletes the files on the mounted disk first, and
 only then fails on the folder.
 
-In a Docker container, `/etc/hosts` and `/etc/resolv.conf` are mounted one by one. `sed -i` wants to replace the file, so it
-fails with `cannot rename …: Device or resource busy`. Write into the existing file instead:
+In a Docker container, `/etc/hosts` and `/etc/resolv.conf` are mounted one by one. `sed -i` wants to
+replace the file, so it fails with `cannot rename …: Device or resource busy`. Write into the existing
+file instead:
 
 ```sh
 sed 's/old/new/' /etc/hosts > /tmp/hosts && cat /tmp/hosts > /etc/hosts

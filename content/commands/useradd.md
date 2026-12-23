@@ -19,6 +19,9 @@ options:
   - flags: ["-c", "--comment"]
     arg: TEXT
     text: Store the person's full name or a note.
+  - flags: ["-p", "--password"]
+    arg: ENCRYPTED
+    text: Store this already encrypted password; a plain one does not work here.
   - flags: ["-u", "--uid"]
     arg: NUMBER
     text: Give the user this number instead of the next free one.
@@ -32,6 +35,10 @@ options:
     text: Close the account on this day, written as 2027-01-31.
   - flags: ["-M", "--no-create-home"]
     text: Do not create a home folder, even if the system's settings say so.
+  - flags: ["-U", "--user-group"]
+    text: Also create a group with the user's name and make it the main group.
+  - flags: ["-N", "--no-user-group"]
+    text: Do not create a group with the user's name.
 related: [commands/passwd, commands/usermod, commands/userdel, commands/groupadd, guides/permissions]
 exercises: [a-new-colleague, the-user-list]
 setup: |
@@ -107,15 +114,15 @@ On Debian and Ubuntu the program is `/usr/sbin/nologin`.
 
 ## useradd or adduser?
 
-`useradd` exists on every Linux system and asks nothing, which suits scripts. On Debian and Ubuntu
+`useradd` exists on nearly every Linux system and asks nothing, which suits scripts. On Debian and Ubuntu
 `adduser ada` is friendlier by hand: it creates the home folder and asks for a password and the
 name. On Fedora, `adduser` is only another name for `useradd`. The two take different options.
 
 ## Usual mistakes
 
-- **No home folder.** Somebody forgot `-m`. `sudo usermod -d /home/ada -m ada` only moves an existing
-  one; here, create it with `sudo mkdir /home/ada` and `sudo chown ada: /home/ada`, or delete the user
-  and start again.
+- **No home folder.** The `-m` was forgotten. Copy the one every new user gets, and give it away:
+  `sudo cp -r /etc/skel /home/ada`, then `sudo chown -R ada: /home/ada`. If there is no `/etc/skel`, as on
+  this practice machine, start with `sudo mkdir /home/ada`.
 - **`-p` with the plain password.** It wants an already encrypted one, and other users can see it in
   the process list while the command runs. Use `passwd`.
 - **"Permission denied … cannot lock /etc/passwd"**: `sudo` is missing.

@@ -28,6 +28,10 @@ options:
     text: Count the length of the files instead of the space they take on disk.
   - flags: ["-b", "--bytes"]
     text: Count the length of the files in bytes.
+  - flags: ["-k"]
+    text: Show sizes in kibibytes (1024 bytes).
+  - flags: ["-m"]
+    text: Show sizes in mebibytes, rounded up.
 related: [commands/df, commands/sort, commands/find, guides/disk-full, errors/no-space-left-on-device]
 exercises: [what-takes-the-space, disk-full]
 setup: |

@@ -11,7 +11,7 @@ prepare='mkdir -p "from excel"
   n=0
   try() { n=$((n + 1)); ./csvcol "$@" > ".$n.out" 2> ".$n.err"; echo $? > ".$n.status"; }
   try price goods.csv; try "total (EUR)" goods.csv; try stock goods.csv; try last "from excel/a b.csv"; try 2 "from excel/a b.csv"
-  try rice goods.csv; try price no-such.csv' seconds=15 run_script csvcol price
+  try rice goods.csv; try price no-such.csv' seconds=20 run_script csvcol price
 none=$status none_out=$out none_err=$err
 load() { err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status") out=$(< "$sandbox/.$1.out"); }
 

@@ -79,8 +79,8 @@ while IFS=";" read -r item number each; do
 done < ~/stock.txt
 ```
 
-Two lookup tables, filled from a file. The default matters twice. Without it, the tea tray would have an
-empty number, and the question "is there an entry?" would get the wrong answer.
+Two lookup tables, filled from a file. The default matters twice. `bc` can't calculate with an empty
+number, and for the tea tray, the question "is there an entry?" would get the wrong answer.
 
 ```sh
 total=0

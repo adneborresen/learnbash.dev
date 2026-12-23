@@ -1,12 +1,9 @@
-cat > ~/box-labels.sh <<'EOF'
+cat > ~/cards.sh <<'EOF'
 #!/bin/bash
-boxes=()
+guests=()
 while IFS= read -r line; do
-  boxes+=("$line")
-done < "$1"
-n=0
-for box in "${boxes[@]}"; do
-  n=$((n + 1))
-  echo "Box $n of ${#boxes[@]}: $box"
-done
+  guests+=("$line")
+done < ~/guests.txt
+~/card-sheet.sh "${guests[@]}"
+echo "Guests: ${#guests[@]}"
 EOF

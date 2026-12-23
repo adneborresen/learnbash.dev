@@ -31,7 +31,9 @@ log=$(< night.log)
 [[ $log == "$before"* ]] || fail "$both But in ~/night.log the earlier nights are gone or changed. Press Reset to get them back."
 added=${log#"$before"}
 added=${added#$'\n'}
-[ "${added%%$'\n'*}" = "--- 17 October ---" ] || fail "$both In ~/night.log, tonight should start with the line --- 17 October ---. It starts with: ${added%%$'\n'*}"
+first=${added%%$'\n'*}
+[ "$first" = "--- 17 October ---" ] || fail "$both In ~/night.log, tonight should start with the line --- 17 October ---. It starts with: ${first:-an empty line}"
+[ "$added" != "$first" ] || fail "$both But in ~/night.log there is nothing below tonight's title. Everything the job prints belongs there."
 [ "$(has 'October' night.log)" = 3 ] || fail "$both But ~/night.log has the title of 17 October more than once. Press Reset, or remove the lines you don't need."
 errors=$(tail -n +10 night.log | grep -c 'nothing paid')
 [ "$errors" != 0 ] || fail "$both But tonight's error messages are missing in ~/night.log."

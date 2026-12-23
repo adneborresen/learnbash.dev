@@ -1,9 +1,6 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
-# Bash's <( ) hands out names in /dev/fd. Linux systems normally have it.
-[ -e /dev/fd ] || ln -s /proc/self/fd /dev/fd
-
 # Both lists have the same 41 articles, in different orders, and one that the other doesn't have.
 awk '{ line[NR - 1] = $0 }
   END {

@@ -15,7 +15,7 @@ In Thursday's newsletter, a picture of a garden table led to an error page. The 
 `garden table oak.jpg`, and mail programs take the first space for the end of a link. So 3,000
 customers were sent to `https://shop.example/photos/garden`.
 
-In a web address, a space has to be written as `%20`. Zofia makes the links with `~/link.sh`, and the
+In a web address, a space has to be written as `%20`. Beatriz makes the links with `~/link.sh`, and the
 script doesn't know that.
 
 ## Goal

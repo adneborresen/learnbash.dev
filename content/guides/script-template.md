@@ -11,9 +11,9 @@ setup: |
   printf 'item,pieces\ndesk lamp,1\n' > orders/tuesday.csv
 ---
 
-A script for yourself, once, needs no structure: write the lines and run them. A script that somebody else starts, or that runs at
-night, should say how to use it, stop when something goes wrong, and leave nothing behind. That's always the
-same code, so keep it in a template.
+A script for yourself, once, needs no structure: write the lines and run them. A script that
+somebody else starts, or that runs at night, should say how to use it, stop when something goes
+wrong, and leave nothing behind. That's always the same code, so keep it in a template.
 
 ## The small version
 
@@ -33,7 +33,8 @@ file=$1
 
 ## The full version
 
-This script counts the pieces in the shop's order files. Everything apart from the marked part is the template.
+This script counts the pieces in the shop's order files. Everything apart from the marked part is
+the template.
 
 ```run
 cat > count-pieces <<'END'
@@ -141,18 +142,21 @@ Usage: count-pieces [-v] [-o FILE] ORDERS.csv...
 
 ### The first lines
 
-`#!/usr/bin/env bash` runs the first Bash in the `PATH`, which works on every system. `#!/bin/bash` is fine if your scripts only run on Linux. The
-comment below says what the script is for, for the person who finds it in two years.
+`#!/usr/bin/env bash` runs the first Bash in the `PATH`, which works on every system. `#!/bin/bash`
+is fine if your scripts only run on Linux. The comment below says what the script is for, for the
+person who finds it in two years.
 
-`set -Eeuo pipefail` makes the script stop at errors instead of carrying on. The guide to [strict mode](/guides/strict-mode/) explains
-each letter, and where it doesn't help.
+`set -Eeuo pipefail` makes the script stop at errors instead of carrying on. The guide to [strict
+mode](/guides/strict-mode/) explains each letter, and where it doesn't help.
 
 ### usage
 
-Printed for `-h`, and when the arguments are wrong. The difference matters: help that was asked for is a result, so it goes to standard
-output with exit status 0. After a mistake it goes to standard error, with status 2, which is the custom for "called wrongly".
+Printed for `-h`, and when the arguments are wrong. The difference matters: help that was asked for
+is a result, so it goes to standard output with exit status 0. After a mistake it goes to standard
+error, with status 2, which is the custom for "called wrongly".
 
-`${0##*/}` is the script's own name without the folder. If somebody renames the script, the text is still right.
+`${0##*/}` is the script's own name without the folder. If somebody renames the script, the text is
+still right.
 
 ### die and log
 
@@ -171,25 +175,27 @@ The result is 8
 
 Say what failed and with what: `can't read orders/sunday.csv`, not `error`.
 
-`log` uses a full `if`. The shorter `[[ -n $verbose ]] && printf …` would make the function fail when `verbose` is empty, and with
-`set -e` a failing function ends the script.
+`log` uses a full `if`. The shorter `[[ -n $verbose ]] && printf …` would make the function fail
+when `verbose` is empty, and with `set -e` a failing function ends the script.
 
 ### main
 
-All the work is in a function, and the last line calls it. That has three advantages. Functions can be in any order, because
-all of them are known before `main` runs. Variables can be `local`. And Bash has read all the work before it starts, so
-it isn't disturbed if somebody saves a new version while the script is running.
+All the work is in a function, and the last line calls it. That has three advantages. Functions can
+be in any order, because all of them are known before `main` runs. Variables can be `local`. And
+Bash has read all the work before it starts, so it isn't disturbed if somebody saves a new version
+while the script is running.
 
 `main "$@"` passes the arguments on, each one whole.
 
 ### The clean-up
 
-`trap cleanup EXIT` runs `cleanup` however the script ends: normally, after an error, or with Ctrl+C. `rm -f` doesn't complain if there's
-nothing to delete.
+`trap cleanup EXIT` runs `cleanup` however the script ends: normally, after an error, or with
+Ctrl+C. `rm -f` doesn't complain if there's nothing to delete.
 
-The result is written to a temporary file next to the real one, and renamed when it's complete. Renaming within a folder happens in one step.
-So `total.txt` is always a complete old version or a complete new one, never half a file.
-Only you can read a file from `mktemp`: if others need the result, add `chmod 644 "$tmp"` before the `mv`.
+The result is written to a temporary file next to the real one, and renamed when it's complete.
+Renaming within a folder happens in one step. So `total.txt` is always a complete old version or a
+complete new one, never half a file. Only you can read a file from `mktemp`: if others need the
+result, add `chmod 644 "$tmp"` before the `mv`.
 
 ```run
 ls
@@ -201,11 +207,11 @@ count-pieces  orders  total.txt
 
 ## Leave out what you don't need
 
-No options? Then remove `getopts`. No temporary files? Then remove `cleanup`. A template that is longer than the work it does
-makes a script harder to read.
+No options? Then remove `getopts`. No temporary files? Then remove `cleanup`. A template that is
+longer than the work it does makes a script harder to read.
 
-What should stay in every script: the `#!` line, `set -euo pipefail`, a check of the arguments, messages on standard error, and quotes around
-the variables.
+What should stay in every script: the `#!` line, `set -euo pipefail`, a check of the arguments,
+messages on standard error, and quotes around the variables.
 
 ## Before you call it finished
 

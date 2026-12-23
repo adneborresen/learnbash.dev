@@ -17,9 +17,9 @@ echo "Paid!Thanks"
 -bash: !Thanks: event not found
 ```
 
-In the terminal, `!` repeats earlier commands: `!grep` runs the last command that started with `grep`. Double
-quotes don't switch that off. Bash looked for a command that starts with `Thanks`, didn't find one, and
-ran nothing.
+In the terminal, `!` repeats earlier commands: `!grep` runs the last command that started with `grep`.
+Double quotes don't switch that off. Bash looked for a command that starts with `Thanks`, didn't find
+one, and ran nothing.
 
 ## Use single quotes
 
@@ -35,8 +35,8 @@ Paid!Thanks
 
 This is most often needed for passwords, web addresses and commit messages.
 
-If you need a variable in the same text, keep that in double quotes and only the `!` in single ones.
-The parts are written without a space between them:
+If you need a variable in the same text, keep that in double quotes and only the `!` in single ones. The
+parts are written without a space between them:
 
 ```run
 name=Ada
@@ -63,8 +63,8 @@ Outside of quotes it's fine: `Paid\!Thanks` becomes `Paid!Thanks`.
 
 ## Why it isn't always a problem
 
-Bash leaves a `!` alone when a space, a tab, a `=` or the end of the line follows, and, since version 4.3, the closing
-double quote:
+Bash leaves a `!` alone when a space, a tab, a `=` or the end of the line follows, and, since version
+4.3, the closing double quote:
 
 ```run
 echo "Paid! Thank you!"
@@ -81,8 +81,7 @@ can work in a script and fail when you paste it into the terminal.
 
 ## Switch it off
 
-If you never use `!`, turn it off for this shell, or for all new ones by adding the line to
-`~/.bashrc`:
+If you never use `!`, turn it off for this shell, or for all new ones by adding the line to `~/.bashrc`:
 
 ```run
 set +H
@@ -97,6 +96,6 @@ Paid!Thanks
 
 ## Usual mistakes
 
-- **`!` found something.** If an earlier command matches, Bash runs it instead of complaining. It
-  first prints the whole line with the replacement, which is the only warning.
+- **`!` found something.** If an earlier command matches, Bash runs it instead of complaining. It first
+  prints the whole line with the replacement, which is the only warning.
 - **`!!` in a text.** That's the previous command, whatever it was. Single quotes help here too.

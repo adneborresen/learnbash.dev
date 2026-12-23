@@ -8,6 +8,9 @@ options:
   - flags: ["-u", "--user"]
     arg: USER
     text: Run the command as this user instead of root.
+  - flags: ["-g", "--group"]
+    arg: GROUP
+    text: Run the command with this group as its main group.
   - flags: ["-i", "--login"]
     text: Start a login shell as root (or as the user given with -u), in that user's home folder.
   - flags: ["-s", "--shell"]
@@ -18,6 +21,10 @@ options:
     text: Edit a file that belongs to root in your own editor, working on a copy.
   - flags: ["-E", "--preserve-env"]
     text: Keep your environment variables for the command, where the settings allow it.
+  - flags: ["-H", "--set-home"]
+    text: Set HOME to the other user's home folder.
+  - flags: ["-S", "--stdin"]
+    text: Read the password from the input instead of the terminal.
   - flags: ["-n", "--non-interactive"]
     text: Never ask for a password; fail instead. For scripts.
   - flags: ["-k", "--reset-timestamp"]
@@ -49,8 +56,8 @@ cat: /etc/shop-notice: Permission denied
 closed on Monday
 ```
 
-Most systems now ask for a password: **your own**, not root's. Nothing appears while you type it. For
-some minutes afterwards `sudo` doesn't ask again. This machine never asks.
+On most systems `sudo` asks for a password: **your own**, not root's. Nothing appears while you type it.
+For some minutes afterwards it doesn't ask again. This practice machine never asks.
 
 Forgot the `sudo`? `sudo !!` repeats the last command with it.
 
@@ -132,9 +139,11 @@ fi
 
 - **"NAME is not in the sudoers file"**: you aren't allowed to use `sudo` here. An administrator can
   add you to the right group, `sudo` on Debian and Ubuntu, `wheel` on Fedora and Red Hat.
-- **`sudo ll` isn't found.** Aliases belong to your shell. Write the real command: `sudo ls -l`.
+- **"command not found", but only with `sudo`.** Aliases such as `ll` belong to your shell: write
+  `sudo ls -l`. And `sudo` searches its own short list of folders instead of your `PATH`: give the full
+  path, `sudo ~/bin/backup`.
 - **A variable is empty.** `sudo` starts with a clean environment. Pass what's needed:
-  `sudo LANG=C command`.
+  `sudo BACKUP_DIR=/srv/backup ./backup.sh`.
 - **Editing `/etc/sudoers` with an ordinary editor.** One typing error and `sudo` stops working for
   everybody. `sudo visudo` checks the file before saving it.
 - **`curl … | sudo bash`** hands your machine to whoever wrote that page. Download the script, read

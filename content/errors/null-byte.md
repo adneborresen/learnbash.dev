@@ -21,9 +21,9 @@ files=$(find photos -name '*.jpg' -print0)
 -bash: warning: command substitution: ignored null byte in input
 ```
 
-A null byte is a character with the number 0. It isn't visible, and it isn't the digit `0`. A variable in Bash can't contain
-one, so it was left out. This is a warning: the variable was set, but with something missing. Here all names are
-glued together:
+A null byte is a character with the number 0. It isn't visible, and it isn't the digit `0`. A variable
+in Bash can't contain one, so it was left out. This is a warning: the variable was set, but with
+something missing. Here all names are glued together:
 
 ```run
 find photos -name '*.jpg' -print0 | tr '\0' '\n' | wc -l
@@ -39,8 +39,8 @@ Versions before 4.4 drop the null bytes without saying anything.
 
 ## Names separated by null bytes
 
-`find -print0`, `grep -Z`, `sort -z` and others use the null byte between names, because it's the only character that no file name can contain. To
-keep them apart, read them into an array:
+`find -print0`, `grep -Z`, `sort -z` and others use the null byte between names, because it's the only
+character that no file name can contain. To keep them apart, read them into an array:
 
 ```run
 mapfile -d '' files < <(find photos -name '*.jpg' -print0 | sort -z)
@@ -66,8 +66,8 @@ find photos -name '*.jpg' -print0 | xargs -0 ls
 
 ## Files of the system
 
-Some files in `/proc` separate their entries this way, for example the command line of a process. Turn the null bytes into spaces or
-new lines before they get into the variable:
+Some files in `/proc` separate their entries this way, for example the command line of a process. Turn
+the null bytes into spaces or new lines before they get into the variable:
 
 ```run
 command_line=$(tr '\0' ' ' < /proc/self/cmdline)
@@ -75,13 +75,13 @@ echo "$command_line"
 ```
 
 ```output
-tr \0 …
+tr \0
 ```
 
 ## Text from Windows
 
-If every second character disappears, or the text begins with strange signs, the file is probably UTF-16, a
-common format on Windows. Each ordinary letter in it has a null byte next to it. Convert it:
+If every second character disappears, or the text begins with strange signs, the file is probably
+UTF-16, a common format on Windows. Each ordinary letter in it has a null byte next to it. Convert it:
 
 ```sh
 iconv -f UTF-16 -t UTF-8 export.txt > export-utf8.txt
@@ -103,7 +103,8 @@ echo "${#data}"
 9
 ```
 
-Four bytes are gone. Leave such data in files and pipes, which keep everything. If it has to be in a variable, encode it as text:
+Four bytes are gone. Leave such data in files and pipes, which keep everything. If it has to be in a
+variable, encode it as text:
 
 ```run
 data=$(base64 < stock.db)
@@ -116,7 +117,7 @@ identical
 
 ## Usual mistakes
 
-- **Hiding the warning** with `2> /dev/null`. It doesn't bring the missing bytes back, and it has no effect on the
-  message if it's inside the brackets, since the warning comes from Bash.
+- **Trying to hide the warning** with `2> /dev/null`. It comes from Bash itself, not from the command,
+  so it stays. And the missing bytes wouldn't come back.
 - **A random password** from `$(head -c 16 /dev/urandom)`. Some bytes are lost or can't be typed. Use
   `$(head -c 16 /dev/urandom | base64)`.

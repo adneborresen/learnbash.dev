@@ -9,8 +9,8 @@ setup: |
   printf 'desk lamp\nbookend\npen tray\n' > stock.txt
 ---
 
-Nobody remembers every option. People who seem to are quick at looking them up. There are three places
-to look, and you rarely have to leave the terminal.
+Nobody remembers every option. People who seem to are quick at looking them up. There are three
+places to look, and you rarely have to leave the terminal.
 
 | Question | Ask |
 |---|---|
@@ -46,11 +46,13 @@ sort --help | grep -i reverse
   -r, --reverse               reverse the result of comparisons
 ```
 
-A few programs only know `-h`, but that isn't safe to guess: `ls -h` and `sort -h` do something else.
+A few programs only know `-h`, but that isn't safe to guess: `ls -h` and `sort -h` do something
+else.
 
 ## Read the usage line
 
-The line after `Usage:` (or under SYNOPSIS in a manual page) says what the command expects, in a small language:
+The line after `Usage:` (or under SYNOPSIS in a manual page) says what the command expects, in a
+small language:
 
 ```sh
 cp [OPTION]... SOURCE... DIRECTORY
@@ -94,15 +96,16 @@ It opens in a viewer. These keys are all you need:
 | `n`, `N` | Next match, previous match |
 | `q` | Leave |
 
-To find an option, search for it with some space in front: `/  -k` finds the place where `-k` is explained,
-and not every mention of it.
+To find an option, search for it with some space in front: `/  -k` finds the place where `-k` is
+explained, and not every mention of it.
 
-A page always has the same parts: NAME says in one line what the command is for, SYNOPSIS how to call
-it, OPTIONS what each option does. EXAMPLES, if there are any, are near the end: press `G` to go there.
+A page always has the same parts: NAME says in one line what the command is for, SYNOPSIS how to
+call it, OPTIONS what each option does. EXAMPLES, if there are any, are near the end: press `G` to
+go there.
 
-The manual has numbered sections, because a command and a file can have the same name. 1 is commands,
-5 is file formats, 8 is commands for administrators. `man passwd` explains the command, `man 5 passwd` the
-file `/etc/passwd`. Without the number, you get the first one it finds.
+The manual has numbered sections, because a command and a file can have the same name. 1 is
+commands, 5 is file formats, 8 is commands for administrators. `man passwd` explains the command,
+`man 5 passwd` the file `/etc/passwd`. Without the number, you get the first one it finds.
 
 ## Part of Bash: `help`
 
@@ -147,10 +150,11 @@ cp(1) - copy files and directories
 install(1) - copy files and set attributes
 ```
 
-One word works better than a sentence. If nothing is found on your own machine, the list may not have been made
-yet: `sudo mandb` does that on Ubuntu and Debian.
+One word works better than a sentence. If nothing is found on your own machine, the list may not
+have been made yet: `sudo mandb` does that on Ubuntu and Debian.
 
-The [reference](/reference/) on this site can be searched by what you want to do, such as "count lines".
+The [reference](/reference/) on this site can be searched by what you want to do, such as "count
+lines".
 
 ## Read the error message
 
@@ -165,17 +169,18 @@ sort: cannot read: stok.txt: No such file or directory
 ```
 
 `sort` ran, so the command is right. The name after it isn't. When the last part doesn't mean
-anything to you, look for it among the [error messages](/reference/#errors), or search the web for that part
-without your own file names.
+anything to you, look for it among the [error messages](/reference/#errors), or search the web for
+that part without your own file names.
 
 ## Try it safely
 
-The quickest way to understand an option is often a small file of three lines and a look at what comes
-out. Commands that only print (`sort`, `cut`, `grep`, `sed` without `-i`) don't change the file. For those
-that do, work on a copy. Some have a rehearsal: `rsync -n` and `make -n` show what they would do.
+The quickest way to understand an option is often a small file of three lines and a look at what
+comes out. Commands that only print (`sort`, `cut`, `grep`, `sed` without `-i`) don't change the
+file. For those that do, work on a copy. Some have a rehearsal: `rsync -n` and `make -n` show what
+they would do.
 
 ## Ask somebody
 
-When you're stuck, a good question gets a quick answer. Give the command exactly as you typed it, all
-of what it printed, what you expected, and the system (`cat /etc/os-release`, `bash --version`). Copy the
-text, not a picture of it. Check for passwords and customers' names before you paste.
+When you're stuck, a good question gets a quick answer. Give the command exactly as you typed it,
+all of what it printed, what you expected, and the system (`cat /etc/os-release`, `bash --version`).
+Copy the text, not a picture of it. Check for passwords and customers' names before you paste.

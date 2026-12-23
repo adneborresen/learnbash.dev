@@ -39,6 +39,7 @@ lines_right() { # lines_right WHEN EXPECTED
     grep -qxF -- "$line" <<<"$out" || fail "$1, there should be a line: $line  The script printed: $(grep -F -- "${line%% -> *}" <<<"$out" | head -n 1 | grep . || echo "no line for this photo")"
   done <<<"$2"
   while IFS= read -r line; do
+    [[ $line != 2026-03-01_002.jpg* ]] || fail "$1, a photo that is already called 2026-03-01_002.jpg should keep its name and not be mentioned. The script printed: $line"
     grep -qxF -- "$line" <<<"$2" || fail "$1, the script prints a line too many: ${line:-(an empty one)}"
   done <<<"$out"
   fail "$1, each photo should have exactly one line. There are $(wc -l <<<"$out")."

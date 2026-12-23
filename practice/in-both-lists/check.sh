@@ -8,6 +8,7 @@ unchanged newsletter.txt orders.txt || fail "One of the two lists has changed. P
 sort "$file" > /run/learnbash/sorted
 cmp -s /run/learnbash/sorted "$wanted" && pass "Eight people read the newsletter and ordered in December."
 
+grep -q $'\t' "$file" && fail "The names in ~/both.txt are in several columns. Only the people who are in both lists belong there."
 grep -qE '^[[:space:]]*$' "$file" && fail "~/both.txt has an empty line. It should contain only names."
 other=$(grep -vxFf "$wanted" "$file" | head -n 1)
 if [ -n "$other" ]; then

@@ -6,41 +6,41 @@ concept: "Changing the case of a value"
 introduces: ["${ ^^}"]
 reuses: ["$1", variables, "[ ]", if, exit, ">&2", cat, quoted variables, tr]
 check: state
-edit: [customs.sh]
+edit: [apron.sh]
 ---
 
 ## Story
 
-Parcels to countries outside the European Union need a customs note. The notes are in `~/customs`, in
-one file per country, and the files are named after the country codes, in small letters: `no.txt` for
-Norway, `ch.txt` for Switzerland. Lerato types the code from the address, `./customs.sh NO`, and gets
-`No note for NO`. So this morning six parcels left without one.
+The shop sells kitchen aprons in four sizes. When a customer on the phone asks about one, Lerato types
+the size: `./apron.sh L`. The measurements are in `~/aprons`, with one file for each size, and the
+files are named in small letters: `l.txt`, `xl.txt`. So the script says `No apron in size L`, and she
+tells the customer that they are sold out. That has happened nine times this week.
 
 ## Goal
 
-Change `~/customs.sh` so that it doesn't matter how the code is typed. `./customs.sh no`,
-`./customs.sh NO`, `./customs.sh No` and `./customs.sh nO` must all print the same: a title with the
-code in **capital letters**, and below it the text from `~/customs/no.txt`.
+Change `~/apron.sh` so that it doesn't matter how the size is typed. `./apron.sh xl`,
+`./apron.sh XL`, `./apron.sh Xl` and `./apron.sh xL` must all print the same: the size in **capital
+letters**, and below it the text from `~/aprons/xl.txt`.
 
 ```
-Customs note for NO
-Value in kroner. Attach the invoice twice.
+Size XL
+Chest 124 cm, length 92 cm
 ```
 
-If there is no file for a country, the message has the code in capital letters as well. For
-`./customs.sh jp` it is
+If there is no file for a size, the message has the size in capital letters as well. For
+`./apron.sh xxl` it is
 
 ```
-No note for JP
+No apron in size XXL
 ```
 
 on the error output, with exit status 1. That part works already, apart from the capitals.
 
-Don't rename the files in `~/customs`.
+Don't rename the files in `~/aprons`.
 
 ## Hint 1
 
-The script needs the same code in two forms: small letters to find the file, capitals to show to
+The script needs the same size in two forms: small letters to find the file, capitals to show to
 people. You have used `tr` for that, on a whole file. For a value in a variable, Bash has something
 shorter.
 
@@ -73,9 +73,9 @@ Four forms change the case of a value while Bash fills it in:
 
 The variable itself keeps its value. Digits, spaces and signs don't change.
 
-The most common mistake is one sign instead of two. With `no`, `${1^}` gives `No`, and on a quick look
-that seems almost right. Linux doesn't think so: for it, `No.txt`, `NO.txt` and `no.txt` are three
-different files.
+The most common mistake is one sign instead of two. With `l`, `${1^}` gives `L`, and everything looks
+fine. With `xl` it gives `Xl`. Linux is strict about this: for it, `XL.txt`, `Xl.txt` and `xl.txt` are
+three different files.
 
 The same idea helps wherever people type something. Bring it into one form first, then compare:
 

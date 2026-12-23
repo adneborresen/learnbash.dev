@@ -6,7 +6,7 @@ need_script add-share.sh executable
 old='\\warehouse\Pictures' first='\\depot\new\table' second='\\office\Scans  2026'
 prepare="printf '%s\n' '$old' > shares.txt; printf '%s\n' '$first' > .answer
   script -qec ./add-share.sh /dev/null < .answer; rm .answer; echo @" \
-  stdin=$second$'\n' run_script add-share.sh
+  stdin=$second$'\n' seconds=10 run_script add-share.sh
 complaint=${err%%$'\n'*} complaint=${complaint#*add-share.sh: }
 out+=$'\n' terminal=${out%%@$'\n'*}
 out=${out#*@$'\n'} out=${out%$'\n'}

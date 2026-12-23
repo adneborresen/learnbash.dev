@@ -4,76 +4,82 @@ title: Lines into a list
 module: data-in-bash
 concept: "Reading a file into an array, one item per line"
 introduces: [mapfile]
-reuses: [arrays, "$( )", "<", "<( )", for, "$(( ))", quoted variables]
+reuses: [arrays, "$( )", "<", "<( )", "$@", quoted variables, "*"]
 check: state
-edit: [box-labels.sh]
+edit: [cards.sh]
 ---
 
 ## Story
 
-Furniture is delivered in several boxes, and customers often call because "something is missing", when
-one box is still in the van. So every box gets a label such as `Box 2 of 4: Doors`. Mehmet has written
-a script for that, `~/box-labels.sh`. For a sideboard in four boxes, it prints sixteen labels. The first
-is `Box 1 of 16: Top`, and on some of the others there is the name of a file.
+The shop is ten years old, and there is a dinner for everybody who helped. `~/card-sheet.sh` prints the
+place cards: you give it the names, and it puts up to eight on a sheet. Mehmet's script `~/cards.sh`
+passes on the names from `~/guests.txt`, where each guest has a line. A star at the end of a line stands
+for the vegetarian menu.
+
+There are five guests. Mehmet got eighteen cards on three sheets. One says `Mary`, another `Ann`, and on
+some there are the names of files.
 
 ## Goal
 
-The script gets a file with one line for each box. Change `~/box-labels.sh` so that every **line**
-becomes one label. `./box-labels.sh sideboard.txt` must print exactly this:
+Change `~/cards.sh` so that every **line** of `~/guests.txt` becomes one card. `./cards.sh` must print
+exactly this:
 
 ```
-Box 1 of 4: Top and back panel
-Box 2 of 4: Doors (2 * 60 cm)
-Box 3 of 4: Legs
-Box 4 of 4: Screws, hinges and glue
+--- sheet 1 ---
+[ Mary Ann Okafor ]
+[ Priya Nair * ]
+[ Lars Holm ]
+[ Carmen del Rio * ]
+[ Yusuf Demir ]
+Guests: 5
 ```
 
-- The text on the label is the line as it is in the file, including double spaces and signs like `*`.
-- The last line of a list may lack its line break, because some editors don't add one. That box counts
-  too.
+- Everything on a line belongs on the card, also the star.
+- Each run of `~/card-sheet.sh` begins a new sheet. So it has to get all the names at once.
+- The last line of the list may lack its line break, because some editors don't add one. That guest
+  counts too.
 
-`~/bunk-bed.txt` is a second list to try. The check uses others. Leave both files as they are.
+Leave `~/card-sheet.sh` and `~/guests.txt` as they are. The check brings its own list.
 
 ## Hint 1
 
-Look at the script with `cat ~/box-labels.sh`. The loop is right. The mistake is where the list is
-made: `$(cat …)` without quotes is split at every space, so each word becomes an item, and the `*` is a
-wildcard. With quotes, the whole file would be a single item. You need something in between.
+Look at the script with `cat ~/cards.sh`. Two of its three commands are right. The mistake is where the
+list is made: `$(cat …)` without quotes is split at every space, so each word becomes an item, and the
+star is a wildcard. With quotes, the whole file would be a single item. You need something in between.
 
 ## Hint 2
 
 `mapfile` reads lines from its input and puts them into an array, one item per line. `-t` (trim) leaves
-out the line break at the end of each. It reads its input, so the file comes with `<`.
+out the line break at the end of each. As it reads its input, the file comes with `<`.
 
 ## Hint 3
 
-Replace the line that begins with `boxes=(` by:
+Replace the line that begins with `guests=(` by:
 
 ```sh
-mapfile -t boxes < "$1"
+mapfile -t guests < ~/guests.txt
 ```
 
-`boxes` stands there without a `$`, as with `read`: it's the name of the array to fill.
+`guests` stands there without a `$`, as with `read`: it's the name of the array to fill.
 
 ## Explanation
 
-**`mapfile -t boxes < file`** reads all lines of a file into the array `boxes`: the first line becomes
-`${boxes[0]}`, the second `${boxes[1]}`, and so on. Spaces, stars and quotes in a line have no special
+**`mapfile -t guests < file`** reads all lines of a file into the array `guests`: the first line becomes
+`${guests[0]}`, the second `${guests[1]}`, and so on. Spaces, stars and quotes in a line have no special
 meaning. An empty line becomes an empty item.
 
-| You write | Items for `sideboard.txt` |
+| You write | Items for the five guests |
 |---|---|
-| `boxes=($(cat sideboard.txt))` | one per word, and the `*` turns into the names of your files |
-| `boxes=("$(cat sideboard.txt)")` | one, with everything in it |
-| `mapfile boxes < sideboard.txt` | four, each with its line break |
-| `mapfile -t boxes < sideboard.txt` | four |
+| `guests=($(cat guests.txt))` | one per word, and each `*` turns into the names of your files |
+| `guests=("$(cat guests.txt)")` | one, with everything in it |
+| `mapfile guests < guests.txt` | five, each with its line break |
+| `mapfile -t guests < guests.txt` | five |
 
-Without `-t` it looks almost right: there is an empty line after each label, because `echo` adds a
-second line break to the first.
+Without `-t`, the result looks almost right. The line break ends up on the card, and the `]` moves to
+the next line.
 
-You could also use a loop with `while IFS= read -r line`. It sees one line at a time, which is fine for
-long files and simple jobs. Here the script needs the total before it can print the first label, so
-it's handy to have the whole list at once.
+You could also use a loop with `while IFS= read -r guest`. It handles one line at a time, which is
+fine for most jobs. Here the program wants all names at once, and for that you need the whole list.
 
 The output of a command works too, with the `<(…)` you know:
 
@@ -87,4 +93,4 @@ as if it works, but afterwards `errors` is empty. Bash runs each part of a pipe 
 and the array disappears together with that shell. The same happens with `… | read -r name`.
 
 `readarray` is another name for the same command. The old Bash on macOS has neither. There, a loop with
-`boxes+=("$line")` does the job.
+`guests+=("$line")` does the job.

@@ -9,8 +9,8 @@ exercises: [failure-in-the-middle]
 
 ## What it means
 
-In a pipeline, the program on the left writes and the one on the right reads. When the reader
-stops early, there is nobody left to write to. That's normal: `head` stops as soon as it has its lines.
+In a pipeline, the program on the left writes and the one on the right reads. When the reader stops
+early, there is nobody left to write to. That's normal: `head` stops as soon as it has its lines.
 
 ```run
 seq 100000 | head -n 2
@@ -67,8 +67,8 @@ goes on reading:
 
 ## A script fails with 141
 
-`set -o pipefail` makes a pipeline fail when any part of it fails, and stopping early counts as
-failing. The usual surprise is `grep -q`, which stops at the first match:
+`set -o pipefail` makes a pipeline fail when any part of it fails, and stopping early counts as failing.
+The usual surprise is `grep -q`, which stops at the first match:
 
 ```run
 cat > check.sh <<'END'
@@ -87,9 +87,9 @@ status: 141
 status: 0
 ```
 
-The number was found both times. Without `-q`, `grep` reads everything and nobody is cut off.
-It depends on the amount of data: with a few lines, the writer has usually finished before the reader
-is gone. Such a script can work for months and then fail.
+The number was found both times. Without `-q`, `grep` reads everything and nobody is cut off. It depends
+on the amount of data: with a few lines, the writer has usually finished before the reader is gone. Such
+a script can work for months and then fail.
 
 ## With ssh
 
@@ -97,9 +97,9 @@ is gone. Such a script can work for months and then fail.
 client_loop: send disconnect: Broken pipe
 ```
 
-Here the pipe is the connection to the server, and it's gone: the laptop was asleep, the network changed,
-the server restarted, or a router dropped a connection on which nothing had happened for a while.
-Older versions say `packet_write_wait: Connection to … port 22: Broken pipe`.
+Here the pipe is the connection to the server, and it's gone: the laptop was asleep, the network
+changed, the server restarted, or a router dropped a connection on which nothing had happened for a
+while. Older versions say `packet_write_wait: Connection to … port 22: Broken pipe`.
 
 For the last case, let `ssh` send a sign of life every minute. In `~/.ssh/config` on your own computer:
 

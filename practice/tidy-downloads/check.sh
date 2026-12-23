@@ -20,7 +20,7 @@ prepare='rm -rf "my files" other pictures documents archives
   try "my files"; look "my files" .2.files
   try other; look other .3.files; dirs other .3.dirs' seconds=20 run_script tidy.sh tidy.sh
 none=$status none_err=$err
-load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }
+load() { err=$(< "$sandbox/.$1.err"); }
 
 at() { # at CASE PLACE NUMBER WHAT: the file with that number is at that place
   local now

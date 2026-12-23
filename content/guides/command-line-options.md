@@ -10,8 +10,8 @@ setup: |
   printf 'hello\n' > site/index.html
 ---
 
-A script becomes useful for more than one case when you can tell it what to do: `./backup.sh site`, `./backup.sh -v -o copy.tar.gz site`.
-This guide builds such a script in four steps.
+A script becomes useful for more than one case when you can tell it what to do: `./backup.sh site`,
+`./backup.sh -v -o copy.tar.gz site`. This guide builds such a script in four steps.
 
 ## Arguments
 
@@ -38,12 +38,14 @@ packing site into site.tar.gz
 | `"$@"` | All of them, each one whole |
 | `$0` | The script's name as it was called |
 
-The person who calls the script must quote a name with spaces: `./backup.sh "summer photos" photos.tar.gz`. Inside the script, you must quote `"$1"`.
-[Positional parameters](/syntax/positional-parameters/) has the details.
+The person who calls the script must quote a name with spaces:
+`./backup.sh "summer photos" photos.tar.gz`. Inside the script, you must quote `"$1"`. [Positional
+parameters](/syntax/positional-parameters/) has the details.
 
 ## Check them, and give defaults
 
-If something is missing, say what was expected, and stop with status 2, the custom for wrong usage. If something can be guessed, use a default:
+If something is missing, say what was expected, and stop with status 2, the custom for wrong usage.
+If something can be guessed, use a default:
 
 ```run
 cat > backup.sh <<'END'
@@ -75,8 +77,8 @@ packing site into site.tar.gz
 
 ## Short options with getopts
 
-Two arguments are easy to remember, five aren't. Options have names, may come in any order, and can be left out. Bash has
-[`getopts`](/syntax/getopts/) for reading them:
+Two arguments are easy to remember, five aren't. Options have names, may come in any order, and can
+be left out. Bash has [`getopts`](/syntax/getopts/) for reading them:
 
 ```run
 cat > backup.sh <<'END'
@@ -112,7 +114,8 @@ packing site into again.tar.gz
 
 - `'vo:h'` lists the letters. A colon after a letter means that it takes a value.
 - Each round of the loop puts one letter into `option`, and its value into `OPTARG`.
-- `OPTIND` counts how far `getopts` got. `shift $(( OPTIND - 1 ))` removes the options, so that `$1` is the folder again.
+- `OPTIND` counts how far `getopts` got. `shift $(( OPTIND - 1 ))` removes the options, so that `$1`
+  is the folder again.
 
 Joined options (`-vo again.tar.gz`), `--` and missing values are handled for you:
 
@@ -128,11 +131,14 @@ backup.sh: illegal option -- z
 Usage: backup.sh [-v] [-o TARGET] FOLDER
 ```
 
-`getopts` stops at the first word that isn't an option. In `backup.sh site -v`, the `-v` is an ordinary argument. Many programs do it like this; say so in your usage message by putting the options first.
+`getopts` stops at the first word that isn't an option. In `backup.sh site -v`, the `-v` is an
+ordinary argument. Many programs do it like this; say so in your usage message by putting the
+options first.
 
 ## Long options with a loop
 
-`getopts` doesn't know long names such as `--dry-run`. For those, go through the arguments yourself. It's a `while` around a `case`, and `shift` drops what has been dealt with:
+`getopts` doesn't know long names such as `--dry-run`. For those, go through the arguments yourself.
+It's a `while` around a `case`, and `shift` drops what has been dealt with:
 
 ```run
 cat > backup.sh <<'END'
@@ -184,9 +190,11 @@ backup.sh: unknown option: --fast
 backup.sh: line 14: 2: --output needs a file name
 ```
 
-What this one does and `getopts` doesn't: long names, `--name=value`, and options after the arguments. What it doesn't do: joined short options such as `-no FILE`.
+What this one does and `getopts` doesn't: long names, `--name=value`, and options after the
+arguments. What it doesn't do: joined short options such as `-no FILE`.
 
-`--` ends the options, so that a folder called `-old` can be packed too. `-*` after all known options catches typing mistakes. Without that line, `--fast` would be taken for a folder.
+`--` ends the options, so that a folder called `-old` can be packed too. `-*` after all known
+options catches typing mistakes. Without that line, `--fast` would be taken for a folder.
 
 ## Which one?
 
@@ -196,7 +204,8 @@ What this one does and `getopts` doesn't: long names, `--name=value`, and option
 | A few switches for yourself | `getopts` |
 | Other people use it, or it can do harm | The loop, with long names and `--dry-run` |
 
-There's also a program called `getopt`, without the `s`. The version on Linux knows long options, the one on macOS doesn't. Prefer the loop.
+There's also a program called `getopt`, without the `s`. The version on Linux knows long options,
+the one on macOS doesn't. Prefer the loop.
 
 ## Choose names people know
 
@@ -212,8 +221,9 @@ There's also a program called `getopt`, without the `s`. The version on Linux kn
 
 ## Usual mistakes
 
-- **A password as an option.** Everybody on the machine can see it with `ps`. Read it from a file that only you can read, or with
-  `read -rs`.
-- **`$*` or `$@` without quotes** when passing the arguments on. `"$@"` is the only one that keeps names with spaces whole.
+- **A password as an option.** Everybody on the machine can see it with `ps`. Read it from a file
+  that only you can read, or with `read -rs`.
+- **`$*` or `$@` without quotes** when passing the arguments on. `"$@"` is the only one that keeps
+  names with spaces whole.
 - **A forgotten `shift`** in the loop: it then never ends. Ctrl+C stops it.
 - **Options in a string:** `opts="-v -o my file"`. Collect them in an array: `opts+=(-o "my file")`.

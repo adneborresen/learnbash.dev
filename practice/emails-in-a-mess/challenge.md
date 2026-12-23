@@ -44,14 +44,14 @@ before the `@`, the characters after it, and at the end a dot followed only by l
 grep -rhoE '[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]+' ~/notes | tr 'A-Z' 'a-z' | sort -u > ~/addresses.txt
 ```
 
-`grep -o` prints each match on a line of its own, also when a line has two of them. `-r` goes through
-all folders, and `-h` leaves out the file names that `grep` otherwise puts in front when it reads
-several files.
+`grep -o` prints each match on a line of its own, also when a line has two of them. `-r` goes
+through all folders, and `-h` leaves out the file names that `grep` otherwise puts in front when it
+reads several files.
 
 The end of the pattern does the delicate work. `[A-Za-z0-9.-]+` alone would also take the full stop
 in `write to sam@example.com.`, because a full stop is one of the characters in the list. The last
-piece, `\.[A-Za-z]+`, says that the match ends with a dot *and at least one letter*, so `grep` has to
-leave the final full stop out.
+piece, `\.[A-Za-z]+`, says that the match ends with a dot *and at least one letter*, so `grep` has
+to leave the final full stop out.
 
 The usual mistakes:
 
@@ -60,6 +60,6 @@ The usual mistakes:
 - `sort -u` before `tr`: `Info@…` and `info@…` are still different then, and both stay.
 
 Another way is to put all notes into one stream first: `find … -exec cat {} + | tr … | grep -oE …`.
-It has a trap of its own. When the last line of a file has no newline at its end, `cat` puts
-the first line of the next file directly behind it, and two words become one: an address that ends
-in `examplePlease`. `grep -r` reads every file by itself, so this can't happen there.
+It has a trap of its own. When the last line of a file has no newline at its end, `cat` puts the
+first line of the next file directly behind it, and two words become one: an address that ends in
+`examplePlease`. `grep -r` reads every file by itself, so this can't happen there.

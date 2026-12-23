@@ -104,8 +104,8 @@ tar -tzf release.tar.gz | wc -l
 ## Usual mistakes
 
 - **A space after the backslash.** Then it's the space that is escaped, and the command ends there, with a space
-  as an extra argument: `ls` would say `cannot access ' '`. The next line becomes a command of its own, usually with
-  `command not found`. `grep -nE '\\ +$' SCRIPT` finds such lines.
+  as an extra argument: `ls` would say `cannot access ' '`. The next line becomes a command of its own, usually
+  with `command not found`. `grep -nE '\\ +$' SCRIPT` finds such lines.
 - **A forgotten backslash** has the same effect. The error message names the line that ran by itself; the
   backslash is missing one line above it.
 - **A backslash on the last line** joins whatever comes next to the command.

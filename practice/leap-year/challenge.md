@@ -32,10 +32,10 @@ divisible by 400.
 
 ## Hint 2
 
-`((year % 4 == 0))` is true if nothing is left over when dividing by 4. In `(( ))`, `&&` means "and",
-`||` means "or", `!=` means "is not", and round brackets keep together what belongs together. Use it
-after `if`. `[[ $year =~ ^[0-9]+$ ]]` is true for digits only, and `exit 1` ends the script with
-status 1.
+`((year % 4 == 0))` is true if nothing is left over when dividing by 4. In `(( ))`, `&&` means
+"and", `||` means "or", `!=` means "is not", and round brackets keep together what belongs together.
+Use it after `if`. `[[ $year =~ ^[0-9]+$ ]]` is true for digits only, and `exit 1` ends the script
+with status 1.
 
 ## Explanation
 
@@ -51,8 +51,8 @@ fi
 ```
 
 2028 passes the first half. 1900 fails it because of the 100, and fails the second half too. 2000
-fails the first half as well, but the 400 saves it. If you prefer small steps, ask the special
-cases first: 400, then 100, then 4.
+fails the first half as well, but the 400 saves it. If you prefer small steps, ask the special cases
+first: 400, then 100, then 4.
 
 Testing only `year % 4 == 0` is right for every year from 1901 to 2099. That is what makes it such a
 good hiding place for a mistake: test the edges, not just the years around you.

@@ -18,6 +18,10 @@ options:
     text: Replace files that have become newer and add new ones.
   - flags: ["-d", "--delete"]
     text: Remove files from the archive.
+  - flags: ["-FS", "--filesync"]
+    text: Bring an existing archive up to date, and remove files from it that are gone from the folder.
+  - flags: ["-y", "--symlinks"]
+    text: Store symbolic links as links instead of the files they point to.
   - flags: ["-q", "--quiet"]
     text: Do not list each file while packing.
   - flags: ["-9", "--compress-9"]
@@ -53,7 +57,8 @@ Without `-r` the archive contains an empty folder. `zip` isn't on this practice 
 run this one here; `unzip` is.
 
 If `photos.zip` exists already, `zip` **adds to it** and replaces files with the same name. Files
-that you deleted from the folder stay in the archive. For a fresh one, remove the old one first.
+that you deleted from the folder stay in the archive. For a fresh one, remove the old one first, or use
+`zip -FS -r photos.zip photos`.
 
 ## Look inside
 
@@ -73,7 +78,7 @@ Archive:  photos.zip
 ```
 
 Check whether everything is inside one folder. If not, unpack it into a new folder, or the files end
-up between your own. Other versions of `unzip` show the date as `2025-03-02`.
+up among your own. Other versions of `unzip` show the date as `2025-03-02`.
 
 ## Unpack
 
@@ -119,7 +124,7 @@ zip -r site.zip site -x '*.log' 'site/node_modules/*'
 | | `zip` | `tar -czf` |
 |---|---|---|
 | Opens on Windows without extra programs | yes | in recent versions |
-| Keeps Linux owners and permissions | permissions only | both |
+| Keeps Linux owners and permissions | permissions | both; owners when unpacked as root |
 | Take out one file quickly | yes | reads the whole archive |
 | Usual on servers | for exchange with others | for backups and software |
 

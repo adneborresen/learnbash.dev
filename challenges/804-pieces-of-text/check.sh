@@ -40,4 +40,4 @@ bad TEA7031OAKS 11
 if [ "$empty" != 1 ] || [ -z "$empty_err" ] || [ -n "${says%$'\n'}" ]; then
   fail "An empty number has 0 characters. ./article.sh \"\" should report that on the error output and end with exit status 1."
 fi
-pass "Three clean parts from a complete number, and a clear message for half a one."
+pass "Three clean parts from a complete number, and a clear message for an incomplete one."

@@ -14,7 +14,7 @@ expected_answer: delivery terms.txt
 Forty files are in `~/shared`, and people have changed them in no particular order. Which one was
 changed **last**?
 
-Enter the complete name of that file, with its ending, for example `price-list-2027.txt`.
+Enter the complete name of that file, with its ending, for example `lunch-menu.txt`.
 
 Don't trust the dates in the names. They say what a file is about, not when somebody saved it.
 

@@ -10,7 +10,8 @@ setup: |
   chmod +x hours
 ---
 
-You type `sort`, and something runs. Bash looks in five places, in this order, and takes the first match:
+You type `sort`, and something runs. Bash looks in five places, in this order, and takes the first
+match:
 
 1. **Aliases**: short names for a line you'd rather not type in full.
 2. **Keywords**: parts of the language, such as `if` and `for`.
@@ -36,7 +37,8 @@ ls is aliased to `ls --color=auto'
 if is a shell keyword
 ```
 
-`type -a` shows all of them, the one that wins first. `echo` exists twice, and you normally use the built-in one:
+`type -a` shows all of them, the one that wins first. `echo` exists twice, and you normally use the
+built-in one:
 
 ```run
 type -a echo
@@ -47,7 +49,8 @@ echo is a shell builtin
 echo is /bin/echo
 ```
 
-[`which`](/commands/which/) only knows programs. It doesn't see built-ins and functions, nor, in Bash, aliases, so its answer can be wrong. Prefer `type`.
+[`which`](/commands/which/) only knows programs. It doesn't see built-ins and functions, nor, in
+Bash, aliases, so its answer can be wrong. Prefer `type`.
 
 ## The list of folders: `PATH`
 
@@ -59,11 +62,13 @@ echo "$PATH"
 /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 ```
 
-The folders are separated by colons. Bash looks in them from left to right for a file with the name you typed that may be
-executed. If there's none, you get [command not found](/errors/command-not-found/).
+The folders are separated by colons. Bash looks in them from left to right for a file with the name
+you typed that may be executed. If there's none, you get [command not
+found](/errors/command-not-found/).
 
-The current folder isn't in the list, for good reason. Otherwise somebody could leave a file called `ls` in a shared
-folder and wait for you to look around there. So for a program in the current folder, say where it is:
+The current folder isn't in the list, for good reason. Otherwise somebody could leave a file called
+`ls` in a shared folder and wait for you to look around there. So for a program in the current
+folder, say where it is:
 
 ```run
 hours
@@ -79,7 +84,8 @@ A name with a slash in it is never searched for. It's a path, and Bash takes it 
 
 ## Make your own commands
 
-Put your scripts in one folder, and add that folder to `PATH`. The usual place is `~/bin` or `~/.local/bin`.
+Put your scripts in one folder, and add that folder to `PATH`. The usual place is `~/bin` or
+`~/.local/bin`.
 
 ```run
 mkdir -p ~/bin
@@ -92,8 +98,8 @@ hours
 Shop is open until 17:00
 ```
 
-`:$PATH` at the end keeps the old list. If you forget it, no command is found any more; close the terminal and open a
-new one.
+`:$PATH` at the end keeps the old list. If you forget it, no command is found any more; close the
+terminal and open a new one.
 
 The change lasts until you close the shell. To keep it, add the same line to `~/.bashrc`:
 
@@ -101,15 +107,15 @@ The change lasts until you close the shell. To keep it, add the same line to `~/
 PATH="$HOME/bin:$PATH"
 ```
 
-On Ubuntu and Debian, `~/bin` and `~/.local/bin` are added for you when you log in, if they exist at that moment. Create the folder, then
-log out and in again.
+On Ubuntu and Debian, `~/bin` and `~/.local/bin` are added for you when you log in, if they exist at
+that moment. Create the folder, then log out and in again.
 
 Scripts for everybody on the machine belong in `/usr/local/bin`. It's in the `PATH` of all users.
 
 ## Which one wins?
 
-Because your folder is at the front, a command there comes before a system command with the same name. That can be what you
-want, and it can be a trap:
+Because your folder is at the front, a command there comes before a system command with the same
+name. That can be what you want, and it can be a trap:
 
 ```run
 printf '#!/bin/bash\necho "not the real sort"\n' > ~/bin/sort
@@ -137,8 +143,8 @@ one line
 
 ## Bash remembers
 
-After the first search, Bash remembers where a program is. When you've moved or removed the file, it may
-still look in the old place:
+After the first search, Bash remembers where a program is. When you've moved or removed the file, it
+may still look in the old place:
 
 ```run
 sort <<< "one line"
@@ -186,16 +192,17 @@ Without `command`, the function would call itself for ever. `unset -f` removes i
 
 ## In scripts
 
-A script doesn't see your aliases, nor your functions. It gets `PATH`, because that's an exported variable, but not from everywhere: cron
-and services start with a short one. Set it at the top when that matters:
+A script doesn't see your aliases, nor your functions. It gets `PATH`, because that's an exported
+variable, but not from everywhere: cron and services start with a short one. Set it at the top when
+that matters:
 
 ```sh
 #!/bin/bash
 PATH=/usr/local/bin:/usr/bin:/bin
 ```
 
-To check that a program is there before you need it, use `command -v`. It prints the path, and fails if there's
-nothing with that name:
+To check that a program is there before you need it, use `command -v`. It prints the path, and fails
+if there's nothing with that name:
 
 ```run
 if ! command -v git > /dev/null; then
@@ -214,7 +221,8 @@ You installed a newer version and the old one still answers. Work through this l
 1. `type -a NAME`: which files are there, and which one comes first?
 2. `echo "$PATH"`: is the folder of the new one in the list, and before the other?
 3. `hash -r`: does Bash remember the old place?
-4. `NAME --version` in a new terminal: are your settings read? See [startup files](/guides/startup-files/).
+4. `NAME --version` in a new terminal: are your settings read? See [startup
+   files](/guides/startup-files/).
 
-With `sudo`, another list applies on most systems: `secure_path` in its settings. A command from `~/bin` needs its full path there:
-`sudo ~/bin/hours`.
+With `sudo`, another list applies on most systems: `secure_path` in its settings. A command from
+`~/bin` needs its full path there: `sudo ~/bin/hours`.

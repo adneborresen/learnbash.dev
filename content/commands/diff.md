@@ -45,7 +45,6 @@ options:
 related: [commands/patch, commands/cmp, commands/comm, syntax/process-substitution]
 exercises: [spot-the-change, compare-without-files]
 setup: |
-  [ -e /dev/fd ] || ln -s /proc/self/fd /dev/fd
   cat > shop.conf.old <<'XSETUPX'
   host = localhost
   port = 8080

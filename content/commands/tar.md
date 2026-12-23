@@ -20,6 +20,8 @@ options:
     text: Compress or uncompress with xz (.tar.xz), which is smaller but slower.
   - flags: ["-j", "--bzip2"]
     text: Compress or uncompress with bzip2 (.tar.bz2).
+  - flags: ["--zstd"]
+    text: Compress or uncompress with zstd (.tar.zst), which is fast.
   - flags: ["-a", "--auto-compress"]
     text: Choose the compression from the end of the archive's name.
   - flags: ["-v", "--verbose"]
@@ -41,6 +43,13 @@ options:
     text: Print the unpacked files instead of writing them to disk.
   - flags: ["-r", "--append"]
     text: Add files to the end of an archive that isn't compressed.
+  - flags: ["-T", "--files-from"]
+    arg: FILE
+    text: Read the names of the files to pack from this file, one per line.
+  - flags: ["-h", "--dereference"]
+    text: Pack the files that symbolic links point to instead of the links.
+  - flags: ["--wildcards"]
+    text: When unpacking or listing, allow patterns such as '*.jpg' in the names.
 related: [commands/gzip, commands/zip, commands/rsync, commands/sha256sum, guides/backups]
 exercises: [pack-it-up, look-before-you-unpack]
 setup: |
@@ -85,7 +94,7 @@ site/images/logo.svg
 ```
 
 Everything is inside one folder, `site`, so unpacking adds only that folder. If the names have no
-common folder, all files would land between your own. `tar -tvf` also shows sizes and dates.
+common folder, all files would land among your own. `tar -tvf` also shows sizes and dates.
 
 ## Unpack
 
@@ -118,7 +127,8 @@ tar -xOf site.tar.gz site/index.html
 <h1>Shop</h1>
 ```
 
-`-O` prints the file instead of writing it to disk.
+`-O` prints the file instead of writing it to disk. For a pattern, add `--wildcards`:
+`tar -xf site.tar.gz --wildcards '*.svg'`.
 
 ## Leave files out
 
@@ -157,12 +167,16 @@ unpacking can't overwrite `/etc`.
 
 ## Usual mistakes
 
-- **The name after `-f` is missing or in the wrong place.** `tar -czf site site.tar.gz` tries to
-  write to `site`. `tar -cfz site.tar.gz site` creates an archive called `z`: the `f` must be last.
+- **The archive's name is missing.** `tar -czf *.csv` takes the first of your files as the archive and
+  overwrites it.
+- **Something stands between the `f` and the name.** `tar -cfz site.tar.gz site` creates an archive called
+  `z`: the `f` must be last.
 - **"Cowardly refusing to create an empty archive"**: you said where to write but not what to pack.
 - **"Not found in archive"**: the name must match completely, folders included. Copy it from the list.
 - **"This does not look like a tar archive"**: look at it with `head -n 5 NAME`. A download is often
   an error page.
+- **"xz: Cannot exec" or "xz: not found"**: the program for that compression isn't installed. The package
+  is called `xz-utils` on Debian and Ubuntu, `xz` elsewhere.
 - **Packing files while they change** gives "file changed as we read it". For a database, make an
   export first and pack that.
-- On macOS, `tar` is a different program (bsdtar), but the options on this page work there too.
+- On macOS, `tar` is a different program (bsdtar), but nearly all options on this page work there too.

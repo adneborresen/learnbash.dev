@@ -121,6 +121,7 @@ write only where uploads go. Its user is called `www-data` on Debian and Ubuntu,
 - **"Operation not permitted"**: `sudo` is missing. Being the owner isn't enough to give a file away.
 - **`sudo chown -R … /`** or on `/usr`, `/etc` or `/var` breaks a system: many programs only work
   when their files belong to the right user. Only change your own files and your application's.
+- **"invalid user"**: the name is misspelt, or that user doesn't exist on this machine. `id ada` checks.
 - **`chown ada shopteam file`** treats `shopteam` as a file. Owner and group are one word:
   `ada:shopteam`.
 - **The owner is right and it's still refused.** Then the permissions are missing: see `chmod`.

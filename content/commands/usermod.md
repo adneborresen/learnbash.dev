@@ -36,6 +36,9 @@ options:
   - flags: ["-c", "--comment"]
     arg: TEXT
     text: Change the person's full name or the note.
+  - flags: ["-u", "--uid"]
+    arg: NUMBER
+    text: Change the user's number; files outside the home folder keep the old one.
 related: [commands/groups, commands/useradd, commands/passwd, commands/groupadd, guides/permissions]
 exercises: [a-new-colleague]
 setup: |
@@ -60,6 +63,9 @@ ada shopteam accounts
 together: `-aG`. Several groups are separated by commas, without spaces.
 
 If Ada is logged in, she has to log out and in again before the new group counts.
+
+The same command gives somebody the right to use `sudo`: the group is called `sudo` on Debian and Ubuntu,
+`wheel` on Fedora and Red Hat. Such a user can do everything root can.
 
 ## What happens without -a
 
@@ -111,8 +117,9 @@ sudo passwd -S ada
 ada L …
 ```
 
-The `L` says the password is locked. A login with an **SSH key still works**. To close the account
-completely, let it expire: `sudo usermod -e 1 ada`. `usermod -U` and `usermod -e '' ada` open it again.
+The `L` says the password is locked. A login with an **SSH key usually still works**. To close the
+account completely, let it expire: `sudo usermod -e 1 ada`. `usermod -U` and `usermod -e '' ada` open it
+again.
 
 ## Rename a user
 

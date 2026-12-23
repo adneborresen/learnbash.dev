@@ -1,19 +1,26 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
-printf 'Top and back panel\nDoors (2 * 60 cm)\nLegs\nScrews, hinges and glue' > sideboard.txt
-printf 'Head and foot\nSides\nLadder, left or right\nUpper slats\nLower slats\nScrews\n' > bunk-bed.txt
-cat > box-labels.sh <<'EOF'
+printf 'Mary Ann Okafor\nPriya Nair *\nLars Holm\nCarmen del Rio *\nYusuf Demir' > guests.txt
+cat > card-sheet.sh <<'EOF'
 #!/bin/bash
-# Prints a label for every box of a delivery: box-labels.sh LIST
-boxes=($(cat "$1"))
-
+# Prints place cards, up to eight on each sheet: card-sheet.sh NAME...
 n=0
-for box in "${boxes[@]}"; do
+for name in "$@"; do
+  if (( n % 8 == 0 )); then
+    echo "--- sheet $((n / 8 + 1)) ---"
+  fi
+  echo "[ $name ]"
   n=$((n + 1))
-  echo "Box $n of ${#boxes[@]}: $box"
 done
 EOF
-chmod 755 box-labels.sh
-keep sideboard.txt bunk-bed.txt
+cat > cards.sh <<'EOF'
+#!/bin/bash
+# Prints a place card for every guest.
+guests=($(cat ~/guests.txt))
+~/card-sheet.sh "${guests[@]}"
+echo "Guests: ${#guests[@]}"
+EOF
+chmod 755 card-sheet.sh cards.sh
+keep guests.txt card-sheet.sh
 fix_owner

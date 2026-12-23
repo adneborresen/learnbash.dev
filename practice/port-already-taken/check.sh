@@ -1,8 +1,8 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/check-lib.sh
 page=/run/learnbash/page
-curl -s -m 5 -o "$page" http://localhost:8081/ && cmp -s "$page" "$EXPECTED/warehouse/index.html" ||
-  fail "The warehouse page at http://localhost:8081/ doesn't answer any more. That server had nothing to do with it. Press Reset and stop only what is in the way."
+{ curl -s -m 5 -o "$page" http://localhost:8081/ && cmp -s "$page" "$EXPECTED/warehouse/index.html"; } ||
+  fail "The warehouse page at http://localhost:8081/ doesn't answer any more. That server had nothing to do with it: press Reset, and stop only the one that is in the way."
 
 curl -s -m 5 -o "$page" http://localhost:8080/ || {
   as_learner bin/shop status > /dev/null && fail "The shop is running, but nothing answers at http://localhost:8080/."

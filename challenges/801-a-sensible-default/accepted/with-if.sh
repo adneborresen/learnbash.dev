@@ -1,12 +1,13 @@
-cat > ~/label.sh <<'EOF'
+cat > ~/reserve.sh <<'EOF'
 #!/bin/bash
-copies=$2
-printer=$3
-if [[ -z $copies ]]; then
-  copies=1
+product=$1
+pieces=$2
+days=$3
+if [[ -z $pieces ]]; then
+  pieces=1
 fi
-if [[ -z $printer ]]; then
-  printer=packing-table
+if [[ -z $days ]]; then
+  days=7
 fi
-echo "Order $1: copies $copies, printer $printer"
+echo "Reserved: $pieces x $product, for $days days"
 EOF

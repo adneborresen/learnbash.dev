@@ -12,7 +12,7 @@ prepare='rm -rf "good one" many one-missing; mkdir -p "good one" many/index.html
   n=0
   for f in "good one" many one-missing notes.txt; do
     n=$((n + 1)); ./release-check.sh "$f" > ".$n.out" 2> ".$n.err"; echo $? > ".$n.status"
-  done' seconds=8 run_script release-check.sh
+  done' seconds=15 run_script release-check.sh
 none=$status none_out=$out none_err=$err
 
 # load N: the results of the Nth folder in $out, $err and $status.

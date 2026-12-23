@@ -25,6 +25,7 @@ label=$parcels/$code/label.txt
 [ -f "$label" ] || fail "The parcel's folder is there. Its label.txt is still missing."
 [ "$(cat "$label")" = "Parcel $code" ] || {
   first=$(head -n 1 "$label")
+  [ "$first" = "Parcel $code" ] && fail "label.txt has the right line, but it isn't the only one. Write it once more with >, which replaces what was there."
   fail "label.txt should contain only this line: Parcel $code  Its first line is: ${first:-empty}"
 }
 
@@ -35,4 +36,4 @@ added=$(tail -n +3 "$log")
 [ -n "$added" ] || fail "Folder and label are ready. ~/parcels/log.txt doesn't have the new line yet."
 [ "$added" = "$code packed" ] ||
   fail "After the two earlier lines, log.txt should have only: $code packed  It has: ${added//$'\n'/ / }"
-pass "Typed once, used three times. The parcel for Lisbon is on its way."
+pass "The same code in all three places. The parcel for Lisbon is on its way."

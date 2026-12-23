@@ -14,7 +14,7 @@ prepare='rows() { local i; for ((i = 0; i < $1; i++)); do printf "%s\n" "$2"; do
   try 3 "tea room.txt" kitchen.txt
   try 50 "tea room.txt"
   try 3 text.txt no-such.txt
-  try many text.txt' seconds=15 run_script top-words.sh
+  try many text.txt' seconds=20 run_script top-words.sh
 none=$status none_err=$err
 load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }
 

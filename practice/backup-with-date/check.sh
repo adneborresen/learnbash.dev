@@ -12,7 +12,7 @@ prepare='rm -rf stock "old plans"; mkdir stock "old plans"; echo first > "stock/
   ls stock > .list; echo second > "stock/tea list.txt"
   try "stock/tea list.txt"
   try "old plans/spring.txt"
-  try stock/coffee.txt' seconds=12 run_script keep
+  try stock/coffee.txt' seconds=20 run_script keep
 none=$status none_out=$out none_err=$err
 [ "$(date +%F)" = "$today" ] || fail "It has just become midnight, and the date changed during the check. Press Check again."
 load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }

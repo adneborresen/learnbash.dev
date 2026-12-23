@@ -20,8 +20,8 @@ Every command starts with three connections. They have numbers:
 | 1 | Standard output, stdout | Its result | The screen |
 | 2 | Standard error, stderr | Its error messages | The screen |
 
-The command doesn't know or care what's at the other end. You can connect each one to something else: a file, or
-another command. Nearly all the signs in this guide do just that.
+The command doesn't know or care what's at the other end. You can connect each one to something
+else: a file, or another command. Nearly all the signs in this guide do just that.
 
 ## Save the output
 
@@ -48,7 +48,8 @@ cat missing.txt
 10:15 GET /desk 404
 ```
 
-Bash does the emptying before the command starts. That's why `sort list > list` leaves you with an empty file.
+Bash does the emptying before the command starts. That's why `sort list > list` leaves you with an
+empty file.
 
 ## Two kinds of output
 
@@ -64,8 +65,8 @@ grep: logs/sunday.log: No such file or directory
 09:02 GET /tray 404
 ```
 
-The message came to the screen, although the output went to a file. It's meant to be like that: the results stay clean, and
-you still hear about problems. To redirect messages, name their number:
+The message came to the screen, although the output went to a file. It's meant to be like that: the
+results stay clean, and you still hear about problems. To redirect messages, name their number:
 
 ```run
 grep -h 404 logs/monday.log logs/sunday.log > missing.txt 2> problems.txt
@@ -76,7 +77,8 @@ cat problems.txt
 grep: logs/sunday.log: No such file or directory
 ```
 
-If you don't want to see them at all, send them to [`/dev/null`](/syntax/dev-null/), the file that keeps nothing:
+If you don't want to see them at all, send them to [`/dev/null`](/syntax/dev-null/), the file that
+keeps nothing:
 
 ```run
 grep -h 404 logs/*.log logs/sunday.log 2> /dev/null
@@ -103,8 +105,8 @@ ls: cannot access 'logs/sunday.log': No such file or directory
 logs/monday.log
 ```
 
-The order of the two matters, because Bash reads them from left to right. In the wrong order, 2 is connected to where 1 goes
-at that moment, the screen, and only then 1 is moved to the file:
+The order of the two matters, because Bash reads them from left to right. In the wrong order, 2 is
+connected to where 1 goes at that moment, the screen, and only then 1 is moved to the file:
 
 ```run
 ls logs/monday.log logs/sunday.log 2>&1 > all.txt
@@ -121,8 +123,8 @@ The message was on the screen this time, and not in the file. `&> all.txt` is Ba
 
 ## From one command to the next
 
-A pipe `|` connects the standard output of one command to the standard input of the next. Small tools become a
-large one:
+A pipe `|` connects the standard output of one command to the standard input of the next. Small
+tools become a large one:
 
 ```run
 cat logs/*.log | cut -d' ' -f3 | sort | uniq -c | sort -rn
@@ -136,7 +138,8 @@ cat logs/*.log | cut -d' ' -f3 | sort | uniq -c | sort -rn
 
 Build a line like this step by step. Run the first part, look at the output, add the next part.
 
-Error messages don't go through the pipe. They still appear on the screen, past all the other commands:
+Error messages don't go through the pipe. They still appear on the screen, past all the other
+commands:
 
 ```run
 cat logs/sunday.log | wc -l
@@ -164,12 +167,13 @@ cat missing.txt
 10:15 GET /desk 404
 ```
 
-`tee -a` adds to the file. Together with `sudo` it also writes to files that need administrator rights:
-`echo "127.0.0.1 shop.test" | sudo tee -a /etc/hosts`.
+`tee -a` adds to the file. Together with `sudo` it also writes to files that need administrator
+rights: `echo "127.0.0.1 shop.test" | sudo tee -a /etc/hosts`.
 
 ## Input from a file or from the script
 
-`<` connects standard input to a file. Most commands accept a file name anyway, but some only read their input:
+`<` connects standard input to a file. Most commands accept a file name anyway, but some only read
+their input:
 
 ```run
 tr '/' ':' < missing.txt
@@ -218,8 +222,8 @@ diff <(cut -d' ' -f3 logs/monday.log) <(cut -d' ' -f3 logs/tuesday.log)
 
 ## Your own scripts
 
-Send your error messages to standard error too. Then the results of your script can be saved and piped, like those
-of any other command:
+Send your error messages to standard error too. Then the results of your script can be saved and
+piped, like those of any other command:
 
 ```run
 cat > count.sh <<'END'

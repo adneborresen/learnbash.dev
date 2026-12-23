@@ -31,8 +31,8 @@ if [ -f orders.csv ]; then echo "there are orders"; fi
 there are orders
 ```
 
-It isn't a syntax error for Bash. The test only counts as failed, and a script goes on with `else` or with the next
-line. That's why the message is easy to overlook.
+It isn't a syntax error for Bash. The test only counts as failed, and a script goes on with `else` or
+with the next line. That's why the message is easy to overlook.
 
 ## Two conditions
 
@@ -73,9 +73,9 @@ With `||`, the second half is run, and there is a second message:
 
 ## The ; comes too early
 
-In `if [ -f orders.csv; then`, the `]` was forgotten. `>` and `<` can also take a part of the test away: in
-`[ "$stock" > 3 ]` they aren't comparisons but redirections, and create a file called `3`. There is no message in
-that case, so it's worse. Use `-gt`:
+In `if [ -f orders.csv; then`, the `]` was forgotten. `>` and `<` can also take a part of the test away:
+in `[ "$stock" > 3 ]` they aren't comparisons but redirections, and create a file called `3`. There is
+no message in that case, so it's worse. Use `-gt`:
 
 ```run
 [ "$stock" -gt 3 ] && echo "enough"
@@ -99,5 +99,5 @@ if ["$status" = open ]; then echo "open"; fi
 
 ## Which one to use
 
-In a Bash script, `[[ ]]` is the better choice: variables with spaces or without a value don't break it, and `&&`
-works inside. It needs the same spaces. In scripts for `sh`, only `[ ]` exists.
+In a Bash script, `[[ ]]` is the better choice: variables with spaces or without a value don't break it,
+and `&&` works inside. It needs the same spaces. In scripts for `sh`, only `[ ]` exists.

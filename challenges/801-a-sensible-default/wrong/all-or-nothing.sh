@@ -1,11 +1,11 @@
-cat > ~/label.sh <<'EOF'
+cat > ~/reserve.sh <<'EOF'
 #!/bin/bash
-order=$1
-copies=$2
-printer=$3
+product=$1
+pieces=$2
+days=$3
 if (( $# < 3 )); then
-  copies=1
-  printer=packing-table
+  pieces=1
+  days=7
 fi
-echo "Order $order: copies $copies, printer $printer"
+echo "Reserved: $pieces x $product, for $days days"
 EOF

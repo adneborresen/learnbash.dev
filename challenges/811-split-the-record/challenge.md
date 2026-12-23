@@ -80,8 +80,8 @@ The spaces are ordinary characters now, and an empty field stays in its place.
 `read` no longer finds a space to split at, and the message says `Hello Ingrid Bakken`. In a longer
 script, the damage can appear far away from its cause.
 
-So this is the rule: `IFS=… read …`, always together. You have met another form of it, `IFS= read -r
-line`. There, `IFS` is empty, so nothing is split or trimmed and the line stays whole.
+So this is the rule: `IFS=… read …`, always together. You have met another form of it:
+`IFS= read -r line`. There, `IFS` is empty, so nothing is split or trimmed and the line stays whole.
 
 Some details that help with real files:
 

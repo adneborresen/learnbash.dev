@@ -21,11 +21,11 @@ price=29.90
 -bash: [: 29.90: integer expression expected
 ```
 
-An integer is a whole number. The value between the colons isn't one. From version 5.3 on, Bash says `integer expected`. In `sh` on Debian and
-Ubuntu, it's `Illegal number`.
+An integer is a whole number. The value between the colons isn't one. From version 5.3 on, Bash says
+`integer expected`. In `sh` on Debian and Ubuntu, it's `Illegal number`.
 
-The test counts as failed, and the script goes on as if the price weren't higher than 20. So this message is
-never harmless.
+The test counts as failed, and the script goes on as if the price weren't higher than 20. So this
+message is never harmless.
 
 ## A decimal number
 
@@ -41,7 +41,8 @@ expensive
 expensive
 ```
 
-`awk` ends successfully if the comparison is true, `bc` prints 1. If the part after the point doesn't matter, cut it off:
+`awk` ends successfully if the comparison is true, `bc` prints 1. If the part after the point doesn't
+matter, cut it off:
 
 ```run
 [ "${price%.*}" -ge 20 ] && echo "20 or more"
@@ -64,8 +65,8 @@ stock=
 -bash: [: : integer expression expected
 ```
 
-Find out why: a typo in the name, a missing argument, a command that printed nothing. If an empty
-value should count as 0, write `"${stock:-0}"`.
+Find out why: a typo in the name, a missing argument, a command that printed nothing. If an empty value
+should count as 0, write `"${stock:-0}"`.
 
 ## The number looks right
 
@@ -133,6 +134,7 @@ please enter a whole number
 ## Usual mistakes
 
 - **`-eq` for text.** To compare words, use `=`: `[ "$status" = open ]`.
-- **`=` or `>` for numbers.** `[ 05 = 5 ]` is false, because the texts differ, and `[ 10 > 9 ]` creates a file called `9`.
-- **`[[ $word -gt 3 ]]` gives no message.** Inside `[[ ]]`, a word is taken for the name of a variable, and counts
-  as 0 if there is none.
+- **`=` or `>` for numbers.** `[ 05 = 5 ]` is false, because the texts differ, and `[ 10 > 9 ]` creates
+  a file called `9`.
+- **`[[ $word -gt 3 ]]` gives no message.** Inside `[[ ]]`, a word is taken for the name of a variable,
+  and counts as 0 if there is none.

@@ -10,6 +10,9 @@ options:
     text: Save under this name, replacing an existing file; - prints it instead.
   - flags: ["-q", "--quiet"]
     text: Show no progress and no messages.
+  - flags: ["-o", "--output-file"]
+    arg: FILE
+    text: Write wget's own messages to this file, not the download.
   - flags: ["-c", "--continue"]
     text: Continue a download that was interrupted.
   - flags: ["-P", "--directory-prefix"]
@@ -35,8 +38,19 @@ options:
     text: Follow the links and download those pages as well. Only GNU wget has it.
   - flags: ["-nc", "--no-clobber"]
     text: Skip files that you already have. Only GNU wget has it.
+  - flags: ["-p", "--page-requisites"]
+    text: Also download the images and styles that a page needs. Only GNU wget has it.
+  - flags: ["-k", "--convert-links"]
+    text: Change the links in saved pages so that they work without a connection. Only GNU wget has it.
+  - flags: ["-np", "--no-parent"]
+    text: With -r, stay below the folder where you started. Only GNU wget has it.
+  - flags: ["-l", "--level"]
+    arg: NUMBER
+    text: With -r, follow links only this many steps deep. Only GNU wget has it.
   - flags: ["-b", "--background"]
     text: Go on in the background and write the messages to wget-log. Only GNU wget has it.
+  - flags: ["--no-check-certificate"]
+    text: Accept an invalid certificate. Anybody in between can then read and change the data.
 related: [commands/curl, commands/sha256sum, commands/tar, errors/could-not-resolve-host]
 exercises: []
 setup: |
@@ -111,13 +125,15 @@ wget: server returned error: HTTP/1.1 404 Not Found
 ## Two programs with this name
 
 Most servers have **GNU wget**. This practice machine, like Alpine Linux and many containers, has the
-small one from BusyBox. The options up to here work in both. What differs:
+small one from BusyBox. The examples up to here work in both. What differs:
 
 | | GNU wget | BusyBox wget |
 |---|---|---|
 | The file exists already | saves as `prices.csv.1` | stops with "File exists" |
 | After a broken connection | tries again, up to 20 times | stops |
-| `-r`, `-i`, `-b`, `-nc`, `--limit-rate` | yes | no |
+| `-P FOLDER` | creates the folder | needs an existing folder |
+| `-r`, `-i`, `-b`, `-p`, `-k`, `--limit-rate` | yes | "unrecognized option" |
+| `-nc` | keeps the file you have | ignored, stops with "File exists" |
 
 `wget --help` shows which one you have.
 
@@ -129,6 +145,8 @@ connection:
 ```sh
 wget -p -k https://www.example.org/guide.html
 ```
+
+Files that come from another machine are left out; `-H` includes them.
 
 `-r` follows links to further pages. Use it carefully: add `-np` to stay below the starting folder,
 `-l 2` to go only two links deep and `-w 1` to pause between requests.
@@ -146,5 +164,5 @@ and is better for APIs and for testing. Often only one of the two is installed.
   a folder instead.
 - **The file is a web page.** The link led to a page with a download button, or to a login.
   `head -n 5 NAME` shows what you really have.
-- **`--no-check-certificate`** makes an error message go away together with the protection. Install the
-  package `ca-certificates` instead.
+- **`--no-check-certificate`** makes an error message go away together with the protection. On a small
+  system, installing the package `ca-certificates` is often the real answer.

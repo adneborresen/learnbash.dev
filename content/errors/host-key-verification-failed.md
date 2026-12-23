@@ -16,9 +16,9 @@ setup: |
 
 ## What it means
 
-Every SSH server has a key of its own, which proves that it's the same machine as last time. Your computer
-remembers it in `~/.ssh/known_hosts`. Here the remembered key and the one the server
-showed don't match, so `ssh` refuses to connect:
+Every SSH server has a key of its own, which proves that it's the same machine as last time. Your
+computer remembers it in `~/.ssh/known_hosts`. Here the remembered key and the one the server showed
+don't match, so `ssh` refuses to connect:
 
 ```run
 ssh web01
@@ -50,19 +50,21 @@ Usually, yes:
 - the address now belongs to another machine, which is common in clouds and home networks,
 - a virtual machine or a container was created again.
 
-Ask the person who looks after the server, or your colleagues, whether something like that happened. If nobody knows of a
-change, don't connect: somebody between you and the server could read everything, passwords included.
+Ask the person who looks after the server, or your colleagues, whether something like that happened. If
+nobody knows of a change, don't connect: somebody between you and the server could read everything,
+passwords included.
 
 ## Compare the fingerprint
 
-The warning shows the fingerprint of the new key, `SHA256:…`. Whoever has access to the server in another way, for example
-through the provider's web console, can display the real one:
+The warning shows the fingerprint of the new key, `SHA256:…`. Whoever has access to the server in
+another way, for example through the provider's web console, can display the real one:
 
 ```sh
 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
 ```
 
-If both are the same, it's the right machine. GitHub, GitLab and others publish their fingerprints in their documentation.
+If both are the same, it's the right machine. GitHub, GitLab and others publish their fingerprints in
+their documentation.
 
 ## Forget the old key
 
@@ -92,8 +94,8 @@ than 22, the name is written like this: `ssh-keygen -R '[web01]:2222'`.
 
 ## No warning, only the last line
 
-Then the server isn't known yet, and nobody could answer the question. In a script, a cron job or a build
-server, there is no keyboard:
+Then the server isn't known yet, and nobody could answer the question. In a script, a cron job or a
+build server, there is no keyboard:
 
 ```run
 ssh -o BatchMode=yes web01
@@ -103,14 +105,14 @@ ssh -o BatchMode=yes web01
 Host key verification failed.
 ```
 
-Connect once by hand as the same user that runs the job, and it's known from then on. Remember
-that a job started with `sudo` uses the `known_hosts` of root.
+Connect once by hand as the same user that runs the job, and it's known from then on. Remember that a
+job started with `sudo` uses the `known_hosts` of root.
 
-For machines that are created automatically, `-o StrictHostKeyChecking=accept-new` accepts a
-server that was never seen before, but still refuses a changed key.
+For machines that are created automatically, `-o StrictHostKeyChecking=accept-new` accepts a server that
+was never seen before, but still refuses a changed key.
 
 ## Usual mistakes
 
 - **`StrictHostKeyChecking no`** from a web page. It accepts any server for ever, also a false one.
-- **Deleting the whole `known_hosts`.** Then every server is unknown, and you can't tell any more if one of
-  them has changed. `ssh-keygen -R` removes only one.
+- **Deleting the whole `known_hosts`.** Then every server is unknown, and you can't tell any more if one
+  of them has changed. `ssh-keygen -R` removes only one.

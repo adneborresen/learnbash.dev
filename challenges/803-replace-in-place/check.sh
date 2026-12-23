@@ -3,6 +3,7 @@
 need_script link.sh executable
 
 # One run for all names: every output ends with a line "@".
+# shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='for n in "steel kettle.jpg" "set of 4 tea glasses.jpg" "rug  blue.jpg"; do ./link.sh "$n" 2>&1; echo @; done' \
   seconds=8 run_script link.sh bench.jpg
 says=$out$'\n'${err:+$err$'\n'}

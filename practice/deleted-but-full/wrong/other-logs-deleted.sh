@@ -1,0 +1,1 @@
+rm /srv/shop/log/*

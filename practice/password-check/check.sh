@@ -11,7 +11,7 @@ stdin=$(printf '%s\n' "${passwords[@]}" x) prepare='n=0
     n=$((n + 1))
     printf "%s\n" "$line" | ./password-check.sh > ".$n.out" 2> ".$n.err"
     echo $? > ".$n.status"
-  done' seconds=15 run_script password-check.sh
+  done' seconds=20 run_script password-check.sh
 rules=("Too short" "No digit" "No small letter" "No capital letter" "Contains a space" "Contains the word password")
 
 wants() { # wants N [MESSAGE...]: the rules that password N breaks

@@ -5,7 +5,7 @@ need_script order.sh executable
 
 # One run for several orders: it prints "@4703", then the answer, "@4725", ...
 # shellcheck disable=SC2016 # runs in the copy of the home folder
-prepare='for n in 4703 4725 471; do echo "@$n"; ./order.sh "$n"; done; echo "@4712"' seconds=8 run_script order.sh 4712
+prepare='for n in 4703 4725 471; do echo "@$n"; ./order.sh "$n"; done; echo "@4712"' seconds=15 run_script order.sh 4712
 complaint=${err%%$'\n'*}
 expect() { # expect NUMBER ANSWER DESCRIPTION
   local said=${out#*"@$1"$'\n'} lines

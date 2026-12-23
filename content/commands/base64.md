@@ -90,7 +90,8 @@ one: don't post it, and don't put it in a repository.
 
 - **"invalid input"**: something doesn't belong there, often a `$`, a quote or a piece missing from
   copying. For web tokens, which use `-` and `_` instead of `+` and `/`, convert first:
-  `tr '_-' '/+' | base64 -d`.
+  `tr '_-' '/+' | base64 -d`. They also leave out the `=` at the end. Older versions complain about that,
+  after printing the right text.
 - **Unreadable output on the terminal.** The data wasn't text. Save it with
   `base64 -d data.txt > data.bin`. The command `file data.bin` tells what it is.
 - **`-w` is unknown on macOS.** Its version never wraps, so leave the option out there.

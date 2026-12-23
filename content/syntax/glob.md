@@ -33,7 +33,7 @@ lamp1.png  lamp2.png
 | `[a-z]`, `[0-9]` | one character from this range |
 | `[!0-9]` | one character that isn't a digit |
 
-The pattern must fit the whole name. `*.png` means "ends with `.png`", `lamp*` "begins with `lamp`". 
+The pattern must fit the whole name. `*.png` means "ends with `.png`", `lamp*` "begins with `lamp`".
 `!(*.png)` is everything except the PNG files, after [`shopt -s extglob`](/syntax/shopt/).
 
 ## Bash does it, not the command
@@ -86,8 +86,6 @@ ls *.pdf
 ls: cannot access '*.pdf': No such file or directory
 ```
 
-Zsh, the usual shell on a Mac, doesn't start the command at all: `zsh: no matches found: *.pdf`.
-
 In a loop this means one round with a file that doesn't exist. Check for it:
 
 ```run
@@ -104,6 +102,8 @@ done
 
 In a script you can also use `shopt -s nullglob`. Then a pattern without a match disappears. Don't leave it on
 at the prompt: `ls *.pdf` becomes `ls`, and lists everything.
+
+Zsh, the usual shell on a Mac, doesn't start such a command at all: `zsh: no matches found: *.pdf`.
 
 ## Quotes switch it off
 

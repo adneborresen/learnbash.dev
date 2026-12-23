@@ -32,6 +32,9 @@ options:
   - flags: ["-b"]
     arg: BITS
     text: Set the length of an RSA key, such as 4096.
+  - flags: ["-a"]
+    arg: NUMBER
+    text: Protect the passphrase with this many rounds; more make guessing slower.
   - flags: ["-q"]
     text: Print nothing while the key is created.
 related: [commands/ssh, commands/scp, commands/chmod, guides/ssh-keys, errors/permission-denied-publickey]
@@ -95,7 +98,8 @@ a password. After that, `ssh ada@web01.example.com` uses the key.
 
 ## A passphrase, but not every time
 
-An agent keeps the unlocked key in memory until you log out. Most desktops start one for you.
+An agent keeps the unlocked key in memory, so that you type the passphrase only once. Most desktops start
+one for you; then `ssh-add` alone is enough.
 
 ```sh
 eval "$(ssh-agent -s)"

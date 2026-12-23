@@ -10,7 +10,8 @@ setup: |
   touch -d '2026-03-01 12:00' report.txt
 ---
 
-Bash knows little about dates. The command [`date`](/commands/date/) knows nearly everything: it reads a date in many spellings, calculates, and prints it in any form.
+Bash knows little about dates. The command [`date`](/commands/date/) knows nearly everything: it
+reads a date in many spellings, calculates, and prints it in any form.
 
 ## Print the date
 
@@ -38,8 +39,8 @@ Thursday, 5 March 2026, 14:30
 
 ## Write dates as 2026-03-05
 
-Year, month, day, with zeros. In this order dates sort correctly as text, and nobody has to guess which number is the month. For
-file names, leave out the colons of the time:
+Year, month, day, with zeros. In this order dates sort correctly as text, and nobody has to guess
+which number is the month. For file names, leave out the colons of the time:
 
 ```run
 echo "backup-$(date -d '2026-03-05 14:30' +%F-%H%M).tar.gz"
@@ -49,7 +50,8 @@ echo "backup-$(date -d '2026-03-05 14:30' +%F-%H%M).tar.gz"
 backup-2026-03-05-1430.tar.gz
 ```
 
-When you *read* a date, insist on this form too. `date` takes `05/03/2026` in the American way, month first:
+When you *read* a date, insist on this form too. `date` takes `05/03/2026` in the American way,
+month first:
 
 ```run
 date -d '05/03/2026' '+%-d %B'
@@ -93,9 +95,11 @@ date -d '2026-01-31 + 1 month' +%F
 2026-03-03
 ```
 
-There's no 31 February, so `date` counts on into March. To go through months, always start from the first day.
+There's no 31 February, so `date` counts on into March. To go through months, always start from the
+first day.
 
-A second trap: after a time of day, `+2` is taken for a time zone. Put the number of hours in front, without a plus:
+A second trap: after a time of day, `+2` is taken for a time zone. Put the number of hours in front,
+without a plus:
 
 ```run
 date -d '2026-03-05 10:00 +2 hours' +%T
@@ -121,7 +125,8 @@ if [[ $today < $deadline ]]; then echo "there's still time"; fi
 there's still time
 ```
 
-To count the days between them, change both to seconds since 1970, subtract, and divide by the seconds of a day. `-u` calculates in UTC, where every day has 24 hours:
+To count the days between them, change both to seconds since 1970, subtract, and divide by the
+seconds of a day. `-u` calculates in UTC, where every day has 24 hours:
 
 ```run
 from=$(date -u -d 2026-03-05 +%s)
@@ -133,8 +138,8 @@ echo "$(( (to - from) / 86400 )) days"
 294 days
 ```
 
-Without `-u`, the day on which the clocks change has only 23 hours in many countries, and the result can be one day too small. The first line sets the rules of
-Central Europe for this shell:
+Without `-u`, the day on which the clocks change has only 23 hours in many countries, and the result
+can be one day too small. The first line sets the rules of Central Europe for this shell:
 
 ```run
 export TZ='CET-1CEST,M3.5.0,M10.5.0/3'
@@ -150,7 +155,8 @@ unset TZ
 
 ## Seconds since 1970
 
-Computers count time in seconds since 1 January 1970, 00:00 UTC. That number is the same everywhere, so it's good for calculating and storing. `@` turns it back:
+Computers count time in seconds since 1 January 1970, 00:00 UTC. That number is the same everywhere,
+so it's good for calculating and storing. `@` turns it back:
 
 ```run
 date -u -d @1772721000 '+%F %T'
@@ -162,8 +168,8 @@ printf '%(%Y)T\n' 1772721000
 2026
 ```
 
-`printf '%(…)T'` is Bash's own way. It starts no program, which counts in a loop. `-1` stands for now: `printf '%(%F %T)T\n' -1`. The variable `EPOCHSECONDS` holds the current
-seconds.
+`printf '%(…)T'` is Bash's own way. It starts no program, which counts in a loop. `-1` stands for
+now: `printf '%(%F %T)T\n' -1`. The variable `EPOCHSECONDS` holds the current seconds.
 
 ## How old is a file?
 
@@ -181,7 +187,8 @@ fi
 the report isn't from today
 ```
 
-`find` works with ages directly: `find logs -mtime +30` lists what hasn't changed for more than 30 days. `[[ a -nt b ]]` is true if `a` is newer than `b`.
+`find` works with ages directly: `find logs -mtime +30` lists what hasn't changed for more than 30
+days. `[[ a -nt b ]]` is true if `a` is newer than `b`.
 
 ## Measure how long something takes
 
@@ -208,10 +215,12 @@ TZ=Europe/Oslo date
 TZ=America/New_York date -d '2026-03-05 14:30 UTC'
 ```
 
-If the name of a zone is wrong, there's no error: you get UTC. The names are the files in `/usr/share/zoneinfo`. This machine and other small ones don't have
-that folder, so here they don't work.
+If the name of a zone is wrong, there's no error: you get UTC. The names are the files in
+`/usr/share/zoneinfo`. This machine and other small ones don't have that folder, so here they don't
+work.
 
-For logs, use UTC or write the offset with the time. Then two servers in different countries can be compared:
+For logs, use UTC or write the offset with the time. Then two servers in different countries can be
+compared:
 
 ```run
 date -u -d @1772721000 +%FT%TZ
@@ -227,10 +236,13 @@ date -u -d @1772721000 -Iseconds
 
 - **`date +%m-%d-%Y` in file names.** They sort by month. Use `%F`.
 - **`%M` for the month.** That's the minute. The month is `%m`.
-- **`$(( $(date +%m) + 1 ))`** fails in August and September: `08` isn't a valid number for Bash. Write `%-m`, which has no zero.
-- **Calling `date` several times in one script.** At midnight the results differ. Call it once: `now=$(date +%F)`.
+- **`$(( $(date +%m) + 1 ))`** fails in August and September: `08` isn't a valid number for Bash.
+  Write `%-m`, which has no zero.
+- **Calling `date` several times in one script.** At midnight the results differ. Call it once:
+  `now=$(date +%F)`.
 - **A `%` in a crontab** ends the line. Write `\%`: `tar -czf backup-$(date +\%F).tar.gz site`.
 
 ## On a Mac
 
-`date` on macOS doesn't have `-d`. There it's `date -v-1d +%F` for yesterday, and `date -r 1772721000` for seconds. `brew install coreutils` adds the GNU version as `gdate`.
+`date` on macOS doesn't have `-d`. There it's `date -v-1d +%F` for yesterday, and
+`date -r 1772721000` for seconds. `brew install coreutils` adds the GNU version as `gdate`.

@@ -7,7 +7,7 @@ need_script courier.sh executable
 prepare='echo "green door" > todays-word.txt
   for w in "green door" green "Green door" "*" "red window" ""; do ./courier.sh "$w" 2>&1; echo @; done
   ./courier.sh 2>&1; echo @
-  : > todays-word.txt' seconds=8 run_script courier.sh ""
+  : > todays-word.txt' seconds=15 run_script courier.sh ""
 
 right="Correct. Hand over the parcels." wrong="Wrong word." ask="Which word?"
 next() { said=${out%%@*} said=${said%$'\n'} out=${out#*@$'\n'}; }

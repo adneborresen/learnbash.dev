@@ -52,8 +52,8 @@ State     Recv-Q    Send-Q       Local Address:Port        Peer Address:Port
 LISTEN    0         …                127.0.0.1:8080             0.0.0.0:*
 ```
 
-There is one, on port 8080. Port 80, which `http://` addresses mean when they don't name one, isn't
-in the list, and neither is 22. With `sudo` and `-p` you also see which program it is:
+There is one, on port 8080. Port 80, which `http://` addresses mean when they don't name one, isn't in
+the list, and neither is 22. With `sudo` and `-p` you also see which program it is:
 
 ```run
 sudo ss -ltnp | grep 8080
@@ -87,8 +87,8 @@ sudo systemctl start nginx
 journalctl -u nginx -n 50
 ```
 
-If it stops again right after starting, the last lines of its log say why: often a mistake in its settings, or
-`Address already in use`, when another program has the port.
+If it stops again right after starting, the last lines of its log say why: often a mistake in its
+settings, or `Address already in use`, when another program has the port.
 
 A service that has just been started may need a few seconds before it listens. In a script, try again
 until it answers:

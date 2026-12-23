@@ -1,11 +1,11 @@
-cat > ~/customs.sh <<'EOF'
+cat > ~/apron.sh <<'EOF'
 #!/bin/bash
 upper=${1,,}
 lower=${1^^}
-if [ ! -f ~/customs/"$lower.txt" ]; then
-  echo "No note for $upper" >&2
+if [ ! -f ~/aprons/"$lower.txt" ]; then
+  echo "No apron in size $upper" >&2
   exit 1
 fi
-echo "Customs note for $upper"
-cat ~/customs/"$lower.txt"
+echo "Size $upper"
+cat ~/aprons/"$lower.txt"
 EOF

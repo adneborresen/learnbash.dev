@@ -54,8 +54,8 @@ That is a harmless way to test `sudo` itself: if it prints `root`, `sudo` works.
 
 ## In scripts
 
-`$USER` usually has the same name, but it's an ordinary variable: some programs change it, and cron
-may not set it at all. When it matters, ask the system:
+`$USER` usually has the same name, but it's an ordinary variable: anything can change it, and cron may
+not set it at all. When it matters, ask the system:
 
 ```run
 USER=somebody

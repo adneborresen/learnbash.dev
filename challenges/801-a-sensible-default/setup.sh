@@ -1,13 +1,13 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
-cat > label.sh <<'EOF'
+cat > reserve.sh <<'EOF'
 #!/bin/bash
-# Prints address labels: label.sh ORDER COPIES PRINTER
-order=$1
-copies=$2
-printer=$3
-echo "Order $order: copies $copies, printer $printer"
+# Prints the slip for something put aside: reserve.sh PRODUCT PIECES DAYS
+product=$1
+pieces=$2
+days=$3
+echo "Reserved: $pieces x $product, for $days days"
 EOF
-chmod 755 label.sh
+chmod 755 reserve.sh
 fix_owner

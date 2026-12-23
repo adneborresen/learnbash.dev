@@ -29,14 +29,14 @@ card 1234-5678-9012-3456, exp 04/29      →  card ****-****-****-3456, exp 04/2
 ## Hint 1
 
 The three ways of writing a number differ only in what is between the groups: nothing, a space or a
-dash. One pattern can cover them all. Then think about what may come directly before and after the 16
-digits: a parcel number of 18 digits contains 16 digits too.
+dash. One pattern can cover them all. Then think about what may come directly before and after the
+16 digits: a parcel number of 18 digits contains 16 digits too.
 
 ## Hint 2
 
-Put what you want to keep in parentheses and write it back with `\1`, `\2` and so on:
-the three separators, `([ -]?)`, and the last four digits. `[0-9]{4}` with `sed -E` is a group of four.
-`\b` marks the edge of a word or number. And a line can have two card numbers.
+Put what you want to keep in parentheses and write it back with `\1`, `\2` and so on: the three
+separators, `([ -]?)`, and the last four digits. `[0-9]{4}` with `sed -E` is a group of four. `\b`
+marks the edge of a word or number. And a line can have two card numbers.
 
 ## Explanation
 
@@ -46,16 +46,15 @@ sed -E 's/\b[0-9]{4}([ -]?)[0-9]{4}([ -]?)[0-9]{4}([ -]?)([0-9]{4})\b/****\1****
 
 Read the pattern as four groups of four digits, with an optional space or dash between them. What
 has to survive is in parentheses: the three separators and the last group. The replacement writes
-stars for the rest and puts the saved pieces back in between. If a separator was missing, its `\1` is
-simply empty, so the same rule handles numbers in one piece.
+stars for the rest and puts the saved pieces back in between. If a separator was missing, its `\1`
+is simply empty, so the same rule handles numbers in one piece.
 
 In the pattern a `*` would mean "any number of", but in the replacement it is an ordinary character.
 Only `\` and `&` are special there, and the `/` that ends it.
 
 `\b` matches the edge between a letter or digit and anything else. Without it, the pattern also fits
-the first 16 digits of an 18-digit parcel number. The result is worse than a card number that was missed:
-a parcel that nobody can trace any more. Without the `g` at the end, only the first number on each line
-is masked, which is easy to overlook.
+the first 16 digits of an 18-digit parcel number, and nobody could trace that parcel any more.
+Without the `g` at the end, only the first number on each line is masked, which is easy to overlook.
 
 Three separate rules, one for each way of writing, work as well and are easier to read:
 

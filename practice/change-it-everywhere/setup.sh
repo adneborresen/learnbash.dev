@@ -31,10 +31,8 @@ cat > site/web/readme.txt <<'EOF'
 The site shop.example has been running since 2019.
 EOF
 keep site
-for file in web/shop.conf "web/winter sale.conf" mail/mail.conf db/db.conf; do
-  sed -i 's/\bshop\.example\b/harbour-goods.example/g' "$EXPECTED/site/$file"
-done
-cp site/web/shop.conf site/web/shop.conf.bak
+sed -i 's/\bshop\.example\b/harbour-goods.example/g' "$EXPECTED"/site/{web/shop,"web/winter sale",mail/mail,db/db}.conf
+sed "s|root /srv/shop|root /srv/old-shop|" site/web/shop.conf > site/web/shop.conf.bak
 sed 's/301/302/' site/web/shop.conf > site/backup/2026-10/shop.conf
 cp site/mail/mail.conf site/backup/mail.conf
 cp -a site/web/shop.conf.bak "$EXPECTED/site/web/"

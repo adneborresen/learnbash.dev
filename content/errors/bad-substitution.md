@@ -9,8 +9,8 @@ exercises: [use-a-result, shout-or-whisper]
 
 ## What it means
 
-`${name}` is replaced by the value of the variable `name`. Between the braces there may only be a
-name and one of the operators that Bash knows, such as `${name:-default}`. This is neither:
+`${name}` is replaced by the value of the variable `name`. Between the braces there may only be a name
+and one of the operators that Bash knows, such as `${name:-default}`. This is neither:
 
 ```run
 echo ${date +%A}
@@ -22,7 +22,8 @@ echo ${date +%A}
 
 ## Braces instead of parentheses
 
-`date +%A` is a command, it prints the day of the week. Its output comes from `$( )`, with round brackets:
+`date +%A` is a command, it prints the day of the week. Its output comes from `$( )`, with round
+brackets:
 
 ```run
 echo "this year is $(date +%Y)"
@@ -40,8 +41,8 @@ this year is …
 
 ## A name that isn't allowed
 
-Names of variables consist of letters, digits and `_`, and don't start with a digit. A dot, a space or a second
-`$` isn't possible:
+Names of variables consist of letters, digits and `_`, and don't start with a digit. A dot, a space or a
+second `$` isn't possible:
 
 ```run
 echo "${first name}"
@@ -69,8 +70,8 @@ echo "${!name}"
 8080
 ```
 
-A dash gives no message but a surprise. `${shop-port}` means "the value of `shop`, or the text `port` if it
-isn't set".
+A dash gives no message but a surprise. `${shop-port}` means "the value of `shop`, or the text `port` if
+it isn't set".
 
 ## It works in Bash, but not here
 
@@ -90,17 +91,18 @@ LAMP
 shout.sh: line …: syntax error: bad substitution
 ```
 
-On Debian and Ubuntu, `sh` is a small shell called dash, and the message is `Bad substitution`. The script probably has
-`#!/bin/sh` in its first line, or it was started with `sh shout.sh`. That's also what happens in cron jobs
-and in `RUN` lines of a Dockerfile. Change the first line to `#!/bin/bash`, and run it with `./shout.sh` or `bash shout.sh`.
+On Debian and Ubuntu, `sh` is a small shell called dash, and the message is `Bad substitution`. The
+script probably has `#!/bin/sh` in its first line, or it was started with `sh shout.sh`. That's also
+what happens in cron jobs and in `RUN` lines of a Dockerfile. Change the first line to `#!/bin/bash`,
+and run it with `./shout.sh` or `bash shout.sh`.
 
 These work in both: `${name:-default}`, `${name%.txt}`, `${name#shop_}` and `${#name}`. These need Bash:
 `${name/old/new}`, `${name:0:3}`, `${name^^}`, `${!name}`, `${list[0]}`.
 
 ## On a Mac
 
-Its own Bash is version 3.2, from 2007. `${name^^}`, `${name,,}` (upper and lower case) and `${name@Q}` came
-later. Use `tr` instead, which works everywhere:
+Its own Bash is version 3.2, from 2007. `${name^^}`, `${name,,}` (upper and lower case) and `${name@Q}`
+came later. Use `tr` instead, which works everywhere:
 
 ```run
 echo lamp | tr '[:lower:]' '[:upper:]'

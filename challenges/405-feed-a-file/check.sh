@@ -8,10 +8,15 @@ if ! unchanged parcels.txt; then
 fi
 [ -e postage.txt ] || fail "There is no ~/postage.txt yet."
 [ -f postage.txt ] || fail "~/postage.txt should be a file."
-same_text postage.txt "$EXPECTED/postage.txt" && pass "Fourteen prices, and nobody typed a weight."
+# In any order: somebody may have sorted the parcels on the way.
+[ "$(sort postage.txt)" = "$(sort "$EXPECTED/postage.txt")" ] && pass "Fourteen prices, and nobody typed a weight."
 
-[ -s postage.txt ] || fail "~/postage.txt is empty: the script had no parcels to work with. What did it read?"
+if [ ! -s postage.txt ]; then
+  [ "$(running_command)" != postage.sh ] || fail "~/postage.txt is empty: the script is still waiting for you to type. Get your prompt back, then connect its input to ~/parcels.txt."
+  fail "~/postage.txt is empty: no parcels arrived at the input of the script."
+fi
 cmp -s postage.txt parcels.txt && fail "~/postage.txt is only a copy of ~/parcels.txt. The prices come from ~/postage.sh."
-found=$(grep -cxFf "$EXPECTED/postage.txt" postage.txt)
-[ "$found" -ge 14 ] || fail "~/postage.txt has the postage for $found of the 14 parcels in ~/parcels.txt."
-fail "All 14 parcels are in ~/postage.txt, but there is something else in it as well. It should be exactly what the script prints for ~/parcels.txt."
+found=$(grep -cxFf postage.txt "$EXPECTED/postage.txt")
+[ "$found" = 14 ] || fail "~/postage.txt has the postage for $found of the 14 parcels in ~/parcels.txt."
+grep -qvxFf "$EXPECTED/postage.txt" postage.txt || fail "~/postage.txt has $(grep -c '' postage.txt) lines for 14 parcels: some are in it more than once. A single > replaces what is in the file."
+fail "All 14 parcels are in ~/postage.txt, but there is something else in it as well. It should have only what the script prints for ~/parcels.txt."

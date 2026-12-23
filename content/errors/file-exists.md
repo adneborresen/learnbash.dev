@@ -22,8 +22,8 @@ mkdir reports
 mkdir: cannot create directory ‘reports’: File exists
 ```
 
-There is already something called `reports` in this place. "File" includes folders and links. Nothing was
-changed, and what's inside is safe.
+There is already something called `reports` in this place. "File" includes folders and links. Nothing
+was changed, and what's inside is safe.
 
 ## See what is there
 
@@ -64,8 +64,8 @@ mkdir -p archive
 mkdir: cannot create directory ‘archive’: File exists
 ```
 
-This often comes from an earlier `cp notes.txt archive`: when there is no such folder, `cp` creates a file of that name. Rename
-the file, then create the folder:
+This often comes from an earlier `cp notes.txt archive`: when there is no such folder, `cp` creates a
+file of that name. Rename the file, then create the folder:
 
 ```run
 mv archive archive.txt
@@ -86,8 +86,8 @@ ln -s reports/march.txt archive.txt
 ln: failed to create symbolic link 'archive.txt': File exists
 ```
 
-`-f` replaces the old link. Take care, it also replaces an ordinary file. If the link leads to a
-folder, add `-n`, otherwise the new link ends up inside that folder:
+`-f` replaces the old link. Take care, it also replaces an ordinary file. If the link leads to a folder,
+add `-n`, otherwise the new link ends up inside that folder:
 
 ```run
 ln -sfn releases/v2 current
@@ -109,8 +109,8 @@ echo 'new' > reports/march.txt
 -bash: reports/march.txt: cannot overwrite existing file
 ```
 
-Somebody switched on this protection, usually in `~/.bashrc`. `>|` overwrites this one time, and `set +o noclobber`
-switches it off:
+Somebody switched on this protection, usually in `~/.bashrc`. `>|` overwrites this one time, and
+`set +o noclobber` switches it off:
 
 ```run
 echo 'March: 42 orders' >| reports/march.txt
@@ -124,11 +124,12 @@ March: 42 orders
 
 ## In scripts
 
-The message can be useful. Only one of two scripts that run `mkdir lock` at the same time succeeds, so the other
-one knows that it has to wait. For a temporary file or folder with a name that is never taken, use
-`mktemp` or `mktemp -d`.
+The message can be useful. Only one of two scripts that run `mkdir lock` at the same time succeeds, so
+the other one knows that it has to wait. For a temporary file or folder with a name that is never taken,
+use `mktemp` or `mktemp -d`.
 
 ## Usual mistakes
 
-- **Deleting first.** `rm -rf reports; mkdir reports` gets rid of the message, and of everything in the folder.
+- **Deleting first.** `rm -rf reports; mkdir reports` gets rid of the message, and of everything in the
+  folder.
 - **Hiding it with `2> /dev/null`.** That also hides `Permission denied`. `mkdir -p` is the right way.

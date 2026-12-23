@@ -91,5 +91,5 @@ In a Bash script, the variable `$EUID` has the same number without starting a pr
   first, log out and in.
 - **"no such user"**: the name is misspelt or the user doesn't exist on this machine. User names are
   case-sensitive.
-- **Different numbers on two machines.** Archives and network drives store numbers, so files can
-  appear to belong to somebody else. Compare `id ada` on both.
+- **Different numbers on two machines.** Disks and network drives store the number, not the name. If Ada
+  is 1001 here and 1004 there, her files seem to belong to somebody else. Compare `id ada` on both.

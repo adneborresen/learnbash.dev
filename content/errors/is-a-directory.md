@@ -49,8 +49,8 @@ grep: logs: Is a directory
 logs/shop.log:09:12 ERROR card refused
 ```
 
-With `grep ERROR *`, the message appears for every folder that `*` matches. The files are searched all the
-same. `grep -s` hides such messages.
+With `grep ERROR *`, the message appears for every folder that `*` matches. The files are searched all
+the same. `grep -s` hides such messages.
 
 ## Copy a folder
 
@@ -86,8 +86,8 @@ rm logs/2025
 rm: cannot remove 'logs/2025': Is a directory
 ```
 
-`rmdir` deletes a folder only if it's empty, so it can't do much harm. `rm -r` deletes it with everything inside, and there is
-no way back. Look first:
+`rmdir` deletes a folder only if it's empty, so it can't do much harm. `rm -r` deletes it with
+everything inside, and there is no way back. Look first:
 
 ```run
 find logs/2025
@@ -124,12 +124,13 @@ empty: `> "logs/$name"` becomes `> "logs/"`. Check it with `echo "$name"`.
 -bash: ./logs: Is a directory
 ```
 
-To go into a folder, use `cd logs`. In a script, look for a line that begins with a variable: its value is
-run as a command.
+To go into a folder, use `cd logs`. In a script, look for a line that begins with a variable: its value
+is run as a command.
 
 ## Usual mistakes
 
-- **A folder where a file should be.** `mkdir -p config/shop.conf` creates a folder of that name. Remove it with
-  `rmdir config/shop.conf`. With Docker, mounting a file that doesn't exist (`-v`) also creates such a folder.
-- **`rm -rf` out of habit.** `-f` also silences the questions and messages that would have warned you. `-r` alone
-  is enough for your own files.
+- **A folder where a file should be.** `mkdir -p config/shop.conf` creates a folder of that name. Remove
+  it with `rmdir config/shop.conf`. With Docker, mounting a file that doesn't exist (`-v`) also creates
+  such a folder.
+- **`rm -rf` out of habit.** `-f` also silences the questions and messages that would have warned you.
+  `-r` alone is enough for your own files.

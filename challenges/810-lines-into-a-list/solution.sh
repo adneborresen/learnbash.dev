@@ -1,12 +1,8 @@
-cat > ~/box-labels.sh <<'EOF'
+cat > ~/cards.sh <<'EOF'
 #!/bin/bash
-# Prints a label for every box of a delivery: box-labels.sh LIST
-mapfile -t boxes < "$1"
-
-n=0
-for box in "${boxes[@]}"; do
-  n=$((n + 1))
-  echo "Box $n of ${#boxes[@]}: $box"
-done
+# Prints a place card for every guest.
+mapfile -t guests < ~/guests.txt
+~/card-sheet.sh "${guests[@]}"
+echo "Guests: ${#guests[@]}"
 EOF
-./box-labels.sh sideboard.txt
+./cards.sh

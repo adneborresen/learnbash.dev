@@ -14,7 +14,8 @@ setup: |
 
 ## What it means
 
-Without quotes, Bash splits the value of a variable at its spaces. The command gets more words than it can handle:
+Without quotes, Bash splits the value of a variable at its spaces. The command gets more words than it
+can handle:
 
 ```run
 product='brass desk lamp'
@@ -73,9 +74,9 @@ printf '<%s>\n' "$product"
 -bash: [: too many arguments
 ```
 
-The shell replaces `*.csv` by all matching names first, and `-f` can only check one. That's why it works while
-there is exactly one file, and fails later. Quotes don't help here: then `-f` looks for a file called
-`*.csv`. Ask for the names with a loop or an array instead:
+The shell replaces `*.csv` by all matching names first, and `-f` can only check one. That's why it works
+while there is exactly one file, and fails later. Quotes don't help here: then `-f` looks for a file
+called `*.csv`. Ask for the names with a loop or an array instead:
 
 ```run
 files=(*.csv)
@@ -119,14 +120,14 @@ cd 'my photos'
 cd ..
 ```
 
-Most programs don't complain. `rm $file` with `file='my photos'` would try to delete `my` and `photos`, so quote
-variables everywhere, not only where there was a message.
+Most programs don't complain. `rm $file` with `file='my photos'` would try to delete `my` and `photos`,
+so quote variables everywhere, not only where there was a message.
 
 ## Usual mistakes
 
-- **Quotes when setting the variable, not when using it.** `file="my photos"` is correct, but it's `"$file"`
-  that keeps the name in one piece.
-- **Several conditions in one `[ ]`.** `[ "$a" = 1 -a "$b" = 2 -o "$c" = 3 ]` can fail with this message too. Use
-  `[ ... ] && [ ... ]`, or `[[ ... && ... ]]`.
-- **The script goes on.** The test only counts as failed. If this is the condition of an `if`, the `else` branch
-  is run.
+- **Quotes when setting the variable, not when using it.** `file="my photos"` is correct, but it's
+  `"$file"` that keeps the name in one piece.
+- **Several conditions in one `[ ]`.** `[ "$a" = 1 -a "$b" = 2 -o "$c" = 3 ]` can fail with this message
+  too. Use `[ ... ] && [ ... ]`, or `[[ ... && ... ]]`.
+- **The script goes on.** The test only counts as failed. If this is the condition of an `if`, the
+  `else` branch is run.

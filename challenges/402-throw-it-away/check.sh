@@ -36,7 +36,8 @@ fi
 [[ $out != *"Permission denied"* ]] || fail "The error messages are still printed, mixed with the files that were found."
 ((found == 3)) || fail "The script should print all 3 unfinished uploads. It printed $found of them."
 lists "$new" || fail "The script prints the 3 unfinished uploads of today. But when another one appears in /srv/photos/returns, the script doesn't print it. It should still search all of /srv/photos."
-((${#printed[@]} == 4)) || fail "The script should print only the files it finds. It also printed other lines."
+other=$(grep -m 1 -v '\.part$' <<< "$out") && fail "The script should print only the unfinished uploads. It also prints: $other"
+((${#printed[@]} == 4)) || fail "The script should print every unfinished upload once. It printed ${#printed[@]} lines for 4 files."
 
 kept=$(find "$sandbox" /tmp -type f -newer /run/learnbash/before -exec grep -l "Permission denied" {} + 2>/dev/null)
 [ -z "$kept" ] || fail "The script prints only the results now, but it saves the error messages in a file: ${kept##*/}. Nobody needs them, so throw them away instead."

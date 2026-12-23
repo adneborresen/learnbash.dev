@@ -16,7 +16,7 @@ options:
     text: Show it again every so many seconds, until you press Ctrl+C.
   - flags: ["-c", "--count"]
     arg: NUMBER
-    text: Stop after showing it this many times.
+    text: Together with -s, stop after showing it this many times.
   - flags: ["-t", "--total"]
     text: Add a line with memory and swap together.
   - flags: ["-w", "--wide"]

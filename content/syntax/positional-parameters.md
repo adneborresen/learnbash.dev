@@ -60,8 +60,8 @@ checking desk lamp.png
 checking lamp.png
 ```
 
-`$#` is the number of arguments. Bash replaces `*.png` before the script starts, so the script gets the names,
-not the star.
+`$#` is the number of arguments, and `"${@: -1}"` is the last one. Bash replaces `*.png` before the script
+starts, so the script gets the names, not the star.
 
 ## Pass them on
 

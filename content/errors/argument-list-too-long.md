@@ -14,9 +14,9 @@ setup: |
 
 ## What it means
 
-The shell replaces `*.tmp` by the names of all matching files before it starts the program. Linux
-limits how much text a program can be started with, and here the names take more than that. The
-program never ran, so nothing was deleted, copied or changed.
+The shell replaces `*.tmp` by the names of all matching files before it starts the program. Linux limits
+how much text a program can be started with, and here the names take more than that. The program never
+ran, so nothing was deleted, copied or changed.
 
 The limit is normally about 2 MB, which is tens of thousands of names. To reach it with 3,500 files,
 this example lowers it first:
@@ -42,8 +42,8 @@ ls uploads | wc -l
 
 ## Delete them with find
 
-`find` looks for the files itself, so the shell doesn't have to pass their names. Quote the pattern,
-or the shell expands it after all. Look first at what it finds:
+`find` looks for the files itself, so the shell doesn't have to pass their names. Quote the pattern, or
+the shell expands it after all. Look first at what it finds:
 
 ```run
 find uploads -name '*.tmp' | head -n 2 | cut -c 1-60
@@ -102,8 +102,8 @@ printf '%s\0' uploads/*.tmp | xargs -0 rm --
 
 ## When there's only one argument
 
-A single argument can't be longer than 128 KB, whatever the total. This happens when a whole
-file becomes an argument:
+A single argument can't be longer than 128 KB, whatever the total. This happens when a whole file
+becomes an argument:
 
 ```run
 seq 30000 > numbers.txt
@@ -115,8 +115,8 @@ seq 30000 > numbers.txt
 0
 ```
 
-Let the program read the file itself: `curl -d @order.json` instead of `curl -d "$(cat order.json)"`,
-or connect the two with a pipe or `<`.
+Let the program read the file itself: `curl -d @order.json` instead of `curl -d "$(cat order.json)"`, or
+connect the two with a pipe or `<`.
 
 ## Usual mistakes
 

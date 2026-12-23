@@ -1,20 +1,21 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
-mkdir customs
-echo "Value in kroner. Attach the invoice twice." > customs/no.txt
-echo "Value in francs. Write the weight of every item." > customs/ch.txt
-echo "Value in pounds. Add the phone number of the customer." > customs/gb.txt
-cat > customs.sh <<'EOF'
+mkdir aprons
+echo "Chest 92 cm, length 80 cm" > aprons/s.txt
+echo "Chest 100 cm, length 84 cm" > aprons/m.txt
+echo "Chest 112 cm, length 88 cm" > aprons/l.txt
+echo "Chest 124 cm, length 92 cm" > aprons/xl.txt
+cat > apron.sh <<'EOF'
 #!/bin/bash
-# Prints the customs note for a country: customs.sh CODE
-if [ ! -f ~/customs/"$1.txt" ]; then
-  echo "No note for $1" >&2
+# Prints the measurements of an apron: apron.sh SIZE
+if [ ! -f ~/aprons/"$1.txt" ]; then
+  echo "No apron in size $1" >&2
   exit 1
 fi
-echo "Customs note for $1"
-cat ~/customs/"$1.txt"
+echo "Size $1"
+cat ~/aprons/"$1.txt"
 EOF
-chmod 755 customs.sh
-keep customs/no.txt customs/ch.txt customs/gb.txt
+chmod 755 apron.sh
+keep aprons/s.txt aprons/m.txt aprons/l.txt aprons/xl.txt
 fix_owner

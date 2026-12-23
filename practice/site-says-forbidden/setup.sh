@@ -18,7 +18,7 @@ adduser -S -D -H -h /srv -G www-data www-data
 mkdir -p /var/log/web /usr/local/lib/web
 cat > /usr/local/lib/web/answer <<'EOF'
 #!/bin/bash
-# Answers one visitor of http://localhost:8080/ (started by nc).
+# Answers one visitor of http://localhost:8080/ (started by tcpsvd).
 root=/home/learner/site
 read -r method url _
 while IFS= read -r line && [ -n "${line%$'\r'}" ]; do :; done
@@ -57,5 +57,6 @@ function row(time, file, why, url) {
   printf "%s [error] open() \"/home/learner/site%s\" %s, request: \"GET %s\"\n", time, file, why, url
 }' > /var/log/web/error.log
 chown -R www-data:www-data /var/log/web
-setpriv --reuid=www-data --regid=www-data --clear-groups \
-  nc -lk -s 127.0.0.1 -p 8080 -e /usr/local/lib/web/answer > /dev/null 2>&1 < /dev/null &
+busybox-extras tcpsvd -u www-data 127.0.0.1 8080 /usr/local/lib/web/answer > /dev/null 2>&1 < /dev/null &
+# Ready when the first page comes back.
+until curl -s -o /dev/null http://localhost:8080/; do sleep 0.1; done

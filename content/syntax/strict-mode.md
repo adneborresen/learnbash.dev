@@ -57,8 +57,9 @@ bash clean.sh
 clean.sh: line 3: foler: unbound variable
 ```
 
-[`unbound variable`](/errors/unbound-variable/) means: never set. Without `-u`, this would have been `/srv/`. When a variable may be missing, say so by giving a default:
-`${1:-}` is empty if there's no first argument, `${PORT:-8080}` is 8080 if `PORT` isn't set.
+The message names the variable that was never set. Without `-u`, the script would have gone on with `/srv/` alone.
+When a variable may be missing, say so by giving a default: `${1:-}` is empty if there's no first argument,
+`${PORT:-8080}` is 8080 if `PORT` isn't set. More under [unbound variable](/errors/unbound-variable/).
 
 ## `pipefail`: failures in the middle
 

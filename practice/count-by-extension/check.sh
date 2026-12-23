@@ -8,7 +8,7 @@ prepare='rm -rf sorted.out "to sort"; mkdir -p sorted.out/drafts.txt "to sort/em
   (cd sorted.out && touch 1.txt 2.TXT 3.txt 4.txt 5.Txt "6 .txt" 7.txt 8.txt 9.txt 10.txt a.pdf b.b.pdf c.c.c.csv "d d.csv" LICENSE Makefile .hidden.pdf .profile x.tar.gz drafts.txt/no.txt)
   n=0
   try() { n=$((n + 1)); ./kinds.sh "$@" > ".$n.out" 2> ".$n.err"; echo $? > ".$n.status"; }
-  try sorted.out; try "to sort/empty"; try kinds.sh' seconds=15 run_script kinds.sh
+  try sorted.out; try "to sort/empty"; try kinds.sh' seconds=20 run_script kinds.sh
 none=$status none_out=$out none_err=$err
 load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }
 

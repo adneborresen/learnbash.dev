@@ -50,15 +50,16 @@ case $1 in
 esac
 ```
 
-`$(( ))` can't do this. It knows only whole numbers: it stops with an error at `36.6`, and `(100 - 32) * 5 / 9`
-gives 37 instead of 37.8.
+`$(( ))` can't do this. It knows only whole numbers: it stops with an error at `36.6`, and
+`(100 - 32) * 5 / 9` gives 37 instead of 37.8.
 
 `bc` calculates with decimals, but it doesn't round. With `scale=1` it cuts the rest off, so 100F
 would become 37.7C. It also leaves out the zero in front of the point: `-.5`. `bc -l` keeps 20
 decimals, and `printf '%.1f'` then does both properly: it rounds, and it writes the zero.
 
-Check the input before calculating. Both `bc` and `awk` take a word like `warm` for a variable with
-the value 0, and the script would claim that `warmC` is 32.0F.
+Check the input before calculating. `bc` takes a word like `warm` for the name of a variable, and
+`awk` for a text without a number in it. For both it counts as 0, and the script would claim that
+`warmC` is 32.0F.
 
 With `awk`, one program does the calculating and the formatting:
 

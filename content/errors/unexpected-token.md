@@ -24,14 +24,14 @@ echo report (final).txt
 -bash: syntax error near unexpected token `('
 ```
 
-The token is between the marks: a word like `done`, or a sign like `(`. It isn't always what's wrong. Often
-something before it is missing. The next sections go by token. In `sh`, the same message is
+The token is between the marks: a word like `done`, or a sign like `(`. It isn't always what's wrong.
+Often something before it is missing. The next sections go by token. In `sh`, the same message is
 `Syntax error: "(" unexpected`.
 
 ## ( and other special signs in text
 
-Brackets, `&`, `;`, `<`, `>` and `|` mean something to Bash. In a text or a file name, put
-them in quotes:
+Brackets, `&`, `;`, `<`, `>` and `|` mean something to Bash. In a text or a file name, put them in
+quotes:
 
 ```run
 echo 'report (final).txt'
@@ -55,13 +55,13 @@ echo done >
 -bash: syntax error near unexpected token `newline'
 ```
 
-It also happens when you copy an example with a placeholder: in `ssh <server>`, `<` and `>` aren't
-meant to be typed.
+It also happens when you copy an example with a placeholder: in `ssh <server>`, `<` and `>` aren't meant
+to be typed.
 
 ## fi, then, else, done or do
 
-One of the words before it is missing, or the `;` or new line in front of that. `then` and `do` have to be at the beginning
-of a command:
+One of the words before it is missing, or the `;` or new line in front of that. `then` and `do` have to
+be at the beginning of a command:
 
 ```run
 cat > check.sh <<'END'
@@ -102,8 +102,8 @@ for name in WORDS; do COMMANDS; done
 while COMMAND; do COMMANDS; done
 ```
 
-If the words are all there, check the order: an inner loop has to end before the outer one. Indenting the
-lines makes that visible.
+If the words are all there, check the order: an inner loop has to end before the outer one. Indenting
+the lines makes that visible.
 
 ## ; or ;;
 
@@ -128,8 +128,8 @@ list.sh: line 2: syntax error near unexpected token `$'do\r''
 list.sh: line 2: `do'
 ```
 
-The script was written on Windows. Each line ends with an extra character, `\r`, which makes `do` another word.
-Remove it from the whole file:
+The script was written on Windows. Each line ends with an extra character, `\r`, which makes `do`
+another word. Remove it from the whole file:
 
 ```run
 sed -i 's/\r$//' list.sh
@@ -156,9 +156,10 @@ install.sh: line 1: `<!DOCTYPE html>'
 <title>Page not found</title>
 ```
 
-That's a web page, not a script. The address was wrong, or it leads to a page about the file. Look at a script
-before you run it, and use `curl -f`, which fails instead of saving an error page.
+That's a web page, not a script. The address was wrong, or it leads to a page about the file. Look at a
+script before you run it, and use `curl -f`, which fails instead of saving an error page.
 
 ## Find it without running the script
 
-`bash -n SCRIPT` only checks the syntax. ShellCheck (`shellcheck SCRIPT`) also says what's probably missing.
+`bash -n SCRIPT` only checks the syntax. ShellCheck (`shellcheck SCRIPT`) also says what's probably
+missing.

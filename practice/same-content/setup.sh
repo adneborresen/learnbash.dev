@@ -2,7 +2,7 @@
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
 mkdir -p documents/{invoices,mail,old/2024,.drafts} "documents/for the website"
-cd documents
+cd documents || exit 1
 printf 'Rental contract\nWarehouse, Harbour Road 7\nFrom 1 March 2024\n' > contract.txt
 cp contract.txt "old/2024/contract final.txt"
 cp contract.txt "mail/attachment (1).txt"
@@ -21,7 +21,7 @@ printf 'Invoice 1043\nTotal: 84.50\n' > "invoices/invoice 1043.txt"
 printf 'Where is my parcel?\n' > "mail/attachment (2).txt"
 printf '<h1>About us</h1>\n' > "for the website/about.html"
 printf '<h1>Contact</h1>\n' > "for the website/contact.html"
-cd ..
+cd "$LEARNER_HOME" || exit 1
 keep documents
 cat > "$EXPECTED/groups" <<'EOF'
 1 documents/contract.txt

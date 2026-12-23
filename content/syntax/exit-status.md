@@ -107,7 +107,7 @@ its status was 1
 - **Asking twice.** `cmd; if [ $? -eq 0 ]; then` works, but one inserted line in between breaks it. Write
   `if cmd; then`.
 - **A pipeline** has the status of its last command. `grep x missing.txt | sort` succeeds. In scripts,
-  `set -o pipefail` changes that.
+  `set -o pipefail` changes that. `"${PIPESTATUS[@]}"` holds the status of every part.
 - **`local x=$(cmd)`** has the status of `local`, which is 0. Write `local x` first, then `x=$(cmd)`.
 - **A count as exit status.** After 255 comes 0 again: `exit 256` reports success. Print the count
   instead.

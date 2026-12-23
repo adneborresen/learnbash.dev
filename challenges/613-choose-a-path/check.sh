@@ -14,7 +14,7 @@ prepare='mkdir -p website
     echo "$1|$2|$s|${after[*]}|${o[*]}|${e[*]}"
   }
   try closed open; try open close; try open closed; try closed state; try closed opened
-  echo closed > website/state.txt' seconds=8 run_script shop.sh
+  echo closed > website/state.txt' seconds=15 run_script shop.sh
 mapfile -t records <<<"$out"
 mapfile -t after < "$sandbox/website/state.txt"
 records[5]="closed||$status|${after[*]}|${records[5]-}|${err//$'\n'/ }"

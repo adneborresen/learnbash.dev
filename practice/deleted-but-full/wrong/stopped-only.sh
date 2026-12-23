@@ -1,0 +1,1 @@
+~/bin/shopctl stop mailer

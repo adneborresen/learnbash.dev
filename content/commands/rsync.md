@@ -16,12 +16,20 @@ options:
   - flags: ["--exclude"]
     arg: PATTERN
     text: Leave out files and folders whose name matches, such as '*.log' or node_modules.
+  - flags: ["--exclude-from"]
+    arg: FILE
+    text: Read the patterns to leave out from this file, one per line.
   - flags: ["-z", "--compress"]
     text: Compress the data on its way, for slow connections.
   - flags: ["-h", "--human-readable"]
     text: Show sizes in units such as K, M and G.
   - flags: ["-P"]
     text: Show the progress of each file and keep partly copied files, so that a broken copy can go on.
+  - flags: ["--progress"]
+    text: Show the progress of each file.
+  - flags: ["--bwlimit"]
+    arg: RATE
+    text: Use at most this much of the connection, such as 5M for 5 MiB per second.
   - flags: ["-i", "--itemize-changes"]
     text: Show for each file what is different about it.
   - flags: ["-u", "--update"]
@@ -116,8 +124,9 @@ ls backup
 images  index.html
 ```
 
-With source and destination swapped, or an empty source folder, `--delete` empties the good copy.
-The dry run shows that too.
+With source and destination swapped, or with an empty source, `--delete` destroys the good copy. The dry
+run shows that too: look for lines that begin with `deleting`. Files that `--exclude` leaves out aren't
+deleted either.
 
 ## To another machine
 
@@ -136,12 +145,14 @@ files add `-P`: it shows the progress and can continue a broken transfer.
 
 ```run
 echo 'started' > site/debug.log
-rsync -avn --exclude='*.log' --exclude='images/' site/ backup/
+rsync -avn --exclude='*.log' --exclude='images/' site/ fresh/
 ```
 
 ```output
 sending incremental file list
+created directory fresh
 ./
+index.html
 
 sent …
 total size is 14  speedup is … (DRY RUN)

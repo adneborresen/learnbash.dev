@@ -18,9 +18,11 @@ echo $((month + 1))
 -bash: 08: value too great for base (error token is "08")
 ```
 
-A number that starts with 0 is octal for Bash: it counts with the digits 0 to 7 only. 8 is "too great" for that.
+A number that starts with 0 is octal for Bash: it counts with the digits 0 to 7 only. 8 is "too great"
+for that.
 
-It comes up with dates and times. A script works for months and fails in August and September, or every hour from 8 to 10.
+It comes up with dates and times. A script works for months and fails in August and September, or every
+morning between 8 and 10 o'clock.
 
 ## Say that it's decimal
 
@@ -34,8 +36,8 @@ echo $((10#$month + 1))
 9
 ```
 
-Here the `$` is needed, unlike in the rest of a calculation: `10#month` would be read as digits. The variable must not
-be empty, and the number can't have a minus sign.
+Here the `$` is needed, unlike in the rest of a calculation: `10#month` would be read as digits. The
+variable must not be empty, and the number can't have a minus sign.
 
 ## Or get the number without the zero
 
@@ -78,13 +80,13 @@ echo $((10#$day + 1))
 11
 ```
 
-`010` in octal is 8. So use `10#` for every number that may start with a zero, not only where
-there was a message.
+`010` in octal is 8. So use `10#` for every number that may start with a zero, not only where there was
+a message.
 
 ## Where it applies
 
-Everywhere Bash calculates: `$(( ))`, `(( ))`, `let`, `[[ $a -gt $b ]]`, and the numbers in `${name:START:LENGTH}` and
-`${list[NUMBER]}`. The old `[ ]` takes the number as decimal:
+Everywhere Bash calculates: `$(( ))`, `(( ))`, `let`, `[[ $a -gt $b ]]`, and the numbers in
+`${name:START:LENGTH}` and `${list[NUMBER]}`. The old `[ ]` takes the number as decimal:
 
 ```run
 hour=09

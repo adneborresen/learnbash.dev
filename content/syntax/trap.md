@@ -97,7 +97,7 @@ cat > watch.sh << 'EOF'
 #!/bin/bash
 trap 'echo "stopped by Ctrl+C" >&2; exit 130' INT
 echo "watching the orders"
-kill -INT $$          # does what Ctrl+C does
+kill -INT $$          # the same signal as Ctrl+C
 echo "never printed"
 EOF
 bash watch.sh; echo "exit status: $?"

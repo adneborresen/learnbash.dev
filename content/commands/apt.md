@@ -13,6 +13,12 @@ options:
     text: Install only what the package really needs, not what it recommends.
   - flags: ["--purge"]
     text: With remove, delete the program's settings as well.
+  - flags: ["-f", "--fix-broken"]
+    text: Repair packages that are only half installed or miss something they need.
+  - flags: ["--only-upgrade"]
+    text: With install, update the package if it is there, but do not install it anew.
+  - flags: ["-q", "--quiet"]
+    text: Show no progress, for logs; -qq shows nearly nothing.
   - flags: ["--installed"]
     text: With list, show only packages that are installed.
   - flags: ["--upgradable"]
@@ -54,12 +60,13 @@ A new kernel needs a restart. On Ubuntu, the file `/var/run/reboot-required` exi
 ## Find a package
 
 ```sh
-apt search 'image resize'
+apt search image resize
 apt show imagemagick
 ```
 
-Packages don't always have the name of the command: `dig` comes from `bind9-dnsutils`. To find out
-which package an installed file belongs to, use `dpkg -S /usr/bin/dig`.
+`search` finds packages whose name or description contains both words. Packages don't always have the
+name of the command: `dig` comes from `bind9-dnsutils`. To find out which package an installed file
+belongs to, use `dpkg -S /usr/bin/dig`.
 
 ## Remove one
 
@@ -79,6 +86,7 @@ answer: it can contain something you use directly.
 change:
 
 ```sh
+# run as root
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends curl jq
@@ -101,6 +109,9 @@ apt-get install -y --no-install-recommends curl jq
 - **"Could not get lock /var/lib/dpkg/lock-frontend"**: another update is running, often the automatic
   one. Wait until it's done. Don't delete the lock file.
 - **"are you root?"**: `sudo` is missing.
+- **"The following packages have been kept back"**: `apt` leaves them out, because they would need other
+  packages installed or removed, or because Ubuntu hands out the update in stages. Wait a few days; if
+  they stay, look at what `sudo apt full-upgrade` would do.
 - **404 errors while downloading**: the list is out of date. Run `sudo apt update` again.
 - **Installing `.deb` files from the web with `dpkg -i`** leaves out what they need. Use
   `sudo apt install ./name.deb`; the `./` tells `apt` that it's a file.

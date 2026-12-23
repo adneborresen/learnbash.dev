@@ -18,11 +18,12 @@ learner is not in the sudoers file.
 This incident has been reported to the administrator.
 ```
 
-`sudo` runs a command with the rights of root, but only for users who are listed in the file `/etc/sudoers`.
-Yours isn't one of them. Your password was right; otherwise `sudo` would say `Sorry, try again.`
+`sudo` runs a command with the rights of root, but only for users who are listed in the file
+`/etc/sudoers`. Yours isn't one of them. Your password was right; otherwise `sudo` would say
+`Sorry, try again.`
 
-The "incident" is a line in a log file or a mail to root. Older versions say `This incident will be
-reported.` On your own machine, nobody else ever sees it.
+The "incident" is a line in a log file or a mail to root. Older versions say
+`This incident will be reported.` On your own machine, nobody else ever sees it.
 
 ## Look at your groups
 
@@ -46,10 +47,11 @@ membership of a group, or permission for a single command.
 
 ## On your own machine
 
-You need root once, to give your user the right. Then log out and in again: a new group only counts for new
-logins.
+You need root once, to give your user the right. Then log out and in again: a new group only counts for
+new logins.
 
-**You know the password of root.** This is the usual case after installing Debian, when you gave root a password:
+**You know the password of root.** This is the usual case after installing Debian, when you gave root a
+password:
 
 ```sh
 su -
@@ -62,8 +64,9 @@ The `-a` matters. Without it, `usermod -G` removes the user from all other group
 
 **Another user may use sudo.** Log in as that user and run `sudo usermod -aG sudo ada`.
 
-**Nobody can.** This happens when the last administrator was taken out of the group by mistake. Start the
-machine in recovery mode, which gives you a root shell, and run the `usermod` command there. In a cloud, use the provider's web console.
+**Nobody can.** This happens when the last administrator was taken out of the group by mistake. Start
+the machine in recovery mode, which gives you a root shell, and run the `usermod` command there. In a
+cloud, use the provider's web console.
 
 Check the result after the new login:
 
@@ -78,8 +81,8 @@ User ada may run the following commands on laptop:
 
 ## Allow only one command
 
-The group gives all rights. For a colleague who only has to restart the web server, an entry of its own is safer. Edit it with `visudo`, which checks
-the file before it saves:
+The group gives all rights. For a colleague who only has to restart the web server, an entry of its own
+is safer. Edit it with `visudo`, which checks the file before it saves:
 
 ```sh
 sudo visudo -f /etc/sudoers.d/webteam
@@ -93,8 +96,9 @@ sudo visudo -f /etc/sudoers.d/webteam
 
 ## Usual mistakes
 
-- **Editing `/etc/sudoers` with an ordinary editor.** After a typing mistake, `sudo` refuses to work for everybody, also
-  for you. `visudo` prevents that.
+- **Editing `/etc/sudoers` with an ordinary editor.** After a typing mistake, `sudo` refuses to work for
+  everybody, also for you. `visudo` prevents that.
 - **`sudo` for your own files.** In your home folder you don't need it. If something there says
   `Permission denied`, see [that page](/errors/permission-denied/).
-- **Trying it again with `sudo su`.** It needs the same right. `su -` alone asks for the password of root instead.
+- **Trying it again with `sudo su`.** It needs the same right. `su -` alone asks for the password of
+  root instead.

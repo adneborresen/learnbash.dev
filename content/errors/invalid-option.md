@@ -26,8 +26,8 @@ Try 'cat --help' for more information.
 
 ## Look the option up
 
-Options aren't the same everywhere: `grep -n` numbers lines, but `sort -n` sorts numbers. `--help`
-lists what this program knows. Search it with `grep`:
+Options aren't the same everywhere: `grep -n` numbers lines, but `sort -n` sorts numbers. `--help` lists
+what this program knows. Search it with `grep`:
 
 ```run
 cat --help | grep -- number
@@ -38,7 +38,8 @@ cat --help | grep -- number
   -n, --number             number all output lines
 ```
 
-`man cat` explains the options in full. For commands of Bash itself, such as `cd` or `read`, it's `help cd`.
+`man cat` explains the options in full. For commands of Bash itself, such as `cd` or `read`, it's
+`help cd`.
 
 ## One dash or two
 
@@ -108,7 +109,8 @@ Try 'wc --help' for more information.
  3 total
 ```
 
-In scripts, always write `./*` and `rm -- "$file"`. A file called `-rf` would otherwise be a valid option.
+In scripts, always write `./*` and `rm -- "$file"`. A file called `-rf` would otherwise be a valid
+option.
 
 ## A dash that isn't one
 
@@ -128,8 +130,9 @@ They look nearly the same in the terminal. Type the dash yourself.
 ## The option works on another machine
 
 Programs of the same name differ. A Mac has the BSD versions of `sed`, `date`, `ls` and `grep`, and
-Alpine Linux normally has BusyBox, which knows fewer options than GNU. Look at the help on the machine where the
-command has to run. Old versions also lack newer options: `PROGRAM --version` tells you which one you have.
+Alpine Linux normally has BusyBox, which knows fewer options than GNU. Look at the help on the machine
+where the command has to run. Old versions also lack newer options: `PROGRAM --version` tells you which
+one you have.
 
 ## Usual mistakes
 

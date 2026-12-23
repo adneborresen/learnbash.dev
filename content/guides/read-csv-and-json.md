@@ -18,8 +18,8 @@ setup: |
   EOF
 ---
 
-CSV and JSON are the two formats that other programs hand you. Bash has no command for either, but the tools around it do: `awk` for simple CSV,
-`jq` for JSON.
+CSV and JSON are the two formats that other programs hand you. Bash has no command for either, but
+the tools around it do: `awk` for simple CSV, `jq` for JSON.
 
 ## CSV
 
@@ -85,14 +85,16 @@ bookend: 0 pieces at 12
 pen tray: 17 pieces at 8
 ```
 
-`IFS=,` in front of `read` splits this one line at commas, and nothing else in the script changes. The first `read` takes away the line with the names. The braces make both
-`read`s use the same file.
+`IFS=,` in front of `read` splits this one line at commas, and nothing else in the script changes.
+The first `read` takes away the line with the names. The braces make both `read`s use the same file.
 
-An empty field stays empty, as it should. If there are more fields than names, the last name gets the rest.
+An empty field stays empty, as it should. If there are more fields than names, the last name gets
+the rest.
 
 ### When that goes wrong
 
-Spreadsheets put quotes around a field that contains a comma. Splitting at every comma breaks such a field in two:
+Spreadsheets put quotes around a field that contains a comma. Splitting at every comma breaks such a
+field in two:
 
 ```run
 cut -d, -f2 export.csv
@@ -115,10 +117,12 @@ awk --csv 'NR > 1 { print $1 ": " $2 }' export.csv
 8: Bookend
 ```
 
-`awk --version` shows which one you have; many servers still have an older one. Then use a program made for it: `csvcut` from csvkit, `mlr`, or a few lines
-of Python, whose `csv` module knows all the rules. Or ask for the export with tabs instead of commas.
+`awk --version` shows which one you have; many servers still have an older one. Then use a program
+made for it: `csvcut` from csvkit, `mlr`, or a few lines of Python, whose `csv` module knows all the
+rules. Or ask for the export with tabs instead of commas.
 
-Two more surprises in files from a spreadsheet: `\r` at the end of each line, and invisible bytes at the beginning. This removes both:
+Two more surprises in files from a spreadsheet: `\r` at the end of each line, and invisible bytes at
+the beginning. This removes both:
 
 ```sh
 sed -e '1s/^\xEF\xBB\xBF//' -e 's/\r$//' export.csv > clean.csv
@@ -126,7 +130,8 @@ sed -e '1s/^\xEF\xBB\xBF//' -e 's/\r$//' export.csv > clean.csv
 
 ## JSON
 
-Don't read JSON with `grep` or `cut`. The same data can be written on one line or on fifty, and in another order. [`jq`](/commands/jq/) understands it.
+Don't read JSON with `grep` or `cut`. The same data can be written on one line or on fifty, and in
+another order. [`jq`](/commands/jq/) understands it.
 
 ### Take out a value
 
@@ -142,7 +147,8 @@ Harbour
 
 `-r` prints the text itself, without the quotes of JSON. In scripts you nearly always want `-r`.
 
-A path leads to a value: `.orders[0].customer.city` is the city of the first order. `.orders[]` means each of them:
+A path leads to a value: `.orders[0].customer.city` is the city of the first order. `.orders[]`
+means each of them:
 
 ```run
 jq -r '.orders[].item' orders.json
@@ -173,7 +179,8 @@ jq '[.orders[].pieces] | add' orders.json
 
 ### A value from Bash
 
-Don't paste a variable into the program text. A quote in the value would break it. Hand it over with `--arg`:
+Don't paste a variable into the program text. A quote in the value would break it. Hand it over with
+`--arg`:
 
 ```run
 city="Oslo"
@@ -203,8 +210,8 @@ order 1043: 1 x pen tray
 
 One call of `jq` is enough for the whole file. Calling it three times for each order would be slow.
 
-Tabs have a catch: `read` treats several in a row as one, so an empty field in the middle moves the others to the left. If fields can be empty, write a word instead:
-`[.id, .item // "-", .pieces]`.
+Tabs have a catch: `read` treats several in a row as one, so an empty field in the middle moves the
+others to the left. If fields can be empty, write a word instead: `[.id, .item // "-", .pieces]`.
 
 ### From JSON to CSV
 
@@ -236,14 +243,16 @@ jq -n -c --arg note "$note" --argjson pieces 10 \
 
 ## From the web
 
-An answer from a web address can fail in two ways: the server can say no, or the answer can lack what you need. Check for both:
+An answer from a web address can fail in two ways: the server can say no, or the answer can lack
+what you need. Check for both:
 
 ```sh
 json=$(curl -fsS https://api.example.com/orders/1041) || exit 1
 item=$(jq -er '.item' <<< "$json") || { echo "no item in the answer" >&2; exit 1; }
 ```
 
-`curl -f` fails when the server reports an error. `jq -e` fails when the result is `null` or `false`, which is what you get for a name that isn't there.
+`curl -f` fails when the server reports an error. `jq -e` fails when the result is `null` or
+`false`, which is what you get for a name that isn't there.
 
 ## Which tool?
 

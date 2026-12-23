@@ -40,8 +40,8 @@ start the shop.
 
 ```sh
 ~/bin/shop start         # httpd: bind: Address in use
-ss -ltnp                 # 127.0.0.1:8080 … users:(("httpd",pid=446,fd=3))
-pgrep -a httpd           # 446 httpd -p 127.0.0.1:8080 -h /home/learner/shop/november
+ss -ltnp                 # 127.0.0.1:8080 … users:(("httpd",pid=447,fd=3))
+pgrep -a httpd           # 447 httpd -p 127.0.0.1:8080 -h /home/learner/shop/november
 ```
 
 **"Address already in use"** means that some process already listens on that port. Here it is an old
@@ -50,7 +50,7 @@ with November's pages. `shop stop` can't stop it, because that command looks up 
 noted when it started the shop, and it never started this one.
 
 ```sh
-kill 446                 # the number from ss or lsof
+kill 447                 # the number from ss or lsof
 ~/bin/shop start
 ```
 

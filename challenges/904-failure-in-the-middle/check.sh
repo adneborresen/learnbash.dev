@@ -17,14 +17,14 @@ END
 good=$out good_status=$status good_err=${err%%$'\n'*}
 
 for till in 8 9; do
-  [ "$till" = 8 ] && story="A till breaks off in the middle" || story="A till doesn't answer at all"
+  [ "$till" = 8 ] && story="The check's till 8 breaks off in the middle" || story="The check's till 9 doesn't answer at all"
   said=$(<"$sandbox/$till.out") err=$(<"$sandbox/$till.err") status=$(<"$sandbox/$till.status")
   [[ $said != *complete* ]] || fail "$story: read-till says so with its exit status, but the script still prints: ${said%%$'\n'*}"
   [ "$status" != 0 ] || fail "$story: the script doesn't call it complete any more, but it ends with status 0, which means success."
   [[ $err == *"something is missing"* ]] || fail "$story: the script should say on the error output: Till $till: something is missing.  It ended with status $status before it could."
 done
 
-[ "$good_status" = 0 ] || fail "A till that works: the script should end with status 0. It ended with $good_status.${good_err:+ On the error output: ${good_err#*sales.sh: }}"
-[ "$good" = "Till 7: complete." ] || fail "A till that works: the script should print Till 7: complete.  It printed: ${good:-nothing}"
-[ "$(<"$sandbox/sales-7.txt")" = $'100.00 stool\n12.50 vase\n9.00 ladle' ] || fail "A till that works: ~/sales-7.txt should hold all its sales, highest first. It holds something else."
+[ "$good_status" = 0 ] || fail "The check's till 7 works: the script should end with status 0. It ended with $good_status.${good_err:+ On the error output: ${good_err#*sales.sh: }}"
+[ "$good" = "Till 7: complete." ] || fail "The check's till 7 works: the script should print Till 7: complete.  It printed: ${good:-nothing}"
+[ "$(<"$sandbox/sales-7.txt")" = $'100.00 stool\n12.50 vase\n9.00 ladle' ] || fail "The check's till 7 works: ~/sales-7.txt should hold all its sales, highest first. It holds something else."
 pass "Only a till that was read to the end is called complete."

@@ -126,6 +126,7 @@ echo "$n"
   round to see what happens.
 - **A variable is empty after the loop.** In `cat list | while read -r line; do count=…; done`, the loop runs in
   a copy of the shell, and what it sets is lost. Write `while …; done < list`.
-- **`while [ $n < 5 ]`** reads from a file called `5`, which gives `5: No such file or directory`. Write `(( n < 5 ))` or `[ "$n" -lt 5 ]`.
+- **`while [ $n < 5 ]`** reads from a file called `5`, which gives `5: No such file or directory`. Write
+  `(( n < 5 ))` or `[ "$n" -lt 5 ]`.
 - **`while (( n = 5 ))`** sets `n` to 5 each time and never ends. Compare with `==`.
 - **Waiting for a file or a server for ever.** Count the tries, or put `timeout 60` in front of a single command.

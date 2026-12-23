@@ -21,8 +21,8 @@ text is one:
 - Only letters and digits count. Spaces, punctuation and the difference between capital and small
   letters are ignored.
 - Print `yes` and end with exit status 0, or print `no` and end with exit status 1.
-- A text without any letter or digit isn't a palindrome, and neither is no text at all: the answer is
-  `no`.
+- A text without any letter or digit isn't a palindrome, and neither is no text at all: the answer
+  is `no`.
 
 ## Hint 1
 

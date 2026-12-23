@@ -30,6 +30,9 @@ options:
   - flags: ["-d", "--data"]
     arg: DATA
     text: Send this data with a POST request; @file sends the contents of a file.
+  - flags: ["--data-raw"]
+    arg: DATA
+    text: Send this data with a POST request exactly as it is, even if it begins with @.
   - flags: ["--json"]
     arg: DATA
     text: Send this JSON with a POST request and set the headers for it.
@@ -45,12 +48,26 @@ options:
   - flags: ["-m", "--max-time"]
     arg: SECONDS
     text: Give up when the whole request takes longer than this.
+  - flags: ["--connect-timeout"]
+    arg: SECONDS
+    text: Give up when the connection is not made within this time; the download itself may take longer.
   - flags: ["--retry"]
     arg: NUMBER
     text: Try again up to this many times after a temporary problem.
+  - flags: ["-C", "--continue-at"]
+    arg: POSITION
+    text: Continue a download that was interrupted; with - curl finds out itself where.
   - flags: ["-F", "--form"]
     arg: NAME=VALUE
     text: Send a form field, or upload a file with name=@file.
+  - flags: ["-b", "--cookie"]
+    arg: DATA
+    text: Send these cookies, written as name=value, or read them from a file.
+  - flags: ["-A", "--user-agent"]
+    arg: NAME
+    text: Tell the server that you are this program or browser.
+  - flags: ["--compressed"]
+    text: Ask for a compressed answer and uncompress it.
   - flags: ["-k", "--insecure"]
     text: Accept an invalid certificate. Anybody in between can then read and change the data.
 related: [commands/wget, commands/jq, commands/ss, guides/website-is-down, errors/could-not-resolve-host]
@@ -177,7 +194,8 @@ curl -sS -H "Authorization: Bearer $TOKEN" https://api.example.com/orders | jq .
 ## In scripts
 
 With `-f`, an error page counts as a failure. Always set a time limit, or a silent server can hold up
-the script for minutes:
+the script for minutes. `-m 10` allows ten seconds for everything; for a large download, use
+`--connect-timeout 10`, which only limits the connecting:
 
 ```run
 if curl -fsS -m 10 -o page.html http://shop.example/cgi-bin/busy; then
@@ -195,10 +213,12 @@ the shop doesn't answer properly
 ## Usual mistakes
 
 - **"Could not resolve host"**: the name is misspelt, or DNS doesn't work.
-- **"Connection refused"** (exit status 7): the machine answers, but nothing listens on that port.
+- **"Could not connect to server"** (exit status 7), in older versions "Connection refused": usually the
+  machine answers, but nothing listens on that port.
 - **Nothing is printed.** The answer may be a redirect. Add `-L`, or look with `-i`.
+- **"Binary output can mess up your terminal"**: the answer isn't text. Save it with `-o`.
 - **The address is cut off at `&`.** Put it in quotes.
 - **`-k` because of a certificate error.** Then nothing proves whom you're talking to. Look with `-v` at
   what's wrong with the certificate.
-- **Passwords in the command** stay in your history and are visible in the process list. Use `-u name`
+- **Passwords in the command** stay in your history and can be seen in the process list. Use `-u name`
   and type the password, or a `~/.netrc` file.

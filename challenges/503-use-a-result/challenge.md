@@ -11,7 +11,7 @@ check: state
 ## Story
 
 Before each shift change, the shop writes a one-line status for the next team. Yusuf used to count
-the orders, copy the numbers down and type the line himself. On Monday he typed 71 instead of 17,
+the orders, copy the numbers down and type the line himself. On Monday he typed 52 instead of 25,
 and the warehouse called in two extra people.
 
 ## Goal

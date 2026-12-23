@@ -10,10 +10,10 @@ check: state
 
 ## Story
 
-The till saves one file with sales figures per month, and it calls all of them something with
-`.txt`. The tax adviser's program only opens files that end in `.csv`, although the contents are
-just right. There are three years of them in `~/sales`, 36 files. Katarzyna tried
-`mv *.txt *.csv`, but `mv` can't rename many files at once.
+The till saves one file with sales figures per month, and all of their names end in `.txt`. The tax
+adviser's program finds the contents just right, but it only opens files that end in `.csv`. There
+are three years of them in `~/sales`, 36 files. Katarzyna tried `mv *.txt *.csv`, but `mv` can't
+rename many files at once.
 
 ## Goal
 

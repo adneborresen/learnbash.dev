@@ -63,8 +63,8 @@ old-photos/desk.jpg
 rm -r old-photos
 ```
 
-If you aren't sure, move it out of the way instead (`mv old-photos /tmp/`), and delete it when nobody has missed it.
-The contents of `/tmp` don't survive a restart on many systems.
+If you aren't sure, move it out of the way instead (`mv old-photos /tmp/`), and delete it when nobody
+has missed it. The contents of `/tmp` don't survive a restart on many systems.
 
 ## mv doesn't merge folders
 
@@ -78,8 +78,8 @@ mv new/photos .
 mv: cannot overwrite './photos': Directory not empty
 ```
 
-Nothing was moved. Older versions word it `cannot move 'new/photos' to './photos': Directory not empty`. Move the files
-instead of the folder. `-n` never replaces a file that's already there:
+Nothing was moved. Older versions word it `cannot move 'new/photos' to './photos': Directory not empty`.
+Move the files instead of the folder. `-n` never replaces a file that's already there:
 
 ```run
 mv -n new/photos/* photos/
@@ -91,21 +91,22 @@ rmdir new/photos
 chair.jpg  lamp.jpg
 ```
 
-`rmdir` at the end proves that all files were moved: it would refuse if one had stayed behind, because its
-name was taken or starts with a dot.
+`rmdir` at the end proves that all files were moved: it would refuse if one had stayed behind, because
+its name was taken or starts with a dot.
 
-For folders inside folders, `rsync -a new/photos/ photos/` merges them. It copies, so the originals
-stay until you delete them.
+For folders inside folders, `rsync -a new/photos/ photos/` merges them. It copies, so the originals stay
+until you delete them.
 
 ## It comes back at once
 
-If `rm -r` itself reports `Directory not empty`, something is writing new files while you delete, such as
-a running service or an editor. Stop it first; `lsof +D FOLDER` shows which programs have files open there.
+If `rm -r` itself reports `Directory not empty`, something is writing new files while you delete, such
+as a running service or an editor. Stop it first; `lsof +D FOLDER` shows which programs have files open
+there.
 
 ## In scripts
 
-`rmdir --ignore-fail-on-non-empty FOLDER` deletes the folder if it's empty and otherwise says nothing. To
-clear away all empty folders, list them first, then add `-delete`:
+`rmdir --ignore-fail-on-non-empty FOLDER` deletes the folder if it's empty and otherwise says nothing.
+To clear away all empty folders, list them first, then add `-delete`:
 
 ```run
 find . -mindepth 1 -type d -empty
@@ -113,7 +114,7 @@ find . -mindepth 1 -type d -empty
 
 ## Usual mistakes
 
-- **`rm -r *` to empty a folder.** It leaves the hidden files, and it deletes the wrong things if you are in the
-  wrong place. Name the folder: `rm -r export`.
-- **`rm -r .*`** to catch the hidden ones. In older versions of Bash, `.*` also stands for `..`, the folder
-  above. Delete the folder and create it again instead.
+- **`rm -r *` to empty a folder.** It leaves the hidden files, and it deletes the wrong things if you
+  are in the wrong place. Name the folder: `rm -r export`.
+- **`rm -r .*`** to catch the hidden ones. In older versions of Bash, `.*` also stands for `..`, the
+  folder above. Delete the folder and create it again instead.

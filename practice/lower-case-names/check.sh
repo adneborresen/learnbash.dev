@@ -11,7 +11,7 @@ for file in *; do
   name_of[$number]=$file
 done
 [ "$total" -ge 12 ] || fail "$total of the 12 photos are left. The others were replaced by a photo that got their name. Press Reset to get them back."
-[ "$total" = 12 ] && [ "${#name_of[@]}" = 12 ] || fail "~/photos has $total files with ${#name_of[@]} different photos in them. There should be the 12 photos from the beginning, once each."
+[ "$total/${#name_of[@]}" = 12/12 ] || fail "~/photos has $total files with ${#name_of[@]} different photos in them. There should be the 12 photos from the beginning, once each."
 
 # is NUMBER NAME...: the photo has (one of) these names.
 is() {
@@ -25,7 +25,7 @@ renamed=(01 img_0412.jpg 02 img_0413.jpg 03 "blue mug.jpg" 04 "blue mug 2.jpg" 0
 for ((i = 0; i < ${#renamed[@]}; i += 2)); do
   is "${renamed[i]}" "${renamed[i + 1]}" || fail "There should be a photo called: ${renamed[i + 1]}  Its name is now: ${name_of[${renamed[i]}]}"
 done
-is 05 Kettle.jpg && is 06 kettle.jpg || fail "Kettle.jpg and kettle.jpg are two different photos. Both should keep their names, but now they are: ${name_of[05]} and ${name_of[06]}"
+{ is 05 Kettle.jpg && is 06 kettle.jpg; } || fail "Kettle.jpg and kettle.jpg are two different photos. Both should keep their names, but now they are: ${name_of[05]} and ${name_of[06]}"
 if { is 09 cup.jpg && is 10 CUP.JPG; } || { is 09 Cup.jpg && is 10 cup.jpg; }; then
   pass "Lower case wherever the name was free, and all 12 photos are still there."
 fi

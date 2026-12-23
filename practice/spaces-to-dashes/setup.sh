@@ -4,8 +4,7 @@ cd "$LEARNER_HOME" || exit 1
 mkdir -p "manuals/old versions" "$EXPECTED/manuals"
 # The name now and the name it should get.
 while IFS='|' read -r now new; do
-  printf 'Manual: %s\n' "$now" > "manuals/$now"
-  cp "manuals/$now" "$EXPECTED/manuals/$new"
+  for file in "manuals/$now" "$EXPECTED/manuals/$new"; do printf 'Manual: %s\n' "$now" > "$file"; done
 done <<'EOF'
 coffee machine manual.pdf|coffee-machine-manual.pdf
 kettle  2 litres.pdf|kettle--2-litres.pdf

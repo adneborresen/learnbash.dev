@@ -23,8 +23,8 @@ cat reports/march.txt
 cat: reports/march.txt: No such file or directory
 ```
 
-`cat` looked for exactly this path and found nothing. A path that doesn't start with `/` begins in
-the folder where you are, so the same command works in one folder and fails in another.
+`cat` looked for exactly this path and found nothing. A path that doesn't start with `/` begins in the
+folder where you are, so the same command works in one folder and fails in another.
 
 ## Look where you are and what's there
 
@@ -50,7 +50,8 @@ find . -name 'march*'
 ```
 
 Upper and lower case count: `March.txt` is another file. The surest way to a correct name is to type its
-first letters and press Tab. If nothing is added, there is no such file in that place.
+first letters and press Tab. If nothing is added, press Tab again: Bash then lists the names that fit,
+if there are any.
 
 ## A name with spaces
 
@@ -142,8 +143,8 @@ bash show.sh
 March: 41 orders
 ```
 
-**A script that names a missing program.** If `./deploy.sh` is there and Bash still can't run it, look at
-its first line. See [bad interpreter](/errors/bad-interpreter/).
+**A script that names a missing program.** If `./deploy.sh` is there and Bash still can't run it, look
+at its first line. See [bad interpreter](/errors/bad-interpreter/).
 
 ## Usual mistakes
 

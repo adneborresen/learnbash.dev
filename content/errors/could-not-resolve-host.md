@@ -14,8 +14,8 @@ setup: |
 
 ## What it means
 
-Computers find each other by numbers, IP addresses. Before a connection is made, the name has to be looked up,
-usually by asking a name server (DNS). That failed here:
+Computers find each other by numbers, IP addresses. Before a connection is made, the name has to be
+looked up, usually by asking a name server (DNS). That failed here:
 
 ```run
 curl http://shop.exmaple/
@@ -70,17 +70,19 @@ getent hosts localhost
 If `getent hosts example.com` prints an address but your name gives nothing, only that name is the
 problem. If nothing is found, look further:
 
-- `ping -c 1 1.1.1.1` works: you are online, but the name server doesn't answer. Its address
-  is in `/etc/resolv.conf`. (`127.0.0.53` there is a service on your own machine that passes questions on.)
+- `ping -c 1 1.1.1.1` works: you are online, but the name server doesn't answer. Its address is in
+  `/etc/resolv.conf`. (`127.0.0.53` there is a service on your own machine that passes questions on.)
 - That fails too: there is no network. Check the cable, Wi-Fi or VPN.
 
 This page's machine has no internet, so no outside name can be found on it.
 
-Names inside a company often exist only in its own network. They can't be found until the VPN is connected.
+Names inside a company often exist only in its own network. They can't be found until the VPN is
+connected.
 
 ## A name that only you need
 
-The file `/etc/hosts` is read before any name server is asked. A line with an address and a name is enough:
+The file `/etc/hosts` is read before any name server is asked. A line with an address and a name is
+enough:
 
 ```run
 echo '127.0.0.1 shop.test' | sudo tee -a /etc/hosts
@@ -94,8 +96,8 @@ shop is open
 
 `-a` is important: without it, `tee` replaces the whole file.
 
-It also works the other way round. If a name leads to an old or wrong server on your computer only, look for
-a forgotten line in `/etc/hosts`.
+It also works the other way round. If a name leads to an old or wrong server on your computer only, look
+for a forgotten line in `/etc/hosts`.
 
 ## In a container or a script that runs at startup
 

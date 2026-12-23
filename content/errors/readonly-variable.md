@@ -17,7 +17,8 @@ UID=0
 -bash: UID: readonly variable
 ```
 
-`UID` is the number of your user, and Bash sets it itself. You can read it, but not change it. The value stays as it was.
+`UID` is the number of your user, and Bash sets it itself. You can read it, but not change it. The value
+stays as it was.
 
 ## A name that belongs to Bash
 
@@ -30,9 +31,11 @@ If you only wanted a variable of your own, take another name. These are protecte
 | `BASHOPTS`, `SHELLOPTS` | The options that are switched on |
 | `BASH_VERSINFO` | The version of Bash, as a list |
 
-Names in lower case never collide with them. That's why your own variables are best written `uid` or `user_id`.
+Names in lower case never collide with them. That's why your own variables are best written `uid` or
+`user_id`.
 
-A script that is meant to run as another user can't get there by changing `UID`. Start it with `sudo -u USER`.
+A script that is meant to run as another user can't get there by changing `UID`. Start it with
+`sudo -u USER`.
 
 ## A variable that a script protected
 
@@ -77,7 +80,7 @@ source ./settings.sh
 ```
 
 ```output
--bash: settings.sh: line 1: max_items: readonly variable
+-bash: max_items: readonly variable
 ```
 
 Set the variable only if it's missing:
@@ -113,13 +116,15 @@ bash price.sh
 ```
 
 ```output
-??
+price.sh: line 4: local: tax: readonly variable
+100 plus 20%
 ```
 
 The function goes on with the value of the constant. Give the local variable another name.
 
 ## Usual mistakes
 
-- **Overlooking it.** A script usually goes on in the next line, with the old value. With `set -e` it ends here.
-- **`readonly result=$(command)`** hides whether the command failed. Write two lines: `result=$(command) || exit 1`,
-  then `readonly result`.
+- **Overlooking it.** A script usually goes on in the next line, with the old value. With `set -e` it
+  ends here.
+- **`readonly result=$(command)`** hides whether the command failed. Write two lines:
+  `result=$(command) || exit 1`, then `readonly result`.

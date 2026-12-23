@@ -25,13 +25,13 @@ frequent first:
   `mug.jpg` are both `jpg`, and `site.tar.gz` is `gz`.
 - Files without a dot in their name count as `none`.
 - Endings with the same number are in alphabetical order.
-- Only files count, and only those directly in the folder. Subfolders and hidden files (`.gitignore`)
-  don't.
+- Only files count, and only those directly in the folder. Subfolders and hidden files
+  (`.gitignore`) don't.
 - For an empty folder the script prints nothing.
 - If FOLDER isn't a folder, or is missing, there is a message on the error output and exit status 1.
 
-There are two folders to try it on: `~/downloads` and `~/shop.new`. How much space there is between the
-number and the ending doesn't matter.
+There are two folders to try it on: `~/downloads` and `~/shop.new`. How much space there is between
+the number and the ending doesn't matter.
 
 ## Hint 1
 

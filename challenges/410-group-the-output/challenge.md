@@ -73,8 +73,8 @@ there four times, and one forgotten arrow destroys the result.
 Bash is strict about how you write a group:
 
 - a **space after `{`**. `{echo` would be the name of a command, and you get a syntax error.
-- a **`;` before `}`**, or a new line. Without it, `}` is just another word for the last command to
-  print. Bash then doesn't know that the group is finished and asks for more with `>`.
+- a **`;` before `}`**, or a new line. Without it, `}` is just another argument of the last command.
+  Bash doesn't know that the group is finished, and asks for more with `>`.
 
 You can also spread the group over several lines:
 

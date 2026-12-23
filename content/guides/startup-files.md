@@ -7,11 +7,12 @@ related: [commands/alias, commands/export, guides/where-commands-come-from, comm
 exercises: [a-shorter-name, find-your-own-commands, desk-setup]
 ---
 
-An alias or variable you set at the prompt is gone when you close the shell. To keep it, you write it into a file that
-Bash reads each time it starts. There are several, because Bash starts in several ways.
+An alias or variable you set at the prompt is gone when you close the shell. To keep it, you write
+it into a file that Bash reads each time it starts. There are several, because Bash starts in
+several ways.
 
-**The short answer:** put your settings in `~/.bashrc`, and make sure that `~/.bash_profile` or `~/.profile` reads it. On Ubuntu,
-Debian and this machine that's already so.
+**The short answer:** put your settings in `~/.bashrc`, and make sure that `~/.bash_profile` or
+`~/.profile` reads it. On Ubuntu, Debian and this machine that's already so.
 
 ## Which file is read when
 
@@ -22,8 +23,8 @@ Debian and this machine that's already so.
 | To run a script | None of them |
 | By cron or a service | None of them |
 
-Two words from the manual describe this. A shell is *interactive* when a person types into it. It's a *login shell* when it's the first
-one after logging in. Bash itself can tell you:
+Two words from the manual describe this. A shell is *interactive* when a person types into it. It's
+a *login shell* when it's the first one after logging in. Bash itself can tell you:
 
 ```run
 shopt -q login_shell && echo "login shell"
@@ -46,7 +47,8 @@ echo 'echo "(.bashrc)"' >> ~/.bashrc
 echo 'echo "(.bash_profile)"' >> ~/.bash_profile
 ```
 
-Now start Bash in three ways. `-i` makes it interactive, `-l` a login shell, `-c` gives it a command to run:
+Now start Bash in three ways. `-i` makes it interactive, `-l` a login shell, `-c` gives it a command
+to run:
 
 ```run
 bash -i -c 'echo "in a new window"'
@@ -104,13 +106,16 @@ quiet again
 
 ## What goes where
 
-**`~/.bashrc`**: everything for typing: aliases, functions, the prompt, history settings, `shopt` options.
+**`~/.bashrc`**: everything for typing: aliases, functions, the prompt, history settings, `shopt`
+options.
 
-**`~/.bash_profile`** (or `~/.profile`): the line that reads `~/.bashrc`, and variables that programs outside
-the terminal should see too. On many Linux desktops, `~/.profile` is read when you log in, before any window opens.
+**`~/.bash_profile`** (or `~/.profile`): the line that reads `~/.bashrc`, and variables that
+programs outside the terminal should see too. On many Linux desktops, `~/.profile` is read when you
+log in, before any window opens.
 
-If `~/.bash_profile` exists, Bash ignores `~/.profile`. Some installers create a new `~/.bash_profile` and so switch off the `~/.profile` that
-was working. If your settings stop working after an installation, look for that.
+If `~/.bash_profile` exists, Bash ignores `~/.profile`. Some installers create a new
+`~/.bash_profile` and so switch off the `~/.profile` that was working. If your settings stop working
+after an installation, look for that.
 
 A useful `~/.bashrc` can be short:
 
@@ -130,11 +135,13 @@ alias ll='ls -lh'
 alias ..='cd ..'
 ```
 
-The file that comes with your system has more in it. Add your lines at the end instead of replacing it.
+The file that comes with your system has more in it. Add your lines at the end instead of replacing
+it.
 
 ## Try a change
 
-A shell that is already open doesn't notice that the file has changed. Read it again with `.` (or `source`, the same):
+A shell that is already open doesn't notice that the file has changed. Read it again with `.` (or
+`source`, the same):
 
 ```run
 echo "alias ll='ls -lh'" >> ~/.bashrc
@@ -146,28 +153,32 @@ type ll
 ll is aliased to `ls -lh'
 ```
 
-Running it as a script, `bash ~/.bashrc`, does nothing useful: the script gets a shell of its own, and that shell ends.
+Running it as a script, `bash ~/.bashrc`, does nothing useful: the script gets a shell of its own,
+and that shell ends.
 
-A mistake in this file can make every new shell complain, or even close at once. So after a change, keep the
-old window open and try a new one. `bash -n ~/.bashrc` finds syntax errors without running anything. If you can't get in at
-all, start `bash --norc` and repair the file.
+A mistake in this file can make every new shell complain, or even close at once. So after a change,
+keep the old window open and try a new one. `bash -n ~/.bashrc` finds syntax errors without running
+anything. If you can't get in at all, start `bash --norc` and repair the file.
 
 ## Scripts and cron don't read any of this
 
-A script knows no aliases, and none of the variables in `~/.bashrc` that aren't exported. That's good: it works the same for everybody. Whatever
-a script needs, it should set itself.
+A script knows no aliases, and none of the variables in `~/.bashrc` that aren't exported. That's
+good: it works the same for everybody. Whatever a script needs, it should set itself.
 
-Cron jobs and services don't even get your `PATH`. The [guide to cron](/guides/cron/) shows what to do.
+Cron jobs and services don't even get your `PATH`. The [guide to cron](/guides/cron/) shows what to
+do.
 
 ## Settings for all users
 
-`/etc/profile` and the files in `/etc/profile.d/` apply to everybody's login shells. Debian and Ubuntu also read `/etc/bash.bashrc` for interactive
-shells. For your own account, leave those alone.
+`/etc/profile` and the files in `/etc/profile.d/` apply to everybody's login shells. Debian and
+Ubuntu also read `/etc/bash.bashrc` for interactive shells. For your own account, leave those alone.
 
 ## Usual mistakes
 
-- **Printing something in `~/.bashrc`.** `scp` and `rsync` start a shell on the other machine and talk to it; an `echo` in between
-  breaks them. Print only after the line that tests for `i`.
-- **A line that grows.** `PATH="$PATH:~/bin"` in quotes adds a folder that is literally called `~`. Write `$HOME`.
+- **Printing something in `~/.bashrc`.** `scp` and `rsync` start a shell on the other machine and
+  talk to it; an `echo` in between breaks them. Print only after the line that tests for `i`.
+- **A line that grows.** `PATH="$PATH:~/bin"` in quotes adds a folder that is literally called `~`.
+  Write `$HOME`.
 - **zsh doesn't read these files.** On a Mac, the file is `~/.zshrc`.
-- **A setting for one project in `~/.bashrc`.** It's better in a file in that project, read with `. ./settings.sh` when you need it.
+- **A setting for one project in `~/.bashrc`.** It's better in a file in that project, read with
+  `. ./settings.sh` when you need it.

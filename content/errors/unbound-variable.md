@@ -1,6 +1,6 @@
 ---
 title: "unbound variable"
-description: "A script with set -u used a variable that has no value. A typo, a missing argument, or something that may really be missing."
+description: "A script with set -u used a variable that was never set. A typo, a missing argument, or something that may really be missing."
 category: Scripts
 keywords: ["bash: $1: unbound variable", "parameter not set", "set -u", "set -euo pipefail", nounset, "undefined variable", "variable not set"]
 related: [syntax/default-values, syntax/strict-mode, guides/strict-mode, commands/set, syntax/positional-parameters]
@@ -27,8 +27,9 @@ bash clean.sh
 clean.sh: line 4: backup_dri: unbound variable
 ```
 
-The name in the message has a typo. Without `set -u`, the script would have gone on with `/old`. That's exactly
-the kind of accident the option is there to prevent, so don't remove it. In `sh`, the message is `parameter not set`.
+The name in the message has a typo. Without `set -u`, the script would have gone on with `/old`. That's
+exactly the kind of accident the option is there to prevent, so don't remove it. In `sh`, the message is
+`parameter not set`.
 
 ## A missing argument
 
@@ -97,7 +98,8 @@ port 9000
 debugging is on
 ```
 
-Without the colon, `${name-default}` is used only if the variable isn't set at all. An empty value is then kept.
+Without the colon, `${name-default}` is used only if the variable isn't set at all. An empty value is
+then kept.
 
 ## A list without entries
 
@@ -120,8 +122,8 @@ bash list.sh
 list.sh: line 6: files[0]: unbound variable
 ```
 
-Before Bash 4.4, `"${files[@]}"` fails too if the list is empty. This concerns every Mac, whose own Bash is
-version 3.2. There, write `${files[@]+"${files[@]}"}`.
+Before Bash 4.4, `"${files[@]}"` fails too if the list is empty. This concerns every Mac, whose own Bash
+is version 3.2. There, write `${files[@]+"${files[@]}"}`.
 
 ## A file that isn't yours
 
@@ -136,8 +138,9 @@ set -u
 
 ## Usual mistakes
 
-- **A letter too many in a text.** In `"$name_backup"`, the variable is `name_backup`. Write `"${name}_backup"`.
+- **A letter too many in a text.** In `"$name_backup"`, the variable is `name_backup`. Write
+  `"${name}_backup"`.
 - **It works by hand, but not in cron.** `USER`, `DISPLAY` and your own exported variables aren't set
   there.
-- **`set -u` in your terminal.** Then a typo in a command, or something your prompt uses, shows this message.
-  `set +u` switches it off.
+- **`set -u` in your terminal.** Then a typo in a command, or something your prompt uses, shows this
+  message. `set +u` switches it off.

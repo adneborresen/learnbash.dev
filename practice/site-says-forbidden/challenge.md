@@ -40,7 +40,7 @@ Start where the visitor is, then follow the request to the file:
 ```sh
 curl -i http://localhost:8080/sale/winter/     # HTTP/1.1 403 Forbidden
 tail -n 2 /var/log/web/error.log               # open() "…/winter/index.html" failed (13: Permission denied)
-ps -eo user,args | grep '[n]c -lk'             # the server runs as www-data
+ps -eo user,args | grep '[t]cpsvd'             # the server runs as www-data
 namei -l ~/site/sale/winter/index.html
 ```
 

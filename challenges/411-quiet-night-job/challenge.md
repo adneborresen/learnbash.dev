@@ -57,8 +57,8 @@ Two commands are enough:
 ```
 
 The first gives each stream its own place. The second groups the title with the job and adds both
-streams to the log. `2>&1` comes last, because stream 2 follows stream 1 to where it goes at that
-moment.
+streams to the log. `2>&1` comes last: at that point stream 1 already leads to the log, and stream 2
+is sent to the same place.
 
 It isn't possible to build the log from the two separate files afterwards. All the lines would be
 there, but nobody could tell any more which error happened after which refund.

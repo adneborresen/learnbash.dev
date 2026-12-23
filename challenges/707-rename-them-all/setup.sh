@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
-mkdir sales "$EXPECTED/sales"
+mkdir -p sales "$EXPECTED/sales"
 printf 'How to read these files:\nreceipts = number of customers, total = EUR\n' > sales/read-me.md
 printf 'txt is for text, csv is for tables\n' > sales/about-txt
 printf 'month;receipts;total\n2022-12;1204;30411.90\n' > "sales/till 2022-12.txt.old"

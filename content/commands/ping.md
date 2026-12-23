@@ -26,6 +26,9 @@ options:
     text: Use only IPv4.
   - flags: ["-6"]
     text: Use only IPv6.
+  - flags: ["-I"]
+    arg: NAME
+    text: Send from this network interface or address, such as eth0.
 related: [commands/ip, commands/nc, commands/curl, commands/dig, guides/website-is-down]
 exercises: []
 setup: |
@@ -55,9 +58,10 @@ Without `-c`, `ping` on Linux and macOS goes on until you press Ctrl+C. The summ
 
 ## Read the result
 
-- **The address in brackets** shows that the name could be translated. If the name works, DNS works.
-- **time** is the way there and back. Below 1 ms is the same room, 10 to 30 ms the same country, 100 ms
-  and more another continent.
+- **The address in brackets** shows that the name could be translated, by DNS or by a line in
+  `/etc/hosts`.
+- **time** is the way there and back. Around 1 ms is typical for the same network, 10 to 30 ms for the
+  same country, 100 ms and more for another continent.
 - **packet loss** should be 0 %. A few per cent already make a connection feel slow.
 
 ## Find where the problem is
@@ -94,10 +98,13 @@ if ping -c 1 -W 2 web01 > /dev/null; then echo "web01 answers"; fi
 web01 answers
 ```
 
+On macOS, `-W` counts in milliseconds: write `-W 2000` there.
+
 ## Usual mistakes
 
 - **`ping https://example.com`** fails. `ping` wants only the name: `ping example.com`.
-- **`ping web01:80`** fails too. `ping` knows no ports; use `nc -zv web01 80`.
+- **`ping web01:80`** doesn't test port 80. `ping` knows no ports, and most versions refuse the name. Use
+  `nc -zv web01 80`.
 - **"Name or service not known", "bad address"**: the name can't be translated. Check the spelling, then
   DNS.
 - **"Network is unreachable"**: this machine has no route there at all. Look at `ip route`.

@@ -11,7 +11,7 @@ edit: [dial.sh]
 
 ## Story
 
-Before a large delivery, Jonas phones the customer. `~/dial.sh` should tell him the country code to
+Before a large delivery, Stefan phones the customer. `~/dial.sh` should tell him the country code to
 dial first. He filled it with four countries, tried `./dial.sh Peru`, saw `+51` and was happy with it.
 Since then he has reached three strangers in Lima. The script says `+51` for Norway as well, and even
 for countries that don't exist.
@@ -86,8 +86,8 @@ message, only the same answer to every question. With `-a` instead of `-A` you g
 The entries have no particular order. If you print them, send the output through `sort`.
 
 Keys must match exactly: `kenya` isn't `Kenya`. If people type them, bring them into one form first, such
-as `${1,,}` with keys in small letters. An empty key isn't allowed. `./dial.sh ""` gives the error `bad
-array subscript`, so test for it if it can happen.
+as `${1,,}` with keys in small letters. An empty key isn't allowed. `./dial.sh ""` gives the error
+`bad array subscript`, so test for it if it can happen.
 
 A `case` with six branches would also do the job here. The table is better when it grows, because it can
 be filled from a file:

@@ -101,8 +101,7 @@ ready to publish
 - **`&` instead of `&&`.** A single `&` starts the first command in the
   [background](/syntax/background/) and doesn't wait for its answer.
 - **`&&` between two tests in single brackets.** `[ "$a" = 1 && "$b" = 2 ]` gives
-  ``[: missing `]'``. Write
-  `[ "$a" = 1 ] && [ "$b" = 2 ]`, or use `[[ … && … ]]`.
+  ``[: missing `]'``. Write `[ "$a" = 1 ] && [ "$b" = 2 ]`, or use `[[ … && … ]]`.
 - **`cmd || true` everywhere.** It hides every failure of `cmd`, not only the one you expected.
 - **A last line like `[ -f x ] && echo "found"`** in a script. If the file isn't there, the script ends with
   status 1, as if it had failed. With `if` it ends with 0.

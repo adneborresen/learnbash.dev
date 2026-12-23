@@ -38,7 +38,7 @@ dig +short www.example.com
 203.0.113.10
 ```
 
-No output means that there's no such record. Without `+short` you see everything:
+No output means that there's no such name, or no address for it. Without `+short` you see everything:
 
 ```
 ;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 40721
@@ -58,7 +58,8 @@ www.example.com.        300     IN      A       203.0.113.10
   couldn't find out.
 - **300** in the answer is the time in seconds that others may keep it. After a change, the old answer
   can live on that long.
-- **SERVER** is who answered.
+- **SERVER** is who answered. `127.0.0.53`, on Ubuntu, is a helper on your own machine that passes the
+  question on.
 
 ## Other records
 
@@ -99,11 +100,11 @@ you only have to wait. If the responsible server has the old one, the change was
 answer. `getent` looks up a name the way they do:
 
 ```run
-getent hosts shop.internal
+getent hosts shop.internal | cut -d ' ' -f 1
 ```
 
 ```output
-127.0.0.1         shop.internal  shop.internal
+127.0.0.1
 ```
 
 When `dig` and the browser disagree, look for the name in `/etc/hosts`.
@@ -113,6 +114,7 @@ When `dig` and the browser disagree, look for the name in `/etc/hosts`.
 - **`dig https://www.example.com/`**: DNS knows only names. Leave out `https://` and the path.
 - **"command not found"**: the package is called `bind9-dnsutils` on Debian and Ubuntu, `bind-utils` on
   Fedora. `nslookup NAME` or `host NAME` answer simple questions as well.
-- **Asking for `ANY`** to see all records. Most servers refuse that; ask for each type.
+- **Asking for `ANY`** to see all records. Many servers answer that with only a part, or not at all. Ask
+  for each type.
 - **The name works for you but not for others.** You may have it in `/etc/hosts`, or your company's DNS
   server knows more than the public one.

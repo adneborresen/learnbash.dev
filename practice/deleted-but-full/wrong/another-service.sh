@@ -1,0 +1,1 @@
+~/bin/shopctl restart orders

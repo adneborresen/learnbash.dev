@@ -13,6 +13,7 @@ text=$(< "$file")
 [[ $text != *'$'* && $text == *"Gift cards"* ]] && fail "The prices are damaged. ~/notice.txt says: ${text#*$'\n'}"
 [[ $'\n'$text$'\n' =~ $'\n'[[:space:]]*(EOF|END|\'EOF\')[[:space:]]*$'\n' ]] && fail "The word that marks the end, ${BASH_REMATCH[1]}, is in ~/notice.txt too. It must be alone on its line, without spaces around it."
 [[ $text == "> "* ]] && fail "The lines in ~/notice.txt start with \"> \". Bash shows that sign by itself; it isn't part of what you type."
+[[ $text == *"It’s"* ]] && fail "The apostrophe in \"It's\" is a curly one in ~/notice.txt, as phones like to type it. The notice has the straight one: '"
 for i in "${!wanted[@]}"; do
   [ "${lines[i]-}" = "${wanted[i]}" ] && continue
   ((i < ${#lines[@]})) || fail "~/notice.txt ends after ${#lines[@]} lines. The notice has five."

@@ -33,8 +33,8 @@ sent by email, it prints nothing.
 ## Hint 1
 
 Type `echo {1..3}` and then `n=3; echo {1..$n}`. The braces only understand numbers that are written
-in them. Bash looks at them before it fills in any variables, so it finds the text `$n` and leaves
-everything as it is. You need a loop that does the counting itself.
+in them. Bash looks at them before it fills in any variables. It finds `$n` there, which is no
+number, and leaves the braces as they are. You need a loop that does the counting itself.
 
 ## Hint 2
 

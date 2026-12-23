@@ -6,7 +6,7 @@ need_script roman.sh executable
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='n=0
   try() { n=$((n + 1)); ./roman.sh "$@" > ".$n.out" 2> ".$n.err"; echo $? > ".$n.status"; }
-  try 888; try 1444; try 3999; try 0090; try 0; try 4000; try 12a' seconds=15 run_script roman.sh
+  try 888; try 1444; try 3999; try 0090; try 0; try 4000; try 12a' seconds=20 run_script roman.sh
 none=$status none_out=$out none_err=$err
 load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }
 

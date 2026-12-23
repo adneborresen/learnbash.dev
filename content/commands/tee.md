@@ -12,7 +12,6 @@ options:
 related: [syntax/pipe, syntax/redirect-output, syntax/redirect-errors, commands/sudo, syntax/process-substitution]
 exercises: [watch-and-keep]
 setup: |
-  [ -e /dev/fd ] || ln -s /proc/self/fd /dev/fd
   allow_sudo
   cat > backup.sh <<'XSETUPX'
   #!/bin/bash

@@ -23,7 +23,6 @@ options:
 related: [commands/diff, commands/sort, commands/uniq, commands/join, syntax/process-substitution]
 exercises: [compare-without-files]
 setup: |
-  [ -e /dev/fd ] || ln -s /proc/self/fd /dev/fd
   printf '%s\n' ada@example.com ben@example.com chen@example.com > may.txt
   printf '%s\n' chen@example.com ada@example.com dora@example.com > june.txt
 ---

@@ -1,9 +1,6 @@
-cat > ~/box-labels.sh <<'EOF'
+cat > ~/cards.sh <<'EOF'
 #!/bin/bash
-mapfile boxes < "$1"
-n=0
-for box in "${boxes[@]}"; do
-  n=$((n + 1))
-  echo "Box $n of ${#boxes[@]}: $box"
-done
+mapfile guests < ~/guests.txt
+~/card-sheet.sh "${guests[@]}"
+echo "Guests: ${#guests[@]}"
 EOF

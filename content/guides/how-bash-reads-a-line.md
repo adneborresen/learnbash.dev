@@ -9,12 +9,14 @@ setup: |
   touch 'blue lamp.txt' bookend.txt notes.md
 ---
 
-You type a line, and a program starts. In between, Bash rewrites the line. The program never sees what you
-typed: it gets a list of finished words. Once you know the steps, most of Bash's surprises stop being surprises.
+You type a line, and a program starts. In between, Bash rewrites the line. The program never sees
+what you typed: it gets a list of finished words. Once you know the steps, most of Bash's surprises
+stop being surprises.
 
 ## See what a command receives
 
-`printf '<%s>\n'` prints each word it's given in its own brackets. It's the best tool for this subject:
+`printf '<%s>\n'` prints each word it's given in its own brackets. It's the best tool for this
+subject:
 
 ```run
 printf '<%s>\n' one   "two three" $((2 + 2))
@@ -26,8 +28,8 @@ printf '<%s>\n' one   "two three" $((2 + 2))
 <4>
 ```
 
-The spaces between the words are gone, and so are the quotes. The calculation has been done. `printf` has no
-way to find out what the line looked like.
+The spaces between the words are gone, and so are the quotes. The calculation has been done.
+`printf` has no way to find out what the line looked like.
 
 `set -x` shows the same for a real command: Bash prints each command as it will run it, after a `+`.
 
@@ -47,7 +49,8 @@ set +x
 
 ## The steps
 
-1. **Split** the line into words and signs such as `|`, `;`, `>` and `&&`. Quotes hold words together.
+1. **Split** the line into words and signs such as `|`, `;`, `>` and `&&`. Quotes hold words
+   together.
 2. **Look at the first word:** is it a keyword such as `if`, or an alias? An alias is replaced.
 3. **Expand braces:** `{a,b}`.
 4. **Expand** `~`, `$name`, `$(command)` and `$((…))`, from left to right.
@@ -61,7 +64,8 @@ Now one at a time, with what follows from it.
 
 ## Quotes are read first
 
-Step 1 decides which spaces separate words. Everything inside quotes is one piece, whatever it contains.
+Step 1 decides which spaces separate words. Everything inside quotes is one piece, whatever it
+contains.
 
 ```run
 printf '<%s>\n' blue lamp.txt
@@ -107,8 +111,8 @@ echo {1..$n}
 In the second line Bash saw no valid range, left the text as it was, and filled in `$n` afterwards.
 Use `for ((i = 1; i <= n; i++))` instead.
 
-Braces don't look at files either. They always produce every word, so they can name files that don't exist yet:
-`mkdir {2024..2026}`.
+Braces don't look at files either. They always produce every word, so they can name files that don't
+exist yet: `mkdir {2024..2026}`.
 
 ## Values are split, unless they're quoted
 
@@ -142,8 +146,8 @@ printf '<%s>\n' before "$empty" after
 <after>
 ```
 
-Double quotes switch off steps 5 and 6, but not step 4: `$` still works in them. That's why the advice is always the
-same: write `"$name"`. [Quoting](/guides/quoting/) has the whole story.
+Double quotes switch off steps 5 and 6, but not step 4: `$` still works in them. That's why the
+advice is always the same: write `"$name"`. [Quoting](/guides/quoting/) has the whole story.
 
 ## Wildcards are matched last
 
@@ -170,8 +174,8 @@ ls *.pdf
 ls: cannot access '*.pdf': No such file or directory
 ```
 
-The names that come out of step 6 aren't split again. That's why `for f in *.txt` is safe with spaces in
-names, as long as you write `"$f"` afterwards.
+The names that come out of step 6 aren't split again. That's why `for f in *.txt` is safe with
+spaces in names, as long as you write `"$f"` afterwards.
 
 ## Assignments are different
 
@@ -186,7 +190,8 @@ echo "$copy"
 blue lamp.txt
 ```
 
-Inside `[[ … ]]` values aren't split either. When in doubt, quote: it's never wrong for a single value.
+Inside `[[ … ]]` values aren't split either. When in doubt, quote: it's never wrong for a single
+value.
 
 ## Redirections happen before the command starts
 
@@ -204,8 +209,8 @@ wc -c draft.txt
 
 `sort` found an empty file. Write to a new file and rename it.
 
-For the same reason `sudo echo text > /etc/motd` fails: your shell opens the file, before `sudo` starts.
-`echo text | sudo tee /etc/motd` does it.
+For the same reason `sudo echo text > /etc/motd` fails: your shell opens the file, before `sudo`
+starts. `echo text | sudo tee /etc/motd` does it.
 
 ## A line, worked out
 
@@ -215,8 +220,8 @@ cp "$dir"/*.txt ~/backup-$(date +%Y) 2> errors.txt
 
 1. The words are `cp`, `"$dir"/*.txt`, `~/backup-$(date +%Y)`, and a redirection.
 2. `~` becomes `/home/ada`, `$dir` its value, and `$(date +%Y)` runs and becomes `2026`.
-3. `*` isn't quoted, so `"$dir"/*.txt` becomes the list of matching files. `$dir` is quoted, so a space in it
-   does no harm.
+3. `*` isn't quoted, so `"$dir"/*.txt` becomes the list of matching files. `$dir` is quoted, so a
+   space in it does no harm.
 4. `errors.txt` is opened for the error messages.
 5. `cp` starts, with only the finished names.
 

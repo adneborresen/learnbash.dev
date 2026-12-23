@@ -27,20 +27,20 @@ prices.txt.2026-12-24
 - The original stays as it is.
 - The copy goes into the folder of the original: `./keep "plans/winter sale.txt"` makes
   `plans/winter sale.txt.2026-12-24` and prints exactly that.
-- **It never overwrites anything.** If today's copy is already there, the script leaves it alone, says
-  so on the error output, prints nothing on the normal output and ends with exit status 1.
-- If the file doesn't exist, or no name is given, it does the same: a message on the error output, exit
-  status 1, and no new file.
+- **It never overwrites anything.** If today's copy is already there, the script leaves it alone,
+  says so on the error output, prints nothing on the normal output and ends with exit status 1.
+- If the file doesn't exist, or no name is given, it does the same: a message on the error output,
+  exit status 1, and no new file.
 
 ## Hint 1
 
-Work out the name of the copy first and put it into a variable. Then there are two questions to
-ask before anything is copied. Is there something to copy? Is the place still free?
+Work out the name of the copy first and put it into a variable. Then there are two questions to ask
+before anything is copied. Is there something to copy? Is the place still free?
 
 ## Hint 2
 
-`date +%F` prints today's date in the form `2026-12-24`, so `copy=$1.$(date +%F)` is the new name, with
-the folder still in front. `[ -f "$1" ]` and `[ -e "$copy" ]` answer the two questions. Put
+`date +%F` prints today's date in the form `2026-12-24`, so `copy=$1.$(date +%F)` is the new name,
+with the folder still in front. `[ -f "$1" ]` and `[ -e "$copy" ]` answer the two questions. Put
 every name in double quotes.
 
 ## Explanation

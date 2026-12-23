@@ -13,8 +13,9 @@ setup: |
   printf 'old draft\n' > shop/draft.txt
 ---
 
-A command line is a conversation: you type a line and press Enter, the computer does it and shows the
-prompt again. This tour uses a small folder called `shop`. Press Run, or type the lines yourself.
+A command line is a conversation: you type a line and press Enter, the computer does it and shows
+the prompt again. This tour uses a small folder called `shop`. Press Run, or type the lines
+yourself.
 
 ## 1. Where am I? `pwd`
 
@@ -45,8 +46,8 @@ draft.txt  notice.txt  orders  photos
 
 Without a name, `ls` lists the current folder. With a name, it lists that one.
 
-Most commands take *options* that change what they do. They start with a dash. `-l` shows a long list,
-with sizes and dates, and `-F` marks folders with a slash:
+Most commands take *options* that change what they do. They start with a dash. `-l` shows a long
+list, with sizes and dates, and `-F` marks folders with a slash:
 
 ```run
 ls -F shop
@@ -80,7 +81,8 @@ pwd
 /home/learner/shop
 ```
 
-Type the first letters of a name and press Tab: Bash completes it. It saves typing and it can't misspell.
+Type the first letters of a name and press Tab: Bash completes it. It saves typing and it can't
+misspell.
 
 ## 4. Read a file: `cat`
 
@@ -94,12 +96,13 @@ Desk lamp, 2 pieces
 To: Ada Lind, Harbour Street 4
 ```
 
-The name can include the way to the file, as here. That way is called a *path*. This one starts from the
-current folder. A path that starts with `/` starts from the top.
+The name can include the way to the file, as here. That way is called a *path*. This one starts from
+the current folder. A path that starts with `/` starts from the top.
 
 ## 5. Read a long file: `less`
 
-`cat` prints everything at once, which is no use for a thousand lines. `less` shows one screen at a time:
+`cat` prints everything at once, which is no use for a thousand lines. `less` shows one screen at a
+time:
 
 ```sh
 less notice.txt
@@ -134,12 +137,13 @@ ls archive
 notice.txt
 ```
 
-If the second name is a folder that exists, the copy goes into it. Otherwise the copy gets that name:
-`cp notice.txt notice-old.txt`. For a folder with everything in it, use `cp -r`.
+If the second name is a folder that exists, the copy goes into it. Otherwise the copy gets that
+name: `cp notice.txt notice-old.txt`. For a folder with everything in it, use `cp -r`.
 
 ## 8. Move or rename: `mv`
 
-There's no separate command for renaming. Moving a file to a new name in the same folder is the same thing:
+There's no separate command for renaming. Moving a file to a new name in the same folder is the same
+thing:
 
 ```run
 mv notice.txt opening-hours.txt
@@ -151,7 +155,8 @@ ls archive
 notice.txt  opening-hours.txt
 ```
 
-`cp` and `mv` replace a file that already has the new name, without asking. With `-i` they ask first.
+`cp` and `mv` replace a file that already has the new name, without asking. With `-i` they ask
+first.
 
 ## 9. Delete: `rm`
 
@@ -184,8 +189,8 @@ rmdir: failed to remove 'orders': Directory not empty
 
 ## 10. How does it work again? `man`
 
-Nobody knows all options. `man cp` opens the manual page of `cp` (leave it with `q`), and most commands
-print a summary themselves:
+Nobody knows all options. `man cp` opens the manual page of `cp` (leave it with `q`), and most
+commands print a summary themselves:
 
 ```run
 rmdir --help | head -n 2
@@ -200,12 +205,13 @@ Remove the DIRECTORY(ies), if they are empty.
 
 ## When something goes wrong
 
-- **`command not found`**: a typo, in most cases. Commands are in lower case and need a space
-  after them: `cd ..` rather than `cd..`. See [command not found](/errors/command-not-found/).
-- **`No such file or directory`**: the name is wrong, or you're in another folder. `pwd` and `ls` tell you.
+- **`command not found`**: a typo, in most cases. Commands are in lower case and need a space after
+  them: `cd ..` rather than `cd..`. See [command not found](/errors/command-not-found/).
+- **`No such file or directory`**: the name is wrong, or you're in another folder. `pwd` and `ls`
+  tell you.
 - **Capital letters count.** `Notice.txt` and `notice.txt` are two different files.
-- **A name with spaces needs quotes:** `cat "opening hours.txt"`. See
-  [file names with spaces](/guides/filenames-with-spaces/).
+- **A name with spaces needs quotes:** `cat "opening hours.txt"`. See [file names with
+  spaces](/guides/filenames-with-spaces/).
 - **The prompt doesn't come back.** The command is waiting for something. Ctrl+C stops it.
 
 ## What to learn next

@@ -68,8 +68,8 @@ ben L
 ```
 
 `P` means there's a usable password, `L` that it's locked, `NP` that there's none. A new account
-starts locked. The fields after that are the date of the last change and the rules for how long a
-password is valid.
+starts locked. Red Hat's version writes `PS`, `LK` and `NP`. The fields after that are the date of the
+last change and the rules for how long a password is valid.
 
 ## Lock a password
 
@@ -85,8 +85,9 @@ L
 passwd: password changed.
 ```
 
-The message is the same for both, although the password itself is kept. Locking stops password
-logins only. Somebody with an SSH key still gets in; `sudo usermod -e 1 ada` closes the account.
+The message is the same for both, although the password itself is kept. Older versions say "password
+expiry information changed". Locking stops password logins only. Somebody with an SSH key usually still
+gets in; `sudo usermod -e 1 ada` closes the account.
 
 ## In scripts
 

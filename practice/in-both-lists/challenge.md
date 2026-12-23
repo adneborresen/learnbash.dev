@@ -17,12 +17,12 @@ Two lists of names, neither of them sorted:
 Save the people who are in **both** lists to `~/both.txt`: each name once, one per line, in any
 order. Both lists stay unchanged.
 
-Only complete names count. If `Al Gore` gets the newsletter and `Al Gorecki` has ordered something,
-these are two people.
+Only complete names count. If `Eva Lind` gets the newsletter and `Eva Lindqvist` has ordered
+something, these are two people.
 
 ## Hint 1
 
-There are two roads. One command compares two sorted lists and tells you what they have in common.
+There are two ways. One command compares two sorted lists and tells you what they have in common.
 Another can search a file for many texts at once, and takes those texts from a second file.
 
 ## Hint 2

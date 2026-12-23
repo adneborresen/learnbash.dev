@@ -138,8 +138,9 @@ Open both files and make that change by hand.
 
 - **"can't find file to patch"**: wrong folder or wrong number. Look at the names in the patch and try
   `-p1` or `-p0` with `--dry-run`.
-- **"Reversed (or previously applied) patch detected!"**: the change is in the file already. Answer
-  `n`. In scripts, use `-N`, so that it doesn't ask.
+- **"Reversed (or previously applied) patch detected!"**: the change is in the file already. Answer `n` to
+  both questions. In scripts, use `-N`, so that it doesn't ask.
 - **`patch file.patch`** waits for input: the single name is taken as the file to change. Write
   `patch < file.patch`, or `patch -i file.patch`.
-- **No way back.** Try `--dry-run` first, or keep copies with `-b`.
+- **One half is applied, the other isn't.** That's hard to undo with `-R`. Try `--dry-run` first, or keep
+  copies with `-b`.

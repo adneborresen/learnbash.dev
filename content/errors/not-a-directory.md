@@ -67,7 +67,8 @@ drwxr-xr-x … shop
 
 ## Several files need a folder to go to
 
-With more than two names, `cp` and `mv` take the last one for the destination, and it has to be a folder:
+With more than two names, `cp` and `mv` take the last one for the destination, and it has to be a
+folder:
 
 ```run
 mv lamp.jpg desk.jpg notes.txt
@@ -88,9 +89,9 @@ echo mv *.jpg
 mv desk.jpg lamp.jpg
 ```
 
-With exactly two files and no destination, there would be no message at all: `mv *.jpg` would
-replace `lamp.jpg` by `desk.jpg`. Give the destination a `/` at the end, and `mv` refuses
-anything that isn't a folder:
+With exactly two files and no destination, there would be no message at all: `mv *.jpg` would replace
+`lamp.jpg` by `desk.jpg`. Give the destination a `/` at the end, and `mv` refuses anything that isn't a
+folder:
 
 ```run
 mv *.jpg shop/photos/
@@ -108,8 +109,8 @@ Older versions word it `target 'notes.txt' is not a directory`. If the destinati
 
 - **A space in the destination.** In `mv lamp.jpg desk.jpg my photos`, the last name is `photos`. Write
   `'my photos'`.
-- **A file in the way.** `cp report.txt backup` creates a file called `backup` when there is no
-  such folder. Later, `cp report.txt backup/` fails. Look with `ls -l backup`, then rename the file and
+- **A file in the way.** `cp report.txt backup` creates a file called `backup` when there is no such
+  folder. Later, `cp report.txt backup/` fails. Look with `ls -l backup`, then rename the file and
   create the folder.
-- **A program that expects a folder** in its settings, such as `PATH` or a backup's destination, and gets
-  the name of a file.
+- **A program that expects a folder** in its settings, such as `PATH` or a backup's destination, and
+  gets the name of a file.

@@ -28,5 +28,9 @@ if [ ! -f "$copy" ]; then
   fail "Her folder is there. The copy of contract.txt in it is still missing."
 fi
 same_text "$copy" "$EXPECTED/contract.txt" || fail "The contract in her folder differs from ~/contract.txt. Copy it again."
+for piece in "${pieces[@]}"; do
+  content=$(ls -A "${piece/#"~"/"$LEARNER_HOME"}" | head -n 1)
+  [ -n "$content" ] && fail "Her folder is right. An earlier attempt left $piece behind, with $content in it. Remove first the file, then the folder: rm $piece/$content  and  rmdir $piece"
+done
 ((${#pieces[@]} == 0)) || fail "Her folder is right. An earlier attempt left ${pieces[*]} behind. Remove the empty folders with rmdir, for example: rmdir ${pieces[0]}"
 pass "One customer, one folder. Her name stayed in one piece."

@@ -18,6 +18,12 @@ options:
     text: Forward a port of your machine to a place that the server can reach.
   - flags: ["-N"]
     text: Run no command, only forward ports.
+  - flags: ["-R"]
+    arg: PORT:HOST:PORT
+    text: Forward a port of the server to a place that your machine can reach.
+  - flags: ["-D"]
+    arg: PORT
+    text: Make this port of your machine a SOCKS proxy, so that a browser can go through the server.
   - flags: ["-f"]
     text: Go to the background once you're logged in.
   - flags: ["-J"]
@@ -25,6 +31,10 @@ options:
     text: Connect through this machine first (a jump host).
   - flags: ["-t"]
     text: Give the command a real terminal, for programs such as top, nano or sudo.
+  - flags: ["-T"]
+    text: Ask for no terminal; used to test a Git server.
+  - flags: ["-n"]
+    text: Read nothing from the input, for ssh in a loop or in the background.
   - flags: ["-A"]
     text: Let the server use the keys of your own machine. Only do this on servers you trust.
   - flags: ["-o"]
@@ -33,6 +43,10 @@ options:
   - flags: ["-l"]
     arg: USER
     text: Log in as this user, like USER@HOST.
+  - flags: ["-q"]
+    text: Show no warnings and hardly any messages.
+  - flags: ["-X"]
+    text: Show windows of programs on the server on your own screen (X11).
 related: [commands/ssh-keygen, commands/scp, commands/rsync, guides/ssh-keys, errors/permission-denied-publickey]
 exercises: [log-in-with-a-key, a-name-for-the-server]
 setup: |
@@ -137,6 +151,8 @@ first; `tmux attach` brings you back to it.
 - **"UNPROTECTED PRIVATE KEY FILE"**: others can read your key. `chmod 600 ~/.ssh/id_ed25519`.
 - **"REMOTE HOST IDENTIFICATION HAS CHANGED"**: this isn't the machine you know. After a reinstallation
   that's expected; otherwise ask first. `ssh-keygen -R NAME` forgets the old entry.
+- **"Connection refused" or "Connection timed out"**: no SSH server listens there, or a firewall is in the
+  way. Is it the right address, and the right port (`-p`)?
 - **The terminal is frozen** after a lost connection. Press Enter, then `~` and `.` to end `ssh`.
 - **A loop over servers ends after the first one.** `ssh` reads the rest of the list as its input. Add
   `-n` or `< /dev/null`.

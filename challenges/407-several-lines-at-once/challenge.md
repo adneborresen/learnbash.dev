@@ -81,7 +81,8 @@ Gift cards: 5, 0 or 00.
 ```
 
 Bash read `$20` as the variable `$2` and a `0`. `$2` has no value here, so only the `0` was left. With
-**`<<'EOF'`** every character stays as it is. There are times when you want the replacement; part 5 shows what variables are for.
+**`<<'EOF'`** every character stays as it is. There are times when you want the replacement; part 5
+shows what variables are for.
 
 A here-document works with every command that reads its input, not only with `cat`:
 

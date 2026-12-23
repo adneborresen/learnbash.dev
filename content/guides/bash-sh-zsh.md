@@ -14,7 +14,8 @@ setup: |
   chmod +x sizes.sh
 ---
 
-A shell reads commands and runs them. There are many, and they understand mostly the same language. A script that uses the rest only works in the shell it was written for.
+A shell reads commands and runs them. There are many, and they understand mostly the same language.
+A script that uses the rest only works in the shell it was written for.
 
 | Shell | What it is |
 |---|---|
@@ -33,13 +34,13 @@ ls -l /bin/sh | cut -d' ' -f 10-
 …/bin/sh -> /bin/busybox
 ```
 
-Here it's BusyBox. On Debian and Ubuntu it's dash, on Fedora, Arch and macOS it's Bash in a mode that imitates `sh`. So the same script can work as
-`sh` on one system and fail on another.
+Here it's BusyBox. On Debian and Ubuntu it's dash, on Fedora, Arch and macOS it's Bash in a mode
+that imitates `sh`. So the same script can work as `sh` on one system and fail on another.
 
 ## Who decides which shell runs a script?
 
-The first line, if you start the script by its name. If you start a shell and give it the script, that shell runs
-it, and the first line is only a comment:
+The first line, if you start the script by its name. If you start a shell and give it the script,
+that shell runs it, and the first line is only a comment:
 
 ```run
 ./sizes.sh
@@ -53,9 +54,11 @@ There are 3 sizes, the last is large
 sizes.sh: line 2: syntax error: unexpected "("
 ```
 
-`sizes.sh` is written for Bash, and says so. `sh sizes.sh` overrules that. The ending `.sh` in the name plays no role.
+`sizes.sh` is written for Bash, and says so. `sh sizes.sh` overrules that. The ending `.sh` in the
+name plays no role.
 
-Get used to `./script.sh` or `bash script.sh`. If instructions tell you to type `sh script.sh`, look at the first line first.
+Get used to `./script.sh` or `bash script.sh`. If instructions tell you to type `sh script.sh`, look
+at the first line first.
 
 ## What only works in Bash
 
@@ -77,8 +80,8 @@ People call these *bashisms*. If your script begins with `#!/bin/sh`, avoid them
 | `echo -e 'a\nb'` | `printf 'a\nb\n'` |
 | `read -p 'Name? ' n` | `printf 'Name? '; read -r n` |
 
-Some of these work in some versions of `sh`. BusyBox knows `[[ ]]`, for example, and dash doesn't. Others give no
-error, but another result:
+Some of these work in some versions of `sh`. BusyBox knows `[[ ]]`, for example, and dash doesn't.
+Others give no error, but another result:
 
 ```run
 bash -c 'echo {1..3}'
@@ -90,14 +93,16 @@ sh -c 'echo {1..3}'
 {1..3}
 ```
 
-Everything that both have in common is a lot: variables, `if`, `for`, `while`, `case`, functions, pipes, redirections, `$( )`, `$(( ))`,
-`${v:-default}`, `${v%.*}`. For many scripts that's enough.
+Everything that both have in common is a lot: variables, `if`, `for`, `while`, `case`, functions,
+pipes, redirections, `$( )`, `$(( ))`, `${v:-default}`, `${v%.*}`. For many scripts that's enough.
 
-`checkbashisms` (in the Debian package `devscripts`) and [ShellCheck](/guides/test-your-scripts/) find what doesn't belong in an `sh` script.
+`checkbashisms` (in the Debian package `devscripts`) and [ShellCheck](/guides/test-your-scripts/)
+find what doesn't belong in an `sh` script.
 
 ## What zsh does differently
 
-For single commands you'll hardly notice a difference. In scripts, and in lines copied from the web, these matter:
+For single commands you'll hardly notice a difference. In scripts, and in lines copied from the web,
+these matter:
 
 | | Bash | zsh |
 |---|---|---|
@@ -109,11 +114,11 @@ For single commands you'll hardly notice a difference. In scripts, and in lines 
 | Settings | `~/.bashrc` | `~/.zshrc` |
 | Help for a built-in | `help cd` | `man zshbuiltins` |
 
-The third row surprises people most: `curl https://shop.test/list?page=2` works in Bash and fails in zsh, because `?` is a wildcard. Put
-web addresses in quotes, then they work in both.
+The third row surprises people most: `curl https://shop.test/list?page=2` works in Bash and fails in
+zsh, because `?` is a wildcard. Put web addresses in quotes, then they work in both.
 
-A script that begins with `#!/usr/bin/env bash` runs in Bash, also when you start it from zsh. So you can type in zsh and write
-scripts for Bash.
+A script that begins with `#!/usr/bin/env bash` runs in Bash, also when you start it from zsh. So
+you can type in zsh and write scripts for Bash.
 
 ## Versions of Bash
 
@@ -154,15 +159,19 @@ A lamp costs 30
 ## Which one should I use?
 
 - **For typing**: whatever your system gives you. If you like the comfort of zsh or fish, use it.
-- **For your scripts**: Bash. It's on nearly every server, and arrays, `[[ ]]` and `pipefail` prevent real mistakes. Begin with
-  `#!/usr/bin/env bash` or `#!/bin/bash`.
-- **For scripts that must run everywhere**, such as in small containers (Alpine has no Bash unless you install it), at system start or in an
-  installer: `#!/bin/sh`, and only what the standard has. Test them with dash.
-- **For long programs**: when a script needs nested data, or grows beyond a few hundred lines, a language such as Python is easier to keep correct.
+- **For your scripts**: Bash. It's on nearly every server, and arrays, `[[ ]]` and `pipefail`
+  prevent real mistakes. Begin with `#!/usr/bin/env bash` or `#!/bin/bash`.
+- **For scripts that must run everywhere**, such as in small containers (Alpine has no Bash unless
+  you install it), at system start or in an installer: `#!/bin/sh`, and only what the standard has.
+  Test them with dash.
+- **For long programs**: when a script needs nested data, or grows beyond a few hundred lines, a
+  language such as Python is easier to keep correct.
 
 ## Usual mistakes
 
 - **`#!/bin/sh` at the top of a Bash script.** It works on your computer and fails on Ubuntu with
   `Bad substitution` or `Syntax error: "(" unexpected`. Change the first line.
-- **A script copied into a cron job or a container** that starts it with `sh`. Same symptom, same cause.
-- **`$SHELL` to find out which shell is running a script.** It says which one you log in with. Test `$BASH_VERSION`: it's empty in other shells.
+- **A script copied into a cron job or a container** that starts it with `sh`. Same symptom, same
+  cause.
+- **`$SHELL` to find out which shell is running a script.** It says which one you log in with. Test
+  `$BASH_VERSION`: it's empty in other shells.

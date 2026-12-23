@@ -25,6 +25,13 @@ options:
   - flags: ["-J"]
     arg: HOST
     text: Connect through this machine first (a jump host).
+  - flags: ["-o"]
+    arg: OPTION
+    text: Set any option of the SSH settings file, such as ConnectTimeout=5.
+  - flags: ["-O"]
+    text: Use the old scp protocol, for servers and devices without SFTP.
+  - flags: ["-v"]
+    text: Show what happens during the connection, to find out why it fails.
 related: [commands/ssh, commands/rsync, commands/sftp, commands/cp, guides/ssh-keys]
 exercises: [copy-across]
 setup: |
@@ -98,13 +105,25 @@ connection, and can show beforehand what it would do. `scp` copies everything ea
 
 ## Where you may not write
 
-You can only copy to places your user may write to on the server. For `/etc` or `/var/www`, copy to
-your home folder or `/tmp` first, then move it there with `sudo`:
+You can only copy to places your user may write to on the server:
+
+```run
+scp -q site/index.html web01:/etc/
+```
+
+```output
+scp: dest open "/etc/index.html": Permission denied
+scp: failed to upload file site/index.html to /etc/
+```
+
+Copy to your home folder or `/tmp` first, then move it there with `sudo`:
 
 ```sh
 scp shop.conf ada@web01.example.com:/tmp/
 ssh -t ada@web01.example.com sudo mv /tmp/shop.conf /etc/shop/
 ```
+
+After that the file still belongs to Ada. If that matters, change it with `chown`.
 
 ## Usual mistakes
 

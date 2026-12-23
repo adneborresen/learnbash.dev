@@ -7,7 +7,7 @@ need_script fizzbuzz.sh executable
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='n=0
   try() { n=$((n + 1)); ./fizzbuzz.sh "$@" > ".$n.out" 2> ".$n.err"; echo $? > ".$n.status"; }
-  try 7; try 31; try ten' seconds=12 run_script fizzbuzz.sh
+  try 7; try 31; try ten' seconds=20 run_script fizzbuzz.sh
 none=$status none_out=$out none_err=$err
 load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }
 

@@ -22,7 +22,7 @@ for name in "$EXPECTED"/sales/*.csv; do
   name=${name##*/}
   [ -f "$name" ] || { missing=$((missing + 1)); first=${first:-$name}; }
 done
-[ "$missing" = 0 ] || fail "$missing of 36 files are missing under their new name. The first one is \"$first\"."
+[ "$missing" = 0 ] || fail "Missing under their new name: $missing of 36 files. The first one is \"$first\"."
 for name in *; do
   [ -e "$EXPECTED/sales/$name" ] || fail "All 36 files are renamed, but there is something extra in ~/sales: $name"
 done

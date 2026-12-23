@@ -139,5 +139,5 @@ can change a file in place.
 - **`>` in a loop** (`do echo "$x" > out.txt; done`) leaves only the last line. Put `> out.txt` after `done`.
 - **`sudo echo "…" > /etc/motd`** gives `Permission denied`: your own shell opens the file, not `sudo`. Write
   `echo "…" | sudo tee /etc/motd > /dev/null`.
-- **[`ambiguous redirect`](/errors/ambiguous-redirect/)**: the name after `>` is in a variable that is empty or contains spaces. Quote it:
-  `> "$file"`.
+- **[`ambiguous redirect`](/errors/ambiguous-redirect/)**: the name after `>` is in a variable that is empty or
+  contains spaces. Quote it: `> "$file"`.

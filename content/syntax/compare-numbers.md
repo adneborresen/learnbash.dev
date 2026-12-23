@@ -131,7 +131,8 @@ command in such a way that `(( ))` runs it.
 - **`[ $stock > 10 ]` is always true** and creates a file called `10`: `>` is a redirection there. Write `-gt`.
 - **`[[ $stock > 10 ]]` compares text**, letter by letter. Then 9 is greater than 10, because `9` comes after
   `1`. The same goes for `==`: `[[ 7 == 07 ]]` is false.
-- **[`integer expression expected`](/errors/integer-expression-expected/)**: `[` got something that isn't a whole number, often an empty variable.
+- **[`integer expression expected`](/errors/integer-expression-expected/)**: `[` got something that isn't a
+  whole number, often an empty variable.
 - **Numbers with a leading zero** count as octal in `(( ))` and `[[ ]]`, so `08` and `09` are errors:
   [`value too great for base`](/errors/value-too-great-for-base/). Write `10#$month` to read it as a decimal number.
 - **`(( count = 5 ))`** sets the variable. To compare, write `==`.

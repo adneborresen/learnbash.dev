@@ -17,10 +17,15 @@ options:
   - flags: ["--state"]
     arg: STATE
     text: Show only units in this state, such as failed or running.
+  - flags: ["--failed"]
+    text: Show only units that have failed.
   - flags: ["-a", "--all"]
     text: Also show units that aren't active.
   - flags: ["-q", "--quiet"]
     text: Print nothing; the exit status answers the question.
+  - flags: ["-n", "--lines"]
+    arg: NUMBER
+    text: With status, show this many of the newest log lines.
   - flags: ["--user"]
     text: Work with your own services instead of the system's.
 related: [commands/journalctl, commands/ps, commands/ss, guides/website-is-down, guides/first-hour-on-a-server]
@@ -94,7 +99,7 @@ systemctl --failed
 ● shop.service loaded failed failed Shop web application
 ```
 
-Then read why: `journalctl -u shop -n 50`.
+Then read why: `sudo journalctl -u shop -n 50`.
 
 ## Your own service
 
@@ -137,9 +142,9 @@ fi
 ## Usual mistakes
 
 - **It works until the next restart of the machine.** The service was started, but never enabled.
-- **"Unit shop.service could not be found"**: the name is wrong. `systemctl list-units --type=service`
-  lists those that are running, `list-unit-files` all that are installed. SSH is called `ssh` on Debian
-  and Ubuntu, `sshd` on Fedora and Red Hat.
+- **"Unit shop.service could not be found"**: the name is wrong. `systemctl list-unit-files --type=service`
+  lists all services that are installed. SSH is called `ssh` on Debian and Ubuntu, `sshd` on Fedora and
+  Red Hat.
 - **"Unit is masked"**: somebody blocked it on purpose. `sudo systemctl unmask NAME` allows it again.
 - **"System has not been booted with systemd"**: you're in a container or on a system without it, such
   as Alpine Linux, which uses `rc-service nginx restart`.

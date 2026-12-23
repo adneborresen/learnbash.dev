@@ -31,8 +31,9 @@ setup: |
   printf '#!/bin/bash\r\ncd invoices\r\nls\r\n' > windows.sh
 ---
 
-A script does something else than you expect. Don't change things at random: each change you don't understand adds a
-second problem. Go through these steps, and stop at the first one that shows you the cause.
+A script does something else than you expect. Don't change things at random: each change you don't
+understand adds a second problem. Go through these steps, and stop at the first one that shows you
+the cause.
 
 ## 1. Read the message, the first one
 
@@ -45,8 +46,8 @@ count.sh: line 5: $f: ambiguous redirect
 2 lines
 ```
 
-It names the script, the line and the problem. If there are several messages, begin with the first. The others are often
-consequences of it.
+It names the script, the line and the problem. If there are several messages, begin with the first.
+The others are often consequences of it.
 
 `sed -n` shows the line it's about:
 
@@ -58,10 +59,11 @@ sed -n '5p' count.sh
   lines=$(wc -l < $f)
 ```
 
-If you don't understand the text after the last colon, look it up among the [error messages](/reference/#errors).
+If you don't understand the text after the last colon, look it up among the [error
+messages](/reference/#errors).
 
-No message doesn't mean no mistake. Look at the exit status of a command with `echo $?` directly after it, and check that the script doesn't hide messages with
-`2> /dev/null`.
+No message doesn't mean no mistake. Look at the exit status of a command with `echo $?` directly
+after it, and check that the script doesn't hide messages with `2> /dev/null`.
 
 ## 2. Check the syntax
 
@@ -75,15 +77,18 @@ bash -n greet.sh
 greet.sh: line 7: unexpected EOF while looking for matching `"'
 ```
 
-Bash runs a script line by line, so without this check the lines before a syntax error have already done their work.
+Bash runs a script line by line, so without this check the lines before a syntax error have already
+done their work.
 
-The line number says where Bash gave up, not where the mistake is. Here the quote opened in line 5 is never closed. Bash took the rest of the script for text, met
-the next `"` in line 7, and was off by one from there on. So look upwards from the line in the message for a missing `"`, `fi`, `done` or `}`.
+The line number says where Bash gave up, not where the mistake is. Here the quote opened in line 5
+is never closed. Bash took the rest of the script for text, met the next `"` in line 7, and was off
+by one from there on. So look upwards from the line in the message for a missing `"`, `fi`, `done`
+or `}`.
 
 An editor with colours shows this at once: everything after the missing quote has the wrong colour.
 
-[ShellCheck](/guides/test-your-scripts/) finds far more than `bash -n`, for example the unquoted `$f` in `count.sh`. If you can install only
-one tool, install this one.
+[ShellCheck](/guides/test-your-scripts/) finds far more than `bash -n`, for example the unquoted
+`$f` in `count.sh`. If you can install only one tool, install this one.
 
 ## 3. Watch it run
 
@@ -109,9 +114,11 @@ count.sh: line 5: $f: ambiguous redirect
 2 lines
 ```
 
-The first round worked, the second gave an empty `lines`. A second `+` means that the command ran inside `$( )`.
+The first round worked, the second gave an empty `lines`. A second `+` means that the command ran
+inside `$( )`.
 
-Quotes in this output show where a word begins and ends. `+ rm 'March 1041.txt'` deletes one file, `+ rm March 1041.txt` tries to delete two.
+Quotes in this output show where a word begins and ends. `+ rm 'March 1041.txt'` deletes one file,
+`+ rm March 1041.txt` tries to delete two.
 
 For a long script, switch it on only around the interesting part:
 
@@ -135,8 +142,8 @@ PS4='+ line $LINENO: ' bash -x count.sh invoices 2>&1 | head -n 3
 
 ## 4. Look at the values
 
-If the trace is too much, print the one value you doubt. Put it in brackets, so that empty values and stray spaces show, and send it to standard error, so that it
-doesn't end up in the result:
+If the trace is too much, print the one value you doubt. Put it in brackets, so that empty values
+and stray spaces show, and send it to standard error, so that it doesn't end up in the result:
 
 ```sh
 echo "f=[$f] total=[$total]" >&2
@@ -153,13 +160,14 @@ declare -p answer
 declare -- answer=$'yes\r'
 ```
 
-That's a carriage return, `\r`, at the end of the value. `echo "[$answer]"` would show `]yes`, because it moves the
-`]` to the beginning of the line.
+That's a carriage return, `\r`, at the end of the value. `echo "[$answer]"` would show `]yes`,
+because it moves the `]` to the beginning of the line.
 
 ## 5. Make it smaller
 
-Copy the script and delete everything that isn't needed to see the problem. Replace input files by one line. Often you
-find the mistake while doing this. Otherwise you now have five lines to ask somebody about, instead of two hundred.
+Copy the script and delete everything that isn't needed to see the problem. Replace input files by
+one line. Often you find the mistake while doing this. Otherwise you now have five lines to ask
+somebody about, instead of two hundred.
 
 Run the suspicious command on its own at the prompt, with the values from the trace:
 
@@ -226,6 +234,7 @@ cd invoices^M$
 
 ## Prevent the next one
 
-- Start scripts with `set -euo pipefail`: they stop where the mistake is, not twenty lines later. See [strict mode](/guides/strict-mode/).
+- Start scripts with `set -euo pipefail`: they stop where the mistake is, not twenty lines later.
+  See [strict mode](/guides/strict-mode/).
 - Run ShellCheck before you run the script.
 - Write a few lines, try them, write the next few.

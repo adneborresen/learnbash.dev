@@ -15,7 +15,6 @@ options:
 related: [commands/join, commands/cut, commands/column, commands/tr]
 exercises: []
 setup: |
-  [ -e /dev/fd ] || ln -s /proc/self/fd /dev/fd
   printf '%s\n' lamp desk chair > names.txt
   printf '%s\n' 24.90 180.00 45.50 > prices.txt
   printf '%s\n' 'Ada Olsen' ada@example.com 'Ben Baker' ben@example.com > contacts.txt

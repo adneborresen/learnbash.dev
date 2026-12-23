@@ -14,6 +14,8 @@ options:
     text: Give up after this many seconds.
   - flags: ["-l"]
     text: Wait for a connection instead of making one.
+  - flags: ["-k"]
+    text: With -l, wait for the next connection when one has ended. Not every version has it.
   - flags: ["-p"]
     arg: PORT
     text: Use this port on your own side; together with -l, wait on it.
@@ -43,6 +45,9 @@ web01 (127.0.0.1:80) open
 `-z` only knocks and hangs up again, `-v` says how it went. `web01` is this practice machine under a
 second name. On Debian and Ubuntu the answer reads
 `Connection to web01 (127.0.0.1) 80 port [tcp/http] succeeded!`.
+
+For a closed port, most versions say "Connection refused". The one on this machine says nothing; there,
+look at the exit status.
 
 `nc` needs a host **and** a port, with a space between them, not a colon.
 
@@ -121,9 +126,9 @@ The data travels unencrypted, and anybody who reaches the port can connect. For 
 
 ## Usual mistakes
 
-- **There are several programs called `nc`.** Debian and Ubuntu use the OpenBSD version, where listening
-  is `nc -l 9000` without `-p`. Fedora has `ncat`. This machine has BusyBox's. `-z`, `-v` and `-w` work in
-  all of them, except that older versions of `ncat` have no `-z`.
+- **There are several programs called `nc`.** Debian, Ubuntu and macOS use the OpenBSD version, where
+  `nc -l 9000` listens, without `-p`. Fedora has `ncat`. This machine has BusyBox's. `-z`, `-v` and `-w`
+  work in all of them, except that older versions of `ncat` have no `-z`.
 - **It hangs after sending.** The other side hasn't closed the connection. Add `-w 2`, or press Ctrl+C.
 - **`localhost` isn't open, `127.0.0.1` is.** `localhost` can also mean the IPv6 address `::1`, and the
   program listens only on the other one. `ss -ltn` shows it.

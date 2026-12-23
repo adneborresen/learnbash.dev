@@ -76,8 +76,8 @@ backup-09
 backup-10
 ```
 
-`{0..20..5}` counts in steps of five. When a limit is in a variable, use the form with double brackets. Its three parts are the start, the condition
-for going on, and what happens after each round:
+`{0..20..5}` counts in steps of five. When a limit is in a variable, use the form with double brackets. Its
+three parts are the start, the condition for going on, and what happens after each round:
 
 ```run
 count=3

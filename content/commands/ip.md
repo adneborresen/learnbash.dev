@@ -44,13 +44,14 @@ Each numbered block is a network connection. `lo` is the machine talking to itse
 `127.0.0.1`. `eth0` is the real one; it may be called `ens18`, `enp3s0` or `wlan0` on yours. Look for:
 
 - **inet**: the IPv4 address, here `192.168.1.20`. `/24` is the size of the network.
-- **inet6**: an IPv6 address, if there is one.
+- **inet6**: an IPv6 address, if there is one. Those that begin with `fe80:` only work in the own network.
 - **state UP**: the cable or wireless connection works. `DOWN` means that it doesn't.
 - **link/ether**: the hardware address (MAC).
 
 The commands can be shortened: `ip a` does the same. `ip -br a` gives a short table on most systems.
 
-This practice machine has no network, so there is only `lo`:
+This practice machine has no network, so there is only `lo`. Its `ip` is a small version with `-4`, `-6`
+and `-o`, but without `-br`, `-c` and `-s`:
 
 ```run
 ip -4 address show lo

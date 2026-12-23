@@ -1,7 +1,7 @@
-cat > ~/label.sh <<'EOF'
+cat > ~/reserve.sh <<'EOF'
 #!/bin/bash
-order=$1
-copies=${2:-1}
-printer=$3
-echo "Order $order: copies $copies, printer $printer"
+product=$1
+pieces=${2:-1}
+days=$3
+echo "Reserved: $pieces x $product, for $days days"
 EOF

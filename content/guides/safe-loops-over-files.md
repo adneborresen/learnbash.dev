@@ -36,10 +36,12 @@ photos/bookend.jpg has 2 bytes
 photos/desk lamp.jpg has 4 bytes
 ```
 
-Bash replaces `photos/*.jpg` by the matching names, in alphabetical order, and each name stays whole, whatever is in it. Two things are up to you:
+Bash replaces `photos/*.jpg` by the matching names, in alphabetical order, and each name stays
+whole, whatever is in it. Two things are up to you:
 
 - **Quote `"$f"`** each time you use it.
-- **Put a folder in front**, or `./` for the current one: `for f in ./*.jpg`. A name that starts with a dash is then no option.
+- **Put a folder in front**, or `./` for the current one: `for f in ./*.jpg`. A name that starts
+  with a dash is then no option.
 
 ### When there may be no match
 
@@ -68,8 +70,8 @@ shopt -u nullglob
 ```output
 ```
 
-Nothing is printed, as it should be. Use `nullglob` in scripts, and only around the loop: with it, `ls *.png` without a match becomes
-`ls`, which lists everything.
+Nothing is printed, as it should be. Use `nullglob` in scripts, and only around the loop: with it,
+`ls *.png` without a match becomes `ls`, which lists everything.
 
 ### Only files, no folders
 
@@ -94,7 +96,8 @@ Files that start with a dot aren't matched by `*`. `shopt -s dotglob` includes t
 
 ## Rename or convert
 
-Make the new name from the old one with a [string operation](/syntax/parameter-expansion/), and look at the result first:
+Make the new name from the old one with a [string operation](/syntax/parameter-expansion/), and look
+at the result first:
 
 ```run
 for f in photos/*.jpg; do
@@ -107,8 +110,8 @@ mv -n -- photos/bookend.jpg photos/bookend-small.jpg
 mv -n -- photos/desk lamp.jpg photos/desk lamp-small.jpg
 ```
 
-If that's right, remove `echo`. `-n` keeps `mv` from replacing a file that has the new name already. The names are collected before the
-loop starts, so the new files don't join in.
+If that's right, remove `echo`. `-n` keeps `mv` from replacing a file that has the new name already.
+The names are collected before the loop starts, so the new files don't join in.
 
 ## In all folders below
 
@@ -126,9 +129,11 @@ find photos -name '*.jpg' -exec wc -c {} + | sort -n
 15 total
 ```
 
-`{} +` hands over as many names as possible at once. Use `{} \;` if the command takes only one file at a time.
+`{} +` hands over as many names as possible at once. Use `{} \;` if the command takes only one file
+at a time.
 
-When you need several steps or Bash's own features, loop over the names. `-print0` ends each with a zero byte, and `read -d ''` reads up to one:
+When you need several steps or Bash's own features, loop over the names. `-print0` ends each with a
+zero byte, and `read -d ''` reads up to one:
 
 ```run
 total=0
@@ -188,7 +193,8 @@ packing photos/bookend.jpg
 packing photos/desk lamp.jpg
 ```
 
-If a command in the loop reads its input, such as `ssh` or `ffmpeg`, it swallows the rest of the list. Give it another one: `ssh host … < /dev/null`.
+If a command in the loop reads its input, such as `ssh` or `ffmpeg`, it swallows the rest of the
+list. Give it another one: `ssh host … < /dev/null`.
 
 ## Keep the names for later
 
@@ -205,8 +211,8 @@ echo "${#images[@]} images, the first is ${images[0]}"
 2 images, the first is photos/bookend.jpg
 ```
 
-Now you can say "nothing to do" before you start, count them, and hand them over with `"${images[@]}"`. For the output of `find`:
-`mapfile -d '' images < <(find … -print0)`.
+Now you can say "nothing to do" before you start, count them, and hand them over with
+`"${images[@]}"`. For the output of `find`: `mapfile -d '' images < <(find … -print0)`.
 
 ## When something fails half-way
 
@@ -229,7 +235,11 @@ In a script, end with `(( failed == 0 ))`, so that the exit status says whether 
 
 ## What not to write
 
-- **`for f in $(ls)`**, `for f in $(find …)`: names are cut at spaces, and a `*` in a name is expanded.
-- **`ls | while read f`**: better, but it fails with line breaks and spaces at the ends, and `ls` isn't needed for it.
-- **`find … | xargs rm`** without `-print0` and `-0`: deletes the wrong files when a name contains a space.
-- **Deleting while you list.** For `rm`, first run the same line with `echo` or `-print`, read the list, and only then delete.
+- **`for f in $(ls)`**, `for f in $(find …)`: names are cut at spaces, and a `*` in a name is
+  expanded.
+- **`ls | while read f`**: better, but it fails with line breaks and spaces at the ends, and `ls`
+  isn't needed for it.
+- **`find … | xargs rm`** without `-print0` and `-0`: deletes the wrong files when a name contains a
+  space.
+- **Deleting while you list.** For `rm`, first run the same line with `echo` or `-print`, read the
+  list, and only then delete.

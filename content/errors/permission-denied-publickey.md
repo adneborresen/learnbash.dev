@@ -24,9 +24,9 @@ ssh web01
 learner@web01: Permission denied (publickey).
 ```
 
-You reached the server, but it didn't let you in. The brackets list the ways to log in that it
-accepts: here only a key. With `(publickey,password)`, a password is possible too, and the one you typed was wrong
-or that user may not log in.
+You reached the server, but it didn't let you in. The brackets list the ways to log in that it accepts:
+here only a key. With `(publickey,password)`, a password is possible too, and the one you typed was
+wrong or that user may not log in.
 
 ## Is it the right user?
 
@@ -35,8 +35,8 @@ computer, and that's often not the one on the server:
 
 ```sh
 ssh ada@web01
-ssh ubuntu@web01      # many cloud servers: ubuntu, debian, ec2-user, admin or root
-ssh -T git@github.com # always "git", never your account name
+ssh ubuntu@web01        # cloud servers: ubuntu, debian, ec2-user, admin, root
+ssh -T git@github.com   # always "git", never your account name
 ```
 
 ## Do you have a key, and is it sent?
@@ -71,9 +71,9 @@ ssh -i ~/.ssh/shop_key ada@web01
 
 ## Does the server know the key?
 
-It must be a line in the file `~/.ssh/authorized_keys` of the user you log in as, on the
-server. If you can still get in with a password, `ssh-copy-id ada@web01` puts it there. Otherwise, somebody who has access adds the
-contents of your `.pub` file.
+It must be a line in the file `~/.ssh/authorized_keys` of the user you log in as, on the server. If you
+can still get in with a password, `ssh-copy-id ada@web01` puts it there. Otherwise, somebody who has
+access adds the contents of your `.pub` file.
 
 On this page, the server and your computer are the same machine, so you can do it yourself:
 
@@ -117,8 +117,8 @@ ssh web01 hostname
 learnbash
 ```
 
-The server is strict as well: it ignores `authorized_keys` when others could change the file, the
-`.ssh` folder or the home folder. It doesn't tell you, but its log does. On the server:
+The server is strict as well: it ignores `authorized_keys` when others could change the file, the `.ssh`
+folder or the home folder. It doesn't tell you, but its log does. On the server:
 
 ```sh
 chmod go-w ~
@@ -129,7 +129,8 @@ chmod 600 ~/.ssh/authorized_keys
 ## Usual mistakes
 
 - **`sudo ssh` or `sudo git`.** Then root's keys are used, not yours. Leave out `sudo`.
-- **The private key in `authorized_keys`.** Only the `.pub` file belongs there. The private one never leaves
-  your computer.
+- **The private key in `authorized_keys`.** Only the `.pub` file belongs there. The private one never
+  leaves your computer.
 - **A key broken into several lines** by copying it. In `authorized_keys`, each key is one line.
-- **A key with a passphrase in a script or cron job.** Nobody can type it there, so the key can't be used.
+- **A key with a passphrase in a script or cron job.** Nobody can type it there, so the key can't be
+  used.

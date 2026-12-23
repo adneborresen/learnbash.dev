@@ -43,11 +43,13 @@ setup: |
   EOF
 ---
 
-You test every script anyway: you run it and look. That tells you it works today, with this input. The next steps cost little, and still protect you when somebody changes the script in a year.
+You test every script anyway: you run it and look. That tells you it works today, with this input.
+The next steps cost little, and still protect you when somebody changes the script in a year.
 
 ## 1. Let ShellCheck read it
 
-[ShellCheck](https://www.shellcheck.net) reads a script without running it and knows hundreds of typical mistakes. Take this one:
+[ShellCheck](https://www.shellcheck.net) reads a script without running it and knows hundreds of
+typical mistakes. Take this one:
 
 ```sh
 #!/bin/bash
@@ -58,7 +60,7 @@ for f in $(ls *.csv); do
 done
 ```
 
-ShellCheck finds something wrong in three of its lines. Two of the messages:
+ShellCheck finds something wrong in three of its lines. This is what it says about the first:
 
 ```
 In long.sh line 3:
@@ -67,10 +69,12 @@ cd $folder
    ^-----^ SC2086 (info): Double quote to prevent globbing and word splitting.
 ```
 
-Each message has a number, and the page for it (`https://www.shellcheck.net/wiki/SC2086`) explains the problem with examples. Read a few of them: it's one of the best ways to learn Bash.
+Each message has a number, and the page for it (`https://www.shellcheck.net/wiki/SC2086`) explains
+the problem with examples. Read a few of them: it's one of the best ways to learn Bash.
 
-You can paste a script into the website, or install it: `sudo apt install shellcheck`, `brew install shellcheck`. Then `shellcheck long.sh`. Most editors have an extension that shows the messages while you type. It
-isn't on this machine.
+You can paste a script into the website, or install it: `sudo apt install shellcheck`,
+`brew install shellcheck`. Then `shellcheck long.sh`. Most editors have an extension that shows the
+messages while you type. It isn't on this machine.
 
 If you have a good reason to ignore a message, say so in the line above:
 
@@ -80,7 +84,8 @@ If you have a good reason to ignore a message, say so in the line above:
 
 ## 2. Check the syntax
 
-`bash -n` needs no installation. It only finds what Bash can't read at all, such as a missing `fi` or quote:
+`bash -n` needs no installation. It only finds what Bash can't read at all, such as a missing `fi`
+or quote:
 
 ```run
 bash -n prices.sh && echo "syntax is fine"
@@ -105,7 +110,8 @@ Most bugs aren't in the case you had in mind. Try each of these once:
 
 ## 4. Write the tests down
 
-A test is a small script that calls yours and compares. To test functions one by one, the file must be loadable without doing its work. These lines at the end of `prices.sh` see to that:
+A test is a small script that calls yours and compares. To test functions one by one, the file must
+be loadable without doing its work. These lines at the end of `prices.sh` see to that:
 
 ```run
 tail -n 3 prices.sh
@@ -117,7 +123,8 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
 fi
 ```
 
-They mean: only run `main` if the file was started, not if another script reads it with [`source`](/commands/source/). Now the tests, with one helper function:
+They mean: only run `main` if the file was started, not if another script reads it with
+[`source`](/commands/source/). Now the tests, with one helper function:
 
 ```run
 cat > test-prices.sh <<'END'
@@ -180,7 +187,9 @@ The helper shows what was expected and what came. That saves you the first step 
 
 ## 5. Test the whole script in a throwaway folder
 
-A script that changes files needs a place where it may do that. Make one with [`mktemp -d`](/commands/mktemp/), put in what the test needs, run the script, look at what's there afterwards:
+A script that changes files needs a place where it may do that. Make one with
+[`mktemp -d`](/commands/mktemp/), put in what the test needs, run the script, look at what's there
+afterwards:
 
 ```run
 cat > test-archive.sh <<'END'
@@ -206,14 +215,17 @@ bash test-archive.sh
 ok
 ```
 
-The test covers a space in a name, a file that must stay, and a second run. `trap` removes the folder, also when a test fails.
+The test covers a space in a name, a file that must stay, and a second run. `trap` removes the
+folder, also when a test fails.
 
-To test how a script calls a dangerous or slow command, put a small fake with the same name into a folder, and that folder at the front of `PATH`. A fake `ssh` can
-write its arguments to a file, and the test reads them.
+To test how a script calls a dangerous or slow command, put a small fake with the same name into a
+folder, and that folder at the front of `PATH`. A fake `ssh` can write its arguments to a file, and
+the test reads them.
 
 ## Bats, when there are many tests
 
-[Bats](https://bats-core.readthedocs.io) is a test program for Bash. Each test has a name, runs on its own, and every line in it must succeed:
+[Bats](https://bats-core.readthedocs.io) is a test program for Bash. Each test has a name, runs on
+its own, and every line in it must succeed:
 
 ```sh
 @test "adds tax" {
@@ -223,12 +235,15 @@ write its arguments to a file, and the test reads them.
 }
 ```
 
-`run` calls the command and keeps its output and status. `bats tests/` runs all files that end in `.bats` and prints a summary. For one script, a file like the one above is enough.
-When you have several, Bats saves work. It isn't on this machine either: `sudo apt install bats`, `brew install bats-core`.
+`run` calls the command and keeps its output and status. `bats tests/` runs all files that end in
+`.bats` and prints a summary. For one script, a file like the one above is enough. When you have
+several, Bats saves work. It isn't on this machine either: `sudo apt install bats`,
+`brew install bats-core`.
 
 ## Let a machine do it
 
-Tests are only useful if somebody runs them. In a Git repository, let the server do it for every change. For GitHub, this is the whole file `.github/workflows/test.yml`:
+Tests are only useful if somebody runs them. In a Git repository, let the server do it for every
+change. For GitHub, this is the whole file `.github/workflows/test.yml`:
 
 ```yaml
 on: push
@@ -243,5 +258,7 @@ jobs:
 
 ## How much is enough?
 
-A script of ten lines for yourself: ShellCheck, and one try. A script that deletes, moves or pays something: tests for the normal case, for the strange names, for the second run and for each error you check. And for every mistake that somebody finds later, first a test that shows it, then the
+A script of ten lines for yourself: ShellCheck, and one try. A script that deletes, moves or pays
+something: tests for the normal case, for the strange names, for the second run and for each error
+you check. And for every mistake that somebody finds later, first a test that shows it, then the
 repair. It won't come back.

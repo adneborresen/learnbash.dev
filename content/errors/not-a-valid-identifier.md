@@ -11,8 +11,8 @@ setup: |
 
 ## What it means
 
-An identifier is the name of a variable. It may contain letters, digits and `_`, and can't start with a digit. The
-text between the marks is what Bash was given as a name:
+An identifier is the name of a variable. It may contain letters, digits and `_`, and can't start with a
+digit. The text between the marks is what Bash was given as a name:
 
 ```run
 export shop-port=8080
@@ -44,11 +44,12 @@ export port = 8080
 -bash: export: `8080': not a valid identifier
 ```
 
-`export` got three names: `port`, `=` and `8080`. There may be no space on either side: `export port=8080`. Without `export`,
-the same mistake gives `port: command not found`.
+`export` got three names: `port`, `=` and `8080`. There may be no space on either side:
+`export port=8080`. Without `export`, the same mistake gives `port: command not found`.
 
-A value with spaces needs quotes, otherwise the second word is taken for another name. `export shop=Lamps and more`
-says nothing at all, and `shop` is only `Lamps`. Write `export shop='Lamps and more'`.
+A value with spaces needs quotes, otherwise the second word is taken for another name.
+`export shop=Lamps and more` says nothing at all, and `shop` is only `Lamps`. Write
+`export shop='Lamps and more'`.
 
 ## A $ too many
 
@@ -74,8 +75,8 @@ Boston
 
 The same goes for `export`, `unset`, `local` and `for`: it's `for file in *`, not `for $file in *`.
 
-If the variable is empty or contains a possible name, there is no message, and another variable is changed. So look
-for a `$` in these places even when nothing complains.
+If the variable is empty or contains a possible name, there is no message, and another variable is
+changed. So look for a `$` in these places even when nothing complains.
 
 ## A file with settings
 
@@ -87,10 +88,11 @@ export $(cat shop.env)
 
 ```output
 -bash: export: `#': not a valid identifier
+-bash: export: `more"': not a valid identifier
 ```
 
-The words of the comment became names, and the shop's name was cut into pieces. Let Bash read the file itself. `set -a`
-exports everything that is set until `set +a`:
+The words of the comment became names, and the shop's name was cut into pieces. Let Bash read the file
+itself. `set -a` exports everything that is set until `set +a`:
 
 ```run
 set -a
@@ -103,13 +105,13 @@ echo "$SHOP_NAME on port $SHOP_PORT"
 Lamps and more on port 8080
 ```
 
-`source` runs the file as Bash code, so only do this with files you trust. If its lines end with `\r`, because
-it was written on Windows, remove them first: `sed -i 's/\r$//' shop.env`.
+`source` runs the file as Bash code, so only do this with files you trust. If its lines end with `\r`,
+because it was written on Windows, remove them first: `sed -i 's/\r$//' shop.env`.
 
 ## A name that's put together
 
-If the name is only known while the script runs, a list with words as keys is better than a new variable for
-each. Its keys can be anything:
+If the name is only known while the script runs, a list with words as keys is better than a new variable
+for each. Its keys can be anything:
 
 ```run
 declare -A stock
@@ -126,5 +128,5 @@ echo "${stock[desk-lamp]}"
 - **`2nd_try=5`** starts with a digit. Bash doesn't see an assignment there and looks for a command:
   `2nd_try=5: command not found`.
 - **Letters such as `ä` or `é`.** Only the letters a to z and A to Z are allowed.
-- **Names from other languages.** `export max.size=5` isn't possible. Programs that need such a name can get it
-  from `env 'max.size=5' PROGRAM`.
+- **Names from other languages.** `export max.size=5` isn't possible. Programs that need such a name can
+  get it from `env 'max.size=5' PROGRAM`.

@@ -14,7 +14,8 @@ setup: |
 ## What it means
 
 `Permission denied` is about the `rwx` permissions of a file. This message is about who you are: certain
-things may only be done by the owner of a file, by root, or by nobody at the moment. `chmod` doesn't help.
+things may only be done by the owner of a file, by root, or by nobody at the moment. `chmod` doesn't
+help.
 
 ```run
 chown root orders.csv
@@ -26,8 +27,8 @@ chown: changing ownership of 'orders.csv': Operation not permitted
 -bash: kill: (1) - Operation not permitted
 ```
 
-The file is yours, and still you can't give it away: only root can change an owner. And process 1 belongs to
-root, so you can't stop it.
+The file is yours, and still you can't give it away: only root can change an owner. And process 1
+belongs to root, so you can't stop it.
 
 ## Who is the owner?
 
@@ -69,8 +70,8 @@ root owns orders.csv
 
 ## Deleting in /tmp
 
-Everybody may create files in `/tmp`. So that nobody can delete those of others, the folder has a special
-permission, the `t` at the end:
+Everybody may create files in `/tmp`. So that nobody can delete those of others, the folder has a
+special permission, the `t` at the end:
 
 ```run
 ls -ld /tmp
@@ -88,15 +89,15 @@ Only the owner of the file, the owner of the folder and root can delete it.
 
 If `sudo` doesn't help either, there are other locks:
 
-- **The file is marked as unchangeable.** `lsattr FILE` shows an `i` in the first column. `sudo chattr -i FILE`
-  takes it away. Somebody set it on purpose, so ask first.
-- **The disk doesn't know owners.** USB sticks and Windows disks (FAT, exFAT, NTFS) can't store them, so `chown` and often `chmod`
-  fail there. Copying with `cp -a` or `rsync -a` to such a disk shows the message once per file, although
-  the contents arrive.
-- **A container.** In Docker, root has fewer rights than on a real machine. Mounting a disk or changing the clock
-  needs an extra permission, such as `--cap-add`.
-- **A Mac.** The Terminal has no access to some folders, such as those of Mail, until you allow it in System
-  Settings, under Privacy & Security, Full Disk Access.
+- **The file is marked as unchangeable.** `lsattr FILE` shows an `i` in the first column.
+  `sudo chattr -i FILE` takes it away. Somebody set it on purpose, so ask first.
+- **The disk doesn't know owners.** USB sticks and Windows disks (FAT, exFAT, NTFS) can't store them, so
+  `chown` and often `chmod` fail there. Copying with `cp -a` or `rsync -a` to such a disk shows the
+  message once per file, although the contents arrive.
+- **A container.** In Docker, root has fewer rights than on a real machine. Mounting a disk or changing
+  the clock needs an extra permission, such as `--cap-add`.
+- **A Mac.** The Terminal has no access to some folders, such as those of Mail, until you allow it in
+  System Settings, under Privacy & Security, Full Disk Access.
 
 ## Other commands that need root
 

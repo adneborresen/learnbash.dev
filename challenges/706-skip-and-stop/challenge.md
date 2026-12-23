@@ -13,7 +13,7 @@ edit: [load-bike.sh]
 
 Emeka delivers parcels in the town centre by bike. For every parcel there is a card in `~/parcels`.
 The cards in `~/bike` are his next round. `./load-bike.sh 3` should give him the next three small
-parcels, but it moves every card there is, even the one for a garden table.
+parcels, but it moves every card there is, even the one for a folding table.
 
 ## Goal
 

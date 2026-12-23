@@ -14,6 +14,8 @@ options:
     text: Wait for new messages and show them as they come.
   - flags: ["-H", "--human"]
     text: Show the messages page by page, with colours and readable times.
+  - flags: ["-c", "--read-clear"]
+    text: Show the messages and delete them.
 related: [commands/journalctl, commands/lsblk, commands/free, commands/less, errors/killed]
 exercises: []
 setup: |
@@ -22,7 +24,7 @@ setup: |
 
 ## Read the kernel's messages
 
-Most systems let only root read them, because they contain details about the machine:
+Many systems let only root read them, because they contain details about the machine:
 
 ```run
 dmesg
@@ -38,8 +40,14 @@ With `sudo` it works. The newest message is at the bottom:
 sudo dmesg | tail -n 5
 ```
 
-The number in brackets is the time in seconds since the system started. To read all the
-messages, use `sudo dmesg | less`.
+On a server, a line looks like this:
+
+```
+[ 1843.204117] usb 1-1: new high-speed USB device number 2 using xhci_hcd
+```
+
+The number in brackets is the time in seconds since the system started. To read all the messages, use
+`sudo dmesg | less`.
 
 ## Look for a problem
 

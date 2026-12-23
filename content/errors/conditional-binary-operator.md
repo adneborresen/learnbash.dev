@@ -9,8 +9,8 @@ exercises: [compare-words, compare-numbers]
 
 ## What it means
 
-A binary operator stands between two values: `==`, `<`, `-gt`. Inside `[[ ]]`, Bash found two words next to
-each other and no operator that it knows:
+A binary operator stands between two values: `==`, `<`, `-gt`. Inside `[[ ]]`, Bash found two words next
+to each other and no operator that it knows:
 
 ```run
 status=open
@@ -112,8 +112,8 @@ variable is no problem in `[[ ]]`; quotes around `$status` aren't needed there.
 
 ## "[[: not found"
 
-On Debian and Ubuntu, a script that is started with `sh` isn't run by Bash but by a smaller shell, dash, which has
-no `[[ ]]`:
+On Debian and Ubuntu, a script that is started with `sh` isn't run by Bash but by a smaller shell, dash,
+which has no `[[ ]]`:
 
 ```
 $ sh check.sh

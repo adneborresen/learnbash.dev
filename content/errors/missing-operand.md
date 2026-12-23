@@ -27,8 +27,8 @@ cp: missing destination file operand after 'orders.csv'
 Try 'cp --help' for more information.
 ```
 
-The second message shows how far `cp` got: it has `orders.csv`, but doesn't know where to copy it.
-`.` is the current folder, `..` the one above it:
+The second message shows how far `cp` got: it has `orders.csv`, but doesn't know where to copy it. `.`
+is the current folder, `..` the one above it:
 
 ```run
 cp orders.csv logs/
@@ -52,8 +52,8 @@ Try 'chmod --help' for more information.
 
 ## You did give it a name: an empty variable
 
-If the command looks complete, look at its variables. An unquoted variable without a value
-disappears, as if it weren't there:
+If the command looks complete, look at its variables. An unquoted variable without a value disappears,
+as if it weren't there:
 
 ```run
 echo "backup folder: '$backup_dir'"
@@ -105,8 +105,8 @@ rm: missing operand
 Try 'rm --help' for more information.
 ```
 
-Nothing is wrong here: there are no such files. `xargs -r` runs the command only when there is
-something to do:
+Nothing is wrong here: there are no such files. `xargs -r` runs the command only when there is something
+to do:
 
 ```run
 find logs -name '*.tmp' | xargs -r rm
@@ -120,5 +120,5 @@ Without `xargs`, `find logs -name '*.tmp' -delete` has the same effect.
   input.
 - **A name that starts with `#`.** In `mkdir #archive`, everything from `#` on is a comment. Write
   `mkdir '#archive'`.
-- **A line break in the middle of a command.** In a script, a long command that goes on in the next line needs
-  a `\` as the very last character of the line, without a space after it.
+- **A line break in the middle of a command.** In a script, a long command that goes on in the next line
+  needs a `\` as the very last character of the line, without a space after it.

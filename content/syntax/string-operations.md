@@ -33,8 +33,8 @@ photo.tar.gz
 One sign removes the shortest match, two the longest. So `##*/` removes everything up to the last `/` and
 leaves the file name; `%/*` removes the last `/` and what follows, and leaves the folder.
 
-With this you can change endings. The loop only prints the commands; remove `echo` to run them. `echo` doesn't
-show the quotes, but `mv` will get each name as one argument.
+With this you can change endings. The loop only prints the commands, without their quotes. Remove `echo` to run
+them:
 
 ```run
 for f in scans/*.jpeg; do echo mv "$f" "${f%.jpeg}.jpg"; done
@@ -113,7 +113,7 @@ Ada Holm (Oslo)
 
 ## Remove spaces around a text
 
-`read` drops spaces at both ends:
+`read` takes the first line and drops the spaces at both ends:
 
 ```run
 padded="   desk lamp  "
@@ -127,7 +127,7 @@ echo "[$trimmed]"
 
 ## Does it contain…?
 
-`[[ ]]` compares with a pattern on the right. The stars stay outside the quotes:
+`[[ ]]` [compares](/syntax/compare-strings/) with a pattern on the right. The stars stay outside the quotes:
 
 ```run
 address="ada@example.com"
@@ -137,8 +137,6 @@ if [[ $address == *"@"* ]]; then echo "looks like an e-mail address"; fi
 ```output
 looks like an e-mail address
 ```
-
-More on [comparing strings](/syntax/compare-strings/).
 
 ## Usual mistakes
 

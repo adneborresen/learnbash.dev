@@ -44,8 +44,8 @@ On this practice machine only that form works: `su` itself isn't allowed to swit
 
 ## The dash matters
 
-With the dash (`su -`, or `su -l`) you get a complete login. Without it, only the user changes: you
-stay in the folder where you were, and variables such as `PATH` stay yours.
+With the dash (`su -`, or `su -l`) you get a complete login. Without it, you stay in the folder where you
+were, and most variables, such as `PATH`, stay yours.
 
 ```run
 sudo su - ada -c 'whoami; pwd'
@@ -74,7 +74,7 @@ sudo su - ada -c 'touch hello.txt && ls -A'
 hello.txt
 ```
 
-`sudo -u ada COMMAND` does the same with less quoting.
+`sudo -u ada COMMAND` needs less quoting, but stays in the current folder.
 
 ## Users that can't log in
 
@@ -87,6 +87,8 @@ sudo su shopapp -c whoami
 ```output
 This account is not available
 ```
+
+Debian, Ubuntu and Fedora say "This account is currently not available."
 
 To test something with a service's rights, name a shell with `-s`, or use `sudo -u`, which doesn't
 need one:

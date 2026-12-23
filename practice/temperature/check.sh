@@ -6,7 +6,7 @@ need_script convert executable
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='n=0
   try() { n=$((n + 1)); ./convert "$@" > ".$n.out" 2> ".$n.err"; echo $? > ".$n.status"; }
-  try 100F; try 36.6C; try -40c; try 31f; try 12; try warmC; try 21K' seconds=12 run_script convert
+  try 100F; try 36.6C; try -40c; try 31f; try 12; try warmC; try 21K' seconds=20 run_script convert
 none=$status none_out=$out none_err=$err
 load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }
 

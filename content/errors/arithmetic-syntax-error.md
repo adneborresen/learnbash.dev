@@ -21,8 +21,9 @@ echo $((29.90 * 2))
 -bash: 29.90 * 2: syntax error: invalid arithmetic operator (error token is ".90 * 2")
 ```
 
-The message first shows the whole calculation, then the *error token*: the rest from the point where Bash gave
-up. Here that's the decimal point. From version 5.3 on, it starts with `arithmetic syntax error`.
+The message first shows the whole calculation, then the *error token*: the rest from the point where
+Bash gave up. Here that's the decimal point. From version 5.3 on, it starts with
+`arithmetic syntax error`.
 
 The same rules apply in `(( ))`, in `let`, in `[[ $a -gt $b ]]` and in `${name:START:LENGTH}`.
 
@@ -44,8 +45,8 @@ For money, calculating in cents avoids decimals altogether: `echo $((2990 * 2))`
 
 ## A value that isn't a number
 
-If the calculation has a variable in it, look at its value. `declare -p` shows it with everything
-that would otherwise be invisible:
+If the calculation has a variable in it, look at its value. `declare -p` shows it with everything that
+would otherwise be invisible:
 
 ```run
 stock=$(cut -d , -f 2 stock.csv | head -n 1)
@@ -56,8 +57,8 @@ declare -p stock
 declare -- stock=$'12\r'
 ```
 
-The `\r` comes from a file written on Windows. The message would be hard to understand, because `\r` moves the cursor back
-to the start of the line. Remove it when reading the file:
+The `\r` comes from a file written on Windows. The message would be hard to understand, because `\r`
+moves the cursor back to the start of the line. Remove it when reading the file:
 
 ```run
 stock=$(cut -d , -f 2 stock.csv | head -n 1 | tr -d '\r')
@@ -102,8 +103,8 @@ echo $((5 + ))
 -bash: 5 + : syntax error: operand expected (error token is "+ ")
 ```
 
-In a script, a variable was probably empty: `$((5 + $extra))`. Write its name without `$`. An empty or missing variable
-then counts as 0:
+In a script, a variable was probably empty: `$((5 + $extra))`. Write its name without `$`. An empty or
+missing variable then counts as 0:
 
 ```run
 extra=
@@ -122,6 +123,6 @@ If 0 would be wrong, check the value first: `[[ $extra =~ ^[0-9]+$ ]] || exit 1`
 
 - **A wrong result without a message.** Text counts as a variable name, and an unknown one as 0:
   `$((abc + 1))` is 1. And a date is a subtraction: `$((2026-03-31))` is 1992.
-- **A comma as the decimal sign.** `$((1,5 * 2))` is 10: the comma separates two calculations, and only the
-  last one counts.
+- **A comma as the decimal sign.** `$((1,5 * 2))` is 10: the comma separates two calculations, and only
+  the last one counts.
 - **`$(5 + 3)`** with single brackets runs a command called `5`. Arithmetic needs two.

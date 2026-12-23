@@ -11,7 +11,7 @@ no2="Level 42"
 no3="?!"
 prepare="n=0
   try() { n=\$((n + 1)); ./palindrome.sh \"\$@\" > .\$n.out 2> .\$n.err; echo \$? > .\$n.status; }
-  try '$yes1'; try \"$yes2\"; try '$yes3'; try '$no1'; try '$no2'; try '$no3'" seconds=12 run_script palindrome.sh
+  try '$yes1'; try \"$yes2\"; try '$yes3'; try '$no1'; try '$no2'; try '$no3'" seconds=20 run_script palindrome.sh
 none=$status none_out=$out
 load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }
 

@@ -15,6 +15,8 @@ options:
     text: Show new messages as they arrive, until you press Ctrl+C.
   - flags: ["-e", "--pager-end"]
     text: Go straight to the newest messages at the end.
+  - flags: ["-x", "--catalog"]
+    text: Add explanations to messages where there are any.
   - flags: ["-S", "--since"]
     arg: TIME
     text: Leave out everything before this time, such as '1 hour ago' or '2025-03-02 08:00'.
@@ -33,10 +35,24 @@ options:
     text: Show only messages that match this pattern.
   - flags: ["-r", "--reverse"]
     text: Show the newest messages first.
+  - flags: ["-o", "--output"]
+    arg: FORMAT
+    text: Print in this form, such as cat for the messages alone or json.
+  - flags: ["-t", "--identifier"]
+    arg: NAME
+    text: Show only messages of the program that calls itself this.
   - flags: ["--no-pager"]
     text: Print everything at once instead of page by page.
   - flags: ["--disk-usage"]
     text: Show how much space the log takes.
+  - flags: ["--vacuum-size"]
+    arg: SIZE
+    text: Delete the oldest messages until the log takes no more than this, such as 500M.
+  - flags: ["--vacuum-time"]
+    arg: TIME
+    text: Delete messages older than this, such as 30d.
+  - flags: ["--list-boots"]
+    text: List the starts of the system that the log knows.
 related: [commands/systemctl, commands/dmesg, commands/tail, guides/read-logs, guides/website-is-down]
 exercises: []
 ---
@@ -61,6 +77,9 @@ Mar 02 09:14:07 web01 systemd[1]: shop.service: Failed with result 'exit-code'.
 `-u` names the service, `-n 20` limits it to the newest 20 messages. The cause usually stands just
 above systemd's own "exited" and "Failed" lines. Each line shows the time, the machine, the program
 with its process ID, and the message.
+
+When a service fails to start, `systemctl` suggests `journalctl -xeu shop.service`. That's the same log,
+opened at the end (`-e`), with explanations (`-x`) for some messages.
 
 ## Watch it live
 
@@ -118,4 +137,4 @@ The second command deletes the oldest messages until 500 MB are left. To limit i
   nginx and MySQL, write their own files in `/var/log` instead.
 - **Reading from the top.** Without options it starts with the oldest message, maybe months ago. Use
   `-e`, `-n` or `--since`.
-- **It's an endless page in a script.** Add `--no-pager`.
+- **A script stops and shows a page of text.** On a terminal, `journalctl` opens `less`. Add `--no-pager`.

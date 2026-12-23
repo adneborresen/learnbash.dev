@@ -12,7 +12,7 @@ check: state
 
 The shop's website will soon be available in Portuguese. Yara is sending the texts to a translation
 agency, which charges for every text it gets. Last year somebody sent the whole folder `~/texts`, and
-the shop paid for the translation of nine old pages that no longer exist.
+the shop paid for the translation of pages that no longer existed.
 
 ## Goal
 

@@ -57,7 +57,7 @@ awk -F ', ' 'NF == 2 { $0 = $2 " " $1 } { print }' ~/contacts.txt > ~/labels.txt
 
 These are the usual mistakes:
 
-- `awk '{ print $2, $1 }'` splits at spaces. The comma stays (`Alan Turing,`), and `de Beauvoir,
-  Simone` becomes `Beauvoir, de`.
+- `awk '{ print $2, $1 }'` splits at spaces. The comma stays, as in `Alan Turing,`, and Simone
+  de Beauvoir becomes `Beauvoir, de`.
 - `awk -F ', ' '{ print $2, $1 }'` is right for people, but puts a space in front of every company:
   the second part is empty there.

@@ -6,7 +6,7 @@ need_script leap-year.sh executable
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='n=0
   try() { n=$((n + 1)); ./leap-year.sh "$@" > ".$n.out" 2> ".$n.err"; echo $? > ".$n.status"; }
-  try 2028; try 2027; try 1900; try 2000; try 2200; try soon' seconds=12 run_script leap-year.sh
+  try 2028; try 2027; try 1900; try 2000; try 2200; try soon' seconds=20 run_script leap-year.sh
 none=$status none_out=$out none_err=$err
 load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }
 

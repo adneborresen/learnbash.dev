@@ -31,7 +31,8 @@ cat: /etc/shadow: Permission denied
 -bash: /srv/shop/prices.csv: Permission denied
 ```
 
-These are three different problems: running, reading and writing. The next steps show which one you have.
+These are three different problems: running, reading and writing. The next steps show which one you
+have.
 
 ## Your own script
 
@@ -74,11 +75,11 @@ id
 uid=1000(learner) gid=1000(learner) groups=1000(learner)
 ```
 
-Read the first column in groups of three: the owner (`rw-`), the group (`r--`) and everybody else (`r--`).
-Only the first group that fits you counts. Here you are "everybody else", and may only read.
+Read the first column in groups of three: the owner (`rw-`), the group (`r--`) and everybody else
+(`r--`). Only the first group that fits you counts. Here you are "everybody else", and may only read.
 
-If it's your job to change this file, use `sudo` for that one command. If you'll do it often, ask for the
-file's group instead, or let the administrator change its owner.
+If it's your job to change this file, use `sudo` for that one command. If you'll do it often, ask for
+the file's group instead, or let the administrator change its owner.
 
 ## sudo with > doesn't help
 
@@ -104,8 +105,8 @@ desk,99.00
 
 ## The folder is the problem
 
-To reach a file, you need `x` on every folder on the way. To create, rename or delete one, you need `w` and
-`x` on the folder it's in: the permissions of the file itself don't matter for that.
+To reach a file, you need `x` on every folder on the way. To create, rename or delete one, you need `w`
+and `x` on the folder it's in: the permissions of the file itself don't matter for that.
 
 ```run
 cat private/notes.txt
@@ -140,8 +141,8 @@ old notes
 
 ## Usual mistakes
 
-- **`chmod 777`.** It lets every user and every program change the file. On a web server, that's an open door.
-  Add only what's missing, for the one who needs it.
+- **`chmod 777`.** It lets every user and every program change the file. On a web server, that's an open
+  door. Add only what's missing, for the one who needs it.
 - **`sudo` for everything.** Files that you create with `sudo` belong to root, and cause the next
   `Permission denied`. Give them back with `sudo chown "$USER" FILE`.
 - **A new group doesn't work yet.** After you've been added to a group, log out and in again.

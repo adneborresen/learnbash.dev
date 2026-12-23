@@ -9,8 +9,8 @@ setup: |
   printf '1041,desk lamp\n1042,bookend\n' > orders.csv
 ---
 
-A Bash script carries on after an error. At the prompt that's what you want. In a script it can do harm, because the next line
-relies on the one that failed:
+A Bash script carries on after an error. At the prompt that's what you want. In a script it can do
+harm, because the next line relies on the one that failed:
 
 ```run
 cat > tidy.sh <<'END'
@@ -67,8 +67,8 @@ bash clean.sh
 clean.sh: line 3: cahce: unbound variable
 ```
 
-It only reports names that don't exist. A variable that exists and is empty passes. For a value that must never be empty, use `${cache:?}`:
-it stops the script for both.
+It only reports names that don't exist. A variable that exists and is empty passes. For a value that
+must never be empty, use `${cache:?}`: it stops the script for both.
 
 Optional arguments need a default now: `${1:-}` is `$1`, or empty if there is none.
 
@@ -90,14 +90,17 @@ sort: cannot read: order.csv: No such file or directory
 status: 2
 ```
 
-Together with `-e`, the script stops there. Without `pipefail`, `mysqldump … | gzip > backup.gz` happily produces an empty backup.
+Together with `-e`, the script stops there. Without `pipefail`, `mysqldump … | gzip > backup.gz`
+happily produces an empty backup.
 
-(Try `-e` and `-u` in scripts, not at your prompt: there, the first typing mistake would close your terminal.)
+(Try `-e` and `-u` in scripts, not at your prompt: there, the first typing mistake would close your
+terminal.)
 
 ## Failures you expect
 
-Not every status above 0 is an error. `grep` returns 1 when nothing matches, `diff` returns 1 when files differ. With `set -e`, both end the script.
-Tell Bash that you're looking at the result yourself:
+Not every status above 0 is an error. `grep` returns 1 when nothing matches, `diff` returns 1 when
+files differ. With `set -e`, both end the script. Tell Bash that you're looking at the result
+yourself:
 
 ```run
 cat > search.sh <<'END'
@@ -121,13 +124,16 @@ diff said 2
 ```
 
 - `if command; then` never stops the script.
-- `command || true` ignores the failure. It ignores every failure, so use it for one command, not for a long line.
-- `command || status=$?` keeps the status, to decide later. Here 1 would mean "different", and 2 means that a file is missing.
+- `command || true` ignores the failure. It ignores every failure, so use it for one command, not
+  for a long line.
+- `command || status=$?` keeps the status, to decide later. Here 1 would mean "different", and 2
+  means that a file is missing.
 
 ## Where `set -e` doesn't stop
 
-It's off wherever Bash is testing a result: after `if`, `while` and `!`, and in everything on the left of `&&` or `||`. That's
-sensible, but it reaches further than you'd think. **It's also off inside a function that is called there:**
+It's off wherever Bash is testing a result: after `if`, `while` and `!`, and in everything on the
+left of `&&` or `||`. That's sensible, but it reaches further than you'd think. **It's also off
+inside a function that is called there:**
 
 ```run
 cat > save.sh <<'END'
@@ -147,8 +153,8 @@ saved
 all is well
 ```
 
-`cp` failed, the function went on, and its last command was a successful `echo`. In functions, say explicitly what must
-work: `cp orders.csv /srv/backup/ || return 1`.
+`cp` failed, the function went on, and its last command was a successful `echo`. In functions, say
+explicitly what must work: `cp orders.csv /srv/backup/ || return 1`.
 
 More holes:
 
@@ -175,11 +181,11 @@ counted
 
 `n++` gives the old value, 0, and that counts as "no". Write `n=$(( n + 1 ))` instead.
 
-**`&&` as the last line of a function.** `[[ -n $debug ]] && echo "$debug"` fails when `debug` is empty. As the last line, that makes the function fail, and
-the caller stops. Use `if`.
+**`&&` as the last line of a function.** `[[ -n $debug ]] && echo "$debug"` fails when `debug` is
+empty. As the last line, that makes the function fail, and the caller stops. Use `if`.
 
-**A pipeline whose reader leaves early.** `head` stops reading after a few lines. The command before it then gets a signal, and `pipefail`
-counts that as a failure:
+**A pipeline whose reader leaves early.** `head` stops reading after a few lines. The command before
+it then gets a signal, and `pipefail` counts that as a failure:
 
 ```run
 bash -eo pipefail -c 'seq 100000 | head -n 1; echo done'; echo "status: $?"
@@ -190,12 +196,13 @@ bash -eo pipefail -c 'seq 100000 | head -n 1; echo done'; echo "status: $?"
 status: 141
 ```
 
-141 is 128 + 13, the number of the signal SIGPIPE. Write `|| true` after such a line, or let one command do it: `sed -n 1p`
-reads to the end.
+141 is 128 + 13, the number of the signal SIGPIPE. Write `|| true` after such a line, or let one
+command do it: `sed -n 1p` reads to the end.
 
 ## Say where it stopped
 
-`set -e` ends the script without a word. A trap on `ERR` prints the place. `-E` makes it work inside functions too:
+`set -e` ends the script without a word. A trap on `ERR` prints the place. `-E` makes it work inside
+functions too:
 
 ```run
 cat > report.sh <<'END'
@@ -217,15 +224,19 @@ report.sh: line 4: failed: wc -l < order.csv
 
 ## Should I use it?
 
-Yes, for scripts that do one thing after another, such as backups and deployments. It catches the mistake you didn't think of, and it costs one line.
+Yes, for scripts that do one thing after another, such as backups and deployments. It catches the
+mistake you didn't think of, and it costs one line.
 
-But it doesn't replace thinking about failures. Check what matters yourself, with a message that helps:
+But it doesn't replace thinking about failures. Check what matters yourself, with a message that
+helps:
 
 ```sh
 cd "$dir" || { echo "can't open $dir" >&2; exit 1; }
 ```
 
-Some experienced people leave out `-e` because of its holes, and check every important command like this. Both are fine. What doesn't
-work is to write `set -e` and believe that nothing can go wrong any more.
+Some experienced people leave out `-e` because of its holes, and check every important command like
+this. Both are fine. What doesn't work is to write `set -e` and believe that nothing can go wrong
+any more.
 
-One more line you may see is `IFS=$'\n\t'`. It stops Bash from splitting values at spaces. If you [quote your variables](/guides/quoting/), you don't need it.
+One more line you may see is `IFS=$'\n\t'`. It stops Bash from splitting values at spaces. If you
+[quote your variables](/guides/quoting/), you don't need it.

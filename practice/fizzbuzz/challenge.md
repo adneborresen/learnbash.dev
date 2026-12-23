@@ -31,7 +31,7 @@ Fizz
 ```
 
 Without an argument, or with one that isn't a whole number (`./fizzbuzz.sh ten`), the script
-explains itself on the error output, prints nothing on the normal output and ends with exit status 1.
+explains itself on the error output, prints nothing on the normal output and ends with status 1.
 
 The file is there already, with a comment that says how it is used. Write the rest with the editor
 above the terminal or with `nano ~/fizzbuzz.sh`.
@@ -39,8 +39,8 @@ above the terminal or with `nano ~/fizzbuzz.sh`.
 ## Hint 1
 
 Start with a loop that only prints the numbers. Then decide, for each number, which of the four
-things to print. Think about 15: it is a multiple of 3, of 5 and of both. Which question has to
-come first?
+things to print. Think about 15: it is a multiple of 3, of 5 and of both. Which question has to come
+first?
 
 ## Hint 2
 
@@ -77,9 +77,9 @@ ones.
 The second trap is the counting itself. `for i in {1..$1}` runs only once, with the text `{1..6}`,
 because Bash expands the braces before it fills in the variable.
 
-And the argument? In `(( ))`, a word like `ten` counts as the name of a variable. That variable isn't
-set, so its value is 0, and the loop quietly does nothing. The script has to check the argument
-itself.
+And the argument? In `(( ))`, a word like `ten` counts as the name of a variable. That variable
+isn't set, so its value is 0, and the loop quietly does nothing. The script has to check the
+argument itself.
 
 Another way builds the word piece by piece and needs no test for "both":
 

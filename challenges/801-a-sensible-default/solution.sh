@@ -1,11 +1,11 @@
-cat > ~/label.sh <<'EOF'
+cat > ~/reserve.sh <<'EOF'
 #!/bin/bash
-# Prints address labels: label.sh ORDER COPIES PRINTER
-order=$1
-copies=${2:-1}
-printer=${3:-packing-table}
-echo "Order $order: copies $copies, printer $printer"
+# Prints the slip for something put aside: reserve.sh PRODUCT PIECES DAYS
+product=$1
+pieces=${2:-1}
+days=${3:-7}
+echo "Reserved: $pieces x $product, for $days days"
 EOF
-./label.sh 1187
-./label.sh 1187 3
-./label.sh 1187 "" cellar
+./reserve.sh lamp
+./reserve.sh lamp 2
+./reserve.sh lamp "" 14

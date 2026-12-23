@@ -22,12 +22,13 @@ echo "average: $((total / orders))"
 -bash: total / orders: division by 0 (error token is "orders")
 ```
 
-Nothing can be divided by zero, so there is no result. The *error token* shows what was zero. The
-rest of the line isn't run: not even `average:` was printed. The remainder, `%`, follows the same rule.
+Nothing can be divided by zero, so there is no result. The *error token* shows what was zero. The rest
+of the line isn't run: not even `average:` was printed. The remainder, `%`, follows the same rule.
 
 ## Why is it zero?
 
-The variable doesn't have to contain a 0. In a calculation, a variable that is empty, missing or not a number also counts as 0:
+The variable doesn't have to contain a 0. In a calculation, a variable that is empty, missing or not a
+number also counts as 0:
 
 ```run
 echo "average: $((total / ordres))"
@@ -92,22 +93,24 @@ awk 'BEGIN { print 135 / 0 }'
 
 ```output
 expr: division by zero
-Runtime error (func=(main), adr=5): Divide by zero
+Runtime error (func=(main), adr=…): Divide by zero
 awk: cmd. line:1: error: division by zero attempted
 ```
 
 In `awk`, an average in the `END` part needs the same check, for the day the file is empty:
 
 ```run
-awk -F, 'NR > 1 { t += $2; n++ } END { if (n) print t / n }' sunday.csv
+awk -F, 'NR>1 {t += $2; n++} END {print (n ? t / n : "none")}' sunday.csv
 ```
 
 ```output
+none
 ```
 
 ## Usual mistakes
 
 - **Rounded down to zero before.** Bash has no decimals, so `$((3 / 5))` is 0. If you divide by such a
-  result, it fails. Multiply first: a percentage is `$((100 * part / whole))`, not `$((part / whole * 100))`.
-- **The script goes on.** Only the rest of this line is skipped. A variable that should have received the
-  result keeps its old value.
+  result, it fails. Multiply first: a percentage is `$((100 * part / whole))`, not
+  `$((part / whole * 100))`.
+- **The script goes on.** Only the rest of this line is skipped. A variable that should have received
+  the result keeps its old value.

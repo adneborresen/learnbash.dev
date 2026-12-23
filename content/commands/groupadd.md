@@ -56,8 +56,8 @@ ls -ld /srv/catalogue
 drwxrws--- 2 root shopteam … /srv/catalogue
 ```
 
-Members may now read and write there, others may not even look. The `2` in `2770` (the `s` in the
-listing) makes new files inside belong to `shopteam` too.
+Members may now create files there and read each other's, others may not even look. The `2` in `2770`
+(the `s` in the listing) makes new files inside belong to `shopteam` too.
 
 ```run
 sudo -u ada touch /srv/catalogue/lamps.txt
@@ -67,6 +67,8 @@ sudo -u ben stat -c '%U %G' /srv/catalogue/lamps.txt
 ```output
 ada shopteam
 ```
+
+To change each other's files, members also need `g+w` on them. See `umask` for how new files get that.
 
 ## In scripts
 

@@ -37,19 +37,19 @@ lsblk
 ```
 
 ```
-NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
-sda      8:0    0   80G  0 disk
-├─sda1   8:1    0    1G  0 part /boot
-└─sda2   8:2    0   79G  0 part /
-sdb      8:16   0  500G  0 disk
-└─sdb1   8:17   0  500G  0 part /srv/data
-sdc      8:32   1 14.9G  0 disk
-└─sdc1   8:33   1 14.9G  0 part
+NAME   MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+sda      8:0    0 232.9G  0 disk
+├─sda1   8:1    0     1G  0 part /boot
+└─sda2   8:2    0 231.9G  0 part /
+sdb      8:16   0 465.8G  0 disk
+└─sdb1   8:17   0 465.8G  0 part /srv/data
+sdc      8:32   1  14.9G  0 disk
+└─sdc1   8:33   1  14.9G  0 part
 ```
 
 This machine has three disks. `sda` has two partitions; the second one holds the system. `sdc` is
-removable (`RM` is 1) and has about the size of a 16 GB USB stick. It isn't mounted: the last column is
-empty.
+removable (`RM` is 1) and has the size of a 16 GB USB stick: `lsblk` counts in units of 1024, so numbers
+are smaller than on the package. It isn't mounted: the last column is empty.
 
 The names appear in commands with `/dev/` in front: `/dev/sdc1`. Fast SSDs are called `nvme0n1`, with
 partitions such as `nvme0n1p1`; virtual servers often have `vda`.
@@ -63,10 +63,10 @@ lsblk -d -o NAME,SIZE,MODEL,TRAN
 ```
 
 ```
-NAME   SIZE MODEL                TRAN
-sda     80G Samsung SSD 870 EVO  sata
-sdb    500G WDC WD5000LPCX       sata
-sdc   14.9G Ultra Fit            usb
+NAME   SIZE MODEL                      TRAN
+sda  232.9G Samsung SSD 870 EVO 250GB  sata
+sdb  465.8G WDC WD5000LPCX-24VHAT0     sata
+sdc   14.9G Ultra Fit                  usb
 ```
 
 Be certain before you use a name with `dd` or `mkfs`: they erase what's there.
@@ -80,11 +80,11 @@ lsblk -f
 ```
 NAME   FSTYPE FSVER LABEL UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
 sdb
-└─sdb1 ext4   1.0   data  5a1d7c0e-3f52-4c0e-9a51-0d6f2b7a9e11  212.4G    54% /srv/data
+└─sdb1 ext4   1.0   data  5a1d7c0e-3f52-4c0e-9a51-0d6f2b7a9e11  198.6G    54% /srv/data
 ```
 
-An empty FSTYPE means that there's no file system yet. The UUID belongs in `/etc/fstab`, because names
-such as `sdb` can change when a disk is added.
+On a partition, an empty FSTYPE means that there's no file system yet. The UUID belongs in `/etc/fstab`,
+because names such as `sdb` can change when a disk is added.
 
 ## In scripts
 

@@ -45,7 +45,8 @@ mkdir ~/customers/"$customer"
 cp ~/contract.txt ~/customers/"$customer"
 ```
 
-If an earlier attempt left empty folders, such as `Thi`, `rmdir Thi` removes one.
+If an earlier attempt left folders such as `Thi` behind, `rmdir Thi` removes one. It has to be empty, so
+remove a contract inside it with `rm` first.
 
 ## Explanation
 

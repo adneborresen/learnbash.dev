@@ -48,7 +48,7 @@ Every part of it is there for a reason. This is what comes out without it:
 |---|---|---|
 | `wc -l ~/orders/*.csv` | 12 too many | the headers are counted |
 | `cat ~/orders/*.csv \| tail -n +2 \| wc -l` | 11 too many | `tail` sees one long text, with one first line |
-| `tail -n +2 ~/orders/*.csv \| wc -l` | 23 too many | twelve titles like `==> 2026-01.csv <==`, and eleven empty lines between the files |
+| `tail -n +2 ~/orders/*.csv \| wc -l` | 23 too many | twelve titles like `==> …/2026-01.csv <==`, and eleven empty lines between the files |
 
 A wrong number looks exactly like a right one. That's why it is worth running the first half of a
 pipe on its own, with `| head` at the end, before you count.

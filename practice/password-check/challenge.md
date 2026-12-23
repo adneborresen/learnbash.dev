@@ -11,7 +11,8 @@ edit: [password-check.sh]
 ## Task
 
 New customers choose a password, and somebody has to tell them what is wrong with `tea`. Write
-`~/password-check.sh`, which reads **one line from standard input** and checks it against these rules:
+`~/password-check.sh`, which reads **one line from standard input** and checks it against these
+rules:
 
 | Rule | If not, the script says |
 |---|---|
@@ -23,15 +24,15 @@ New customers choose a password, and somebody has to tell them what is wrong wit
 | the word `password` isn't part of it, in capital, small or mixed letters | `Contains the word password` |
 
 - **Every rule is kept:** print `Good enough` and end with exit status 0.
-- **Otherwise:** say everything that is wrong, one message per line, on the error output. Print nothing
-  on the normal output and end with exit status 1.
+- **Otherwise:** say everything that is wrong, one message per line, on the error output. Print
+  nothing on the normal output and end with exit status 1.
 
 ```sh
 echo 'tea4two' | ./password-check.sh
 ```
 
-says `Too short` and `No capital letter`. The order of the messages doesn't matter. All other characters
-are allowed, including `*`, `$` and `\`. "Letters" are the ones from A to Z.
+says `Too short` and `No capital letter`. The order of the messages doesn't matter. All other
+characters are allowed, including `*`, `$` and `\`. "Letters" are the ones from A to Z.
 
 ## Hint 1
 
@@ -63,8 +64,8 @@ In `[[ ]]`, the right side of `==` is a pattern, the same kind as for file names
 "something, a digit, something". The regular expression would be `[[ $password =~ [0-9] ]]`, without
 the stars, because a regular expression may match anywhere.
 
-It is tempting to put all rules into one expression. But then the script can only say "wrong", and the
-customer has to guess.
+It is tempting to put all rules into one expression. But then the script can only say "wrong", and
+the customer has to guess.
 
 The details that go wrong most often are in the reading:
 
@@ -73,8 +74,9 @@ The details that go wrong most often are in the reading:
 - Without `IFS=`, it removes spaces at the beginning and the end, so the script never sees them.
 
 Why standard input and not an argument? Everyone on the machine can see the arguments of a running
-program with `ps`, and your own shell writes the command into its history. For secrets, programs
-read standard input or ask on the terminal. (`read -rs` asks without showing what is typed.)
+program with `ps`, but nobody else sees what goes through a pipe. Your own shell still remembers
+what you type, `echo` and password included. For real passwords, let the script ask: `read -rs`
+doesn't show what is typed, and nothing ends up in the history.
 
 `grep` works too, and is what you would use in a shell without `[[ ]]`:
 

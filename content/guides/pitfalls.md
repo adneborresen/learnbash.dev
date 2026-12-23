@@ -11,8 +11,8 @@ setup: |
   printf 'pear\napple\nfig\n' > fruit.txt
 ---
 
-Nearly everybody has made each of these at least once. Each one shows what people write, what happens, and what to write
-instead.
+Nearly everybody has made each of these at least once. Each one shows what people write, what
+happens, and what to write instead.
 
 ## Words and quotes
 
@@ -40,7 +40,8 @@ ls: cannot access 'docs/price': No such file or directory
 ls: cannot access 'list.txt': No such file or directory
 ```
 
-The value is cut at the space. **Right:** `ls "$file"`. Quote every variable, also when you think there's no space in it.
+The value is cut at the space. **Right:** `ls "$file"`. Quote every variable, also when you think
+there's no space in it.
 
 ### 3. A tilde in quotes
 
@@ -66,7 +67,8 @@ ls: cannot access '"docs/price': No such file or directory
 ls: cannot access 'list.txt"': No such file or directory
 ```
 
-Quotes in a value are ordinary characters. **Right:** an array, `show=(ls "docs/price list.txt")` and `"${show[@]}"`, or a function.
+Quotes in a value are ordinary characters. **Right:** an array, `show=(ls "docs/price list.txt")`
+and `"${show[@]}"`, or a function.
 
 ## Tests
 
@@ -81,7 +83,8 @@ answer=
 -bash: [: =: unary operator expected
 ```
 
-Without quotes, the empty value disappears and `[` sees `= yes`. **Right:** `[[ $answer == yes ]]`, or `[ "$answer" = yes ]`.
+Without quotes, the empty value disappears and `[` sees `= yes`. **Right:** `[[ $answer == yes ]]`,
+or `[ "$answer" = yes ]`.
 
 ### 6. Comparing numbers as text
 
@@ -93,8 +96,8 @@ Without quotes, the empty value disappears and `[` sees `= yes`. **Right:** `[[ 
 9 is more than 10
 ```
 
-`>` in `[[ ]]` compares text, and `9` comes after `1`. In `[ 9 > 10 ]` it's worse: that creates a file called `10`.
-**Right:** `(( 9 > 10 ))` or `[ 9 -gt 10 ]`.
+`>` in `[[ ]]` compares text, and `9` comes after `1`. In `[ 9 > 10 ]` it's worse: that creates a
+file called `10`. **Right:** `(( 9 > 10 ))` or `[ 9 -gt 10 ]`.
 
 ### 7. A command inside `[ ]`
 
@@ -147,7 +150,8 @@ for f in docs/*.pdf; do echo "converting $f"; done
 converting docs/*.pdf
 ```
 
-The pattern stays as it is when no file fits. **Right:** `[[ -e $f ]] || continue` as the first line of the loop, or `shopt -s nullglob` before it.
+The pattern stays as it is when no file fits. **Right:** `[[ -e $f ]] || continue` as the first line
+of the loop, or `shopt -s nullglob` before it.
 
 ### 11. A variable that is lost after the loop
 
@@ -161,7 +165,8 @@ echo "$count"
 0
 ```
 
-Each part of a pipeline runs in its own copy of the shell. **Right:** `while read -r line; do …; done < fruit.txt`.
+Each part of a pipeline runs in its own copy of the shell. **Right:**
+`while read -r line; do …; done < fruit.txt`.
 
 ### 12. `ssh` in a loop that reads a list
 
@@ -169,8 +174,8 @@ Each part of a pipeline runs in its own copy of the shell. **Right:** `while rea
 while read -r host; do ssh "$host" uptime; done < servers.txt
 ```
 
-Only the first server is visited. `ssh` reads its input too, and swallows the rest of the list. **Right:** `ssh -n "$host" uptime`. `ffmpeg` needs
-`-nostdin` for the same reason.
+Only the first server is visited. `ssh` reads its input too, and swallows the rest of the list.
+**Right:** `ssh -n "$host" uptime`. `ffmpeg` needs `-nostdin` for the same reason.
 
 ### 13. `{1..$n}`
 
@@ -198,7 +203,8 @@ wc -l fruit.txt
 0 fruit.txt
 ```
 
-`>` empties the file before `sort` starts. **Right:** `sort -o fruit.txt fruit.txt`, or write to a new file and rename it.
+`>` empties the file before `sort` starts. **Right:** `sort -o fruit.txt fruit.txt`, or write to a
+new file and rename it.
 
 ### 15. `2>&1` in the wrong place
 
@@ -210,7 +216,8 @@ ls nowhere 2>&1 > all.txt
 ls: cannot access 'nowhere': No such file or directory
 ```
 
-Redirections work from left to right: the errors went to the screen, and only then the output to the file. **Right:** `ls nowhere > all.txt 2>&1`.
+Redirections work from left to right: the errors went to the screen, and only then the output to the
+file. **Right:** `ls nowhere > all.txt 2>&1`.
 
 ### 16. `sudo echo … > file`
 
@@ -222,7 +229,8 @@ sudo echo "127.0.0.1 shop.test" > /etc/hosts
 -bash: /etc/hosts: Permission denied
 ```
 
-Your own shell opens the file, without the rights of `sudo`. **Right:** `echo "127.0.0.1 shop.test" | sudo tee -a /etc/hosts`.
+Your own shell opens the file, without the rights of `sudo`. **Right:**
+`echo "127.0.0.1 shop.test" | sudo tee -a /etc/hosts`.
 
 ### 17. `cd` without a check
 
@@ -249,8 +257,8 @@ rm -rf /cache
 -bash: target: is empty
 ```
 
-(`echo` keeps this harmless.) An empty value turns a folder of yours into one of the system. **Right:** `"${target:?}/cache"`, which stops when the
-value is empty, and `set -u` in the script.
+(`echo` keeps this harmless.) An empty value turns a folder of yours into one of the system.
+**Right:** `"${target:?}/cache"`, which stops when the value is empty, and `set -u` in the script.
 
 ## Numbers and results
 
@@ -278,10 +286,11 @@ load
 cat: gone.txt: No such file or directory
 ```
 
-The message `load failed` never comes: the exit status is that of `local`, and that worked. `export` and `readonly` do the same.
-**Right:** two lines, `local data` and `data=$(cat gone.txt) || …`.
+The message `load failed` never comes: the exit status is that of `local`, and that worked. `export`
+and `readonly` do the same. **Right:** two lines, `local data` and `data=$(cat gone.txt) || …`.
 
 ## A habit that prevents most of them
 
-Quote variables, prefer `[[ ]]` and `(( ))`, begin scripts with `set -euo pipefail`, and put `echo` in front of anything that deletes until
-you've seen the list. Then run ShellCheck: it reports sixteen of the twenty examples on this page.
+Quote variables, prefer `[[ ]]` and `(( ))`, begin scripts with `set -euo pipefail`, and put `echo`
+in front of anything that deletes until you've seen the list. Then run ShellCheck: it reports
+sixteen of the twenty examples on this page.
