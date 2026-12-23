@@ -2,7 +2,7 @@
 title: "failed to push some refs"
 description: "Git didn't send your commits. The words in brackets above this line say why: fetch first, non-fast-forward, src refspec, remote rejected. What to do in each case."
 category: Running commands
-keywords: ["error: failed to push some refs to", "[rejected] main -> main (fetch first)", "non-fast-forward", "Updates were rejected because the remote contains work", "tip of your current branch is behind", "src refspec main does not match any", "refusing to merge unrelated histories", "remote rejected", "Need to specify how to reconcile divergent branches", "has no upstream branch", "force-with-lease", "git push rejected"]
+keywords: ["error: failed to push some refs to", "[rejected] main -> main (fetch first)", "non-fast-forward", "Updates were rejected because the remote contains work", "tip of your current branch is behind", "src refspec main does not match any", "refusing to merge unrelated histories", "remote rejected", "Need to specify how to reconcile divergent branches", "has no upstream branch", "force-with-lease", "git push rejected", "Your branch and have diverged", diverged branches]
 related: [guides/git-basics, commands/git, errors/permission-denied-publickey]
 exercises: []
 ---

@@ -2,7 +2,7 @@
 title: "Git explained: commits, branches, conflicts and remotes"
 description: "What a commit, the staging area, a branch, HEAD and a remote are, shown with one small script. Merge, solve a conflict, and push when it's rejected."
 category: Write better scripts
-keywords: [git tutorial, learn git, what is a commit, git branch, git merge, resolve merge conflict, staging area, what is HEAD, git remote origin, github ssh key, git config, git ignore file, git clone, "Please tell me who you are", "Support for password authentication was removed", "Authentication failed for https://github.com"]
+keywords: [git tutorial, learn git, what is a commit, git branch, git merge, resolve merge conflict, staging area, what is HEAD, git remote origin, github ssh key, git config, git ignore file, git clone, "Please tell me who you are", "Support for password authentication was removed", "Authentication failed for https://github.com", "unable to auto-detect email address"]
 related: [commands/git, guides/ssh-keys, commands/diff, guides/test-your-scripts, guides/scripts-in-containers-and-ci, howto/keep-passwords-out-of-scripts, errors/permission-denied-publickey]
 exercises: [spot-the-change, your-own-key]
 ---
@@ -27,7 +27,8 @@ git config --global user.email ada@example.com
 git config --global init.defaultBranch main
 ```
 
-Name and address go into every commit, and everybody who gets the project can read them. Without the third line, Git calls the first
+Name and address go into every commit, and everybody who gets the project can read them. As long as they are missing, `git commit` refuses:
+`Please tell me who you are`, and at the end `fatal: unable to auto-detect email address`. Without the third line, Git calls the first
 branch `master` (from version 3.0 on, `main`).
 
 ## The first commit

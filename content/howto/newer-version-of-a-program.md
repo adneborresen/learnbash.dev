@@ -2,7 +2,7 @@
 title: How do I get a newer version than apt has?
 description: "Newer Node.js, Python or any other program on Ubuntu and Debian: nvm, uv, the project's own packages, a container. And why the old version is often fine."
 category: Programs and the machine
-keywords: [install node on ubuntu, install nodejs linux, update node, nvm, "nvm: command not found", install newer python, uv python install, apt package too old, latest version ubuntu, install go on linux, upgrade node version, "npm EACCES permission denied"]
+keywords: [install node on ubuntu, install nodejs linux, update node, nvm, "nvm: command not found", install newer python, uv python install, apt package too old, latest version ubuntu, install go on linux, upgrade node version, "npm EACCES permission denied", appimage, snap]
 related: [guides/package-managers, commands/apt, guides/build-from-source, howto/hold-or-downgrade-a-package, errors/unable-to-locate-package, guides/docker-basics, howto/is-a-command-installed]
 exercises: []
 ---
@@ -113,9 +113,11 @@ updates them with all the others. The [automatic updates](/howto/install-updates
 You trust the project like Ubuntu itself, because its packages are installed as root. So take the instructions from its own website, not from a
 blog. If `apt update` complains later, see [Failed to fetch](/errors/failed-to-fetch/).
 
-Two more ways:
+More ways:
 
 - **One finished file**, on its download page or under "Releases" on GitHub: `sudo install -m 755 tool /usr/local/bin/`. Updates are up to you.
+- **An AppImage**, for programs with a window: also a single file. `chmod +x NAME.AppImage`, then start it with `./NAME.AppImage`. If it complains
+  about `libfuse.so.2`: `sudo apt install libfuse2t64` (`libfuse2` before Ubuntu 24.04).
 - **`sudo snap install NAME`** on Ubuntu, for some programs. It updates itself.
 
 ## Is it the right one now?

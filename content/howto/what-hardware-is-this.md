@@ -2,7 +2,7 @@
 title: How do I see what hardware a machine has?
 description: "Show the processor, memory, disks, cards and model of a Linux machine in the terminal, and find out whether it's a virtual one."
 category: Programs and the machine
-keywords: [hardware info linux, cpu model, how much ram, graphics card linux, lscpu, lspci, dmidecode, is this a virtual machine, serial number, motherboard, cpu temperature, lm-sensors, gpu, usb devices, lsusb]
+keywords: [hardware info linux, cpu model, how much ram, graphics card linux, lscpu, lspci, dmidecode, is this a virtual machine, serial number, motherboard, cpu temperature, lm-sensors, gpu, usb devices, lsusb, battery, laptop battery]
 related: [commands/nproc, commands/free, commands/lsblk, howto/which-linux-is-this, commands/dmesg]
 exercises: []
 ---
@@ -98,6 +98,15 @@ down to protect itself; look at fans and dust. If there's nothing, `sudo sensors
 one, whether it should add the lines to `/etc/modules`. Then restart. On a Raspberry Pi, it's `vcgencmd measure_temp`.
 
 In a virtual machine you get `No sensors found!`. The provider looks after the temperature there. (Ours is one too, so the example line isn't from us.)
+
+## The battery of a laptop
+
+```sh
+cat /sys/class/power_supply/BAT*/capacity    # percent
+cat /sys/class/power_supply/BAT*/status      # Charging, Discharging, Full …
+```
+
+`upower -d` shows more, for example under `capacity` how much of its first strength the battery still has.
 
 ## Everything in one file
 

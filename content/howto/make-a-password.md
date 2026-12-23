@@ -2,7 +2,7 @@
 title: How do I make a random password?
 description: "Create a random password on the command line or in a script, from letters and digits, and store it so that only you can read it."
 category: Numbers and dates
-keywords: [generate password, random string, random characters, password generator, secret key, token, /dev/urandom, openssl rand, passphrase]
+keywords: [generate password, random string, random characters, password generator, secret key, token, /dev/urandom, openssl rand, passphrase, "/dev/random"]
 related: [syntax/random, commands/tr, commands/shuf, howto/keep-passwords-out-of-scripts, howto/ask-for-a-password]
 exercises: [normalise-case, use-a-result]
 setup: |
@@ -17,7 +17,8 @@ LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 20; echo
 …
 ```
 
-`/dev/urandom` never ends and gives random bytes from the kernel, good enough for passwords and keys. `tr -dc`
+`/dev/urandom` never ends and gives random bytes from the kernel, good enough for passwords and keys. (`/dev/random` gives the same today. It's from the
+time when people thought that randomness could run out.) `tr -dc`
 deletes everything that is *not* a letter or a digit, and `head` stops after 20 characters. `echo` only adds the
 line break. Twenty such characters can't be guessed by trying.
 

@@ -44,7 +44,7 @@ const metaSchema = z
     description: z.string().min(30).max(170),
     category: z.string(),
     /** Other words people search for. */
-    keywords: z.array(z.string()).max(16).default([]),
+    keywords: z.array(z.string()).max(20).default([]),
     /** Command pages: how to call it, e.g. "grep [OPTION]... PATTERN [FILE]...". */
     usage: z.string().optional(),
     /** Command pages: the options worth knowing. Also used by the command explainer. */

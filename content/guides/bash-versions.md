@@ -2,7 +2,7 @@
 title: "Bash versions: what came when, and which one you have"
 description: "Which Bash is on Ubuntu, Debian, Red Hat and a Mac, which version brought which feature, what newer ones do differently, and how a script asks."
 category: Write better scripts
-keywords: [bash version, which bash version, BASH_VERSINFO, BASH_VERSION, bash 5.3, bash 5.2, bash 4 features, bash 3.2 macos, upgrade bash, bash changelog, new in bash, version check]
+keywords: [bash version, which bash version, BASH_VERSINFO, BASH_VERSION, bash 5.3, bash 5.2, bash 4 features, bash 3.2 macos, upgrade bash, bash changelog, new in bash, version check, shellshock, "CVE-2014-6271"]
 related: [guides/bash-sh-zsh, guides/linux-and-macos, syntax/shebang, howto/compare-versions, howto/which-linux-is-this, guides/scripts-in-containers-and-ci]
 ---
 
@@ -86,6 +86,20 @@ The others:
   reported success. `cd "${dir:?}"` stops in every version.
 - **The words of some error messages**, in 5.2 and 5.3. A script that looks for a certain text in them breaks. Look at the
   [exit status](/syntax/exit-status/) instead.
+
+## Shellshock: an old hole
+
+In 2014, people found out that Bash ran commands hidden in a variable, and so many web servers ran the commands of strangers. This is the test:
+
+```run
+env x='() { :;}; echo vulnerable' bash -c 'echo test'
+```
+
+```output
+test
+```
+
+If `vulnerable` appears as well, this Bash is older than the correction from that year. Then the whole system needs a new version, not only Bash.
 
 ## Say what your script needs
 

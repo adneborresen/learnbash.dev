@@ -237,6 +237,8 @@ function rankPages(entries: SearchEntry[], query: string, limit: number): Search
   const { pages, others } = vocabulary(entries);
   const strict = rankBy(pages, all, words, words.length > 2 ? 1 : 0);
   const found = strict.length > 0 ? strict : rankBy(pages, all, words, Math.floor(words.length / 2));
+  // No page about "bluetooth", but a command that is explained in one line.
+  if (found.length === 0) found.push(...[...others.values()].filter((e) => words.every((w) => fit(small(`${e.title} ${e.text}`), w) >= 0.6)));
   // "lsusb", "install lsusb": a command without a page of its own, but with an explanation. If a page is about this word, it comes first.
   for (const word of words) {
     const other = words.length <= 3 && (words.length === 1 || !EVERYDAY.has(word)) && others.get(word);

@@ -2,7 +2,7 @@
 title: "Host key verification failed"
 description: The server showed ssh another key than last time, or one it has never seen. Find out why before you accept it.
 category: Running commands
-keywords: ["REMOTE HOST IDENTIFICATION HAS CHANGED", "offending key in known_hosts", "known_hosts", "man-in-the-middle", "authenticity of host can't be established", "ssh-keygen -R", fingerprint changed]
+keywords: ["REMOTE HOST IDENTIFICATION HAS CHANGED", "offending key in known_hosts", "known_hosts", "man-in-the-middle", "authenticity of host can't be established", "ssh-keygen -R", fingerprint changed, "Warning: Permanently added to the list of known hosts"]
 related: [commands/ssh, commands/ssh-keygen, errors/permission-denied-publickey, guides/ssh-keys]
 exercises: [log-in-with-a-key]
 setup: |
@@ -125,6 +125,8 @@ was never seen before, but still refuses a changed key.
 
 ## Usual mistakes
 
+- **`Warning: Permanently added 'web01' (ED25519) to the list of known hosts.`** is no error. `ssh` has just stored the key of a new machine, and
+  says so once.
 - **`StrictHostKeyChecking no`** from a web page. It accepts every new server without asking, and connects
   even when a key has changed.
 - **Deleting the whole `known_hosts`.** Then every server is unknown, and you can't tell any more if one

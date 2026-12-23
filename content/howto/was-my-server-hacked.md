@@ -2,7 +2,7 @@
 title: Was my server hacked, and what now?
 description: "Look for a break-in calmly and in the right order: logins, processes, connections, users, keys, cron, changed files. And what to do if you find one."
 category: Programs and the machine
-keywords: [server hacked, linux compromised, check server for malware, unknown process high cpu, crypto miner linux, unknown ssh key, suspicious cron job, find backdoor, "dpkg -V", "rpm -Va", incident response linux, abuse mail from provider]
+keywords: [server hacked, linux compromised, check server for malware, unknown process high cpu, crypto miner linux, unknown ssh key, suspicious cron job, find backdoor, "dpkg -V", "rpm -Va", incident response linux, abuse mail from provider, rootkit, virus scanner linux, clamav]
 related: [commands/last, howto/stop-password-guessing-on-ssh, howto/files-changed-recently, guides/backups, guides/first-hour-on-a-server, howto/install-updates-automatically, guides/monitor-a-server, guides/read-logs]
 exercises: [what-is-running, who-has-the-file]
 setup: |

@@ -2,7 +2,7 @@
 title: "Failed to fetch"
 description: "apt couldn't download a list or a package. The end of the line says why: 404, no network, a missing key or a clock that is wrong."
 category: Running commands
-keywords: ["Unable to fetch some archives", "Some index files failed to download", "404 Not Found [IP", "does not have a Release file", "signatures couldn't be verified", "is not signed", "apt NO_PUBKEY", "is needed to verify signature", "signatures were invalid", "is not valid yet", "Hash Sum mismatch", "File has unexpected size"]
+keywords: ["Unable to fetch some archives", "Some index files failed to download", "404 Not Found [IP", "does not have a Release file", "signatures couldn't be verified", "is not signed", "is needed to verify signature", "signatures were invalid", "is not valid yet", "Hash Sum mismatch", "File has unexpected size", NO_PUBKEY, "GPG error"]
 related: [commands/apt, errors/unable-to-locate-package, errors/could-not-resolve-host, errors/unmet-dependencies, guides/package-managers, howto/use-a-proxy]
 exercises: []
 ---

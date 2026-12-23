@@ -2,7 +2,7 @@
 title: How do I change the Bash prompt?
 description: "Set PS1 to choose what the Bash prompt shows: only the folder, colours, the time, the exit status or the Git branch."
 category: Programs and the machine
-keywords: [PS1, customise prompt, shorten prompt, prompt colour, show git branch, bash prompt too long, prompt escape codes, PROMPT_COMMAND, terminal title, change window title]
+keywords: [PS1, customise prompt, shorten prompt, prompt colour, show git branch, bash prompt too long, prompt escape codes, PROMPT_COMMAND, terminal title, change window title, starship]
 related: [guides/startup-files, howto/print-in-colour, howto/set-a-variable-for-good, syntax/special-variables]
 exercises: [a-shorter-name, desk-setup]
 ---
@@ -71,6 +71,9 @@ PS1='\W $(branch) \$ '
 
 In single quotes, `$( )` is stored as it is and runs again for each prompt. In double quotes, it would run once, and the
 prompt would always show the branch of that moment.
+
+If you want more than that, such as the state of the files, the version of Node.js or the time that the last command took, there are ready-made
+prompts. [Starship](https://starship.rs) works in Bash, zsh and others.
 
 ## The title of the window
 

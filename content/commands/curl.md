@@ -2,7 +2,7 @@
 title: curl
 description: Requests a web address, to download a file, test a website or talk to an API.
 category: Network
-keywords: [http request, download file, call api, test website, post json, status code, rest api, check url, save file, curl save output, follow redirect, curl basic auth]
+keywords: [http request, download file, call api, test website, post json, status code, rest api, check url, save file, curl save output, follow redirect, curl basic auth, "curl: (23) Failure writing output to destination"]
 usage: curl [OPTION]... URL...
 options:
   - flags: ["-o", "--output"]
@@ -215,6 +215,8 @@ the shop doesn't answer properly
 - **"Could not resolve host"**: the name is misspelt, or DNS doesn't work.
 - **"Could not connect to server"** (exit status 7), in older versions "Connection refused": usually the
   machine answers, but nothing listens on that port.
+- **`curl: (23) Failure writing output to destination`**: `curl` got the answer and couldn't get rid of it. The disk is full, the folder after
+  `-o` doesn't exist or isn't yours, or the program after a pipe has ended, as `head -n 1` does after its line. The last one is harmless.
 - **Nothing is printed.** The answer may be a redirect. Add `-L`, or look with `-i`.
 - **"Binary output can mess up your terminal"**: the answer isn't text. Save it with `-o`.
 - **The address is cut off at `&`.** Put it in quotes.

@@ -324,7 +324,7 @@ ERROR disk full
 ```
 ````
 
-The site's search looks at the title, the keywords (at most 16), the description, the headings, the bold beginnings under "Usual
+The site's search looks at the title, the keywords (at most 20), the description, the headings, the bold beginnings under "Usual
 mistakes", and messages in the first column of a table. So a heading in the words of a reader is worth more than a clever one. If
 people search for something and don't find it, add their words as a keyword, but only where the page answers it, and a line to
 "the search answers what people ask" in `tests/content.test.ts`.
