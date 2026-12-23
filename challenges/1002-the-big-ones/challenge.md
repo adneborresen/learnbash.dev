@@ -73,8 +73,9 @@ and then compares:
 
 "More than" isn't affected. A file that is only a little larger than 1 MiB counts as 2, and 2 is more
 than 1. But `-size -1M` means "less than 1 whole unit", which is 0, and only an empty file has that.
-So the list stays empty, and there is no error message to warn you. With a smaller unit,
-`-size -1024k` does what you want.
+So the list stays empty, and there is no error message to warn you. The smaller the unit, the less the
+rounding matters: `-size -1024k` finds everything up to 1023 KiB. If you need it exact to the byte,
+write `-size -1048576c`.
 
 `-size +1.5M` isn't allowed: the number must be a whole one. Write `-size +1536k` instead.
 

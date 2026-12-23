@@ -6,35 +6,38 @@ need_script bin/rotate-logs executable
 as_learner bin/orders status > /dev/null || fail "The orders service isn't running, so no orders come in at all: ~/bin/orders start"
 
 # grows FILE: a new line arrives within a few seconds (there is an order every two seconds).
-grows() {
-  local before i
-  before=$(stat -c %s "$1" 2> /dev/null) || before=0
-  for ((i = 0; i < 12; i++)); do
+# Limits are in seconds, not in rounds: a round takes long on a slow phone.
+# shellcheck disable=SC2016 # runs in two places
+grows='grows() {
+  local before end=$((SECONDS + 5))
+  before=$(wc -l < "$1")
+  while [ "$SECONDS" -lt "$end" ]; do
     sleep 0.5
-    [ "$(stat -c %s "$1" 2> /dev/null || echo 0)" -le "$before" ] || return 0
+    [ "$(wc -l < "$1")" -le "$before" ] || return 0
   done
   return 1
-}
-grows "$log" || fail "Orders are coming in, but no new line has arrived in $log for six seconds."
+}'
+eval "$grows"
+[ -f "$log" ] || fail "There is no $log."
+grows "$log" || fail "Orders are coming in, but no new line has arrived in $log for five seconds."
 
 # The next night, tried out in a world of its own: the learner's scripts run with other processes,
 # another /var/log/shop and another /run/shop. Prints what went wrong.
 # shellcheck disable=SC2016 # runs in there
-night='
-arrives() { for ((i = 0; i < 12; i++)); do grep -q received "$log" 2> /dev/null && return; sleep 0.5; done; return 1; }
+night=$grows'
 log=/var/log/shop/orders.log
 cd
 bin/orders start > /dev/null
-arrives || { echo "the service writes no log."; exit; }
 said=$(bin/rotate-logs 2>&1)
-first=$(head -n 1 "$log.1" 2> /dev/null)
-[[ $first == *"order 4711 received" ]] || { echo "the lines from before the rotation are not in orders.log.1.${said:+ The script said: ${said%%$'\''\n'\''*}}"; exit; }
+[[ $(head -n 1 "$log.1" 2> /dev/null) == *"order 4711 received" ]] || {
+  echo "the lines from before the rotation are not in orders.log.1.${said:+ The script said: ${said%%$'\''\n'\''*}}"
+  exit
+}
 bin/orders status > /dev/null || { echo "the orders service is not running any more."; exit; }
-# Lines that came in during the rotation itself do not count.
-sleep 1
-size=$(wc -l < "$log")
-for ((i = 0; i < 12; i++)); do sleep 0.5; [ "$(wc -l < "$log")" -le "$size" ] || exit 0; done
-echo "no new line arrives in orders.log."'
+[ -f "$log" ] || sleep 1
+[ -f "$log" ] || { echo "there is no orders.log at all."; exit; }
+sleep 0.5       # a line that arrived during the rotation itself does not count
+grows "$log" || echo "no new line arrives in orders.log."'
 # shellcheck disable=SC2016
 problem=$(busybox unshare -m -p -f --mount-proc /bin/sh -c '
   mount -t tmpfs log /var/log/shop && mount -t tmpfs run /run/shop && chown learner:learner /var/log/shop /run/shop || exit

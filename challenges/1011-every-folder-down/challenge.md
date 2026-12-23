@@ -70,8 +70,8 @@ script. These concern patterns:
 "Also none" is why `stock/reception.count`, directly in the folder, is counted as well.
 
 If `globstar` isn't on, there is no error. `**` simply means the same as `*`, and `"$1"/**/*.count` looks
-exactly one folder down. The same happens if you write `**.count`: the two stars only work alone between
-slashes.
+exactly one folder down. And the two stars only work alone between slashes: `**.count` is no more than
+`*.count`.
 
 Why not `find`? You could, and for a million files or a search by age you should. But the loop with `**`
 has its advantages: names with spaces are safe without `-print0`, the files come in alphabetical order,

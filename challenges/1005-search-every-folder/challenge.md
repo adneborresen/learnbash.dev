@@ -13,7 +13,7 @@ expected_answer: "garden-fair.conf"
 ## Story
 
 The summer sale ended in August. In December, customers still get 15 percent off with the code
-`SUMMER15`. Tariq has removed the code from the settings for vouchers, but it keeps working. It must
+`SUMMER15`. Kamal has removed the code from the settings for vouchers, but it keeps working. It must
 be in some other settings file as well.
 
 ## Goal

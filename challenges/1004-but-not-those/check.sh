@@ -12,7 +12,7 @@ twice=$(uniq -d "$EXPECTED/found" | head -n 1)
 
 archived=() drafts=()
 while IFS= read -r file; do
-  [ "$file" != texts ] && [ ! -d "$file" ] || fail "~/to-translate.txt has a folder in it: $file. Only the texts are wanted."
+  if [ "$file" = texts ] || [ -d "$file" ]; then fail "~/to-translate.txt has a folder in it: $file. Only the texts are wanted."; fi
   [ -f "$file" ] || fail "~/to-translate.txt has a line that isn't the path of a text in ~/texts: $file"
   case $file in
     */archive/*) archived+=("$file") ;;

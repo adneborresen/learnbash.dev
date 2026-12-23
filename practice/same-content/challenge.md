@@ -5,6 +5,8 @@ kind: drill
 level: Hard
 topics: [search, pipes]
 check: state
+other_ways:
+  groups-apart: "`-print0` and `-0` hand over any name safely, and `--all-repeated=separate` puts an empty line between the groups. An MD5 checksum has only 32 characters. It's fine for finding copies, but not for anything to do with security."
 ---
 
 ## Task

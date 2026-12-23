@@ -5,6 +5,8 @@ kind: drill
 level: Medium
 topics: [regex, search]
 check: state
+other_ways:
+  order-of-the-notes: "With `-i`, `grep` ignores case and the pattern gets shorter. `awk` does the last two steps in one: it prints an address in lower case, but only the first time it comes up. The addresses stay in the order of the notes."
 ---
 
 ## Task

@@ -7,6 +7,8 @@ topics: [archives]
 check: answer
 answer_label: Damaged file
 expected_answer: photos.part07
+other_ways:
+  compare-the-lists: "Make your own list and compare it with the photographer's. `diff` prints only the lines that differ, so you see both checksums of the damaged part."
 ---
 
 ## Task

@@ -16,8 +16,7 @@ twice=$(uniq -d "$EXPECTED/found" | head -n 1)
 mapfile -t extra < <(comm -13 "$EXPECTED/changed.txt" "$EXPECTED/found")
 missing=$(comm -23 "$EXPECTED/changed.txt" "$EXPECTED/found" | wc -l)
 for file in "${extra[@]}"; do
-  [ "$file" != website ] && [ ! -d "$file" ] ||
-    fail "~/changed.txt has a folder in it: $file. Only files count."
+  if [ "$file" = website ] || [ -d "$file" ]; then fail "~/changed.txt has a folder in it: $file. Only files count."; fi
   [ -f "$file" ] || fail "~/changed.txt has a line that isn't the path of a file in ~/website: $file"
 done
 if ((${#extra[@]} > 0)); then

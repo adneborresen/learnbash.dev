@@ -1,5 +1,3 @@
-./count-stock.sh stock
-./count-stock.sh stock/hall-d
 cat > ~/count-stock.sh <<'EOF'
 #!/bin/bash
 # Adds up what the scanner counted on the shelves in a folder, and in all folders below it.

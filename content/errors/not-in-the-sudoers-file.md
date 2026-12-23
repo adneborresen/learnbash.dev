@@ -25,8 +25,8 @@ password first, and it was right: otherwise you would see `Sorry, try again.`
 The "incident" is a line in a log file or a mail to root. Older versions say
 `This incident will be reported.` On your own machine, nobody else ever sees it.
 
-`Sorry, user ada is not allowed to execute … as root` is different: this user may use `sudo`, but only for
-certain commands. `sudo -l` lists them.
+`Sorry, user ada is not allowed to execute … as root` is different: this user may use `sudo`, but only
+for certain commands. `sudo -l` lists them.
 
 ## Look at your groups
 

@@ -7,6 +7,8 @@ topics: [variables]
 check: answer
 answer_label: Number of days
 expected_answer: "956"
+other_ways:
+  half-a-day-added: "This one stays in local time. Half a day (43200 seconds) more before the division rounds to the nearest whole day, so an hour that was lost or gained makes no difference."
 ---
 
 ## Task

@@ -4,7 +4,7 @@ description: The SSH server accepts only keys, and none of yours fits. Check the
 category: Running commands
 keywords: ["git@github.com: Permission denied (publickey)", "publickey,password", "ssh key not accepted", "authorized_keys", "UNPROTECTED PRIVATE KEY FILE", "bad permissions"]
 related: [commands/ssh, commands/ssh-keygen, guides/ssh-keys, errors/host-key-verification-failed]
-exercises: [your-own-key, log-in-with-a-key]
+exercises: [your-own-key, log-in-with-a-key, key-refused]
 setup: |
   host_names web01
   dropbear -s -p 127.0.0.1:22 -r /etc/dropbear/dropbear_ed25519_host_key

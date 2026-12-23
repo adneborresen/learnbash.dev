@@ -25,7 +25,7 @@ give it a table with one line for each job, the *crontab*.
 crontab -e
 ```
 
-opens your table in an editor. Add one line, save, and leave the editor:
+This opens your table in an editor. Add one line, save, and leave the editor:
 
 ```
 0 3 * * * /home/ada/bin/nightly

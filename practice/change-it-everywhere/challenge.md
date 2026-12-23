@@ -5,6 +5,8 @@ kind: drill
 level: Medium
 topics: [sed, search]
 check: state
+other_ways:
+  prune-and-old-copies: "`-prune` keeps `find` out of the folder `backup` altogether. `-i.old` leaves a copy of every file next to it, under a name that isn't taken yet. The pattern does without `\\b`: before the name there must be the start of the line or something that isn't a letter."
 ---
 
 ## Task

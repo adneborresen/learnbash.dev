@@ -52,7 +52,7 @@ tidy.sh: line 2: cd: /srv/shop/tmp: No such file or directory
 
 ## `set -u`: stop at a variable that isn't set
 
-Without it, a misspelt name is an empty value, and `rm -rf "$cache/"` becomes `rm -rf "/"`.
+Without it, a misspelt name is an empty value, and `rm -rf "$cache"/*` becomes `rm -rf /*`.
 
 ```run
 cat > clean.sh <<'END'

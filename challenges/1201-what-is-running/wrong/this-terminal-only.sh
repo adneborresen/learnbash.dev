@@ -1,0 +1,1 @@
+ps | grep gate-bell

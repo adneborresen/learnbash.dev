@@ -10,9 +10,9 @@ check: state
 
 ## Story
 
-A supplier has sent a USB stick with its manuals, and Joanna has copied them to `~/manuals`. USB sticks
-don't store Linux permissions, so every single file arrived with permission to be run as a program. When
-she double-clicks a manual now, her computer asks whether it should be opened or executed.
+A supplier has sent a USB stick with its manuals, and Joanna has copied them to `~/manuals`. Most USB
+sticks don't store Linux permissions, so every single file arrived with permission to be run as a
+program. When she double-clicks a manual now, her computer asks whether to open it or to execute it.
 
 ## Goal
 

@@ -4,7 +4,7 @@ description: The name of the server couldn't be turned into an address. A typo i
 category: Running commands
 keywords: ["Temporary failure in name resolution", "Name or service not known", "Could not resolve hostname", "Temporary failure resolving", "unable to resolve host address", "curl: (6)", "bad address", "unknown host", "DNS not working", "nodename nor servname provided", "NXDOMAIN"]
 related: [commands/curl, commands/dig, commands/ping, errors/connection-refused]
-exercises: [names-and-addresses]
+exercises: [names-and-addresses, wrong-host]
 setup: |
   mkdir -p /srv/shop
   printf 'shop is open\n' > /srv/shop/index.html
@@ -60,14 +60,15 @@ If the message shows no name at all, or a strange one, look at the variables in 
 
 ## Does looking up names work at all?
 
-Try a name that certainly exists. `getent hosts` asks in the same way as most programs do:
+Try a name that certainly exists. `getent hosts` asks in the same way as most programs do. For your own
+machine it prints this address, or `::1`:
 
 ```run
 getent hosts localhost
 ```
 
 ```output
-::1               localhost …
+127.0.0.1         localhost  localhost
 ```
 
 If `getent hosts example.com` prints an address but your name gives nothing, only that name is the

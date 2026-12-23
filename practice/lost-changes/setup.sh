@@ -3,7 +3,7 @@
 cd "$LEARNER_HOME" || exit 1
 mkdir -p shop bin settings.d .local/share/shop .cache   # crontab keeps a copy in ~/.cache
 cat > settings.d/10-shop.conf <<'EOF'
-# The shop. Asked often: Dana.
+# The shop. Questions: Dana.
 name=The shop
 currency=EUR
 shipping=4.90
@@ -11,7 +11,7 @@ free_shipping_from=50
 max_items=99
 EOF
 cat > settings.d/20-prices.conf <<'EOF'
-# Prices of the week. Asked often: Kim.
+# Prices of the week. Questions: Kim.
 blanket=39
 tea_lights=4
 desk_lamp=45

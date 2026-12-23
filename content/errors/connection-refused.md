@@ -116,9 +116,11 @@ Look at the address in front of the port in the output of `ss`:
 | `0.0.0.0:8080`, `*:8080` or `[::]:8080` | Everybody who can reach the machine |
 | `192.0.2.10:8080` | Those who use exactly this address |
 
-A website should listen on `0.0.0.0`, or have a web server such as nginx in front of it. A database that
-listens only on `127.0.0.1` is set up that way on purpose. Don't open it to the internet: reach it
-through `ssh`. While this runs, port 5432 of your own computer leads to that of the server:
+To be reached from outside, a website has to listen on `0.0.0.0`, a setting often called `host` or
+`bind`, or behind a web server such as nginx that does.
+
+A database that listens only on `127.0.0.1` is set up that way on purpose. Don't open it to the internet:
+reach it through `ssh`. While this runs, port 5432 of your own computer leads to that of the server:
 
 ```sh
 ssh -L 5432:localhost:5432 ada@web01

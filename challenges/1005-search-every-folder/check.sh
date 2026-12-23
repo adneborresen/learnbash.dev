@@ -10,7 +10,7 @@ case $name in
   garden-fair.conf) pass "garden-fair.conf: added for one weekend in June, and forgotten ever since." ;;
   garden-fair) fail "Enter the whole name, with its ending." ;;
   vouchers.conf.old) fail "vouchers.conf.old has the code in it, but its name doesn't end in .conf, so the shop's program never reads it." ;;
-  vouchers.conf) fail "vouchers.conf is where Tariq has already removed the code. Another .conf file still has it." ;;
+  vouchers.conf) fail "vouchers.conf is where Kamal has already removed the code. Another .conf file still has it." ;;
   checkout.log) fail "The log only records what customers did. You are looking for a file that ends in .conf." ;;
   *.txt) fail "$name isn't a settings file. The name you are looking for ends in .conf." ;;
   *.conf)

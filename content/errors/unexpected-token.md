@@ -28,8 +28,8 @@ The token is between the marks: a word like `done`, or a sign like `(`. It isn't
 Often something before it is missing. The next sections go by token.
 
 In `sh` on Debian and Ubuntu, the message is `Syntax error: "(" unexpected`, in zsh `parse error near`.
-If the `(` in your script belongs to a list, as in `files=(a b)`, `sh` is the mistake: only Bash knows
-lists. Start the script with `bash`.
+If the `(` in your script belongs to a list, as in `files=(a b)`, `sh` is the mistake: unlike Bash, it
+has no lists. Start the script with `bash`.
 
 ## ( and other special signs in text
 

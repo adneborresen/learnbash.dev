@@ -1,4 +1,3 @@
-./fix-endings.sh ~/letters
 cat > ~/fix-endings.sh <<'EOF'
 #!/bin/bash
 # Renames every .TXT file in a folder, and in the folders below it, to .txt.

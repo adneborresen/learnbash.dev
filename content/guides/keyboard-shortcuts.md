@@ -72,7 +72,7 @@ cd photos-2026
 | `!$` | Its last word |
 | `!grep` | The last command that started with `grep` |
 
-The best use is `sudo !!`, when a command needed more rights:
+The best use is `sudo !!`, when a command needed more rights. Here `echo` keeps it harmless:
 
 ```run
 echo cp site.conf /etc/shop/
