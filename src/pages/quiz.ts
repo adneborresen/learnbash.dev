@@ -1,5 +1,5 @@
 // The quiz: one question at a time, with an explanation after each answer.
-import "../site/common.ts";
+import { pageDrawn } from "../site/common.ts";
 import "./hub.css";
 import questions from "virtual:quiz";
 import { answered, known, nextQuestion, parseQuiz, QUIZ_KEY, type QuizData } from "../site/quiz-schedule.ts";
@@ -74,3 +74,4 @@ function showDone() {
 
 topic.addEventListener("change", () => ask(false));
 ask(false);
+pageDrawn();

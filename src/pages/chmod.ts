@@ -1,6 +1,6 @@
 // The chmod calculator: /chmod/#755. The number, the letters and the boxes
 // show the same permissions; changing one changes the others.
-import "../site/common.ts";
+import { pageDrawn } from "../site/common.ts";
 import "./hub.css";
 import "./calculator.css";
 import { describeMode, letters, modeWarnings, octal, parseMode, type Target } from "../site/file-mode.ts";
@@ -94,3 +94,4 @@ addEventListener("hashchange", () => {
 });
 show();
 fromAddress();
+pageDrawn();

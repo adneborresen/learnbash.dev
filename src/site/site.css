@@ -148,6 +148,12 @@ pre { background: var(--code-bg); padding: 10px 12px; border-radius: 6px; overfl
 .page-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; max-width: 1400px; margin: 0 auto; padding: 10px 16px 0; color: var(--muted); font-size: 0.92rem; }
 .page-bar > span { display: flex; gap: 16px; }
 
+/* What comes after the parts that a script draws (.fills) waits for them. Otherwise it jumps down a moment later, perhaps
+   from under a finger. If the script doesn't come, it appears after four seconds; without scripts, at once. */
+@media (scripting: enabled) {
+  .drawing .fills ~ *, .drawing .site-footer { animation: waiting 4s; }
+}
+@keyframes waiting { from, to { visibility: hidden; } }
 .site-footer { padding: 22px 16px 26px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; text-align: center; }
 .site-footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; margin-bottom: 10px; }
 .site-footer a { padding: 4px 0; }

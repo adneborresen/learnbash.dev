@@ -1,5 +1,5 @@
 // The prompt builder: /prompt/#user-green-b.sign, or #zsh:… for zsh.
-import "../site/common.ts";
+import { pageDrawn } from "../site/common.ts";
 import "./hub.css";
 import "./calculator.css";
 import "./prompt.css";
@@ -207,3 +207,4 @@ addEventListener("hashchange", () => {
 if (!read() && /^Mac/.test(navigator.platform)) shell.value = "zsh";
 draw();
 show();
+pageDrawn();

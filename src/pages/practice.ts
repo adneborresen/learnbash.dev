@@ -1,5 +1,5 @@
 // The practice page: a list in the page itself, filtered here.
-import "../site/common.ts";
+import { pageDrawn } from "../site/common.ts";
 import "./hub.css";
 import practice from "virtual:practice-index";
 import { LEVELS } from "../content/practice.ts";
@@ -51,6 +51,7 @@ keepShowing(progress, () => {
   if (today) $("today-note").textContent = progress.isSolved(today.id) ? "✔ Solved. There is a new one tomorrow." : `${today.level} · ${today.topics.join(", ")}`;
   filter();
 });
+pageDrawn();
 // After Back, the browser fills in the boxes again only now.
 addEventListener("pageshow", filter);
 

@@ -1,6 +1,6 @@
 // The learner's own page: what's solved, moving it to another browser,
 // certificates, and deleting everything this site keeps.
-import "../site/common.ts";
+import { pageDrawn } from "../site/common.ts";
 import "./hub.css";
 import challenges from "virtual:challenge-index";
 import practice from "virtual:practice-index";
@@ -153,3 +153,4 @@ forget.addEventListener("click", () => {
   forget.disabled = true;
   forget.textContent = "Deleted";
 });
+pageDrawn();

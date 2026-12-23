@@ -576,6 +576,23 @@ test.describe("offline", () => {
   });
 });
 
+test("pages don't jump while their scripts draw them", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "only Chromium measures it");
+  await page.addInitScript(() => {
+    const w = window as unknown as { jumps: number };
+    w.jumps = 0;
+    new PerformanceObserver((list) => list.getEntries().forEach((e) => (w.jumps += (e as unknown as { value: number }).value))).observe({ type: "layout-shift", buffered: true });
+  });
+  for (const url of ["/explain/#ls%20-la", "/prompt/", "/progress/", "/quiz/", "/cron/", "/chmod/", "/start/", "/practice/"]) {
+    await page.goto(url);
+    await expect(page.locator(".site-footer")).toBeVisible();
+    await expect(page.locator("body")).not.toHaveClass(/drawing/);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as unknown as { jumps: number }).jumps), url).toBeLessThan(0.02);
+    await page.goto("about:blank");
+  }
+});
+
 for (const url of ["/", "/practice/", "/reference/", "/guides/", "/howto/", "/playground/", "/explain/#ls%20-la%20%7C%20grep%20x", "/chmod/", "/cron/", "/regex/", "/prompt/", "/quiz/", "/start/", "/progress/", "/commands/grep/", "/challenges/greet-by-name/"]) {
   test(`phone: ${url} fits without sideways scrolling`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });

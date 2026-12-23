@@ -1,6 +1,6 @@
 // "Where should I start?": one question for each part of the course, then
 // the part to begin with.
-import "../site/common.ts";
+import { pageDrawn } from "../site/common.ts";
 import "./hub.css";
 import challenges from "virtual:challenge-index";
 import questions from "virtual:placement";
@@ -66,3 +66,4 @@ function showAdvice() {
 }
 
 ask(false);
+pageDrawn();

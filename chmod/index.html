@@ -7,14 +7,14 @@
   <title>chmod calculator: 755, 644 and rwxr-xr-x explained · learnbash.dev</title>
   <meta name="description" content="Tick who may read, write and run a file and get the chmod command, or paste 755 or rwxr-xr-x and see in plain words what it allows.">
 </head>
-<body>
+<body class="drawing">
 <!--header-->
 
 <main class="hub calculator" id="main">
   <h1>chmod calculator</h1>
   <p class="lead">Tick what is allowed, or type a number or the letters of <code>ls -l</code>. You get the command, and what it means in words.</p>
 
-  <form id="mode-form">
+  <form id="mode-form" class="fills">
     <div class="inputs">
       <p><label for="number">As a number</label>
         <input id="number" type="text" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" aria-describedby="mode-problem"></p>
@@ -24,7 +24,7 @@
         <select id="target"><option value="file">file</option><option value="folder">folder</option></select></p>
     </div>
     <p id="mode-problem" class="problem" role="alert"></p>
-    <table class="bits">
+    <table class="bits fills">
       <thead><tr><td></td><th scope="col">Read <code>r</code> = 4</th><th scope="col">Write <code>w</code> = 2</th><th scope="col"><span id="x-name">Run</span> <code>x</code> = 1</th></tr></thead>
       <tbody id="bits"></tbody>
     </table>

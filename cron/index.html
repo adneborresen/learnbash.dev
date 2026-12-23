@@ -7,7 +7,7 @@
   <title>Crontab line explained: when does it run? · learnbash.dev</title>
   <meta name="description" content="Paste a cron schedule such as 30 8 * * 1-5 and see in plain words when it runs, the next dates, the usual mistakes, and the same schedule for a systemd timer.">
 </head>
-<body>
+<body class="drawing">
 <!--header-->
 
 <main class="hub calculator" id="main">
@@ -19,7 +19,7 @@
     <input id="cron-line" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="30 8 * * 1-5">
     <div class="buttons"><button type="button" id="copy-link">Copy link</button> <span id="copy-status" class="muted" role="status"></span></div>
   </form>
-  <div id="cron-result" aria-live="polite"></div>
+  <div id="cron-result" class="fills" aria-live="polite"></div>
 
   <section class="prose">
     <h2>Common schedules</h2>

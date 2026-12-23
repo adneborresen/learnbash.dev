@@ -1,6 +1,9 @@
 // What every page needs: the shared styles and the search button.
 import "./site.css";
 
+/** The page has drawn its parts: what waited for them in .drawing appears (site.css). */
+export const pageDrawn = () => document.body.classList.remove("drawing");
+
 async function openSearch() {
   const { showSearch } = await import("./search.ts");
   showSearch();

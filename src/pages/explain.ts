@@ -1,6 +1,6 @@
 // The command explainer: /explain/#<command line>. The line stays in the
 // browser: a part of the address after "#" isn't sent to the server.
-import "../site/common.ts";
+import { pageDrawn } from "../site/common.ts";
 import "./hub.css";
 import "./explain.css";
 import data from "virtual:command-data";
@@ -157,4 +157,5 @@ for (const example of EXAMPLES) {
   $("explain-examples").append(li);
 }
 fromAddress();
+pageDrawn();
 if (matchMedia("(pointer: fine)").matches && !location.hash) input.focus();

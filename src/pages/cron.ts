@@ -1,5 +1,5 @@
 // The crontab explainer: /cron/#30 8 * * 1-5. Nothing is sent anywhere.
-import "../site/common.ts";
+import { pageDrawn } from "../site/common.ts";
 import "./hub.css";
 import "./calculator.css";
 import { cronWarnings, describeCron, FIELD_NAMES, nextRuns, onCalendar, parseCron } from "../site/cron.ts";
@@ -92,3 +92,4 @@ if (!input.value) {
   input.value = "30 8 * * 1-5";
   show();
 }
+pageDrawn();
