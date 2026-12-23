@@ -69,7 +69,7 @@ The title is the message as people see it, without the changing parts.
 
 | Category | Pages |
 |---|---|
-| Start here | open-a-terminal first-ten-commands get-help keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary learning-plan from-windows for-teachers what-is-linux linux-certifications |
+| Start here | open-a-terminal first-ten-commands get-help keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary learning-plan from-windows for-teachers what-is-linux linux-certifications project-ideas |
 | Understand the shell | how-bash-reads-a-line quoting filenames-with-spaces wildcards-and-regular-expressions output-errors-and-pipes where-commands-come-from startup-files bash-sh-zsh which-text-tool awk-step-by-step sed-step-by-step regular-expressions find-step-by-step jq-step-by-step linux-and-macos dotfiles ubuntu-26-04 |
 | Write better scripts | script-template strict-mode debug-a-script pitfalls safe-loops-over-files command-line-options read-csv-and-json use-a-web-api dates-and-times parallel test-your-scripts one-liners bash-or-python scripts-in-containers-and-ci bigger-scripts secure-scripts faster-scripts tab-completion bash-versions |
 | Work on servers | permissions ssh-keys cron read-logs processes-and-signals disk-full server-is-slow website-is-down backups first-hour-on-a-server run-a-script-as-a-service interview-questions package-managers networking-basics add-a-disk fstab lvm selinux systemd-timers host-a-website vim-basics how-linux-starts |

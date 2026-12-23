@@ -2,8 +2,8 @@
 title: "How to learn Bash and Linux: a plan"
 description: "What to learn in which order for three goals: use the terminal at work, write scripts, or run servers. With hours, ways to practise, and what comes after."
 category: Start here
-keywords: [learn bash, learn linux, bash roadmap, how long does it take to learn linux, bash course, linux for beginners, learn shell scripting, how to practise bash, linux sysadmin path]
-related: [guides/what-is-linux, guides/first-ten-commands, guides/open-a-terminal, guides/linux-certifications, guides/for-teachers]
+keywords: [learn bash, learn linux, bash roadmap, how long does it take to learn linux, bash course, linux for beginners, learn shell scripting, how to practise bash, linux sysadmin path, linux for devops, linux for developers, bash for data science]
+related: [guides/project-ideas, guides/what-is-linux, guides/first-ten-commands, guides/open-a-terminal, guides/linux-certifications, guides/for-teachers]
 exercises: [look-around, save-your-commands, where-things-live]
 ---
 
@@ -97,6 +97,20 @@ service](/guides/run-a-script-as-a-service/) and [backups](/guides/backups/).
 **You're there when** you can set up a server from nothing, somebody else can log in with a key and not with a
 password, you've restored a file from your own backup, and "the website is down" makes you type instead of guess.
 
+## What does my job need?
+
+| You work with | From the course | Read above all |
+|---|---|---|
+| Software, websites | parts 1 to 7 and 9 | [where commands come from](/guides/where-commands-come-from/), [`make`](/commands/make/), [scripts in containers and CI](/guides/scripts-in-containers-and-ci/), [web APIs](/guides/use-a-web-api/) |
+| Data | parts 1 to 5, 8, 10 and 11 | [regular expressions](/guides/regular-expressions/), [`awk`](/guides/awk-step-by-step/), [`jq`](/guides/jq-step-by-step/), [CSV and JSON](/guides/read-csv-and-json/) |
+| Science, on a shared cluster | parts 1 to 7 | [SSH keys](/guides/ssh-keys/), [`rsync`](/commands/rsync/), [`tmux`](/commands/tmux/), [several things at once](/guides/parallel/) |
+| Support, testing | parts 1 to 5, 12 and 16 | [read logs](/guides/read-logs/), [the website is down](/guides/website-is-down/), [`curl`](/commands/curl/) |
+| DevOps, cloud | goals 2 and 3 | [web APIs](/guides/use-a-web-api/), [a script as a service](/guides/run-a-script-as-a-service/), [secure scripts](/guides/secure-scripts/), [interview questions](/guides/interview-questions/) |
+| Security | goal 3, and part 11 | [permissions](/guides/permissions/), [networking basics](/guides/networking-basics/), [`ss`](/commands/ss/), [`tcpdump`](/commands/tcpdump/), [secure scripts](/guides/secure-scripts/) |
+
+An employer may ask for a certificate as well. [Linux certifications](/guides/linux-certifications/) says which ones there are, and whether
+you need one.
+
 ## How to practise so that it sticks
 
 - **Type, don't paste.** Your fingers learn as well, and you notice every character. [Tab and the
@@ -145,7 +159,8 @@ line](/guides/how-bash-reads-a-line/) explains nearly all surprises at once.
 ## After this site
 
 - **Your own scripts.** Automate something that annoys you, and use it for a month. You'll change it five times, and
-  learn more from that than from any exercise. [Part 17](/#part-17) has eight projects as a beginning.
+  learn more from that than from any exercise. [Part 17](/#part-17) has eight projects as a beginning, and here are
+  [ideas for more](/guides/project-ideas/).
 - **The manual pages.** `man bash` is long and dry, and it's the final answer. After part 9 you can read it. Try one
   section at a time, such as EXPANSION. The [Bash manual](https://www.gnu.org/software/bash/manual/) on the web has
   the same content with links.
