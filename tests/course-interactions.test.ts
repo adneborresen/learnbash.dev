@@ -202,3 +202,39 @@ test("vi: a file that belongs to root", async () => {
   await running("sudo", false); // vi itself has a terminal of its own then
   expect(await check()).toMatchObject({ passed: true });
 }, 120_000);
+
+test("Ctrl+C: a script with a trap finishes its work first", async () => {
+  const c = challenges.find((item) => item.meta.id === "stop-gracefully")!;
+  await startChallenge(node, { setup: c.setup });
+  await node.session.agent.run(`cat > /tmp/write.sh <<'END'\n${c.solution.join("\n")}\nEND\nsu learner -c 'bash /tmp/write.sh'`);
+  const first = node.terminal.waitFor("5101 is ready.", 30_000);
+  keys("./write-invoices.sh\n");
+  await first;
+  await pause(500);
+  const stopped = node.terminal.waitFor("Stopped after order 5102.", 20_000);
+  keys("\x03");
+  await stopped;
+  const invoices = await node.session.agent.run("cd /home/learner/invoices; ls; tail -n 1 5102.txt");
+  expect(invoices.out).toBe("5101.txt\n5102.txt\nThank you for your order.");
+}, 120_000);
+
+test("ssh: a key is copied with a typed password, and then opens the server", async () => {
+  const { check } = await interactive("log-in-with-a-key");
+  const password = (await node.session.agent.run("awk '/password/ { print $2 }' /home/learner/access.txt")).out.trim();
+  const trust = node.terminal.waitFor("continue connecting", 40_000);
+  keys("ssh-copy-id shop@web01\n");
+  await trust;
+  const asked = node.terminal.waitFor("password:", 40_000);
+  keys("yes\n");
+  await asked;
+  const added = node.terminal.waitFor("added: 1", 40_000);
+  keys(`${password}\n`);
+  await added;
+  const there = node.terminal.waitFor(/shop@.*\$ /, 40_000);
+  keys("ssh shop@web01\n");
+  await there;
+  const back = node.terminal.waitFor("Connection to web01 closed", 20_000);
+  keys("exit\n");
+  await back;
+  expect(await check()).toMatchObject({ passed: true });
+}, 200_000);

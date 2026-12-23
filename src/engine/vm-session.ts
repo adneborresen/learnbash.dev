@@ -59,6 +59,8 @@ function utf8(text: string): string {
   return bytes;
 }
 
+/** The exit status of a script that the agent has stopped (see `timeout` in the Bash course). */
+const TIMED_OUT = 124;
 const WAS_RESET = "the VM was reset";
 const CTRL_L = String.fromCharCode(12); // bash: clear the screen, redraw the prompt
 
@@ -138,7 +140,8 @@ export class VmSession {
   check(script: string, answer = ""): Promise<CheckResult> {
     return this.enqueue(async () => {
       const r = await this.agent.run(script, answer);
-      return { passed: r.code === 0, message: r.out.split("\n")[0] ?? "", output: r.out };
+      const message = r.code === TIMED_OUT ? "The check took more than a minute and was stopped. Is something in the terminal keeping the machine busy? Then try again." : r.out.split("\n")[0];
+      return { passed: r.code === 0, message, output: r.out };
     });
   }
 

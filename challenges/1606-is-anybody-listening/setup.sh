@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
+allow_sudo   # to try what the explanation says about sudo ss
 cat > notice.txt <<'EOF'
 SCREEN IN THE WAREHOUSE
 

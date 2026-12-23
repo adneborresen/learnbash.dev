@@ -243,8 +243,8 @@ printf '%s|%s|%s' "$status" "$out" "$err"`);
     await expect.poll(async () => (await node.session.agent.run("cat /home/learner/half.txt; rm /home/learner/half.txt")).out.trim(), { timeout: 20_000 }).toBe("42");
   }, 60_000);
 
-  test("kills scripts that run longer than 30 seconds", async () => {
-    const r = await node.session.agent.run("sleep 50");
-    expect(r.code).toBe(124); // exit code of `timeout`
-  }, 60_000);
+  test("kills scripts that run longer than 60 seconds, and a check says so", async () => {
+    const r = await node.session.check("echo half; sleep 90");
+    expect(r).toMatchObject({ passed: false, message: expect.stringContaining("more than a minute") });
+  }, 100_000);
 });

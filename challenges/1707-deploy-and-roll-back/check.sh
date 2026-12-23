@@ -49,7 +49,8 @@ leads_to() {
   [ "$link" != "site/releases/$1" ] || return 0
   [ -n "$link" ] || fail "$2: ~/site/current should be a link to release $1, but it doesn't exist.$complaint"
   [ "$link" != "no link" ] || fail "$2: ~/site/current should be a symbolic link to release $1. It is a real file or folder."
-  [[ $link != "broken "* ]] || fail "$2: ~/site/current is a link to \"${link#broken }\", but it leads nowhere. If the path in a link doesn't begin with a /, it is followed from the folder that the link is in."
+  [[ $link != "broken "*"/$1" ]] || fail "$2: ~/site/current is a link to \"${link#broken }\", but it leads nowhere. If the path in a link doesn't begin with a /, it is followed from the folder that the link is in."
+  [[ $link != "broken "* ]] || fail "$2: ~/site/current should lead to ~/site/releases/$1. It is a link to \"${link#broken }\", and that doesn't exist.$complaint"
   fail "$2: ~/site/current should lead to ~/site/releases/$1. It leads to ~/$link$complaint"
 }
 # says NUMBER SITUATION

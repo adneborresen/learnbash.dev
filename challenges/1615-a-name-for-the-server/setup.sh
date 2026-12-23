@@ -36,16 +36,17 @@ host_names web01.shop.test storage.shop.test
 # No answer from the DNS here. Without this, ssh nas takes ten seconds to say that it doesn't know the name.
 echo 'options timeout:1 attempts:1' > /etc/resolv.conf
 
-# account USER KEY
+# account USER MACHINE KEY
 account() {
-  adduser -D "$1" 2> /dev/null
+  adduser -D -s /bin/bash "$1" 2> /dev/null
+  echo "PS1='$1@$2:\w\\$ '" > "/home/$1/.bash_profile"   # the prompt of another machine
   mkdir "/home/$1/.ssh"
-  cp "$2" "/home/$1/.ssh/authorized_keys"
+  cp "$3" "/home/$1/.ssh/authorized_keys"
   chmod 700 "/home/$1" "/home/$1/.ssh"
   chmod 600 "/home/$1/.ssh/authorized_keys"
 }
-account shop .ssh/id_ed25519.pub
-account backup .ssh/storage_key.pub
+account shop web01 .ssh/id_ed25519.pub
+account backup storage .ssh/storage_key.pub
 echo '<h1>The shop</h1>' > /home/shop/index.html
 echo 'orders-2027-01-14.tar.gz, 03:00, 38 MB' > /home/backup/newest.txt
 chown -R shop:shop /home/shop

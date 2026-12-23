@@ -39,6 +39,7 @@ useradd -m -s /bin/bash shop
 mkdir /home/shop/.ssh
 cp .ssh/id_ed25519.pub /home/shop/.ssh/authorized_keys
 mv /tmp/old /home/shop/www
+echo "PS1='shop@web01:\w\\$ '" > /home/shop/.bash_profile   # the prompt of another machine
 chmod 711 /home/shop
 chmod 700 /home/shop/.ssh
 chmod 600 /home/shop/.ssh/authorized_keys

@@ -13,7 +13,7 @@ mkdir -p ~/invoices
 
 # total [CUSTOMER]: what this customer has to pay, or all of them together
 total() {
-  awk -F ";" -v customer="${1-}" '
+  awk -F ";" -v customer="$1" '
     NR > 1 && (customer == "" || $1 == customer) { sum += $3 * $4 }
     END { printf "%.2f\n", sum }' ~/orders.txt
 }

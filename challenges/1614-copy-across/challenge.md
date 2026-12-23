@@ -78,8 +78,11 @@ scp lamps.html shop@web01
 This prints no error. It makes a copy of the page here, in the current folder, in a file called
 `shop@web01`. If something "was copied" but isn't on the server, look for such a file with `ls`.
 
-Three more things to know:
+Four more things to know:
 
+- For a folder, name the place that should contain it: `www/`. With `shop@web01:www/pictures`, everything
+  would end up in `www/pictures/pictures`, because there is a folder of that name already. `cp -r` does
+  the same.
 - `scp` replaces files on the other side without asking, just as `cp` does.
 - You can only write where the user on the server may write. For a folder like `/etc`, copy the file to
   the home folder first, log in and move it with `sudo`.

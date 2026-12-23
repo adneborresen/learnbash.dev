@@ -144,7 +144,7 @@ need_script() {
 #   stdin=TEXT    text the script can read (default: nothing)
 #   prepare=CODE  Bash code run in the copy before the script (as the learner)
 #   folder=DIR    folder to start in, relative to home (default: home)
-#   seconds=N     time limit (default 12; the whole check has 30)
+#   seconds=N     time limit (default 12; the whole check has 60)
 run_script() {
   local again=""
   [ "$1" = --again ] && { again=1; shift; }

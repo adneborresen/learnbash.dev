@@ -12,7 +12,7 @@ oscar:x:1002:
 tevita:x:1003:
 drivers:x:1101:mina,oscar,tevita
 EOF
-mkdir /srv/routes "$EXPECTED"
+mkdir -p /srv/routes "$EXPECTED"
 cd /srv/routes || exit 1
 umask 027
 printf 'Mill Lane: roadworks until Friday, go round by the school.\n' > mill-lane.txt

@@ -18,7 +18,7 @@ if [ "$user" != shop ]; then
   if [ -n "$mine" ] && grep -qsF -- "$mine" "$LEARNER_HOME/.ssh/authorized_keys"; then
     fail "Your key is in the list of the user learner, so it lets you in as yourself. It should be in the list of the user shop on web01."
   fi
-  fail "web01 doesn't know your key yet: without a password, ssh shop@web01 isn't let in."
+  fail "web01 doesn't know your key yet: ssh shop@web01 still depends on the password."
 fi
 grep -qF -- "$tariq" "$list" || fail "You get in now. But Tariq's key is no longer in the list on web01, so he is locked out. Press Reset, and add your key to the list instead of replacing it."
 for path in "${list%/*}" "$list"; do

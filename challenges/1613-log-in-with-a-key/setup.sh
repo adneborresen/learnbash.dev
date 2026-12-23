@@ -24,6 +24,7 @@ mkdir -p .ssh www
 echo 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGqxZ3jdv7G7V01Svsov+zw9ChEYifNf6IKNjvNP9Z34 tariq@office-2' > .ssh/authorized_keys
 echo '<h1>Opening soon</h1>' > www/index.html
 echo 'Welcome to web01. The website goes into www. Please leave the kitchen as you found it. Siobhan' > README.txt
+echo "PS1='shop@web01:\w\\$ '" > .bash_profile   # the prompt of another machine
 chmod 700 .ssh .
 chmod 600 .ssh/authorized_keys
 chown -R shop:shop .

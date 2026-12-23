@@ -124,10 +124,12 @@ give you each name once as well, but in alphabetical order, and all the numbers 
 **Where awkward names cause trouble:**
 
 - `*` and double spaces, if a variable has no quotes. With `printf '%s\n' "$line"`, everything arrives as it was.
-- `\`, if `read` has no `-r`.
+- `\`, if `read` has no `-r`. `awk -v` has the same weakness, and so has the solution shown here: it takes the `\t` in
+  `Tools\toys` for a tab, and then finds no orders for this customer.
 - Spaces at the beginning of a line, if there is no `IFS=` before `read`.
 - `/`, in the name of a file.
-- One name inside another. `grep "Bar"` also finds the orders of `Bar/Cafe Luna`, `$1 == customer` doesn't.
+- One name inside another. For a customer `Bar`, `grep "Bar"` also finds the orders of `Bar/Cafe Luna`.
+  `$1 == customer` doesn't.
 
 **Money.** `awk` calculates with decimals, and `%.2f` rounds the result to cents. That's fine for an invoice like
 this one. Large accounts are kept in whole cents, because decimals such as 0.1 can't be stored exactly in a

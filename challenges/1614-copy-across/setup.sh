@@ -40,6 +40,7 @@ awk 'BEGIN {
   print "day,visitors"
   for (d = 1; d <= 31; d++) printf "2027-01-%02d,%d\n", d, 410 + (d * 137) % 290
 }' > reports/visitors.csv
+echo "PS1='shop@web01:\w\\$ '" > .bash_profile   # the prompt of another machine
 chmod 700 .ssh .
 chmod 600 .ssh/authorized_keys
 chown -R shop:shop .

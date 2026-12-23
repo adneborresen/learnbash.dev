@@ -50,8 +50,8 @@ export class AgentClient {
 
   send(cmd: AgentCommand, ...args: Array<string | number>): Promise<AgentResult> {
     const id = this.nextId++;
-    // A little longer than the agent's own limits (30 and 60 seconds).
-    const seconds = cmd === "START" ? 75 : 45;
+    // A little longer than the agent's own limit for scripts (60 seconds).
+    const seconds = cmd === "START" || cmd === "RUN" ? 75 : 45;
     const line = ["LB1", id, cmd, ...args.map((a) => toBase64(String(a)))].join(" ") + "\n";
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {

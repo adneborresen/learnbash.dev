@@ -85,7 +85,7 @@ backups and 3 should stay, how often must the loop run? To try the failure, take
 
 ## Explanation
 
-The script never has less than before, at no moment:
+The order makes sure that a good backup is never given up for a bad one:
 
 1. Pack under a scratch name. If that fails, the script ends, and the trap removes the half archive.
 2. `mv` gives the archive its real name. Both names are in the same folder, so nothing is copied, and the name is

@@ -62,7 +62,7 @@ The frame could look like this:
 file=~/todo.txt
 usage() { …; exit 2; }
 
-case ${1-} in
+case $1 in
   add)
     [ $# -eq 2 ] && [ -n "$2" ] || usage
     …
