@@ -1,0 +1,163 @@
+---
+title: Run a script as a service with systemd
+description: "Let systemd start your script at boot, start it again after a crash and keep its output: the unit file line by line, and how to find errors."
+category: Work on servers
+keywords: [systemd service, unit file, run script at boot, start script on startup, daemon, restart on failure, ExecStart, bash script as service]
+related: [commands/systemctl, commands/journalctl, guides/cron, guides/script-template, guides/processes-and-signals]
+exercises: [keep-it-running, every-night-at-three]
+setup: |
+  mkdir -p inbox done
+  printf 'lamp,2\n' > inbox/order-1.csv
+  cat > watch-inbox <<'END'
+  #!/usr/bin/env bash
+  # Moves finished orders out of the inbox, again and again.
+  set -euo pipefail
+  cd "${SHOP_DIR:?is not set}"
+
+  running=yes
+  trap 'running=no' TERM
+
+  echo "watching $PWD/inbox"
+  while [[ $running == yes ]]; do
+    for file in inbox/*.csv; do
+      [[ -e $file ]] || continue
+      mv -- "$file" done/
+      echo "moved ${file##*/}"
+    done
+    sleep 2 &
+    wait $! || true
+  done
+  echo "stopping"
+  END
+  chmod +x watch-inbox
+---
+
+Some scripts never end: they wait for files, answer requests, pass on messages. Started in a terminal, such a
+script ends with it. Started with `nohup`, it survives the terminal, but not a crash or a reboot. On most Linux
+servers, systemd takes care of that. It starts the script at boot, starts it again when it fails, and keeps what
+it prints.
+
+This practice machine has no systemd, so the steps with `systemctl` are to read here and to use on your server.
+The script itself runs here.
+
+## 1. A script that behaves well
+
+This one moves finished orders out of an inbox. Try it first without systemd:
+
+```run
+cat watch-inbox
+SHOP_DIR=~ timeout 5 ./watch-inbox
+```
+
+```output
+...
+watching /home/learner/inbox
+moved order-1.csv
+stopping
+```
+
+`timeout` sent it the signal `TERM` after five seconds, as systemd does when it stops a service. What makes the
+script a good service:
+
+- **It stays in the foreground.** No `&` at the end, no `nohup`. systemd wants to watch the process it started.
+- **It writes to the normal output.** systemd collects it. The script needs no log file of its own.
+- **It gets its settings from variables**, here `SHOP_DIR`, and says so when one is missing.
+- **It ends when it gets `TERM`.** Without the `trap`, Bash would end at once, perhaps in the middle of a file.
+  `sleep 2 &` with `wait` lets the signal through. Otherwise Bash would finish the `sleep` first.
+
+## 2. The unit file
+
+Put the script in a place that doesn't depend on somebody's home folder, such as `/usr/local/bin/watch-inbox`,
+and create `/etc/systemd/system/watch-inbox.service`:
+
+```ini
+[Unit]
+Description=Moves finished orders out of the inbox
+
+[Service]
+User=shop
+Environment=SHOP_DIR=/srv/shop
+ExecStart=/usr/local/bin/watch-inbox
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+| Line | Meaning |
+|---|---|
+| `Description` | What `systemctl status` shows |
+| `User` | Who runs it. Without this line it's root, which a script like this doesn't need |
+| `Environment` | A variable for the script. Several: one line each |
+| `ExecStart` | What to start, with its full path |
+| `Restart=on-failure` | Start it again if it ends with an error, not if somebody stops it |
+| `RestartSec` | Wait this many seconds before that |
+| `WantedBy` | Start it with the normal system, once it's enabled |
+
+Passwords don't belong into this file: everybody on the machine can read it. Put them into a file that only root
+can read (mode 600) and name that with `EnvironmentFile=/etc/watch-inbox.env`.
+
+## 3. Start it
+
+```sh
+sudo systemctl daemon-reload                 # read the new file
+sudo systemctl enable --now watch-inbox      # start now and at every boot
+systemctl status watch-inbox
+```
+
+After a change to the unit file: `daemon-reload` again, then `sudo systemctl restart watch-inbox`. After a change
+to the script only, `restart` is enough.
+
+## 4. Read what it says
+
+```sh
+journalctl -u watch-inbox -n 50     # the last 50 lines
+journalctl -u watch-inbox -f        # follow
+```
+
+Every line that the script prints is there, with its time.
+
+## It doesn't start
+
+`systemctl status` shows a code for the usual causes:
+
+| It says | Cause |
+|---|---|
+| `status=203/EXEC` | The file can't be started: wrong path, no `x` permission, no or a wrong first line `#!` |
+| `status=217/USER` | The user in `User=` doesn't exist |
+| `status=200/CHDIR` | The folder in `WorkingDirectory=` doesn't exist |
+| `status=127` | The script ran, but a command in it wasn't found |
+| `Start request repeated too quickly` | It failed several times in a row and systemd gave up. The reason is further up in the journal |
+
+"It works in my terminal, but not as a service" has the same reasons as with cron. Your `.bashrc` isn't read, so
+`PATH` is short and your variables are missing. The current folder is `/`. You can imitate that. `env -i` starts a
+command with an empty environment:
+
+```run
+cd /
+env -i PATH=/usr/bin:/bin ~/watch-inbox
+cd
+```
+
+```output
+/home/learner/watch-inbox: line 4: SHOP_DIR: is not set
+```
+
+## Service or timer?
+
+- It has to run **all the time**: a service, as here.
+- It has to run **at certain times** and then end: a timer, or [cron](/guides/cron/). Its service then has
+  `Type=oneshot` and no `Restart`.
+
+A loop with `sleep 86400` in a service is a timer built by hand. It runs at a different time after every restart.
+
+## Usual mistakes
+
+- **`ExecStart=watch-inbox &`** or a pipe: systemd isn't a shell. If you need one, write
+  `ExecStart=/bin/bash -c '…'`, or better, put the pipe into the script.
+- **`Restart=always` for a script with a mistake in it**: it fails and starts again and again. Watch the journal
+  after the first start.
+- **Forgotten `enable`.** The service runs, until the next reboot.
+- **A changed unit file without `daemon-reload`.** systemd goes on with the old version, and warns about it in
+  `status`.
