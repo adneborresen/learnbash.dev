@@ -22,21 +22,23 @@ How to write one: [authoring.md](authoring.md#documents). The models are `conten
 
 | Category | Pages |
 |---|---|
-| Files and folders | ls cd pwd mkdir rmdir cp mv rm touch ln tree stat mktemp basename dirname realpath rename |
+| Files and folders | ls cd pwd mkdir rmdir cp mv rm touch ln tree stat mktemp basename dirname realpath rename truncate shred mkfifo install |
 | Reading files | cat less head tail wc nl tac nano vi strings xxd file |
 | Searching | grep find which |
-| Working with text | sort uniq cut tr sed awk tee paste join comm diff cmp column fold rev shuf split xargs printf iconv |
-| Shell built-ins | echo read export alias source type history test set shift exit unset declare eval exec wait trap getopts mapfile jobs help command pushd umask time let |
-| Processes | ps top kill pkill pgrep nohup nice timeout watch lsof sleep flock crontab tmux |
-| Permissions and users | chmod chown chgrp sudo su id whoami groups useradd usermod userdel groupadd passwd |
-| Archives and copies | tar gzip xz zip rsync dd sha256sum base64 patch |
-| Disk and system | df du mount free uptime uname date cal env hostname who dmesg systemctl journalctl apt man lsblk |
-| Network | curl wget ssh scp sftp ssh-keygen ping nc ss ip dig |
+| Working with text | sort uniq cut tr sed awk tee paste join comm diff cmp column fold rev shuf split xargs printf iconv dos2unix |
+| Shell built-ins | echo read export alias source type history test set shift exit unset declare eval exec wait trap getopts mapfile jobs help command pushd umask time let printenv true disown complete bind |
+| Processes | ps top kill pkill pgrep nohup nice timeout watch lsof sleep flock crontab tmux killall pstree stty tput strace at script |
+| Permissions and users | chmod chown chgrp sudo su id whoami groups useradd usermod userdel groupadd passwd last w chage visudo chattr |
+| Archives and copies | tar gzip xz zip rsync dd sha256sum base64 patch bzip2 zstd md5sum openssl gpg |
+| Disk and system | df du mount free uptime uname date cal env hostname who dmesg systemctl journalctl apt man lsblk apk dnf fdisk mkfs vmstat nproc logger git make |
+| Network | curl wget ssh scp sftp ssh-keygen ping nc ss ip dig traceroute ssh-copy-id ssh-agent ifconfig netstat ufw |
 | Data and calculation | jq bc seq expr factor numfmt |
 
-`zip`, `file`, `systemctl`, `journalctl`, `apt`, `lsblk` and `dig` aren't on this machine: their examples are `sh`
+`zip`, `file`, `systemctl`, `journalctl`, `apt`, `lsblk`, `dig`, `apk`, `dnf`, `fdisk`, `mkfs`, `strace`, `at`, `zstd`,
+`openssl`, `gpg`, `git`, `make` and `ufw` aren't on this machine: their examples are `sh`
 blocks with the output in a plain block, and the page says so in one sentence. `pushd` also covers `popd` and `dirs`,
-`jobs` covers `fg` and `bg`, `declare` covers `local` and `readonly`, `gzip` covers `gunzip` and `zcat`.
+`jobs` covers `fg` and `bg`, `declare` covers `local` and `readonly`, `gzip` covers `gunzip` and `zcat`, `true` covers
+`false` and `:`, `killall` covers `pidof`, `truncate` covers `fallocate`, `nproc` covers `lscpu`, `complete` covers `compgen`.
 A page's options are listed the way this machine's version has them.
 
 ## Bash syntax: `content/syntax/`
@@ -58,19 +60,19 @@ The title is the message as people see it, without the changing parts.
 
 | Category | Pages |
 |---|---|
-| Running commands | command-not-found argument-list-too-long invalid-option missing-operand broken-pipe killed event-not-found connection-refused host-key-verification-failed permission-denied-publickey could-not-resolve-host |
-| Files and permissions | permission-denied no-such-file-or-directory is-a-directory not-a-directory file-exists directory-not-empty no-space-left-on-device operation-not-permitted read-only-file-system device-or-resource-busy not-in-the-sudoers-file |
+| Running commands | command-not-found argument-list-too-long invalid-option missing-operand broken-pipe killed event-not-found connection-refused host-key-verification-failed permission-denied-publickey could-not-resolve-host address-already-in-use connection-timed-out unprotected-private-key ssl-certificate-problem segmentation-fault too-many-open-files cannot-fork unable-to-locate-package could-not-get-lock sed-unknown-option |
+| Files and permissions | permission-denied no-such-file-or-directory is-a-directory not-a-directory file-exists directory-not-empty no-space-left-on-device operation-not-permitted read-only-file-system device-or-resource-busy not-in-the-sudoers-file text-file-busy too-many-levels-of-symbolic-links file-name-too-long not-in-gzip-format |
 | Syntax errors | unexpected-token unexpected-end-of-file unexpected-eof-matching conditional-binary-operator missing-bracket arithmetic-syntax-error bad-substitution |
-| Scripts | bad-interpreter cannot-execute-binary-file unary-operator-expected too-many-arguments integer-expression-expected ambiguous-redirect unbound-variable not-a-valid-identifier readonly-variable division-by-0 value-too-great-for-base null-byte |
+| Scripts | bad-interpreter cannot-execute-binary-file unary-operator-expected too-many-arguments integer-expression-expected ambiguous-redirect unbound-variable not-a-valid-identifier readonly-variable division-by-0 value-too-great-for-base null-byte cannot-overwrite-existing-file bad-file-descriptor unexpected-operator |
 
 ## Guides: `content/guides/`
 
 | Category | Pages |
 |---|---|
-| Start here | open-a-terminal first-ten-commands get-help keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary |
-| Understand the shell | how-bash-reads-a-line quoting filenames-with-spaces wildcards-and-regular-expressions output-errors-and-pipes where-commands-come-from startup-files bash-sh-zsh which-text-tool |
-| Write better scripts | script-template strict-mode debug-a-script pitfalls safe-loops-over-files command-line-options read-csv-and-json dates-and-times parallel test-your-scripts one-liners bash-or-python scripts-in-containers-and-ci |
-| Work on servers | permissions ssh-keys cron read-logs processes-and-signals disk-full server-is-slow website-is-down backups first-hour-on-a-server run-a-script-as-a-service interview-questions |
+| Start here | open-a-terminal first-ten-commands get-help keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary learning-plan from-windows |
+| Understand the shell | how-bash-reads-a-line quoting filenames-with-spaces wildcards-and-regular-expressions output-errors-and-pipes where-commands-come-from startup-files bash-sh-zsh which-text-tool awk-step-by-step linux-and-macos |
+| Write better scripts | script-template strict-mode debug-a-script pitfalls safe-loops-over-files command-line-options read-csv-and-json dates-and-times parallel test-your-scripts one-liners bash-or-python scripts-in-containers-and-ci bigger-scripts secure-scripts faster-scripts tab-completion |
+| Work on servers | permissions ssh-keys cron read-logs processes-and-signals disk-full server-is-slow website-is-down backups first-hour-on-a-server run-a-script-as-a-service interview-questions package-managers networking-basics add-a-disk vim-basics |
 
 ## How do I …?: `content/howto/`
 
