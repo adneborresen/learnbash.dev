@@ -69,6 +69,8 @@ If the file has fewer lines, `sed` prints nothing, and `$line` is empty.
 
 ## An error message names a line
 
+Here it's line 6:
+
 ```run
 bash check.sh
 ```

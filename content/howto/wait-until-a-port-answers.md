@@ -23,9 +23,11 @@ timeout 30 bash -c 'until true < "/dev/tcp/$1/$2"; do sleep 1; done' _ localhost
 
 The line tries once a second to open a connection to port 5432, and ends as soon as it works. After 30 seconds
 `timeout` ends it, with exit status 124. `/dev/tcp/HOST/PORT` isn't a file, but Bash's own way to open a
-connection, so no other program is needed. The part `2> /dev/null` hides the message for each failed try.
+connection, so no other program is needed. The two words after `_` arrive in the small script as `$1` and `$2`. The
+part `2> /dev/null` hides the message for each failed try.
 
-In a script, react if it takes too long:
+In a script, react if it takes too long. This function looks at the clock itself, because `timeout 30` in a script
+would also keep Ctrl+C from working for the whole 30 seconds:
 
 ```run
 cat > deploy.sh <<'END'
@@ -34,9 +36,11 @@ set -euo pipefail
 
 # wait_for_port HOST PORT SECONDS
 wait_for_port() {
-  timeout "$3" bash -c '
-    until true < "/dev/tcp/$1/$2"; do sleep 1; done
-  ' _ "$1" "$2" 2> /dev/null
+  local end=$(( SECONDS + $3 ))
+  until timeout 2 bash -c 'true < "/dev/tcp/$1/$2"' _ "$1" "$2" 2> /dev/null; do
+    if (( SECONDS >= end )); then return 1; fi
+    sleep 1
+  done
 }
 
 ./start-shop.sh
@@ -53,6 +57,9 @@ bash deploy.sh
 starting the shop
 the shop is ready
 ```
+
+`timeout 2` is for machines that don't refuse the connection but say nothing at all. Without it, a single try can
+take minutes.
 
 If nothing ever listens there:
 
@@ -87,10 +94,10 @@ Databases have a program for this. Put it in the place of `curl`: `pg_isready -q
 In `sh`, or if you find it easier to read, `nc -z` tests a port:
 
 ```sh
-until nc -z localhost 5432; do sleep 1; done
+timeout 30 sh -c 'until nc -z localhost 5432; do sleep 1; done'
 ```
 
-Not every system has `nc`, and small container images usually don't.
+Not every system has `nc`. The usual Debian and Ubuntu images for containers don't.
 
 ## In Docker Compose
 

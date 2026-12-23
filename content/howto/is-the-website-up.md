@@ -116,6 +116,7 @@ cron sends what the script prints by mail, if the server can send mail. For a ch
 - **The check runs on the web server itself.** Then it says nothing about the network, and is silent when the
   machine is off. Run it somewhere else.
 - **Without `-f`**, an error page counts as success.
-- **An alarm for every hiccup.** Add `--retry 2 --retry-delay 5` to try again before you call it down.
+- **An alarm for every hiccup.** Add `--retry 2 --retry-delay 5 --retry-connrefused` to try again before you call it
+  down.
 - **It's down. What now?** The guide [My website is down](/guides/website-is-down/) goes through the causes one
   by one.

@@ -25,7 +25,7 @@ staff/Contract-novak.pdf
 staff/holiday-plan.txt
 staff/old-contracts/contract-lindqvist.pdf
 staff/old-contracts/references.pdf
-rent/Contract papers/Shop CONTRACT signed.pdf
+rent/Contract papers/Shop Contract signed.pdf
 rent/Contract papers/floor-plan.pdf
 rent/garage-contract.pdf
 rent/keys.txt

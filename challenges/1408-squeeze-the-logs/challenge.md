@@ -70,11 +70,14 @@ logs often shrinks to a fifth, a tenth or even less, because the same words come
 | `zless FILE.gz` | reads it page by page |
 | `zgrep WORD FILE.gz` | searches in it |
 
-A plain `grep 7016 ~/logs/*` has found the lines in the current log, and nothing else. It doesn't
-complain, because for `grep` the compressed files are only bytes that don't match. That's dangerous: it
-looks as if there was nothing in August. If a folder has `.gz` files in it, use `zgrep`.
+Once the old logs are compressed, a plain `grep 7016 ~/logs/*` finds the two lines in the current log, and
+nothing else. It doesn't complain, because for `grep` the compressed files are only bytes that don't match.
+That's dangerous: it looks as if there was nothing in August. If a folder has `.gz` files in it, use `zgrep`.
 
-`gzip` makes one compressed file out of **each** file. It can't put several into one, and it skips folders.
+(On a Mac, `zcat` is called `gzcat`.)
+
+`gzip` makes one compressed file out of **each** file. It doesn't collect several in one, and it skips
+folders.
 That's the job of `tar`: `tar -czf` first collects everything in one archive, then runs `gzip` over it. For
 logs, single files are more practical, as you can search or delete one month without touching the others.
 

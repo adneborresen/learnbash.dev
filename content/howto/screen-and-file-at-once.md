@@ -107,5 +107,5 @@ say "done, details in $logfile"
 - **`exec > >(tee -a "$logfile") 2>&1`** at the top of a script is a shorter form you'll find. The script
   doesn't wait for this `tee`: the prompt can appear before the last lines. The function above has no such
   problem.
-- **`sudo ./backup.sh | tee /var/log/backup.log`**: the `sudo` doesn't apply to `tee`. Write
-  `sudo ./backup.sh | sudo tee /var/log/backup.log`.
+- **`sudo ./backup.sh | tee /var/log/backup.log`** gives `Permission denied`, because the `sudo` doesn't apply to
+  `tee`. Write `sudo ./backup.sh | sudo tee /var/log/backup.log`.

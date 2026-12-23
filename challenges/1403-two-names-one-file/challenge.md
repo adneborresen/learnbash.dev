@@ -54,8 +54,8 @@ with the same number as `reply.txt`. Enter its name.
 
 ## Explanation
 
-On the disk, a file is a number, the **inode**, and behind it are the contents, the owner, the
-permissions and the date. The name isn't part of it. A folder is a list of names, each with a number:
+The disk keeps a numbered record for each file, the **inode**: its owner, its permissions, its date, and
+where its contents are. The name isn't part of it. A folder is a list of names, each with a number:
 
 ```
 4711  /home/learner/desk/reply.txt

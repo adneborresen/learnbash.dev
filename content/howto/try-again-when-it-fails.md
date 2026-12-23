@@ -90,14 +90,15 @@ When it finally fails, the function returns 1, and `set -e` stops the script.
 curl -fsSL --retry 5 --retry-connrefused -m 60 -o prices.csv https://shop.example.com/prices.csv
 ```
 
-It repeats after a timeout and after answers such as 503, not after a 404, which won't get better.
+It repeats after a timeout and after answers such as 503, not after a 404, which won't get better. With
+`--retry-connrefused` it also does so when nothing answers on the port. `-m 60` allows a minute for each try.
 
 ## Before you repeat something
 
 - **Can it do harm twice?** Reading or copying is safe to repeat. An order or a payment may have arrived
   although the answer got lost. Then the second try orders again.
 - **Can it hang?** A command that never ends never fails either. Give it a limit:
-  `retry 5 timeout 30 ./import.sh`.
+  `retry 5 timeout 30 ./import.sh`. (`timeout` can start programs and scripts, but not a function.)
 - **Is it a temporary problem?** A wrong password or a missing file stays wrong. Repeating only delays the
   message, and some servers lock you out after a few wrong passwords.
 

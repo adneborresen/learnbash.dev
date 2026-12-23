@@ -18,8 +18,8 @@ sudo cp /proc/PID/fd/NUMBER orders.csv
 ```
 
 `lsof +L1` lists the deleted files that are still open. Put in the number from the column `PID`, and the one in front of
-the letter in the column `FD`. Without `sudo`, you see only your own programs. The new file belongs to root; give it back
-to yourself with `sudo chown "$USER" orders.csv`.
+the letter in the column `FD`. Without `sudo`, you see only your own programs. With it, the new file belongs to root:
+`sudo chown "$USER" orders.csv` gives it to you.
 
 ## A program still has the file open
 
@@ -56,10 +56,11 @@ cat orders.csv
 
 The file is back. The program doesn't know that and goes on with the deleted one. So restart it now.
 
-- **Without `lsof`**, `sudo find /proc/[0-9]*/fd -lname '*(deleted)' 2> /dev/null` prints the paths to copy from.
+- **Without `lsof`**, `sudo find /proc/[0-9]*/fd -lname '*orders.csv (deleted)'` prints the path to copy from.
 - **You deleted a script that is still running:** Bash keeps it open as `/proc/PID/fd/255`. For any other program,
   `/proc/PID/exe` is its file.
-- **A file that was overwritten**, with `>` or `cp`, can't be brought back like this. The program sees the new contents too.
+- **A file that was overwritten**, with `>` or `cp`, can't be brought back like this: the program sees the new contents
+  too.
 
 ## Where a copy may be
 

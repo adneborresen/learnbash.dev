@@ -5,7 +5,7 @@ need_script dial.sh executable
 # One run for all countries: every output ends with a line "@".
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='for c in Norway Kenya Japan Peru "New Zealand" "South Africa"; do ./dial.sh "$c" 2>&1; echo @; done' \
-  seconds=8 run_script dial.sh "Costa Rica"
+  seconds=20 run_script dial.sh "Costa Rica"
 says=$out$'\n'
 for test in Norway:47 Kenya:254 Japan:81 Peru:51 "New Zealand:64" "South Africa:27"; do
   country=${test%:*} code=${test#*:}

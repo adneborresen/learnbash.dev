@@ -61,4 +61,5 @@ EOF
 sort -u "$EXPECTED/all" > "$EXPECTED/addresses.txt"
 # Has nothing to do with the sign-ups, but its name is a part of "Leeds market.txt".
 printf 'Stall 14, Leeds market\nRent: 35.00 per day, paid until March\n' > market.txt
+cp -a --parents sign-ups "$EXPECTED" # like keep, for all sheets at once
 fix_owner

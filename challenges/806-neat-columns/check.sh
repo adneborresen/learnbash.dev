@@ -3,7 +3,7 @@
 unchanged stock.txt || fail "~/stock.txt has changed. Press Reset to get it back; only ~/stock-list.sh needs a change."
 need_script stock-list.sh executable
 
-prepare='printf "%s\n" "7 Soap" "10300 Paper cup 100% paper" "82 Folding chair, oak" "0 Rug" > stock.txt' run_script stock-list.sh
+prepare='printf "%s\n" "7 Soap" "10300 Paper cup 100% paper" "82 Folding chair, oak" "0 Rug" > stock.txt' seconds=20 run_script stock-list.sh
 IFS= read -r -d '' want <<'EOF'
 Product              Stock
 Soap                     7

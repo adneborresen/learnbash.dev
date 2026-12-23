@@ -20,8 +20,8 @@ echo "${bold}${red}the disk is full${off}"
 A terminal changes colour when a program prints certain characters. `tput setaf 2` prints the ones for green,
 and `tput sgr0` those that switch everything back. Kept in variables, they can be put into any text.
 
-`[[ -t 1 ]]` is true when the output goes to a terminal. In a file or a pipe, the variables stay empty, and so
-do they when the terminal has no colours, or when there's none, as in cron.
+`[[ -t 1 ]]` is true when the output goes to a terminal. When it goes to a file or a pipe, the variables stay
+empty. The same happens in cron, where there's no terminal, and in a terminal without colours.
 
 ```run
 cat > check.sh <<'END'
@@ -89,7 +89,7 @@ They go to the error output, so ask about that one: `[[ -t 2 ]]` instead of `[[ 
 - **Everything stays red** after the script. The `off` at the end is missing. `tput sgr0` in the terminal
   repairs it.
 - **`\e[31m` appears as text.** `echo` doesn't translate it. Use `printf`, or put the code in a variable with
-  `red=$'\e[31m'`.
+  `red=$'\e[31m'`. In `sh`, write `\033` instead of `\e`.
 - **`^[[31m` in the log.** The script didn't check whether it writes to a terminal.
 - **In the prompt**, the codes must stand between `\[` and `\]`, or Bash miscounts the width of the line. See
   [How do I change the prompt?](/howto/change-the-prompt/)

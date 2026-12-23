@@ -19,6 +19,7 @@ curl -fsS https://ifconfig.me    # as the internet sees you
 These are usually two different addresses. At home and in most offices, the router has the public address, and
 shares it between all machines behind it. A colleague in the same network needs the first one, a server on the
 internet sees the second. `ifconfig.me` is a website that answers with the address your request came from.
+(This practice machine has no internet, and its small `hostname` has no `-I`.)
 
 Private addresses, which only work inside a network, begin with `192.168.`, `10.`, or `172.16.` to `172.31.`.
 
@@ -53,8 +54,8 @@ echo "My address is $my_ip"
 My address is 192.168.1.20
 ```
 
-`ip route get` sends nothing. It only looks up the way to that address. Without a network it fails, and `my_ip`
-is empty.
+`ip route get` sends nothing. It only looks up the way to that address. Without a network it fails: `my_ip` is
+empty, and with `set -euo pipefail` the script stops here.
 
 The public address comes from outside, so set a time limit, and be prepared for no answer:
 

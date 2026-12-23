@@ -62,8 +62,9 @@ not 0. Whether a failure matters is for you to say:
 grep "sold out" ~/site/products.txt > ~/site/sold-out.txt || true
 ```
 
-This reads "look for it, and if there is none, fine". Without it, the script stops on Tuesday without
-a word, because `grep` prints no error message when it finds nothing. If a script with `set -e` ends
+This reads "look for it, and if there is none, fine". (It forgives every failure of that line, even a
+misspelt file name. So write it only where you have thought about it.) Without `|| true`, the script
+stops on Tuesday without a word, because `grep` prints no error message when it finds nothing. If a script with `set -e` ends
 for no visible reason, look for a `grep`, a `diff` or a test in the place where it stopped.
 
 `set -e` deliberately ignores a failure when you seem to be asking a question:
@@ -78,7 +79,7 @@ for no visible reason, look for a `grep`, a `diff` or a test in the place where 
 | in `$( )` in an assignment: `rows=$(…)` | yes |
 | the same with `local` in front: `local rows=$(…)` | no |
 
-The same goes for a whole function: after `if my_function`, none of the commands in it can stop the
+The same goes for a whole function: after `if my_function`, a failure inside it doesn't stop the
 script.
 
 One more surprise is arithmetic. `((count++))` ends with status 1 if the result is 0, so with

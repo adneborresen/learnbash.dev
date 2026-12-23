@@ -44,12 +44,15 @@ while true; do
 done
 EOF
 chmod 755 make-labels.sh print-queue.sh
-fix_owner
 # A paused page would look like a hanging processor to the kernel, which then complains in the terminal.
 echo 0 > /proc/sys/kernel/watchdog
-# "nice" leaves the processor to the learner's own commands.
+# The labels it wrote before it got stuck. (It writes the same ones again in a moment.)
+cp "$EXPECTED"/labels/100[123].txt labels/
+: > make-labels.log
+fix_owner
+# The learner's own commands go first. The kernel shares the processor between sessions, so "nice"
+# would do nothing here: /proc/self/autogroup has the nice value of the whole session.
 su -s /bin/bash learner -c '
 cd
 setsid ./print-queue.sh > /dev/null 2>&1 < /dev/null &
-setsid nice -n 19 ./make-labels.sh 1001 1040 > make-labels.log 2>&1 < /dev/null &'
-until [ -s labels/1003.txt ]; do sleep 0.1; done
+setsid sh -c "printf 19 > /proc/self/autogroup; exec ./make-labels.sh 1001 1040" >> make-labels.log 2>&1 < /dev/null &'

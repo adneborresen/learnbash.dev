@@ -69,13 +69,13 @@ itself:
 | Command | Tells you |
 |---|---|
 | `readlink front-4.jpg` | the path stored in the link, whether it exists or not |
-| `readlink -f front-4.jpg` | the real file at the end, as a full path, even through several links |
+| `readlink -f front-1.jpg` | the real file at the end, as a full path, even through several links |
 | `ls -l` | the same as the first, after the arrow, for every link in a folder |
 | `find . -xtype l` | the broken links, also in the folders below |
 
 `-type l` finds all links. `-xtype` looks at what is at the other end of the link instead: a file
 (`f`), a folder (`d`), or, if there is nothing, still only the link (`l`). So `-xtype l` finds exactly
-the broken ones.
+the broken ones. Not every `find` has `-xtype`; `find -L . -type l` does the same everywhere.
 
 `front-2.jpg` leads to a folder called `old`, and `sale-5.jpg` to a picture of last year. That looks
 wrong, but both work, and somebody has chosen them. Repair what is broken, and ask about the rest.

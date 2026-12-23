@@ -3,6 +3,8 @@
 unchanged office/postage.txt ||
   fail "~/office/postage.txt isn't the office's list any more. Press Reset to get it back; only the packing table needs a change."
 
+[ ! -L "$LEARNER_HOME/packing-table" ] ||
+  fail "The whole folder ~/packing-table is a link now, so Leila's other files aren't in it. Only postage.txt should be a link."
 link=$LEARNER_HOME/packing-table/postage.txt
 if [ ! -L "$link" ]; then
   [ -e "$link" ] || fail "There is no ~/packing-table/postage.txt now. A link with exactly this name should be there."

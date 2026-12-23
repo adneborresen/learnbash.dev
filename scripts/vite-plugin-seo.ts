@@ -9,6 +9,8 @@
 import type { Plugin } from "vite";
 import {
   challengeUrl,
+  CHMOD_URL,
+  CRON_URL,
   EXPLAIN_URL,
   GUIDES_URL,
   HOWTO_URL,
@@ -41,6 +43,8 @@ const PAGE_URLS = [
   QUIZ_URL,
   START_URL,
   EXPLAIN_URL,
+  CHMOD_URL,
+  CRON_URL,
   PLAYGROUND_URL,
   LICENSES_URL,
   PRIVACY_URL,

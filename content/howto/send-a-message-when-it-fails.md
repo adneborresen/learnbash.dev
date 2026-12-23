@@ -31,8 +31,8 @@ trap notify EXIT
 trap 'exit 143' TERM
 ```
 
-`trap notify EXIT` runs the function when the script ends, however that happens. `$?` is the status it ends
-with, and 0 means success, so then there's no message. `curl` sends the text to an address that passes it on to
+`trap notify EXIT` runs the function when the script ends, also after an error. `$?` is the status it ends with,
+and 0 means success, so then there's no message. `curl` sends the text to an address that passes it on to
 a chat or a phone. `|| true` makes sure that a problem with the message doesn't hide the real one.
 
 ```run
@@ -72,8 +72,8 @@ running has ended.
 
 ## Where to send it
 
-- **Slack and many other chats** give you an address for incoming messages, a *webhook*. They expect JSON:
-  [send it with `jq` and `curl`](/howto/send-json-with-curl/).
+- **Slack and many other chats** give you an address for incoming messages, a *webhook*. They expect JSON, for Slack
+  `{"text": "…"}`: [send it with `jq` and `curl`](/howto/send-json-with-curl/).
 - **ntfy** takes plain text, as in the example, and shows it on your phone.
 - **Mail**: `mail -s "backup failed" ada@example.com < backup.log` works if the server is set up to send mail.
   Many aren't, so try it first.
@@ -95,8 +95,7 @@ curl -fsS -m 10 -o /dev/null "$alert_url" \
 ## With cron alone
 
 cron mails you everything a job prints, if the server can send mail. So a script that's silent when all goes
-well, and prints only errors, needs no code for this. Put `MAILTO=ada@example.com` in the first line of the
-crontab.
+well, and prints only errors, needs no code for this. Put `MAILTO=ada@example.com` above the jobs in the crontab.
 
 ## When it doesn't run at all
 

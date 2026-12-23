@@ -53,7 +53,7 @@ If nothing helps at all, press Ctrl+Q: Ctrl+S stops the output until then.
 | `^M` at the ends of lines | a file from Windows | [remove the `\r`](/howto/windows-line-endings/) |
 | `^[[A` when you press Up | a shell without a history, such as plain `sh` | start `bash` |
 | `ESC[31m` in `less` | colours | `less -R` |
-| `35;40;12M` when you move the mouse | a program ended without tidying up | `reset` |
+| `35;40;12M` when you move the mouse, `^[[200~` when you paste | a program ended without tidying up | `reset` |
 | Long lines write over themselves | colours in your prompt without `\[ \]` | [correct the prompt](/howto/change-the-prompt/) |
 | `Ã©` instead of `é` | UTF-8, read as an older encoding | set the terminal to UTF-8 |
 | `�` instead of `é` | an older encoding, read as UTF-8 | convert the file, see below |

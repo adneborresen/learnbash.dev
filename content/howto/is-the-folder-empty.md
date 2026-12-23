@@ -78,8 +78,8 @@ find . -type d -empty | sort
 ./inbox
 ```
 
-With `-delete` at the end, more goes than the list shows: a folder that becomes empty on the way is deleted as well, here
-also `2024`:
+With `-delete` at the end, more goes than the list shows: a folder that becomes empty on the way is deleted as well.
+Here that's `2024`:
 
 ```run
 find archive -type d -empty -delete
@@ -96,8 +96,7 @@ To delete only what was in the list, use `-exec rmdir {} +` instead of `-delete`
 
 ## Usual mistakes
 
-- **`[ -s inbox ]`** is for files. For a folder it's true on most systems, even when it's empty.
-- **`[ -e inbox/* ]`** works with no file or one. With two, it says
-  `binary operator expected`, with more `too many arguments`.
+- **`[ -e inbox/* ]`** works with no file or one. With two, it says `binary operator expected`, with more
+  `too many arguments`.
 - **A folder that you may not read** seems empty, after an error message from `ls`. If that can happen, test it too:
   `[ -r inbox ]`.

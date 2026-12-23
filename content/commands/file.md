@@ -20,6 +20,8 @@ options:
   - flags: ["-f", "--files-from"]
     arg: LIST
     text: Read the names of the files from this list, one per line.
+  - flags: ["-s", "--special-files"]
+    text: Read a device such as /dev/sda1 as well, to see which file system is on it.
   - flags: ["-k", "--keep-going"]
     text: Show everything that fits, not only the first answer.
 related: [commands/xxd, commands/strings, commands/iconv, commands/stat, howto/windows-line-endings]
@@ -36,11 +38,11 @@ file *
 ```
 
 ```
-customers.csv: Unicode text, UTF-8 text, with CRLF line terminators
-deploy.sh:     Bourne-Again shell script, ASCII text executable
-empty.txt:     empty
-logo.jpg:      PNG image data, 800 x 600, 8-bit/color RGB, non-interlaced
-site:          directory
+deploy.sh: Bourne-Again shell script, ASCII text executable
+empty.txt: empty
+logo.jpg:  PNG image data, 800 x 600, 8-bit/color RGB, non-interlaced
+site:      directory
+terms.txt: Unicode text, UTF-8 text, with CRLF line terminators
 ```
 
 The name doesn't matter to Linux, and it can be wrong: `logo.jpg` is a PNG image here. `file` reads the beginning of each file
@@ -54,17 +56,18 @@ small containers, install the package `file`.
 If accents look wrong, this shows the reason:
 
 ```sh
-file old-customers.csv new-customers.csv
+file old-names.txt new-names.txt
 ```
 
 ```
-old-customers.csv: ISO-8859 text
-new-customers.csv: Unicode text, UTF-8 text
+old-names.txt: ISO-8859 text
+new-names.txt: Unicode text, UTF-8 text
 ```
 
 `ISO-8859 text` is an older encoding. [`iconv`](/commands/iconv/) converts it. `with CRLF line terminators` means that the file
 comes from Windows, which breaks scripts: [remove the extra signs](/howto/windows-line-endings/). `ASCII text` is plain English
-text without accents, and valid UTF-8 too.
+text without accents, and valid UTF-8 too. For a table with commas, newer versions say `CSV ASCII text` and nothing about the
+line endings.
 
 ## Programs: do they fit this machine?
 

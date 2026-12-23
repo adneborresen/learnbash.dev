@@ -2,7 +2,7 @@
 . /usr/local/lib/learnbash/check-lib.sh
 given=$(answer_trimmed)
 # 127.0.0.1:8140 is fine as well.
-[[ $given =~ ^[0-9.]+:([0-9]+)$ ]] && ANSWER=${BASH_REMATCH[1]}
+[[ $given =~ ^[0-9.]+:([0-9]+)$ ]] && export ANSWER=${BASH_REMATCH[1]}
 given=$(number_answer) || fail "$given"
 case $given in
   8140) pass "stock-api is listening on port 8140. The photos of the summer party go back to where they belong." ;;

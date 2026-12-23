@@ -32,7 +32,7 @@ To keep it, add the line to `~/.bashrc`. To get the old prompt back, open a new 
 | `\n` | a new line |
 | `$?` | the exit status of the last command |
 
-With `@P`, Bash shows what a prompt would look like, so you can try one first:
+With `@P`, Bash (4.4 or newer) shows what a prompt would look like, so you can try one first:
 
 ```run
 try='\u in \w \$ '

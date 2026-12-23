@@ -85,11 +85,14 @@ run mkdir -p "old orders"
 run mv "May orders.txt" "old orders/"
 END
 bash tidy.sh --dry-run
+bash tidy.sh
+ls "old orders"
 ```
 
 ```output
 would run: 'mkdir' '-p' 'old orders'
 would run: 'mv' 'May orders.txt' 'old orders/'
+'May orders.txt'
 ```
 
 ## With a pipe or a redirection

@@ -23,24 +23,26 @@ also says that 10 / 4 is 2.
 
 ## Keep the result, with two decimals
 
-`$( )` puts the result in a variable. `bc` doesn't round, so leave that to `printf` at the end:
+`$( )` puts the result in a variable. `bc` doesn't round, so leave that to `printf` at the end. If 40 of 60 lamps
+are sold, how many per cent is that?
 
 ```run
-share=$(echo "100 / 3" | bc -l)
-echo "$share"
-printf '%.2f\n' "$share"
+sold=40 all=60
+percent=$(echo "100 * $sold / $all" | bc -l)
+echo "$percent"
+printf '%.2f\n' "$percent"
 ```
 
 ```output
-33.33333333333333333333
-33.33
+66.66666666666666666666
+66.67
 ```
 
 [How do I round a number?](/howto/round-a-number/) has more, such as rounding up.
 
 ## If `bc` isn't installed
 
-Small systems often lack it, but nearly all have `awk`. Hand the variables over with `-v`:
+Many servers and containers come without it, but nearly all have `awk`. Hand the variables over with `-v`:
 
 ```run
 awk -v p="$price" -v q="$quantity" 'BEGIN { printf "%.2f\n", p * q }'
@@ -68,10 +70,10 @@ Turn the heating off.
 ## Money: count in cents
 
 If all amounts have two decimals, store them as whole numbers of cents. Then Bash can add and compare them
-alone, and nothing has to be rounded. Only the output puts the point back:
+alone, and nothing has to be rounded. Take the point out first, and put it back only for the output:
 
 ```run
-cents=2495
+cents=$(( 10#${price/./} ))
 total=$(( cents * 3 ))
 printf '%d.%02d\n' "$(( total / 100 ))" "$(( total % 100 ))"
 ```
@@ -80,6 +82,9 @@ printf '%d.%02d\n' "$(( total / 100 ))" "$(( total % 100 ))"
 74.85
 ```
 
+`${price/./}` is `2495`. `10#` is there for prices below 1: without it, Bash takes the `095` of 0.95 for an octal
+number and stops.
+
 ## Usual mistakes
 
 - **`syntax error: invalid arithmetic operator (error token is ".95 * 3")`**: a decimal ended up in `$(( ))`.
@@ -87,4 +92,3 @@ printf '%d.%02d\n' "$(( total / 100 ))" "$(( total % 100 ))"
 - **`(standard_in) 1: syntax error`** comes from `bc`. A variable was empty, or the number has a comma instead
   of a point. `${price/,/.}` replaces it.
 - **The result is `.5` instead of `0.5`.** That's how `bc` writes it. `printf '%.2f\n'` adds the zero.
-- **`print` in `awk` shortens large results**: 1234568.89 becomes `1.23457e+06`. Use `printf` with `%.2f`.

@@ -21,11 +21,11 @@ setup: |
   mkdir -p .config/shop
   echo t-4711-lamp > .config/shop/token
   chmod 600 .config/shop/token
-  cat > dump.sh <<'EOS'
-  #!/bin/bash
-  sleep 3
-  EOS
-  chmod +x dump.sh
+  # Ada's nightly job is running, with the password as an argument
+  printf '#!/bin/bash\nwhile :; do sleep 60; done\n' > /usr/local/bin/dump-shop
+  chmod 755 /usr/local/bin/dump-shop
+  useradd -M ada
+  su -s /bin/bash -c '/usr/local/bin/dump-shop --password=lamp-1971 > /dev/null 2>&1 < /dev/null &' ada
 ---
 
 ```sh
@@ -74,18 +74,15 @@ others can read /home/learner/.config/shop/token. Run: chmod 600 /home/learner/.
 
 ## Pass it on without showing it
 
-The arguments of a program are visible to everybody on the machine, as long as it runs:
+The arguments of a program are visible to everybody on the machine, as long as it runs. A colleague's script is
+at work here, and gives its database password away:
 
 ```run
-./dump.sh --password=lamp-1971 & sleep 1
 ps -eo user,args | grep '[-]-password'
-wait
 ```
 
 ```output
-[1] …
-learner  /bin/bash ./dump.sh --password=lamp-1971
-[1]+  Done                    ./dump.sh --password=lamp-1971
+ada      /bin/bash /usr/local/bin/dump-shop --password=lamp-1971
 ```
 
 So hand passwords over in another way. Most programs offer one:
@@ -93,7 +90,7 @@ So hand passwords over in another way. Most programs offer one:
 | Program | Instead of an argument |
 |---|---|
 | `curl` | `-H @-` reads the header from the input, as above; `--netrc` uses `~/.netrc` |
-| `mysql`, `mysqldump` | `~/.my.cnf`, or `--defaults-extra-file=FILE` |
+| `mysql`, `mysqldump` | `~/.my.cnf`, or `--defaults-extra-file=FILE` as the first option |
 | `psql`, `pg_dump` | `~/.pgpass` |
 | `docker login` | `--password-stdin` |
 | `ssh`, `rsync` | a key instead of a password: see [SSH keys](/guides/ssh-keys/) |
@@ -116,13 +113,17 @@ token=${SHOP_TOKEN:-$(< ~/.config/shop/token)}
 ## Never in Git
 
 Git keeps every version. A password that was committed once can be found by everybody who has a copy, also after
-you've deleted the line. Name the file in `.gitignore` before the first commit:
+you've deleted the line. If the file with the passwords is in the project's folder, often under the name `.env`,
+put it into `.gitignore` before the first commit:
 
 ```sh
 echo '.env' >> .gitignore
 git check-ignore -v .env            # prints the rule that ignores the file
 git log --all --oneline -- .env     # was it ever committed?
 ```
+
+`.gitignore` does nothing for a file that Git already knows. `git rm --cached .env` takes it out of Git and leaves
+it on your disk.
 
 If it has been pushed, **change the password first**. Cleaning up the history comes second: you can't know who
 has seen it.

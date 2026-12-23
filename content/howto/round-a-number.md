@@ -33,22 +33,25 @@ about 74.9 kg
 ## Round a division of whole numbers
 
 `$(( 55 / 12 ))` cuts off the rest, so it always rounds down. Add something before you divide to get the
-nearest number, or to round up. If 12 lamps fit in a box, how many boxes do 50 lamps need?
+nearest number, or to round up. 12 lamps fit in a box:
 
 ```run
-lamps=50 box=12
-echo "down:    $(( lamps / box ))"
-echo "nearest: $(( (lamps + box / 2) / box ))"
-echo "up:      $(( (lamps + box - 1) / box ))"
+box=12
+for lamps in 50 55; do
+  down=$(( lamps / box ))
+  nearest=$(( (lamps + box / 2) / box ))
+  up=$(( (lamps + box - 1) / box ))
+  echo "$lamps lamps: down $down, nearest $nearest, up $up"
+done
 ```
 
 ```output
-down:    4
-nearest: 4
-up:      5
+50 lamps: down 4, nearest 4, up 5
+55 lamps: down 4, nearest 5, up 5
 ```
 
-This works for numbers from 0 up, not for negative ones.
+To pack all lamps, you need as many boxes as the last number says. This works for numbers from 0 up, not for negative
+ones.
 
 ## Round a decimal up or down
 

@@ -1,0 +1,28 @@
+/* The chmod calculator and the crontab explainer. */
+.calculator label { font-weight: 600; font-size: 0.95rem; }
+.calculator input[type="text"] { font-family: var(--mono); }
+.calculator .inputs { display: flex; flex-wrap: wrap; gap: 12px 18px; }
+.calculator .inputs p { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+#number { width: 6em; }
+#letters { width: 11em; }
+.problem { margin: 8px 0 0; color: var(--bad); }
+.problem:empty { display: none; }
+.bits { border-collapse: collapse; margin: 16px 0; }
+.bits th, .bits td { padding: 4px 16px 4px 0; text-align: left; font-size: 0.95rem; }
+.bits td label { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.calculator input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); vertical-align: middle; }
+#special p { margin: 10px 0; }
+#special label { font-weight: 400; }
+.result { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
+.result code { background: var(--term-bg); color: #e6e6e6; padding: 10px 14px; border-radius: var(--radius); font-size: 1.1rem; overflow-wrap: anywhere; }
+#meaning ul { margin: 0; padding-left: 1.2em; }
+#cron-line { width: 100%; font-size: 1.1rem; }
+#cron-form .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 14px; }
+.when { font-size: 1.35rem; font-weight: 600; margin: 0 0 12px; }
+.cron-fields { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.cron-fields div { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 6px 12px; }
+.cron-fields dt { color: var(--muted); font-size: 0.85rem; }
+.cron-fields dd { margin: 0; font-family: var(--mono); font-weight: 600; overflow-wrap: anywhere; }
+.next-runs { margin: 0 0 6px; padding-left: 1.4em; font-variant-numeric: tabular-nums; }
+.calculator .prose { margin-top: 40px; }
+.warning { margin: 10px 0; padding: 10px 14px; border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; background: var(--code-bg); max-width: 48em; }

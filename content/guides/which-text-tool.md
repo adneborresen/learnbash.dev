@@ -1,6 +1,6 @@
 ---
 title: grep, cut, sed or awk? Choose the right text tool
-description: "Which command for which job: find lines, take a column, replace text, add up numbers. With one small file and every tool applied to it."
+description: "Which command for which job: find lines, take a column, replace text, add up numbers. With examples on one small file."
 category: Understand the shell
 keywords: [grep vs awk, sed vs awk, cut vs awk, text processing, which tool, difference between grep sed awk, filter text, process log file]
 related: [commands/grep, commands/sed, commands/awk, commands/cut, guides/wildcards-and-regular-expressions]
@@ -15,20 +15,20 @@ setup: |
   END
 ---
 
-Linux has a small tool for each kind of work with text. Most of them can do a bit of each other's work, and that
-makes it hard to choose. This is the short answer:
+Linux has a small tool for each kind of work with text. Many of them can also do a part of another one's work, and
+that makes it hard to choose. This is the short answer:
 
 | You want | Use | Why |
 |---|---|---|
 | Lines that contain something | [`grep`](/commands/grep/) | That's all it does, and it's fast |
-| One column | [`cut`](/commands/cut/) | Short, when one fixed sign separates the columns |
+| One column | [`cut`](/commands/cut/) | Short, when exactly one character separates the columns |
 | A column from output with many spaces | [`awk`](/commands/awk/) | Takes any number of spaces as one separator |
 | Replace or delete text | [`sed`](/commands/sed/) | Edits line by line |
 | Change single characters | [`tr`](/commands/tr/) | Upper case, line breaks, repeated spaces |
 | Conditions on columns, sums, groups | [`awk`](/commands/awk/) | Knows columns, numbers and arrays |
 | Put in order, count duplicates | [`sort`](/commands/sort/), [`uniq`](/commands/uniq/) | They compare lines with each other |
 | JSON | [`jq`](/commands/jq/) | The others don't understand its structure |
-| CSV with quoted fields | A CSV tool or Python | A comma inside quotes confuses all of the above |
+| CSV with quoted fields | [`awk --csv`](/guides/read-csv-and-json/) or Python | For the others, a comma inside quotes separates too |
 
 The rest of this page does real work with one file, so that you see the differences:
 
@@ -46,7 +46,7 @@ date,customer,item,pieces,price
 
 ## Whole lines: grep
 
-`grep` keeps or drops lines and never changes them.
+`grep` keeps or drops lines and doesn't change them. (With `-o` it prints only the part that matched.)
 
 ```run
 grep Amara orders.csv
@@ -101,7 +101,10 @@ sed '1d' orders.csv | head -n 1
 2026-03-02,Amara,desk lamp,2,39.00
 ```
 
-`s/OLD/NEW/` replaces, `1d` deletes line 1. With `-i`, `sed` changes the file itself; without it, only the output.
+`s/OLD/NEW/` replaces the first match in each line, `s/OLD/NEW/g` all of them. `1d` deletes line 1.
+
+`sed` only changes the output, not the file. Look at that first. Then `sed -i.bak 's/OLD/NEW/' orders.csv` changes
+the file itself and keeps the old version as `orders.csv.bak`. That form also works on macOS.
 
 For a single replacement in a variable, no tool is needed: Bash does it with
 [`${text/old/new}`](/syntax/string-operations/).
@@ -133,11 +136,11 @@ Jonas 12.5
 Mei 39
 ```
 
-No other tool in the table can do that in one line.
+`grep`, `cut` and `sed` can't calculate.
 
 ## Two tools or one?
 
-People often combine what one tool does alone. It isn't wrong, only longer:
+People often use two commands where one is enough. It isn't wrong, only longer:
 
 | Seen often | Shorter |
 |---|---|
@@ -146,8 +149,8 @@ People often combine what one tool does alone. It isn't wrong, only longer:
 | `grep Mei orders.csv \| wc -l` | `grep -c Mei orders.csv` |
 | `sort names.txt \| uniq` | `sort -u names.txt` |
 
-At the prompt, take what comes to mind first: a chain of small steps is easy to build and to check, one step at
-a time. In a script that somebody has to read next year, take the version whose purpose is easiest to see.
+At the prompt, take what you think of first: a chain of small steps is easy to build and to check, one step at a
+time. In a script that somebody has to read next year, take the version that's easiest to understand.
 
 ## When none of them fits
 

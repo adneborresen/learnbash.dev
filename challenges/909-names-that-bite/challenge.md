@@ -53,8 +53,8 @@ commands need it: `grep -- "refund" "$message"` and `mv -- "$message" ~/refunds/
 ## Explanation
 
 A command receives a row of words. It can't see which of them you meant as an option and which came
-from a `*`. If a word begins with a dash, it is an option. Quotes change nothing about that, because they
-are for the shell and are gone when the command starts.
+from a `*`. A word that begins with a dash is taken for an option. Quotes change nothing about that,
+because they are for the shell and are gone when the command starts.
 
 Often you get an error message. The bad cases are those where the name happens to be a valid option:
 

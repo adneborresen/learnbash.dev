@@ -81,14 +81,17 @@ With `globstar`, `**/` stands for this folder and all folders inside it. `$f` th
 
 ```run
 shopt -s globstar
-for f in ./**/*chair*; do
-  echo mv -n -- "$f" "${f%/*}/2026-${f##*/}"
+for f in ./**/*.jp*g; do
+  echo mv -n -- "$f" "${f%/*}/shop-${f##*/}"
 done
 shopt -u globstar
 ```
 
 ```output
-mv -n -- ./2025/old chair.jpeg ./2025/2026-old chair.jpeg
+mv -n -- ./2025/old chair.jpeg ./2025/shop-old chair.jpeg
+mv -n -- ./img_desk lamp.jpg ./shop-img_desk lamp.jpg
+mv -n -- ./img_shelf.jpg ./shop-img_shelf.jpg
+mv -n -- ./img_tray.jpg ./shop-img_tray.jpg
 ```
 
 `${f%/*}` is the folder and `${f##*/}` the name, so only the name changes. Don't leave out the `./` at the beginning:

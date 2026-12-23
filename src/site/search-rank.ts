@@ -61,6 +61,14 @@ function rankPages(entries: SearchEntry[], query: string, limit: number): Search
   const meaningful = all.filter((w) => !NOISE.has(w));
   const words = meaningful.length > 0 ? meaningful : all;
   if (words.length === 0) return [];
+  // Every word must be found; in a longer question one may be missing. If
+  // that finds nothing, the pages with at least half of the words are better than none.
+  const strict = rankBy(entries, all, words, words.length > 2 ? 1 : 0);
+  const found = strict.length > 0 ? strict : rankBy(entries, all, words, Math.floor(words.length / 2));
+  return found.slice(0, limit);
+}
+
+function rankBy(entries: SearchEntry[], all: string[], words: string[], mayMiss: number): SearchEntry[] {
   const phrase = all.join(" ");
   const core = words.join(" ");
   const found: Array<{ entry: SearchEntry; score: number }> = [];
@@ -75,14 +83,14 @@ function rankPages(entries: SearchEntry[], query: string, limit: number): Search
       if (s === 0) missing++;
       score += s;
     }
-    // Every word must be found; in a longer question one may be missing.
-    if (missing > (words.length > 2 ? 1 : 0)) continue;
+    if (missing > mayMiss) continue;
     score /= words.length;
     if (title === phrase || title === core) score += 60;
-    // "delete a folder" also finds the keyword "delete folder".
+    // "delete a folder" also finds the keyword "delete folder", best as a keyword of its own.
+    else if (all.length > 1 && extra.split(" · ").some((k) => k === phrase || k === core)) score += 55;
     else if (all.length > 1 && [phrase, core].some((p) => p.includes(" ") && (title.includes(p) || extra.includes(p)))) score += 30;
     found.push({ entry, score: score + KIND_BONUS[entry.kind] - missing * 10 });
   }
   found.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, "en"));
-  return found.slice(0, limit).map((f) => f.entry);
+  return found.map((f) => f.entry);
 }

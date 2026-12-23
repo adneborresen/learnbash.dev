@@ -115,6 +115,7 @@ User=shopapp
 WorkingDirectory=/srv/shop
 ExecStart=/srv/shop/bin/server --port 8080
 Restart=on-failure
+RestartSec=5
 
 [Install]
 WantedBy=multi-user.target

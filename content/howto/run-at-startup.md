@@ -51,6 +51,7 @@ After=network.target
 User=ada
 ExecStart=/home/ada/start-shop.sh
 Restart=on-failure
+RestartSec=5
 
 [Install]
 WantedBy=multi-user.target
@@ -61,8 +62,8 @@ service](/guides/run-a-script-as-a-service/) goes through it step by step.
 
 ## When you log in, not when the machine starts
 
-For a server you log in to, `~/.bash_profile` is read once at each login. On a desktop, look for "Startup Applications" or
-"Autostart" in the settings.
+On a server you log in to, `~/.bash_profile` is read once at each login, or `~/.profile` if you don't have that file. On a
+desktop, look for "Startup Applications" or "Autostart" in the settings.
 
 ## Usual mistakes
 

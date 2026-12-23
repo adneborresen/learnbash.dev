@@ -58,6 +58,8 @@ you don't get on with the editor it opens, choose another: `EDITOR=nano crontab 
 | `0 0 1 * *` | at midnight on the first of each month |
 | `@reboot` | once after the machine starts |
 
+[When does this cron job run?](/cron/) puts a line into words and shows the next dates.
+
 Minutes come first. `3 0 * * *` is three minutes past midnight, and `* 3 * * *` runs sixty times, every minute
 from 3:00 to 3:59.
 

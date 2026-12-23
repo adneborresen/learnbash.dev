@@ -28,7 +28,8 @@ The command in quotes runs on the server, and its output appears here. This need
 so that nobody has to type a password for each server. The options are for scripts:
 
 - `-n` keeps `ssh` from reading input that belongs to the script.
-- `BatchMode=yes` lets it fail instead of asking for a password.
+- `BatchMode=yes` lets it fail instead of asking for a password. A server you've never logged in to fails too, with
+  `Host key verification failed`: log in once by hand first, and confirm its key.
 - `ConnectTimeout=5` gives up after five seconds if a server doesn't answer.
 
 ## Note which ones failed
@@ -112,8 +113,8 @@ The [guide to parallel jobs](/guides/parallel/) shows how to limit their number 
   reads the rest of the list as its own input. `-n` prevents that.
 - **`$HOME` or `$(date)` in double quotes** is filled in on your machine, before `ssh` sees it. In single quotes
   it's filled in on the server.
-- **`sudo` on the server asks for a password** and fails, because there's no terminal. `ssh -t` gives it one
-  when you're there to type.
+- **`sudo` on the server asks for a password** and fails, because there's no terminal. `ssh -t`, without `-n`,
+  gives it one when you're there to type.
 - **Trying a change on all of them first.** Start with one server, look at the result, then run the loop.
 - **The scripts get longer and longer.** To install and configure servers, use a tool made for that, such as
   Ansible. It also works over SSH, and only changes what isn't right yet.

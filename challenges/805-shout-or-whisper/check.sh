@@ -6,7 +6,7 @@ need_script apron.sh executable
 
 # One run for all sizes: every output ends with a line "@".
 # shellcheck disable=SC2016 # runs in the copy of the home folder
-prepare='for s in xl XL Xl xL; do ./apron.sh $s 2>&1; echo @; done' seconds=8 run_script apron.sh xXs
+prepare='for s in xl XL Xl xL; do ./apron.sh $s 2>&1; echo @; done' seconds=20 run_script apron.sh xXs
 says=$out$'\n'
 for size in xl XL Xl xL; do
   said=${says%%@*} said=${said%$'\n'} says=${says#*@$'\n'} title=${said%%$'\n'*}

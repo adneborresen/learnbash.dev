@@ -2,11 +2,13 @@
 . /usr/local/lib/learnbash/check-lib.sh
 cd "$LEARNER_HOME" || exit 1
 diff -rq "$EXPECTED/help-pages" help-pages > /dev/null 2>&1 ||
-  fail "~/help-pages, the original, has changed. The first folder is the one to copy from, the second the one to copy to. Press Reset to get it back."
-unchanged website/index.html website/impressum.html ||
+  fail "~/help-pages, the original, has changed or is gone. The first folder is the one to copy from, the second the one to copy to. Press Reset to get it back."
+unchanged website/index.html website/about.html ||
   fail "The other pages in ~/website are gone or changed. Only ~/website/help should become a copy of the help pages. Press Reset to get them back."
 
 copy=website/help
+[ ! -L "$copy" ] ||
+  fail "~/$copy is a link now, not a copy: every half-finished sentence in the original would be on the website at once. It should be a folder of its own."
 [ -d "$copy" ] || fail "There is no folder ~/$copy any more. That's where the copy should be."
 [ ! -e "$copy/help-pages" ] ||
   fail "The pages are one folder too deep, in ~/$copy/help-pages. A slash at the end of the first folder means \"what is in it\"."

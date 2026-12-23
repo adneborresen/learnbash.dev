@@ -24,19 +24,20 @@ says something like `Ubuntu 24.04.3 LTS`.
 
 ## In a script
 
-The lines are assignments, so Bash can read the file with `.`. Inside `$( )`, the variables don't get in the way of
-your own:
+`ID` is the short name, such as `ubuntu`. `ID_LIKE` says what a system is based on: `debian` for Ubuntu, `ubuntu debian`
+for Linux Mint, `rhel centos fedora` for Rocky Linux. Look at both, and the script also knows relatives you've never heard
+of:
 
 ```run
 cat > how-to-install.sh <<'END'
 #!/bin/bash
-system=$(. /etc/os-release && echo "$ID")
+system=$(. /etc/os-release && echo " $ID ${ID_LIKE:-} ")
 case $system in
-  debian|ubuntu) echo "sudo apt install $1" ;;
-  fedora|rhel)   echo "sudo dnf install $1" ;;
-  arch)          echo "sudo pacman -S $1" ;;
-  alpine)        echo "sudo apk add $1" ;;
-  *)             echo "Unknown system: $system" >&2; exit 1 ;;
+  *" debian "*) echo "sudo apt install $1" ;;
+  *" fedora "*) echo "sudo dnf install $1" ;;
+  *" arch "*)   echo "sudo pacman -S $1" ;;
+  *" alpine "*) echo "sudo apk add $1" ;;
+  *)            echo "Unknown system:$system" >&2; exit 1 ;;
 esac
 END
 bash how-to-install.sh jq
@@ -46,8 +47,8 @@ bash how-to-install.sh jq
 sudo apk add jq
 ```
 
-Relatives of these systems have a name of their own in `ID`, and `ID_LIKE` says what they're based on: `ubuntu debian`
-for Linux Mint, `rhel centos fedora` for Rocky Linux.
+The lines of the file are assignments, so Bash can read it with `.`. Inside `$( )`, its variables don't get in the way of your
+own. The spaces around the names make sure that only whole words fit.
 
 ## Which kernel, which processor?
 

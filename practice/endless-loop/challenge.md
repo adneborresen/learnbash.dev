@@ -45,7 +45,7 @@ that is cut short. (`bash -x ./make-labels.sh 1003 1005` shows the lines as they
 First the fire, then the cause.
 
 ```sh
-ps aux --sort=-%cpu | head -n 4     # make-labels.sh 1001 1040 is near the top
+ps aux --sort=-%cpu | head -n 5     # make-labels.sh 1001 1040 is near the top
 pkill -f make-labels.sh             # or kill and the process number
 ```
 

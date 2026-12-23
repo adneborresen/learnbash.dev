@@ -20,8 +20,8 @@ round 2
 round 3
 ```
 
-Inside `(( ))` there are three parts: where `i` starts, as long as what is true the loop goes on, and what
-happens after each round. Variables need no `$` there. If `n` is 0, the loop doesn't run at all.
+Inside `(( ))` there are three parts: where `i` starts, the condition for another round, and what happens after
+each round. Variables need no `$` there. If `n` is 0, the loop doesn't run at all.
 
 ## Why {1..$n} doesn't work
 

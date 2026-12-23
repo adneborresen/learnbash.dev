@@ -11,8 +11,8 @@ prepare='rm -f stock.log; cat > import-stock <<"END"
 echo run >> ~/runs.txt
 case $MODE in
   twice)
-    export MODE=alone
-    timeout 5 ~/update-stock.sh > ~/second.out 2> ~/second.err
+    # (A clean environment: somebody else presses it, in another terminal.)
+    env -i HOME="$HOME" PATH="$PATH" MODE=alone timeout 5 ~/update-stock.sh > ~/second.out 2> ~/second.err
     echo "$? $(wc -l < ~/runs.txt)" > ~/second.result
     ;;
   crash) kill -KILL 0 ;;

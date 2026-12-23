@@ -57,8 +57,8 @@ Then write `sudo` in front of that line, and let the rest run as you. That's saf
 root:
 
 ```sh
-sort hosts.new > hosts.sorted
-sudo cp hosts.sorted /etc/hosts
+./make-report.sh > report.html
+sudo cp report.html /srv/www/
 ```
 
 In cron nobody can type the password, and `sudo` fails. There, put the job into root's own table with
@@ -90,17 +90,28 @@ on.
 ## Who called sudo?
 
 `SUDO_USER` has the name of the person. It's needed because `~` and `$HOME` usually mean root's home under
-`sudo`, not theirs:
+`sudo`, not theirs. `getent` looks up the right one:
 
-```sh
+```run
+cat > whose-home.sh <<'END'
+#!/bin/bash
+set -euo pipefail
 person=${SUDO_USER:-root}
 home=$(getent passwd "$person" | cut -d: -f6)
+echo "HOME is $HOME, but $person lives in $home."
+END
+sudo bash whose-home.sh
+```
+
+```output
+HOME is /root, but learner lives in /home/learner.
 ```
 
 ## Usual mistakes
 
 - **`$USER` or `$LOGNAME`** is only a variable from the login. Anybody can change it, and in cron it may be
   missing.
-- **`EUID` in `sh`** is empty. Write `[ "$(id -u)" -eq 0 ]` there; it works in every shell.
-- **Root isn't the question.** If the script only needs to write to one folder, test that:
-  `[[ -w /srv/shop ]] || exit 1`. Then it also works for a user who has the right without being root.
+- **The check in `sh`** says `EUID: not found` and lets everybody pass, because neither `EUID` nor `(( ))` exists
+  there. Write `if [ "$(id -u)" -ne 0 ]; then`. That works in Bash too.
+- **Root isn't the question.** If the script only needs to write to one folder, ask that instead:
+  `if [[ ! -w /srv/shop ]]; then`. Then it also works for a user who has the right without being root.

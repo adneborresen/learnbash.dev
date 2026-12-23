@@ -42,7 +42,8 @@ days_until "$(date -d yesterday +%F)"
 -1
 ```
 
-A date in the past gives a negative number. For "days since", remove the sign with `${days#-}`.
+A date in the past gives a negative number. For "days since", put it in a variable, `days=$(days_until 2026-01-15)`,
+and leave out the minus: `${days#-}`.
 
 ## Only Monday to Friday
 

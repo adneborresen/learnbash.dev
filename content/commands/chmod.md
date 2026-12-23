@@ -99,7 +99,8 @@ stat -c '%a %A %n' backup.sh shop.conf
 640 -rw-r----- shop.conf
 ```
 
-`stat -c '%a'` shows the number of any file.
+`stat -c '%a'` shows the number of any file. The [chmod calculator](/chmod/) turns numbers, letters and words
+into each other.
 
 | Mode | Result | Typical use |
 |---|---|---|

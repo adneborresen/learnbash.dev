@@ -3,7 +3,7 @@ cat > ~/backup.sh <<'EOF'
 usage() { echo "Usage: ./backup.sh FOLDER" >&2; exit 2; }
 [ $# -eq 1 ] || usage
 [ -d "$1" ] || usage
-cd "$1" || exit 1
+cd -- "$1" || exit 1
 name=$(basename "$PWD")
 mkdir -p ~/backups || exit 1
 new=$(mktemp -d ~/backups/.new-XXXXXX) || exit 1

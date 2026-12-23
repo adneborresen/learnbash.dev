@@ -47,6 +47,7 @@ chown -R shop:shop .
 mkdir -p "$EXPECTED"
 cp reports/visitors.csv "$EXPECTED/"
 cp -r "$LEARNER_HOME/pictures" "$LEARNER_HOME/lamps.html" "$EXPECTED/"
+echo 'This is web01, the server of the shop.' > /etc/motd
 start_ssh_server
 fix_owner
 chmod 700 "$LEARNER_HOME/.ssh"

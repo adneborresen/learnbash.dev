@@ -9,7 +9,7 @@ for name in web01 shop@web01; do
   [ ! -e "$LEARNER_HOME/$name" ] || fail "There is a file ~/$name on this machine now. Without a colon after the name, scp doesn't know that you mean a server. Delete it and try again."
 done
 
-[ -e "$there/www/index.html" ] && [ -e "$there/www/pictures/mugs.jpg" ] || fail "On web01, the front page or the picture of the mugs is gone. Press Reset to get them back."
+{ [ -e "$there/www/index.html" ] && [ -e "$there/www/pictures/mugs.jpg" ]; } || fail "On web01, the front page or the picture of the mugs is gone. Press Reset to get them back."
 if ! cmp -s "$EXPECTED/lamps.html" "$there/www/lamps.html"; then
   [ ! -e "$there/lamps.html" ] || fail "lamps.html is on web01, but in the home folder of shop. It should be in the folder www there."
   [ ! -e "$there/www/lamps.html" ] || fail "There is a www/lamps.html on web01, but it isn't the same as yours here."

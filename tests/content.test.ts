@@ -123,11 +123,12 @@ test("the command explainer knows what the site teaches", () => {
 test("the search answers what people ask", () => {
   const entries = searchEntries();
   const first: Record<string, string> = {
-    "how to exit vim": "/commands/vi/", "delete a folder": "/commands/rm/", "rename a file": "/commands/mv/", "copy folder": "/commands/cp/",
+    "how to exit vim": "/howto/leave-vim/", "delete a folder": "/commands/rm/", "rename a file": "/commands/mv/", "copy folder": "/commands/cp/",
     "permission denied": "/errors/permission-denied/", "check if file exists": "/syntax/file-tests/", "bash for loop": "/syntax/for-loop/",
     "read file line by line": "/syntax/read-lines/", "find large files": "/howto/biggest-files-and-folders/", "disk full": "/guides/disk-full/", "command not found": "/errors/command-not-found/",
-    "2>&1": "/syntax/redirect-errors/", "$?": "/syntax/exit-status/", "&&": "/syntax/and-or/", "|": "/syntax/pipe/", "extract tar.gz": "/commands/tar/", "count lines": "/commands/wc/",
-    "cron every 5 minutes": "/guides/cron/", "run script": "/syntax/shebang/", "find exec": "/commands/find/", "learn linux": "/", "cheat sheet": "/guides/cheat-sheet/", "copy file to server": "/commands/scp/",
+    "2>&1": "/syntax/redirect-errors/", "$?": "/syntax/exit-status/", "&&": "/syntax/and-or/", "|": "/syntax/pipe/", "extract tar.gz": "/howto/unpack-any-archive/", "count lines": "/commands/wc/",
+    "cron every 5 minutes": "/cron/", "chmod calculator": "/chmod/", "scp folder": "/commands/scp/", "undo rm": "/howto/recover-a-deleted-file/",
+    "bash string contains": "/howto/string-contains/", "generate password": "/howto/make-a-password/", "tmux": "/commands/tmux/", "unbound variable": "/errors/unbound-variable/", "run script": "/syntax/shebang/", "find exec": "/commands/find/", "learn linux": "/", "cheat sheet": "/guides/cheat-sheet/", "copy file to server": "/commands/scp/",
   };
   for (const [query, url] of Object.entries(first)) expect(searchPages(entries, query)[0]?.url, query).toBe(url);
 });

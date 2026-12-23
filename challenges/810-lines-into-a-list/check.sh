@@ -6,7 +6,7 @@ need_script cards.sh executable
 
 guests=("Amina Diallo" "Jo  van den Berg *" "Hiro" "Ana Lucia Moreira Santos *" "Tom O'Brien" "Kiri Te Rangi")
 prepare='printf "Amina Diallo\nJo  van den Berg *\nHiro\nAna Lucia Moreira Santos *\nTom O'\''Brien\nKiri Te Rangi" > guests.txt' \
-  run_script cards.sh
+  seconds=20 run_script cards.sh
 mapfile -t got <<<"$out"
 for ((i = 0; i < 8; i++)); do
   case $i in

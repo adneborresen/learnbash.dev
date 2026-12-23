@@ -46,8 +46,8 @@ cp: cannot stat 'orders.csv': No such file or directory
 … ended with status 1
 ```
 
-The line with `trap` writes the last entry however the script ends. Together with `set -e` you can see where it
-stopped. `2>>` puts the error messages of a command into the same file.
+The line with `trap` writes the last entry, also when an error ends the script. Together with `set -e` you can see
+where it stopped. `2>>` puts the error messages of a command into the same file.
 
 ## Everything into the log
 

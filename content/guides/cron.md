@@ -70,7 +70,8 @@ Debian and Ubuntu don't.)
 | `0 0 1 * *` | On the first of each month at midnight |
 | `@reboot` | Once, when the machine starts |
 
-`*` means "each". The usual mistake is `* 3 * * *`: that's every minute from 3:00 to 3:59, sixty
+`*` means "each". For other lines, [this page](/cron/) says in words when they run, and shows the next dates.
+The usual mistake is `* 3 * * *`: that's every minute from 3:00 to 3:59, sixty
 times.
 
 If you set both the day of the month and the day of the week, the job runs when **either** fits.

@@ -29,7 +29,7 @@ and so no clipboard.
 | macOS | `pbpaste` |
 | Wayland | `wl-paste` |
 | X11 | `xclip -selection clipboard -o` |
-| WSL | `powershell.exe Get-Clipboard` |
+| WSL | `powershell.exe Get-Clipboard \| tr -d '\r'` |
 
 So `pbpaste | sort | pbcopy` sorts the lines you have copied.
 
@@ -69,4 +69,6 @@ The way that always works: run the command from your own computer, `ssh web01 ca
 - **`xclip` without `-selection clipboard`** copies to the other clipboard of X11, the one you paste with the middle mouse
   button.
 - **A line break too many.** `echo` adds one. For a password or a token, write `printf '%s' "$token" | pbcopy`.
+- **`Ã©` instead of `é`** after `clip.exe`: it doesn't expect UTF-8. Convert the text first:
+  `iconv -f UTF-8 -t UTF-16LE notes.txt | clip.exe`.
 - **Only the normal output is copied.** For error messages too, write `./build.sh 2>&1 | pbcopy`.

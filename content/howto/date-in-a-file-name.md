@@ -76,15 +76,16 @@ invoice-2026-03-05.txt
 There, `%` ends the command. Put a backslash in front of it, or call a script:
 
 ```sh
-0 3 * * *  tar -czf "/srv/backup/site-$(date +\%F).tar.gz" /srv/site
+0 3 * * *  tar -czf "/srv/backup/site-$(date +\%F).tar.gz" -C /srv site
 ```
 
 ## Usual mistakes
 
 - **`No such file or directory`** with `+%D` or `+%d/%m/%Y`: a file name can't contain a slash, so the parts look
   like folders.
-- **Only `$(date)`** gives a name such as `site-Thu Mar  5 14:30:00 UTC 2026.tar.gz`, with spaces and colons.
-  Windows and `scp` can't cope with the colons.
+- **`Cannot connect to site-Thu Mar  5 14: resolve failed`**: the name was made with only `$(date)`, so the time
+  is in it. `tar` and `scp` take what's before a colon for the name of another machine, and Windows allows no colons
+  at all.
 - **`+%Y-%M-%d`**: `%M` is the minute, `%m` the month.
 - **The disk fills up**, because every day adds a file. [Delete the old ones](/howto/delete-old-files/) in the
   same script.

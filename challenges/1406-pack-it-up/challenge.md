@@ -55,7 +55,7 @@ The archive comes first, then the folder. `ls -lh catalogue.tar.gz` shows the si
 |---|---|
 | `-c` | create an archive |
 | `-z` | compress it with gzip |
-| `-f NAME` | the archive's name; it follows right after the `f`, so `f` is the last letter |
+| `-f NAME` | the archive's name; it follows right after the `f`, so `f` is the last letter (`-cfz` makes an archive called `z`) |
 
 The order is different from `cp`: `tar -czf ARCHIVE WHAT…`, first the new file, then what goes in.
 
@@ -79,5 +79,5 @@ choose, so a `catalogue.tar.gz` made with `-cf` is much too large, and some prog
 it. (With `-a` in place of `-z`, `tar` does choose the compression by the name.) A common short form
 of the ending is `.tgz`.
 
-Text gets much smaller, often to a fifth or less. Photos, films and music are compressed already, so
+Text gets much smaller: a letter to about half, long lists and web pages often to a tenth. Photos, films and music are compressed already, so
 packing them saves hardly any space. It's still practical, because it makes one file out of many.

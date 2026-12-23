@@ -6,9 +6,13 @@ Learn Bash and Linux in a real Linux system that runs entirely in your browser (
 - a **course** from the first command to running servers and writing dependable scripts
   (the plan: [docs/curriculum.md](docs/curriculum.md)),
 - **practice**: drills, scripts to write and broken machines to repair,
-- a **reference** (commands, Bash syntax, error messages) and **guides** whose examples run on
-  the page,
-- a **playground**, a **command explainer**, a **quiz**, search, and offline use.
+- a **reference** (commands, Bash syntax, error messages), **guides** and short answers to
+  everyday questions (**How do I …?**), whose examples run on the page,
+- **tools**: a playground, a command explainer that also warns about mistakes, a chmod
+  calculator, a crontab explainer, a quiz, a test that finds the right part to start with, and
+  a search that knows the words people use.
+
+No account, no ads, and it works offline.
 
 Everything that makes a claim is proven by tests in the same Linux system: every exercise's
 solution and wrong attempts, every example in a document, every quiz answer. To write content,
@@ -54,8 +58,8 @@ Build outputs land in `build/`: `build/image/` (kernel, initramfs, `packages.txt
   the Node tests), `browser-vm.ts` (lazy-loads v86 + the snapshot), `terminal-view.ts` (xterm.js +
   mobile key bar), `agent-client.ts` (guest agent protocol).
 - `index.html` (landing), `challenge.html`, `doc.html`, `practice/`, `reference/`, `guides/`,
-  `playground/`, `explain/`, `quiz/`, `progress/`, `licenses/`, `privacy/`, `404.html`, `src/pages/` –
-  the pages. The build writes one page per exercise from `challenge.html` and one per document
+  `howto/`, `playground/`, `explain/`, `chmod/`, `cron/`, `quiz/`, `start/`, `progress/`,
+  `licenses/`, `privacy/`, `404.html`, `src/pages/` – the pages. The build writes one page per exercise from `challenge.html` and one per document
   from `doc.html`. The licenses page is generated from the image's package list.
 - `scripts/vite-plugin-*.ts` – what the build adds: header and footer, exercises, documents, quiz,
   search index, metadata, licenses, and the service worker (`scripts/service-worker.js`).
@@ -63,18 +67,22 @@ Build outputs land in `build/`: `build/image/` (kernel, initramfs, `packages.txt
 - `functions/` – server code (Cloudflare Pages Functions): `/api/feedback` saves learner
   feedback and `/api/usage` anonymous counts of what happens on challenge pages
   (`src/feedback/`), in a Cloudflare D1 database bound as `FEEDBACK_DB`.
-- `src/site/` – shared styles, URLs and progress (saved in the browser's localStorage).
+- `src/site/` – shared styles, URLs, progress (saved in the browser's localStorage), and the logic
+  of the tools: explainer (`explain.ts`, `explain-warnings.ts`), search (`search-rank.ts`),
+  highlighting, permissions, cron, quiz. It needs no browser, so `tests/tools.test.ts` covers it.
 - `dev/` – developer pages (engine playground).
-- `docs/spike-results.md` – measurements from the M0 prototype.
+- `docs/` – how to write content (`authoring.md`), the plans of the course, the practice exercises
+  and the documents, and measurements from the first prototype (`spike-results.md`).
 - `scripts/` – build scripts and the Node VM harness.
 - `challenges/` and `practice/` – the exercises, one folder each (see docs/authoring.md).
-- `content/` – the reference, the guides and the quiz questions.
+- `content/` – the reference, the guides, the how-to answers, the quiz questions and the questions of
+  the placement test.
 - `tests/` – tests that run against the real VM snapshot, including every challenge's
   solution and wrong attempts, every example in a document and every quiz answer. `e2e/` – browser tests of the built site (Playwright).
 
 ## Feedback and usage counts
 
-The challenge pages send two kinds of data to the site's server code (`functions/api/`,
+The exercise pages send two kinds of data to the site's server code (`functions/api/`,
 logic in `src/feedback/`), which keeps them in the Cloudflare D1 database
 `learnbash-feedback` (bound to the Pages project as `FEEDBACK_DB`). The server creates the
 tables when the first data arrives. What learners are told about this is on the privacy page
@@ -82,7 +90,7 @@ tables when the first data arrives. What learners are told about this is on the 
 
 | Table | Filled by | What's in it |
 |---|---|---|
-| `feedback` | `POST /api/feedback`: a 👍/👎 after solving (with an optional comment), and "Something wrong or confusing?" | One row per message: time, challenge, kind (`rating`, `comment` or `problem`), rating, text, hints opened, last Check result, phone/computer, and a daily-changing hash of IP and date used only for the limit of 30 messages per sender per day |
+| `feedback` | `POST /api/feedback`: a 👍/👎 after solving (with an optional comment), "Something wrong or confusing?", and reports from reference pages (`commands/grep` instead of a challenge) | One row per message: time, challenge, kind (`rating`, `comment` or `problem`), rating, text, hints opened, last Check result, phone/computer, and a daily-changing hash of IP and date used only for the limit of 30 messages per sender per day |
 | `usage` | `POST /api/usage`: `opened`, `downloaded`, `started`, `load-failed`, `start-failed`, `checked`, `solved` (first time in a browser), `hint-1`…`hint-3`, `reset` | Only counts per day, challenge, event and device (`phone`, `computer`, or `bot` for crawlers). No row is about a person |
 
 Both endpoints only accept requests from the site's own pages (the `Origin` header).

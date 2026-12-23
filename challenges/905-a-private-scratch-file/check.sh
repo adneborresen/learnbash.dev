@@ -44,11 +44,14 @@ print_two 2001 2002
 if [ "$(slip 2002)" != $'Order 2002\na  roller\nbrush\npaint' ]; then
   products=$(slip 2002)
   products=${products#"Order 2002"} products=${products#$'\n'}
-  fail "The slip of order 2002 should show its products: a  roller, brush, paint. It shows ${products:-none. Is the file that gets printed the same one that was written}.${complaint:+ Bash says: ${complaint#*slip.sh: }}"
+  complaint=${complaint:+ Bash says: ${complaint#*slip.sh: }}
+  [ -n "$products" ] || fail "The slip of order 2002 should show its products: a  roller, brush, paint. It shows none. Is the file that gets printed the same one that was written?$complaint"
+  fail "The slip of order 2002 should show its products: a  roller, brush, paint. It shows: ${products//$'\n'/, }$complaint"
 fi
 if [ "$(slip 2001)" != $'Order 2001\nanchor\nrope' ]; then
   products=$(slip 2001)
-  [ "$products" = "Order 2001" ] || fail "Two slips at once: the one of order 2001 shows ${products//$'\n'/, }. It should be anchor and rope. The other run wrote into the same file."
+  products=${products#"Order 2001"} products=${products#$'\n'}
+  [ -z "$products" ] || fail "Two slips at once: the one of order 2001 shows ${products//$'\n'/, }. It should be anchor and rope. The other run wrote into the same file."
   fail "Two slips at once: the one of order 2001 is empty. The other run used the same file and has deleted it."
 fi
 

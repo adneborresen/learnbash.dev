@@ -24,9 +24,10 @@ Repair `~/fix-endings.sh`. `./fix-endings.sh FOLDER` must rename every file that
 folder and all the folders below it, so that it ends in `.txt`. For example, `broken mugs.TXT` becomes
 `broken mugs.txt`.
 
-It has to cope with **any name**: with spaces, even at the beginning, with a backslash, and with a line
-break in the middle. (There is one in `~/letters`. Somebody had copied a subject of two lines and pasted
-it as the name.) All other files stay as they are. What the script prints is up to you.
+It has to cope with **any name**, of a letter or of a folder: with spaces, even at the beginning, with a
+backslash, and with a line break in the middle. (There is one in `~/letters`. Somebody had copied a
+subject of two lines and pasted it as the name.) All other files stay as they are. What the script prints
+is up to you.
 
 Run `./fix-endings.sh ~/letters` first to see the errors. It doesn't matter how many of these letters
 you rename while you try things out. The check brings its own.

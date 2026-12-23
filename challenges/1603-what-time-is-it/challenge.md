@@ -16,13 +16,13 @@ The company that hosts the shop's website will replace a machine. For an hour, t
 Their mail is in `~/mail.txt`. It gives the time in UTC, the world time that servers use, and it writes
 the date the British way: `04/03/2027`, the fourth of March.
 
-Takeshi in Tokyo and Dana in New York answer the shop's mails while Europe sleeps. Pia wants to tell them
-exactly when it happens, by the clock on their own wall.
+Takeshi in Tokyo and Dana in New York answer the shop's mails while Europe sleeps. Pia wants to tell
+them exactly when it happens, by the clock on their own wall.
 
 ## Goal
 
-Write `~/times.txt` with the start of the work in three time zones. It should have these three lines, in this
-order, where the dots stand for the day of the week, the date and the time:
+Write `~/times.txt` with the start of the work in three time zones. It should have these three lines, in
+this order, where the dots stand for the day of the week, the date and the time:
 
 ```
 UTC: Thursday 2027-03-04 21:30
@@ -32,7 +32,8 @@ New York: … … …
 
 The first line is complete already. The other two have the same form, down to the last space.
 
-Let the computer do the counting. In your head it is easy to go wrong, and in Tokyo it isn't even the same day.
+Let the computer do the counting. In your head it is easy to go wrong, and in Tokyo it isn't even the
+same day.
 
 ## Hint 1
 
@@ -43,10 +44,10 @@ more: show another moment than now, show it in the form you ask for, and show it
 
 There are three parts to it:
 
-- `-d "2027-03-04 21:30 UTC"` says which moment you mean. Write the year first, then nobody can mix up day and
-  month.
-- `"+%A %F %H:%M"` says what to print: `%A` is the day of the week, `%F` the date, `%H` the hour and `%M` the
-  minute. Everything else in there is printed as it is.
+- `-d "2027-03-04 21:30 UTC"` says which moment you mean. Write the year first, then nobody can mix up
+  day and month.
+- `"+%A %F %H:%M"` says what to print: `%A` is the day of the week, `%F` the date, `%H` the hour and
+  `%M` the minute. Everything else in there is printed as it is.
 - `TZ=Asia/Tokyo` **before** the command, with only a space in between, sets the time zone for this one
   command. New York is `America/New_York`.
 
@@ -62,8 +63,8 @@ Try it, then add `>> ~/times.txt`. Do the same for the other two. For UTC, this 
 
 ## Explanation
 
-**`date`** prints a moment in time. Without anything else it takes this moment, the time zone of the machine and
-a form of its own. Each of the three can be changed:
+**`date`** prints a moment in time. Without anything else it takes this moment, the time zone of the
+machine and a form of its own. Each of the three can be changed:
 
 | Part | Example | Decides |
 |---|---|---|
@@ -79,23 +80,23 @@ These are the letters you will need most:
 | `%Y` `%m` `%d` | year, month, day | | `%S` | seconds |
 | `%A` | `Thursday` | | `%s` | seconds since 1970 |
 
-Mind the capitals: `%m` is the month and `%M` the minute. The format needs quotes as soon as there is a space in
-it.
+Mind the capitals: `%m` is the month and `%M` the minute. The format needs quotes as soon as there is a
+space in it.
 
-**Day and month.** `date -d 04/03/2027` is read the American way: the third of April. There is no warning, and
-everything after that is wrong by a month. (For New York even the hour would have been wrong, because clocks go
-forward there on 14 March.) `2027-03-04` can only be read in one way. It also sorts correctly as text, which is
-why it's the best form for the names of files:
+**Day and month.** `date -d 04/03/2027` is read the American way: the third of April. There is no
+warning, and everything after that is wrong by a month. (For New York even the hour would have been
+wrong, because clocks go forward there on 14 March.) `2027-03-04` can only be read in one way. It also
+sorts correctly as text, which is why it's the best form for the names of files:
 
 ```sh
 cp orders.csv "orders-$(date +%F).csv"
 ```
 
-**The zone of the text.** Without `UTC` inside the quotes, `date` believes that you mean 21:30 in the zone it
-is working in. `TZ=Asia/Tokyo date -d "2027-03-04 21:30"` calmly answers 21:30.
+**The zone of the text.** Without `UTC` inside the quotes, `date` believes that you mean 21:30 in the
+zone it is working in. `TZ=Asia/Tokyo date -d "2027-03-04 21:30"` calmly answers 21:30.
 
 **Zones** have names like `Continent/City`; the list is in `/usr/share/zoneinfo`. If you misspell one,
 there is no error either: you get UTC. So look twice.
 
-`-d` understands words too, such as `yesterday`, `"next friday"` or `"2 hours ago"`. It belongs to the `date` of
-Linux. The one on a Mac has other options for this.
+`-d` understands words too, such as `yesterday`, `"next friday"` or `"2 hours ago"`. It belongs to the
+`date` of Linux. The one on a Mac has other options for this.

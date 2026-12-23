@@ -68,8 +68,8 @@ find ~/website -type f -newer ~/last-backup.txt
 ```
 
 Why `-type f`? A folder has a date too. It changes whenever something in the folder is created, renamed
-or deleted. Without `-type f`, most folders of this website would be in the list, although they tell
-you nothing about Solveig's changes.
+or deleted. Without `-type f`, the folders of this website would be in the list as well, although they
+tell you nothing about Solveig's changes.
 
 The date says when a file was changed, not what was changed. For that you compare it with an older copy,
 for example with `diff` and the backup. And a copy made with `cp` counts as new: it gets today's date,

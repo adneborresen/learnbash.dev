@@ -62,7 +62,8 @@ curl -fsS -H 'Content-Type: application/json' -d @order.json \
 {"id":1043,"product":"bookend"}
 ```
 
-From version 7.82 on, `curl --json '{"product":"bookend"}' URL` does the same as `-d` and the header together.
+From version 7.82 on, `curl --json '{"product":"bookend"}' URL` does the same as `-d` and the header together, and
+also asks for JSON as the answer.
 Ubuntu 22.04 and other older systems don't have it yet.
 
 ## Use the answer
@@ -78,7 +79,7 @@ order number 1043
 ```
 
 In a script, put `set -o pipefail` at the top. Otherwise a failure of `curl` is lost, because `jq` is the last
-command.
+command. If the answer has no `id`, `jq -r` prints the word `null`. `jq -er` fails then.
 
 ## Why doesn't the server accept it?
 

@@ -8,7 +8,8 @@ page "Winter sale" "Blankets now 39, tea lights now 4." > site/sale/winter/index
 page "Summer sale" "Over since 31 August. See you next year." > site/sale/summer/index.html
 page "New in January" "Not public yet: the oak desk." > site/drafts/january.html
 printf 'blanket: 39\ntea lights: 4\ndoormat: 12\n' > site/sale/winter/prices.txt
-keep site/index.html site/sale/winter/index.html site/sale/winter/prices.txt site/sale/summer/index.html site/drafts/january.html
+mkdir -p "$EXPECTED"
+cp -a site "$EXPECTED/site"
 fix_owner
 chmod 700 site/sale site/drafts
 
@@ -59,4 +60,4 @@ function row(time, file, why, url) {
 chown -R www-data:www-data /var/log/web
 busybox-extras tcpsvd -u www-data 127.0.0.1 8080 /usr/local/lib/web/answer > /dev/null 2>&1 < /dev/null &
 # Ready when the first page comes back.
-until curl -s -o /dev/null http://localhost:8080/; do sleep 0.1; done
+until curl -s -o /dev/null http://localhost:8080/; do :; done

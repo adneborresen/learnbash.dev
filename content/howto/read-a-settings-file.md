@@ -51,7 +51,8 @@ keep=14
 to /srv/backup/web shop, keep 14 days, compress: yes
 ```
 
-The line with `:?` stops the script if there's no `target`, because no sensible default exists for it.
+The line with `:?` stops the script with `target: is missing in backup.conf` if nobody has set it. That's for
+settings without a sensible default.
 
 ## If you don't trust the file
 
@@ -88,7 +89,8 @@ to /srv/backup/web shop, keep $(rm -rf photos) days
 ```
 
 The command in the file is only text now. Before you calculate with `keep`, check that
-[it's a number](/howto/is-it-a-number/). In this kind of file, quotes would become part of the value.
+[it's a number](/howto/is-it-a-number/). In this kind of file, quotes, and comments behind a value, would become
+part of the value.
 
 ## Pass the settings on to other programs
 
@@ -110,6 +112,6 @@ set +a
 - **`source backup.conf`** without a slash first looks in the folders of `PATH`. Write `source ./backup.conf` or
   a full path.
 - **`IFS='=' read -r name value`** looks shorter, but it loses a single `=` at the end of a value, as in
-  `key=c2hvcA=`. Passwords and keys often end like that.
+  `key=c2hvcHM=`. Keys often end like that.
 - **`$'\r': command not found`**: the file was saved on Windows.
   [Convert the line endings](/howto/windows-line-endings/).

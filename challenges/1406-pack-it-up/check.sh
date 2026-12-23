@@ -6,6 +6,7 @@ diff -rq --no-dereference "$EXPECTED/catalogue" catalogue > /dev/null 2>&1 ||
 
 archive=$LEARNER_HOME/catalogue.tar.gz
 if [ ! -f "$archive" ]; then
+  [ ! -f z ] || fail "tar has called the archive \"z\". The name comes right after the f, so f has to be the last letter: -czf."
   other=$(find . -name '*.tar*' -o -name '*.tgz' -o -name '*.gz' | head -n 1)
   [ -z "$other" ] || fail "There is no ~/catalogue.tar.gz yet, only ~/${other#./}. The print shop needs exactly this name."
   fail "There is no ~/catalogue.tar.gz yet."
@@ -16,8 +17,11 @@ kb=$(($(stat -c %s "$archive") / 1024 + 1))
 # Unpack it as the print shop would, and look at what they get.
 new=$(mktemp -d /run/learnbash/unpack.XXXXXX)
 if ! tar -xzf "$archive" -C "$new" 2> /dev/null; then
-  tar --no-auto-compress -tf "$archive" > /dev/null 2>&1 &&
+  # An archive that isn't compressed has this word in its first record.
+  [ "$(tail -c +258 "$archive" | head -c 5 | tr -d '\0')" != ustar ] ||
     fail "~/catalogue.tar.gz is an archive, but it isn't compressed: it has $kb KB. The name alone doesn't change that."
+  tar -tf "$archive" > /dev/null 2>&1 &&
+    fail "~/catalogue.tar.gz is compressed, but not with gzip, as its name says. The print shop can't open it. The option for gzip is -z."
   fail "~/catalogue.tar.gz isn't an archive that tar can unpack. Make it again."
 fi
 cd "$new" || exit 1

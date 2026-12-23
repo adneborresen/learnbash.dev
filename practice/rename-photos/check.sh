@@ -15,7 +15,8 @@ prepare='rm -rf "new photos"; mkdir -p "new photos/more.jpg"
   photo "2026-03-01 08:30" more.jpg/inside.jpg F
   photo "2026-03-01 08:30" jpg.txt G
   photo "2026-03-01 08:30" "not jpg" H
-  look() { (cd "new photos" && find . -type f -exec grep -H . {} + | sed "s,^./,,; s/:\(.\)$/ = \1/" | sort); }
+  shopt -s globstar dotglob
+  look() { (cd "new photos" && for f in **; do [ -f "$f" ] && read -r photo < "$f" && echo "$f = $photo"; done); }
   n=0
   try() { n=$((n + 1)); ./rename-photos.sh "$@" > ".$n.out" 2> ".$n.err"; echo $? > ".$n.status"; look > ".$n.files"; }
   look > .0.files
@@ -23,7 +24,7 @@ prepare='rm -rf "new photos"; mkdir -p "new photos/more.jpg"
   try "new photos"
   photo "2026-03-01 07:00" early.jpg I
   photo "2026-02-28 12:00" noon.JPG J
-  try "new photos"' seconds=20 run_script rename-photos.sh no-such-folder
+  try "new photos"' seconds=25 run_script rename-photos.sh no-such-folder
 none=$status none_out=$out none_err=$err
 load() { out=$(< "$sandbox/.$1.out") err=$(< "$sandbox/.$1.err") status=$(< "$sandbox/.$1.status"); }
 

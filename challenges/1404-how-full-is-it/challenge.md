@@ -14,7 +14,7 @@ expected_answer: "93"
 
 Rosa has photographed the new scarves. The website keeps product pictures in
 `/srv/media/products/scarves`, and yesterday an upload to that folder stopped half-way: `No space left
-on device`. Her colleague doesn't believe it: there is room on `/`, he says, and `/srv/media` isn't even
+on device`. Her colleague doesn't believe it: there is still room on `/`, he says, and `/srv/media` isn't even
 half full. Both are true, and neither helps.
 
 ## Goal
@@ -60,7 +60,7 @@ Filesystem      Size  Used Avail Use% Mounted on
 
 | Column | Meaning |
 |---|---|
-| `Filesystem` | the disk or the part of it; names like `/dev/sda1` or `/dev/nvme0n1p2` are real disks |
+| `Filesystem` | the disk, or the part of it; names like `/dev/sda1` or `/dev/nvme0n1p2` belong to real disks |
 | `Avail` | what you can still use |
 | `Use%` | how full it is, rounded up |
 | `Mounted on` | the folder where it is attached |
@@ -79,7 +79,8 @@ df -h .            # the disk you are on right now
 ```
 
 You will also see lines such as `tmpfs` and `devtmpfs`. They aren't disks: their files are kept in
-memory and are gone after a restart. `df -h -x tmpfs -x devtmpfs` leaves them out.
+memory and are gone after a restart. On a server, `df -h -x tmpfs -x devtmpfs` leaves them out. (Not on
+this machine: its small practice disks are made of memory too, and would be left out as well.)
 
 If a disk is full although `df -h` shows room, try `df -i`. A file system can also run out of **inodes**,
 the numbers from the last exercise. Each file needs one, so millions of tiny files can use them up.

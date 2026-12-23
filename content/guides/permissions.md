@@ -100,6 +100,7 @@ ls -l prices.txt
 ```
 
 In numbers, you say everything at once. Each digit is a sum: read is 4, write is 2, execute is 1.
+(The [chmod calculator](/chmod/) adds them up for you.)
 The digits are for the owner, the group and the others.
 
 ```run

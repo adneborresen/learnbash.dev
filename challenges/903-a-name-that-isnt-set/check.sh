@@ -18,13 +18,13 @@ are_left anna berg "anna berg" sato || fail "Without a name, ./forget.sh still d
 
 # With a name.
 prepare=$customers run_script forget.sh "anna berg"
-complaint=${err%%$'\n'*}
+complaint=${err%$'\n'*} said=${out//$'\n'/ / }
 if are_left anna berg "anna berg" sato; then
   fail "Without a name nothing is deleted any more. But ./forget.sh \"anna berg\" doesn't delete that customer, either.${complaint:+ Bash says: ${complaint#*forget.sh: }}"
 fi
 are_left sato || fail "./forget.sh \"anna berg\" deletes the folders of all customers. Look closely at the name between the quotes after rm."
 are_left anna berg || fail "./forget.sh \"anna berg\" deletes the customers \"anna\" and \"berg\". A name with a space needs double quotes around the variable."
 [ ! -e "$sandbox/customers/anna berg" ] || fail "./forget.sh \"anna berg\" leaves something of the folder ~/customers/anna berg behind."
-[ "$out" = "Forgotten: anna berg" ] || fail "./forget.sh \"anna berg\" should print: Forgotten: anna berg  It printed: ${out:-nothing}"
+[ "$out" = "Forgotten: anna berg" ] || fail "./forget.sh \"anna berg\" should print: Forgotten: anna berg  It printed: ${said:-nothing}"
 [ "$status" = 0 ] || fail "./forget.sh \"anna berg\" worked, but its exit status is $status. It should be 0."
 pass "One name, one customer. And no name, no deleting."

@@ -19,4 +19,4 @@ for test in \
   said=${says%%@*} said=${said%$'\n'} says=${says#*@$'\n'}
   [ "$said" = "Shipping: $price EUR" ] || fail "An order from $order should give: Shipping: $price EUR  The script says: ${said:-nothing}${note:+  $note}${complaint:+ Bash says: ${complaint#*shipping.sh: }}"
 done
-pass "Every country pays its own price again. The cause was in the first command, not in the list."
+pass "Every country pays its own price again. The space after the colon is no longer in the way."

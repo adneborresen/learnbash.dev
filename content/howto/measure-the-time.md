@@ -45,7 +45,8 @@ imported 12 orders
 The import took … seconds.
 ```
 
-At the start of a script it's 0 anyway, so `$SECONDS` at the end is the time of the whole script.
+At the start of a script it's 0 anyway, so `$SECONDS` at the end is the time of the whole script. It counts whole
+seconds, and can be one too high or too low.
 
 ## As hours and minutes
 
@@ -68,8 +69,7 @@ trap 'echo "status $? after $SECONDS seconds" >&2' EXIT
 
 ## Milliseconds
 
-`SECONDS` only knows whole seconds. Since version 5, Bash has the exact time in `EPOCHREALTIME`, with six digits
-after the point. Without the point, it's a whole number of microseconds, with which Bash can calculate:
+Since version 5, Bash has the exact time in `EPOCHREALTIME`, with six digits after the point. Without the point, it's a whole number of microseconds, with which Bash can calculate:
 
 ```run
 start=${EPOCHREALTIME/[.,]/}
@@ -100,7 +100,8 @@ imported 12 orders
 ```
 
 Look for the place where the number jumps: the line **before** the jump took the time. With `$EPOCHREALTIME` in
-`PS4` you see the fractions too.
+`PS4` you see the fractions too. As root, Bash ignores a `PS4` from outside: set it in the script, before a line
+with `set -x`.
 
 ## Usual mistakes
 

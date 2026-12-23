@@ -29,6 +29,9 @@ In Vim, the same keys do different things, depending on the mode:
 
 Esc leads back to normal mode from everywhere. If you're there already, it does no harm.
 
+If `git commit` opened Vim, it wants a message for the commit. `i`, your text, Esc and `:wq` make the commit. If you leave
+with `:q!` before writing anything, Git makes none.
+
 ## It still doesn't leave
 
 Look at the bottom line of the screen:
@@ -36,13 +39,13 @@ Look at the bottom line of the screen:
 | You see | It means | Do this |
 |---|---|---|
 | `E37: No write since last change` | the file was changed | `:wq` to save, `:q!` to drop it |
-| `:q!` in the middle of your text | you were in insert mode | press Esc, then type it again |
+| `:q!` in the middle of your text | you were in insert mode | delete it with Backspace, press Esc, type it again |
 | `recording @a` | you pressed `q` and a letter, and Vim records your keys | `q` ends the recording; you can also just leave |
 | `[Command Line]` | you typed `q:` instead of `:q` | `:q` and Enter closes this window; then once more |
 | `E173: 1 more file to edit` | Vim was started with several files | `:qa!` |
 | One window closes, others stay | the screen was split | `:qa!`, or `:wqa` to save them all |
 | `E32: No file name` | there's no file to save to yet | `:wq notes.txt` |
-| No reaction to any key | Ctrl+S stopped the output | press Ctrl+Q |
+| No reaction to any key | Ctrl+S stopped the output, in versions before 2020 | press Ctrl+Q |
 
 If Vim disappears and the shell says `Stopped`, you pressed Ctrl+Z. It's only paused. `fg` brings it back, and then you
 can leave properly.
@@ -52,8 +55,8 @@ The small `vi` on this machine has no recording and no `:qa`, and says some of i
 
 ## You aren't allowed to save
 
-`E45: 'readonly' option is set` or `E212: Can't open file for writing` means that the file belongs to somebody else,
-often root. Save your work under another name, then leave:
+`E45: 'readonly' option is set` or `E212: Can't open file for writing` mostly means that the file belongs to somebody
+else, often root. (`E212` also appears if the folder doesn't exist.) Save your work under another name, then leave:
 
 ```sh
 :w /tmp/shop.conf

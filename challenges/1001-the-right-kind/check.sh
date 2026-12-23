@@ -5,6 +5,7 @@ case $given in
   16) pass "16 documents for Ms Haddad, and not a single folder among them." ;;
   22) fail "22 is right for capitals and small letters, but some of these 22 are folders. Only files count." ;;
   14) fail "14 includes folders, and it misses the names with a capital letter." ;;
+  15) fail "15 is nearly all of them. One name is written in capitals from the first letter to the last." ;;
   10) fail "These 10 are files, but only the ones written in small letters. Contract-silva.pdf counts too." ;;
   6) fail "6 is the number of folders with that word in their name. You need the files." ;;
   30) fail "30 is the number of all files in ~/office. Count only those with contract in their name." ;;

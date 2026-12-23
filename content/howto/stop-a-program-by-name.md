@@ -80,5 +80,8 @@ sudo systemctl stop nginx
 - **`-KILL` (or `-9`) first.** The program can't save anything, and half-written files stay behind.
 - **Nothing happens, and there's no message.** Nothing has this name: `pkill` only shows it in its exit status, 1.
   `pgrep -l PART` finds the real name.
-- **Names with more than 15 characters** never fit with `-x`. Use `-f`.
+- **`process name longer than 15 characters will result in zero matches`**: Linux keeps only the first 15 characters of the
+  name. Use `-f`.
+- **`ssh web01 "pkill -f 'manage.py runserver'"` breaks off.** The shell that runs this on the server has the same words in
+  its command line, so `pkill` ends it too. Brackets around one letter prevent that: `'[m]anage.py runserver'`.
 - **`Operation not permitted`**: the process belongs to somebody else. Is it the right one? Then use `sudo pkill`.

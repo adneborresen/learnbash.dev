@@ -20,15 +20,11 @@ EOF
 host_names web01 backup01
 for user in deploy backup; do
   adduser -D "$user" 2> /dev/null
-  mkdir "/home/$user/.ssh"
-  cp .ssh/shop_key.pub "/home/$user/.ssh/authorized_keys"
-  chmod 700 "/home/$user/.ssh"
-  chmod 600 "/home/$user/.ssh/authorized_keys"
+  install -d -m 700 -o "$user" -g "$user" "/home/$user/.ssh"
+  install -m 600 -o "$user" -g "$user" .ssh/shop_key.pub "/home/$user/.ssh/authorized_keys"
 done
 echo "shop 3.14.2" > /home/deploy/version.txt
 echo "last copy: tonight, 214 MB" > /home/backup/last.txt
-chown -R deploy:deploy /home/deploy
-chown -R backup:backup /home/backup
 read -r type key _ < /etc/dropbear/dropbear_ed25519_host_key.pub
 printf '%s %s %s\n' web01 "$type" "$key" backup01 "$type" "$key" > .ssh/known_hosts
 # -s: keys only, no passwords.

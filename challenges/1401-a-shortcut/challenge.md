@@ -85,4 +85,6 @@ seen from the link: `../office/postage.txt`.
 Another one is `ln -s "~/office/postage.txt" …`. In quotes, the shell leaves the `~` alone, and the link
 leads to a folder that is really called `~`.
 
-`rm` on a link removes only the link. The file it leads to stays.
+`rm` on a link removes only the link. The file it leads to stays. With a link to a folder, leave out the
+slash at the end: `rm shortcut` removes the link, but `rm -r shortcut/` deletes what is in the real
+folder.

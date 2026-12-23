@@ -7,10 +7,12 @@ mkdir -p /srv/shop/data /srv/shop/log
 awk 'BEGIN {
   srand(21)
   split("mug lamp vase blanket teapot tray candle", product, " ")
-  for (i = 1; i <= 1000; i++)
+  for (i = 1; i <= 400; i++)
     printf "%d,%s,%d.%02d\n", 40000 + i, product[1 + int(rand() * 7)], 4 + rand() * 90, rand() * 100
+  list = "ada@example.com\n"
+  while (length(list) < 60000) list = list list
+  printf "%s", list > "/srv/shop/data/customers.txt"
 }' > /srv/shop/data/orders.csv
-yes "ada@example.com" | head -n 5000 > /srv/shop/data/customers.txt
 (cd /srv/shop && sha256sum data/* > /run/learnbash/needed.sha256)
 
 cat > bin/shopctl <<'EOF'
@@ -64,5 +66,9 @@ for name in orders mailer pictures; do
   setsid ~/bin/shopctl run "$name" >> "/srv/shop/log/$name.log" 2>&1 < /dev/null &
   echo $! > "/run/shop/$name.pid"
 done'
-yes "2026-12-21 23:10:04 connection refused, trying again" | head -c 3400000 >> /srv/shop/log/mailer.log
+awk 'BEGIN {
+  text = "2026-12-21 23:10:04 connection refused, trying again\n"
+  while (length(text) < 100000) text = text text
+  for (i = 0; i < 31; i++) printf "%s", text
+}' >> /srv/shop/log/mailer.log
 rm /srv/shop/log/mailer.log

@@ -9,7 +9,7 @@ folder=${1%/}
 name=${folder##*/}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cd "$folder"
+cd -- "$folder"
 count=0
 for file in *; do
   cp "$file" "$work"/

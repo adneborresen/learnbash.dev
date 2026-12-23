@@ -6,7 +6,7 @@ need_script reserve.sh executable
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='call() { ./reserve.sh "$@" 2>&1; echo @; }
   call bench 4 10; call bench; call bench 4; call bench "" 10; call bench "" ""' \
-  seconds=8 run_script reserve.sh "big blue vase" 2
+  seconds=20 run_script reserve.sh "big blue vase" 2
 says=$out$'\n'${err:+$err$'\n'}
 try() { # try CALL EXPECTED [NOTE]
   local said=${says%%@*}

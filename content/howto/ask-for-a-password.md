@@ -38,7 +38,7 @@ Thank you, that's 13 characters.
 ```
 
 The password comes from `<<<` here, so that the example runs by itself. Start `bash unlock.sh` without it to
-type one. There are no stars: `read` has no option for them, and `sudo` and `ssh` show nothing either.
+type one. There are no stars: `read` has no option for them. `ssh` shows nothing either.
 
 ## Choose a new password: ask twice
 
@@ -51,8 +51,8 @@ set -euo pipefail
 while true; do
   IFS= read -r -s -p "New password: " password; echo >&2
   IFS= read -r -s -p "Once more: " again; echo >&2
-  if [[ $password == "$again" ]]; then break; fi
-  echo "That wasn't the same. Please try again." >&2
+  if [[ -n $password && $password == "$again" ]]; then break; fi
+  echo "Empty, or not the same twice. Please try again." >&2
 done
 echo "Password set."
 END
@@ -60,7 +60,7 @@ printf '%s\n' lamp-71 lamp-17 lamp-71 lamp-71 | bash new-password.sh 2>&1 | grep
 ```
 
 ```output
-That wasn't the same. Please try again.
+Empty, or not the same twice. Please try again.
 Password set.
 ```
 

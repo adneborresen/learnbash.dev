@@ -70,7 +70,7 @@ report.txt
 
 Some characters look like an ordinary space or like nothing even then, for example a space copied from a web page.
 `ls | cat -A` gives them away with signs like `M-BM-`. In a pattern, `?` stands for any one character:
-`rm -i ./price?list.csv`.
+`rm -i ./price?list.csv` finds the file and asks before it deletes.
 
 ## A file called * or ~
 
@@ -105,7 +105,6 @@ This helps with names that contain broken characters, for example from an old Wi
 
 - **`rm *` in a folder with a file called `-rf`** takes that name for options, and deletes the folders too. `rm ./*`
   doesn't.
-- **A pattern matches more than you think.** `rm -i ./price*` asks before each file, and `y` deletes it.
 - **`rm "-draft.txt"`** doesn't help. The quotes are gone before `rm` sees the name. The dash needs `./` or `--`:
   `rm -- -draft.txt`.
 - **Quotes in the output of `ls`** aren't part of the name. `ls` adds them on the screen to show where it begins and

@@ -1,8 +1,11 @@
 // The logic behind the pages' tools, without a browser: the command
 // explainer, search, quiz schedule, links with a script, moving progress.
+import fs from "node:fs";
 import { describe, expect, test } from "vitest";
 import { explainCommand, type CommandData, type ExplainedPart } from "../src/site/explain.ts";
+import { cronWarnings, describeCron, nextRuns, parseCron, type CronJob } from "../src/site/cron.ts";
 import { commandWarnings } from "../src/site/explain-warnings.ts";
+import { describeChmod, describeMode, letters, modeWarnings, octal, parseMode } from "../src/site/file-mode.ts";
 import { highlightBash, tokenize } from "../src/site/highlight.ts";
 import { ofTheDay } from "../src/site/of-the-day.ts";
 import { advise, isOver, type Answer } from "../src/site/placement.ts";
@@ -175,7 +178,7 @@ describe("explaining a command line", () => {
     ]);
     expect(notes("bash -c 'echo hi'")[2]).toBe("'echo hi' → COMMANDS for -c: runs the commands in the next word instead of a script. In single quotes: the text is taken exactly as it is.");
     expect(notes("sed -Ei.bak 's/a/b/' f")[1]).toMatch(/^-Ei\.bak → -E: .* -i: Changes the file itself, and keeps a copy .* with \.bak/);
-    expect(notes("chmod -x run.sh")[1]).toBe("-x → The permissions to set.");
+    expect(notes("chmod -x run.sh")[1]).toBe("-x → The permissions to set. Takes away from everyone the permission to run it (for a folder: enter it).");
     expect(notes("find . ! -name x")[2]).toContain("Not:");
     expect(notes("dd if=a.img of=/dev/sdb")[1]).toContain("read from");
     expect(notes("grep -rnh x .")[1]).toContain("-h: Leaves out the file names.");
@@ -276,6 +279,7 @@ describe("search", () => {
     expect(titles("")).toEqual([]);
     expect(titles("the")).toEqual(expect.any(Array));
     expect(titles("qwerty")).toEqual([]);
+    expect(titles("rm qwerty")[0]).toBe("rm"); // nothing has both words: the closest page
   });
 
   test("a pasted command line leads to its command and to the explainer", () => {
@@ -393,5 +397,120 @@ describe("where should I start?", () => {
     expect(advise(answers("--"))).toEqual({ start: "p1", known: [], later: [] });
     expect(advise(answers("++-+--"))).toEqual({ start: "p3", known: ["p1", "p2"], later: ["p4"] });
     expect(advise(answers("+++"))).toEqual({ known: ["p1", "p2", "p3"], later: [] });
+  });
+});
+
+describe("cron schedules", () => {
+  const job = (line: string) => {
+    const j = parseCron(line);
+    if (typeof j === "string") throw new Error(`${line}: ${j}`);
+    return j;
+  };
+
+  test("the table on the page says what the code says", () => {
+    const html = fs.readFileSync(new URL("../cron/index.html", import.meta.url), "utf8");
+    const rows = [...html.matchAll(/<a href="#([^"]+)"><code class="nw">([^<]+)<\/code><\/a><\/td><td>([^<]+)</g)];
+    expect(rows.length).toBeGreaterThan(10);
+    for (const [, hash, line, words] of rows) {
+      expect(decodeURIComponent(hash)).toBe(line);
+      expect(describeCron(job(line)), line).toBe(words);
+    }
+  });
+
+  test("in words", () => {
+    for (const [line, words] of [
+      ["@daily /x", "At 00:00 every day."],
+      ["15 9-17 * * 1-5", "Every hour from 09:15 to 17:15, from Monday to Friday."],
+      ["*/7 * * * *", "Every hour at the minutes 0, 7, 14, … and 56."],
+      ["0 12 * 3-10 6,0", "At 12:00 on Saturday and Sunday from March to October."],
+      ["0 0 1,15 * 1", "At 00:00 on the 1st and 15th of every month, and also on every Monday."],
+      ["0 0 */2 * 1", "At 00:00 on the 1st, 3rd, 5th, … and 31st of every month, but only if it is a Monday."],
+      ["0 8 1-31 * 1", "At 08:00 every day."], // neither field has a *, so either is enough
+      ["0 0 * * 7", "At 00:00 every Sunday."],
+      ["5,35 8-18 * JAN mon", "At the minutes 5 and 35 of the hours from 08 to 18, every Monday in January."],
+    ]) expect(describeCron(job(line)), line).toBe(words);
+  });
+
+  // `crontab -T` of cronie 1.7.2 refuses these too, except the ranges that go past the end and ~.
+  test("mistakes in the fields", () => {
+    for (const [line, message] of [
+      ["", "five time fields"], ["* * * *", "only 4"], ["0 25 * * *", "from 0 to 23"], ["0 0 0 * *", "from 1 to 31"], ["*/0 * * * *", "step of 0"],
+      ["5/15 * * * *", "5-59/15 or */15"], ["0 22-2 * * *", "22-23,0-2"], ["0 0 * * fri-mon", "5-6,0-1"], ["1,2, * * * *", "minute"], ["0 0 ? * 1", "day of the month"],
+      ["0 0 * january *", "month"], ["@every_minute x", "@hourly"], ["PATH=/bin:/usr/bin", "variable"], ["# 0 3 * * * x", "comment"], ["~ * * * *", "random"],
+    ]) {
+      const result = parseCron(line);
+      expect(typeof result, line).toBe("string");
+      expect(result, line).toContain(message);
+    }
+  });
+
+  test("the next times", () => {
+    const from = new Date("2026-12-23T07:20:30Z"); // a Wednesday
+    const next = (line: string, n = 3) => nextRuns(job(line), from, n).map((d) => d.toISOString().slice(0, 16));
+    expect(next("*/7 * * * *")).toEqual(["2026-12-23T07:21", "2026-12-23T07:28", "2026-12-23T07:35"]);
+    expect(next("20 7 * * *", 1)).toEqual(["2026-12-24T07:20"]); // that minute has begun
+    expect(next("30 8 * * 1-5", 4)).toEqual(["2026-12-23T08:30", "2026-12-24T08:30", "2026-12-25T08:30", "2026-12-28T08:30"]);
+    expect(next("0 0 1 * 1")).toEqual(["2026-12-28T00:00", "2027-01-01T00:00", "2027-01-04T00:00"]);
+    expect(next("0 0 */10 * 5", 2)).toEqual(["2027-01-01T00:00", "2027-05-21T00:00"]); // both must fit
+    expect(next("0 0 29 2 *", 2)).toEqual(["2028-02-29T00:00", "2032-02-29T00:00"]);
+    expect(nextRuns(job("0 0 29 2 *"), new Date("2096-03-01T00:00:00Z"), 1)[0].getUTCFullYear()).toBe(2104);
+    expect(next("0 0 30 2 *")).toEqual([]);
+    expect(next("@reboot x")).toEqual([]);
+  });
+
+  test("warnings, and none for ordinary lines", () => {
+    const warned = (line: string) => cronWarnings(job(line) as CronJob).join(" ");
+    for (const [line, message] of [
+      ["* 3 * * * /x", "0 3 * * *"], ["*/7 * * * * /x", "only 4"], ["*/90 * * * * /x", "same as 0"], ["0 0 13 * 5 /x", "either"], ["0 0 31 2 * /x", "never runs"],
+      ["0 3 * * * tar -czf b-$(date +%F).tgz x", "\\%"], ["0 3 * * * ./x.sh", "whole path"], ["0 3 * * * bash backup.sh", "whole path"], ["0 3 * * * root /x", "/etc/cron.d"],
+      ["0 3 * * * /x 2>&1 >> log", "wrong way round"], ["0 3 * * * /x &> log", "sh"], ["0 0 12 * * ? /x", "without seconds"],
+    ]) expect(warned(line), line).toContain(message);
+    for (const line of ["0 3 * * * /home/ada/backup.sh >> /home/ada/backup.log 2>&1", "*/5 * * * * cd /srv/shop && php cron.php", "0 0 * * 0 bash -c 'x'", "@daily ~/bin/x", "0 0 * * * date +\\%F >> ~/log", "0 */6 * * * /x", "0 9 1 * * /x"]) {
+      expect(warned(line), line).toBe("");
+    }
+  });
+});
+
+describe("file permissions", () => {
+  test("numbers and letters turn into each other", () => {
+    for (let mode = 0; mode <= 0o7777; mode++) {
+      expect(parseMode(letters(mode))?.mode, letters(mode)).toBe(mode);
+      expect(parseMode(octal(mode))?.mode).toBe(mode);
+    }
+    expect(letters(0o4755)).toBe("rwsr-xr-x");
+    expect(letters(0o1776)).toBe("rwxrwxrwT");
+    expect(parseMode("drwxr-sr-x 2 ada shop 4096 Mar  2 2026 site")).toEqual({ mode: 0o2755, target: "folder" });
+    expect(parseMode("-rw-r--r--.")).toEqual({ mode: 0o644, target: "file" });
+    for (const text of ["", "75", "75555", "789", "rwx", "rwxrwxrwz", "ls -l"]) expect(parseMode(text), text).toBeUndefined();
+  });
+
+  test("in words", () => {
+    expect(describeMode(0o755)).toEqual(["The owner may read, change and run it.", "The group and everyone else may read and run it."]);
+    expect(describeMode(0o640)).toEqual(["The owner may read and change it.", "The group may read it.", "Everyone else may do nothing with it."]);
+    expect(describeMode(0o2770, "folder").at(-1)).toBe("New files in it belong to the folder's group (setgid).");
+    expect(describeMode(0)[0]).toMatch(/^Nobody/);
+    expect(modeWarnings(0o777).join(" ")).toContain("may change this file");
+    expect(modeWarnings(0o644, "folder").join(" ")).toContain("without x");
+    for (const [mode, target] of [[0o644, "file"], [0o755, "file"], [0o600, "file"], [0o755, "folder"], [0o1777, "folder"], [0o2770, "folder"], [0o711, "folder"]] as const) expect(modeWarnings(mode, target), octal(mode)).toEqual([]);
+  });
+
+  test("the table on the page is right", () => {
+    const html = fs.readFileSync(new URL("../chmod/index.html", import.meta.url), "utf8");
+    const rows = [...html.matchAll(/<a href="#(\d+)">(\d+)<\/a><\/td><td><code>([^<]+)</g)];
+    expect(rows.length).toBe(8);
+    for (const [, hash, number, text] of rows) {
+      expect(hash).toBe(number);
+      expect(letters(parseInt(number, 8))).toBe(text);
+    }
+  });
+
+  test("chmod's argument in the explainer", () => {
+    expect(describeChmod("755")).toBe("For a file, that means: the owner may read, change and run it; the group and everyone else may read and run it.");
+    expect(describeChmod("u+x")).toBe("Also allows the owner to run it (for a folder: enter it).");
+    expect(describeChmod("go-w")).toBe("Takes away from the group and everyone else the permission to change it.");
+    expect(describeChmod("u=rw,go=")).toBe("Allows the owner to read and change it, and nothing else. Takes every permission away from the group and everyone else.");
+    expect(describeChmod("u=rwX,go=rX")).toBe("Allows the owner to read and change it and enter folders, and nothing else. Allows the group and everyone else to read it and enter folders, and nothing else.");
+    expect(describeChmod("$mode")).toBeUndefined();
+    expect(explainCommand("chmod -R g+w site", { commands: {}, pages: [] }).map((p) => p.note).join(" ")).toContain("Also allows the group to change it.");
   });
 });

@@ -73,7 +73,8 @@ timeout = 30
 
 ## A finished file
 
-Write it as yourself, in your own folder. `install` copies it and sets the permissions at the same time. The copy belongs to root:
+Write it as yourself, in your own folder. `install` copies it and sets the permissions at the same time. The copy
+belongs to root:
 
 ```run
 sudo install -m 644 shop.conf /etc/shop.conf

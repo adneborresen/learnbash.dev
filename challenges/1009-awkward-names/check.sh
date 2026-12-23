@@ -4,6 +4,11 @@ list=$LEARNER_HOME/addresses.txt
 [ -f "$list" ] || fail "There is no ~/addresses.txt yet."
 [ -s "$list" ] || fail "~/addresses.txt is empty. Try the command without the arrow first, and look for error messages."
 
+# Extra files don't matter, but every sheet should still be there as it was.
+if (cd "$EXPECTED" && diff -rq sign-ups "$LEARNER_HOME/sign-ups" 2>&1) | grep -qv "^Only in $LEARNER_HOME/"; then
+  fail "A sheet in ~/sign-ups has another name or other contents than before. They should stay as they are. Press Reset to get them back."
+fi
+
 sort "$list" > "$EXPECTED/found"
 sort -u "$list" > "$EXPECTED/once"
 missing=$(comm -13 "$EXPECTED/once" "$EXPECTED/addresses.txt" | wc -l)

@@ -10,14 +10,17 @@ if [ -n "$lost" ]; then
     fail "/srv/shop/$folder is a link now, but it leads nowhere: $(readlink "$folder"). The path is followed from the folder the link is in."
   fi
   [ ! -L "$folder" ] || fail "/srv/shop/$folder is a link to $(readlink "$folder"), but ${lost##*/} isn't there."
+  # Where are they now? (The scans of 2024 have the same names.)
+  moved=$(find /srv/archive /home/learner -name "${lost##*/}" ! -path '/srv/archive/scans/2024/*' | head -n 1)
   if [ ! -e "$folder" ]; then
     packed=$(find /srv /home/learner -name '*.tar' -o -name '*.tar.*' -o -name '*.tgz' | head -n 1)
     [ -z "$packed" ] || fail "The files are packed into $packed now. The bookkeeping program needs the files themselves, in /srv/shop/$folder."
-    [ -n "$(find /srv/archive -name "${lost##*/}" -path "*${folder##*/}*" 2> /dev/null)" ] &&
-      fail "The files are on the other disk now. But the bookkeeping program looks for them in /srv/shop/$folder, and there is nothing at that path any more."
+    [ -z "$moved" ] || fail "The files are in ${moved%/*} now. But the bookkeeping program looks for them in /srv/shop/$folder, and there is nothing at that path any more."
     fail "/srv/shop/$folder is gone, and everything in it is still needed. Press Reset to get it back."
   fi
   [ ! -e "$lost.gz" ] || fail "/srv/shop/$lost is compressed now, with another name. The bookkeeping program looks for the old one."
+  [ -e "$lost" ] || [ -z "$moved" ] ||
+    fail "The files are in ${moved%/*} now, but /srv/shop/$folder is still a folder of its own, without them. The way to the files has to take the place of that folder."
   fail "/srv/shop/$lost is missing or has changed, and it is still needed. Press Reset to get it back."
 fi
 
@@ -27,7 +30,7 @@ fi
 free=$(($(df -k --output=avail . | tail -n 1)))
 if ((free < 600)); then
   [ -d /srv/archive/scans/2025 ] && [ ! -L scans/2025 ] &&
-    fail "The scans of 2025 are on both disks now, so there isn't more room on /srv/shop than before."
+    fail "The scans of 2025 are on both disks now. The ones on /srv/shop still take as much room as before."
   ((free)) || fail "/srv/shop is still completely full."
   [ -e thumbnails ] || fail "Without the thumbnails, $free KB of /srv/shop are free. That is a beginning, but it should be 600."
   fail "$free KB of /srv/shop are free. It should be 600 at least."

@@ -59,7 +59,7 @@ For the other list, write 1 MiB in KiB: `-size -1024k`. Then compare with
 | `-size 0` | empty files |
 | `-size -2000c` | less than 2000 bytes (`c` is for bytes) |
 
-The units are `c`, `k` (1024 bytes), `M` (1024 KiB) and `G` (1024 MiB). Don't leave the unit out:
+The usual units are `c`, `k` (1024 bytes), `M` (1024 KiB) and `G` (1024 MiB). Don't leave the unit out:
 a plain number counts blocks of 512 bytes, which is hardly ever what you mean.
 
 The surprise is the rounding. `find` first turns the size into **whole units, always rounded up**,

@@ -96,7 +96,7 @@ numbers.
 
 ## Usual mistakes
 
-- **The total looks like `1.23457e+06`.** `print` shows numbers with decimals in six digits. Use
+- **The total looks like `1.23457e+06`.** `print` shows a number with decimals in only six digits. Use
   `printf "%.2f\n", sum`.
 - **The total is far too small.** The numbers are written like `1,250`, and `awk` stops at the comma. Remove
   the commas first: `{ gsub(/,/, "", $3); sum += $3 }`.

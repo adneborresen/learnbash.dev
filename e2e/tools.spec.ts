@@ -224,6 +224,40 @@ test("where should I start: ends after two misses, with a part to start with", a
   await expect(card.locator(".cta a").first()).toHaveAttribute("href", /^\/challenges\/[a-z-]+\/$/);
 });
 
+test("chmod calculator: number, letters and boxes belong together", async ({ page }) => {
+  await page.goto("/chmod/#755");
+  await expect(page.getByLabel("As letters")).toHaveValue("rwxr-xr-x");
+  await expect(page.locator("#mode-command")).toHaveText("chmod 755 FILE");
+  await page.getByRole("checkbox", { name: "Everyone else: read" }).uncheck();
+  await page.getByRole("checkbox", { name: "Everyone else: run or enter" }).uncheck();
+  await expect(page.getByLabel("As a number")).toHaveValue("750");
+  await expect(page.locator("#meaning")).toContainText("Everyone else may do nothing with it.");
+  await page.getByLabel("As letters").fill("drwxrwxrwx");
+  await expect(page.getByLabel("It is a")).toHaveValue("folder");
+  await expect(page.locator("#mode-command")).toHaveText("chmod 777 FOLDER");
+  await expect(page.locator("#meaning .warning")).toContainText("may delete the files in it");
+  await page.getByLabel("As a number").fill("99");
+  await page.getByLabel("As a number").blur();
+  await expect(page.locator("#mode-problem")).toContainText('"99" isn\'t possible');
+  await page.getByRole("link", { name: "1777" }).click();
+  await expect(page.locator("#mode-command")).toHaveText("chmod 1777 FOLDER");
+});
+
+test("cron: a line in words, its next times and its mistakes", async ({ page }) => {
+  await page.goto("/cron/#" + encodeURIComponent("0 3 * * * tar -czf b-$(date +%F).tgz site"));
+  await expect(page.locator(".when")).toHaveText("At 03:00 every day.");
+  await expect(page.locator(".next-runs li")).toHaveCount(5);
+  await expect(page.locator("#cron-result .warning")).toContainText("Write \\%");
+  await page.getByLabel("Crontab line").fill("0 25 * * *");
+  await expect(page.locator("#cron-result")).toHaveText(/The hour goes from 0 to 23/);
+  await page.getByRole("link", { name: "*/5 * * * *" }).click();
+  await expect(page.locator(".when")).toHaveText("Every 5 minutes.");
+  // The command explainer recognises such a line, too.
+  await page.goto("/explain/#" + encodeURIComponent("0 3 * * * tar -czf b.tgz site"));
+  await expect(page.locator("#explanation")).toContainText("This is a line for a crontab. When it runs: At 03:00 every day.");
+  await expect(page.locator("#explanation dt").first()).toHaveText("tar");
+});
+
 test("quiz: answers are explained and remembered", async ({ page }) => {
   await page.goto("/quiz/");
   await expect(page.locator("#quiz-progress")).toContainText("0 of");
@@ -293,7 +327,7 @@ test.describe("offline", () => {
   });
 });
 
-for (const url of ["/", "/practice/", "/reference/", "/guides/", "/howto/", "/playground/", "/explain/#ls%20-la%20%7C%20grep%20x", "/quiz/", "/start/", "/progress/", "/commands/grep/", "/challenges/greet-by-name/"]) {
+for (const url of ["/", "/practice/", "/reference/", "/guides/", "/howto/", "/playground/", "/explain/#ls%20-la%20%7C%20grep%20x", "/chmod/", "/cron/", "/quiz/", "/start/", "/progress/", "/commands/grep/", "/challenges/greet-by-name/"]) {
   test(`phone: ${url} fits without sideways scrolling`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(url);

@@ -1,4 +1,4 @@
-ps aux --sort=-%cpu | head -n 4
+ps aux --sort=-%cpu | head -n 5
 ls ~/labels ~/orders
 pkill -f make-labels.sh
 cat > ~/make-labels.sh <<'EOF'

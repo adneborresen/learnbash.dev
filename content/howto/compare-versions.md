@@ -77,6 +77,10 @@ Bash 5 or newer
 - **`[[ 2.10 > 2.9 ]]` is false.** `>` compares text there, character by character, and `1` comes before `9`.
 - **`(( 2.10 > 2.9 ))`** is an error, because Bash has no decimals. With `bc` it would be wrong as well: as a
   number, 2.10 is less than 2.9.
+- **`2.10` counts as older than `2.10.0`**, because it has fewer parts. Write the version you want as short as
+  possible: `at_least "$installed" 2.10`.
 - **A `v` on one side only.** `v2.10` and `2.9` can't be compared like this. `${tag#v}` removes the letter.
 - **`2.0-rc1` counts as newer than `2.0`** for `sort -V`, although a release candidate comes before the release.
   With `~`, as in Debian's packages (`2.0~rc1`), the order is right.
+- **`sort: unrecognized option: C`** in a small container: BusyBox doesn't have it. Write `sort -V -c 2> /dev/null`
+  there. `-c` checks the same, but also prints a message.

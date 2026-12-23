@@ -28,9 +28,8 @@ unzip samples.zip
 gunzip prices.csv.gz      # one file, not an archive
 ```
 
-`tar` finds out by itself how the archive was compressed. The files land in the folder you're in. `tar`
-replaces those with the same names without asking; `unzip` and `gunzip` ask. So look inside first, and unpack into a
-folder of its own.
+`tar` finds out by itself how the archive was compressed. The files land in the folder you're in. `tar` replaces files
+with the same names there without asking; `unzip` asks. So look inside first, and unpack into a folder of its own.
 
 ## Look first
 
@@ -44,8 +43,8 @@ photos/shelf.jpg
 photos/desk lamp.jpg
 ```
 
-Here all names begin with the same folder, `photos/`. If they don't, the files would land among yours. For a zip file,
-`unzip -l samples.zip` prints the list.
+Here all names begin with the same folder, `photos/`. If they don't, the files would land among yours. For a zip file
+it's `unzip -l samples.zip`.
 
 ## Into its own folder
 

@@ -3,9 +3,9 @@
 given=$(answer_trimmed)
 [ -n "$given" ] || fail "Type the name of the damaged file into the answer box first."
 [[ $given != *$'\n'* ]] || fail "Enter only one name. Exactly one file is damaged."
-# The path, or the whole line that sha256sum prints, is fine as well.
+# The path, or a whole line that sha256sum prints, is fine as well.
 name=${given%%:*}
-name=${name##*/}
+name=${name##*[/[:space:]]}
 case $name in
   books-2021.csv) pass "books-2021.csv: a single digit is wrong, and no error message ever said so. Bilal can still get it from another copy." ;;
   books-2021 | 2021) fail "Enter the whole name of the file, with its ending." ;;

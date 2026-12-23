@@ -34,15 +34,15 @@ the queue in its full command line. All three have the same name, so the name is
 
 ## Hint 2
 
-Did the wild one take no notice when you asked it to stop? Then there is a way that no process can refuse.
-But a process that ends like that can't tidy up. What it has left behind is what the new worker
-complains about. Make sure that the old one has really ended, then remove that yourself.
+Does the wild one take no notice when you ask it to stop? There is a way that no process can refuse. But a
+process that ends like that can't tidy up, and the new worker complains about what it has left behind. Make
+sure that the old one has really ended, then remove that yourself.
 
 ## Hint 3
 
-Start the new worker in a way that needs three things at once: it ignores the end of its terminal, it
-writes both kinds of output into the log, and it doesn't block your prompt. Look into the log before
-you close the terminal. In the new terminal, look at the log and the list of processes once more.
+The command that starts the new worker has to take care of three things at once: the worker survives the
+end of its terminal, it writes both kinds of output into the log, and you get your prompt back. Look into
+the log before you close the terminal. In the new terminal, look at the log and the processes once more.
 
 ## Explanation
 

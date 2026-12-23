@@ -21,8 +21,8 @@ LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 20; echo
 deletes everything that is *not* a letter or a digit, and `head` stops after 20 characters. `echo` only adds the
 line break. Twenty such characters can't be guessed by trying.
 
-To allow other signs, add them to the set, with the `-` last: `'A-Za-z0-9_.%-'`. Leave out quotes, `$` and
-spaces, or you'll have to protect the password in every script and settings file.
+To allow other signs, add them to the set, with the `-` last: `'A-Za-z0-9_.-'`. These three are safe in
+scripts, crontabs and addresses. Quotes, `$`, `%`, `@` and spaces have a meaning there and would need protection.
 
 ## In a script
 
@@ -73,12 +73,12 @@ This example only has twelve words to choose from. That's too few for a real one
 ## With `openssl`
 
 Where it's installed (it isn't on this machine), this is shorter: `openssl rand -base64 18` prints 24 characters.
-They may include `/` and `+`, which cause trouble in addresses and in `sed`. `openssl rand -hex 20` has only
+They may include `/` and `+`, which cause trouble in addresses and in `sed`. `openssl rand -hex 20` prints 40, only
 digits and the letters a to f.
 
 ## Usual mistakes
 
 - **`$RANDOM`, or `date | md5sum`.** Both can be guessed. They are fine for test data, not for secrets.
 - **`tr: Illegal byte sequence`** on a Mac: `LC_ALL=C` is missing. It tells `tr` to look at single bytes.
-- **The password as an argument**, as in `mysql -pSECRET`: everyone on the machine can see it in the list of
-  processes. [Keep it out of the script](/howto/keep-passwords-out-of-scripts/) and out of the command line.
+- **The password as an argument**, as in `./import.sh --password SECRET`: everyone on the machine can see it in the
+  list of processes. [Keep it out of the script](/howto/keep-passwords-out-of-scripts/) and out of the command line.

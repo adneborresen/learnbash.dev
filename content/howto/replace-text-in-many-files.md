@@ -88,5 +88,5 @@ grep -rlZ --include='*.html' --exclude-dir=.git 'old' . |
 - **Longer words change too**: `s/shop/store/g` turns `workshop` into `workstore`. `s/\bshop\b/store/g` takes only
   whole words, and `grep -w` finds them.
 - **Running it twice.** When the new text contains the old one, as in `s/shop/my shop/g`, the second run gives
-  `my my shop`. It also finds the text in the `.bak` copies and makes `.bak.bak` files. Delete the copies first.
+  `my my shop`. It also changes the `.bak` copies and makes `.bak.bak` files. `grep … --exclude='*.bak'` leaves them out.
 - **On a Mac**, it's `grep -rl --null` instead of `-rlZ`, and `sed -i ''` with an empty text after `-i`.

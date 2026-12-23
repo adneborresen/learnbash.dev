@@ -48,6 +48,7 @@ echo '<h1>The shop</h1>' > /home/shop/index.html
 echo 'orders-2027-01-14.tar.gz, 03:00, 38 MB' > /home/backup/newest.txt
 chown -R shop:shop /home/shop
 chown -R backup:backup /home/backup
+echo 'Welcome.' > /etc/motd
 # Only keys, no passwords, on both ports.
 dropbear -s -p 127.0.0.1:22 -p 127.0.0.1:2222 -r /etc/dropbear/dropbear_ed25519_host_key
 fix_owner

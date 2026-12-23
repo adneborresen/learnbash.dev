@@ -1,1 +1,1 @@
-{ sleep 1; printf ':wq\n'; } | ./change-notice.sh
+printf '0:wq\n' | ./change-notice.sh

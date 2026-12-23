@@ -57,8 +57,8 @@ Read the lines that begin with `deleting`. If they are right, run the same comma
 ## Explanation
 
 **`rsync`** compares two folders and transfers only the differences. It looks at the size and the date of
-each file: if both are the same, the file is skipped. That's why the second run takes no time, and why it
-matters that `-a` keeps the dates.
+each file: if both are the same, the file is skipped. That's why the second run takes hardly any time, and
+why it matters that `-a` keeps the dates.
 
 | Option | Effect |
 |---|---|
@@ -74,7 +74,7 @@ The **slash after the first folder** is what most people get wrong:
 | `rsync -a help-pages/ website/help/` | `website/help/index.html` |
 | `rsync -a help-pages website/help/` | `website/help/help-pages/index.html` |
 
-The slash after the second one makes no difference. `help-pages/*` is no replacement for `help-pages/`: the
+The slash after the second folder makes no difference here. `help-pages/*` is no replacement for `help-pages/`: the
 `*` leaves out hidden files, and `--delete` doesn't clear the top folder then.
 
 `--delete` does what it says, in the folder you name. With `~/website/` as the second one, it would delete the

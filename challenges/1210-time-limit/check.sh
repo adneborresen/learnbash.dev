@@ -5,11 +5,11 @@ need_script delivery-times.sh executable
 
 # Two mornings in one run. On the first, lund hangs, rossi fails, and okafor needs a second. The hanging
 # one notes when it was given more than 5 seconds. On the second morning, everybody answers at once.
-# (Reading from a pipe that nobody writes to is a pause without starting a process.)
+# (Reading from a pipe that nobody writes to is a pause without starting a process. sh starts faster.)
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='mkfifo .pause
 cat > ask-supplier.sh <<"END"
-#!/bin/bash
+#!/bin/sh
 echo "$1" >> ~/.asked
 if [ ! -e ~/.good ]; then
   case $1 in

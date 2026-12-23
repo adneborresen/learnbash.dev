@@ -1,2 +1,2 @@
 sleep 30 | ./change-notice.sh &
-sleep 1
+until pgrep -x vi > /dev/null; do sleep 0.2; done

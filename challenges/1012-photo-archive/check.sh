@@ -11,7 +11,8 @@ while IFS= read -r -d '' path && IFS= read -r line; do
   case $line in
     'photo '*) if [[ $path == cards/* ]]; then in_cards[${line#* }]=$path; else in_archive[${line#* }]=$path; fi ;;
     'preview '*) if [[ $path == cards/*/previews/* ]]; then previews=$((previews + 1)); else stray=$path; fi ;;
-    *) if [[ $path == cards/* ]]; then texts=$((texts + 1)); else stray=$path; fi ;;
+    'On the photo of the team dinner'*) if [[ $path == "cards/Ngozi's phone/2024-12-13 who is who.txt" ]]; then texts=$((texts + 1)); else stray=$path; fi ;;
+    'Card is nearly full.') if [[ $path == "cards/camera 2/DCIM/note.txt" ]]; then texts=$((texts + 1)); else stray=$path; fi ;;
   esac
 done < <(grep -rZ '' archive cards)
 

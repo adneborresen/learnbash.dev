@@ -62,13 +62,23 @@ script a good service:
 - **It stays in the foreground.** No `&` at the end, no `nohup`. systemd wants to watch the process it started.
 - **It writes to the normal output.** systemd collects it. The script needs no log file of its own.
 - **It gets its settings from variables**, here `SHOP_DIR`, and says so when one is missing.
-- **It ends when it gets `TERM`.** Without the `trap`, Bash would end at once, perhaps in the middle of a file.
-  `sleep 2 &` with `wait` lets the signal through. Otherwise Bash would finish the `sleep` first.
+- **It ends when it gets `TERM`, at a good point.** Without the `trap`, Bash would end at once, perhaps between two
+  steps that belong together. With it, the script first moves the files it has begun with. A trap has to wait until
+  the current command has ended, but it can interrupt `wait`. That's why it says `sleep 2 &` and `wait`.
 
 ## 2. The unit file
 
-Put the script in a place that doesn't depend on somebody's home folder, such as `/usr/local/bin/watch-inbox`,
-and create `/etc/systemd/system/watch-inbox.service`:
+Put the script in a place that doesn't depend on somebody's home folder. Give it a user of its own, who may only
+write where the script has to:
+
+```sh
+sudo cp watch-inbox /usr/local/bin/
+sudo useradd --system shop
+sudo mkdir -p /srv/shop/inbox /srv/shop/done
+sudo chown shop /srv/shop/inbox /srv/shop/done
+```
+
+Then create `/etc/systemd/system/watch-inbox.service`:
 
 ```ini
 [Unit]
@@ -78,6 +88,7 @@ Description=Moves finished orders out of the inbox
 User=shop
 Environment=SHOP_DIR=/srv/shop
 ExecStart=/usr/local/bin/watch-inbox
+KillMode=mixed
 Restart=on-failure
 RestartSec=5
 
@@ -91,12 +102,14 @@ WantedBy=multi-user.target
 | `User` | Who runs it. Without this line it's root, which a script like this doesn't need |
 | `Environment` | A variable for the script. Several: one line each |
 | `ExecStart` | What to start, with its full path |
+| `KillMode=mixed` | To stop it, send `TERM` to the script only. Otherwise a running `mv` gets it too, and stops in the middle |
 | `Restart=on-failure` | Start it again if it ends with an error, not if somebody stops it |
 | `RestartSec` | Wait this many seconds before that |
-| `WantedBy` | Start it with the normal system, once it's enabled |
+| `WantedBy` | Start it at every normal boot, once it's enabled |
 
-Passwords don't belong into this file: everybody on the machine can read it. Put them into a file that only root
-can read (mode 600) and name that with `EnvironmentFile=/etc/watch-inbox.env`.
+Passwords don't belong in this file: everybody on the machine can read it. Put them into a file that only root can
+read (mode 600), one `NAME=value` on each line, and add `EnvironmentFile=/etc/watch-inbox.env`. systemd reads it
+before it starts the script as `shop`.
 
 ## 3. Start it
 
@@ -106,17 +119,19 @@ sudo systemctl enable --now watch-inbox      # start now and at every boot
 systemctl status watch-inbox
 ```
 
+`sudo systemctl disable --now watch-inbox` stops it and keeps it from starting at the next boot.
+
 After a change to the unit file: `daemon-reload` again, then `sudo systemctl restart watch-inbox`. After a change
 to the script only, `restart` is enough.
 
 ## 4. Read what it says
 
 ```sh
-journalctl -u watch-inbox -n 50     # the last 50 lines
-journalctl -u watch-inbox -f        # follow
+sudo journalctl -u watch-inbox -n 50     # the last 50 lines
+sudo journalctl -u watch-inbox -f        # follow
 ```
 
-Every line that the script prints is there, with its time.
+Every line that the script prints is there, with its time, errors included. Without `sudo`, most users see nothing.
 
 ## It doesn't start
 
@@ -128,11 +143,11 @@ Every line that the script prints is there, with its time.
 | `status=217/USER` | The user in `User=` doesn't exist |
 | `status=200/CHDIR` | The folder in `WorkingDirectory=` doesn't exist |
 | `status=127` | The script ran, but a command in it wasn't found |
-| `Start request repeated too quickly` | It failed several times in a row and systemd gave up. The reason is further up in the journal |
+| `Start request repeated too quickly` | It was started 5 times within 10 seconds and systemd gave up. The reason is further up in the journal |
 
 "It works in my terminal, but not as a service" has the same reasons as with cron. Your `.bashrc` isn't read, so
-`PATH` is short and your variables are missing. The current folder is `/`. You can imitate that. `env -i` starts a
-command with an empty environment:
+`PATH` is short and your variables are missing. The current folder is `/`. You can try the script under the same
+conditions. `env -i` starts a command with an empty environment:
 
 ```run
 cd /
@@ -144,20 +159,24 @@ cd
 /home/learner/watch-inbox: line 4: SHOP_DIR: is not set
 ```
 
+If it only fails at boot, perhaps the network isn't ready yet. Add two lines under `[Unit]`:
+`Wants=network-online.target` and `After=network-online.target`.
+
 ## Service or timer?
 
 - It has to run **all the time**: a service, as here.
-- It has to run **at certain times** and then end: a timer, or [cron](/guides/cron/). Its service then has
-  `Type=oneshot` and no `Restart`.
+- It has to run **at certain times** and then end: a timer or cron. [The guide about cron](/guides/cron/)
+  shows both. The service of a timer has `Type=oneshot` and no `Restart`.
 
 A loop with `sleep 86400` in a service is a timer built by hand. It runs at a different time after every restart.
 
 ## Usual mistakes
 
-- **`ExecStart=watch-inbox &`** or a pipe: systemd isn't a shell. If you need one, write
-  `ExecStart=/bin/bash -c '…'`, or better, put the pipe into the script.
-- **`Restart=always` for a script with a mistake in it**: it fails and starts again and again. Watch the journal
-  after the first start.
+- **`&` or a pipe in `ExecStart`.** systemd isn't a shell: the script gets `&` or `|` as an argument. Leave out the
+  `&`, and put the pipe into the script.
+- **A script with a mistake in it.** systemd starts it again and again. With `RestartSec=5` that never ends, because
+  5 starts take longer than 10 seconds. Watch the journal after the first start. If systemd should give up after a
+  while, add `StartLimitIntervalSec=60` and `StartLimitBurst=5` under `[Unit]`: five starts in a minute, no more.
 - **Forgotten `enable`.** The service runs, until the next reboot.
 - **A changed unit file without `daemon-reload`.** systemd goes on with the old version, and warns about it in
   `status`.

@@ -23,7 +23,7 @@ expect() {
   local line rest=$1 said
   for line in "$2" "Archived: web" "Archived: phone" "Archived: shop" "The day is closed. Good night!"; do
     said=${rest%%$'\n'*}
-    [ "$said" = "$line" ] || fail "Bash can read the script now. But on a day with $3 orders it should print $line  It printed ${said:-nothing}.${complaint:+ Bash says: ${complaint#*close-day.sh: }}"
+    [ "$said" = "$line" ] || fail "Bash can read the script now. But on a day with $3 orders it should print: $line  It printed: ${said:-nothing}${complaint:+  Bash says: ${complaint#*close-day.sh: }}"
     rest=${rest#"$line"} rest=${rest#$'\n'}
   done
   [ -z "$rest" ] || fail "Bash can read the script now. But on a day with $3 orders it prints more than it should: ${rest%%$'\n'*}"
@@ -32,4 +32,11 @@ expect "$(<"$sandbox/quiet.out")" "Orders today: 3" 3
 expect "$out" "A good day: 6 orders." 6
 [ "$(<"$sandbox/archive/web.txt")" = $'web 4 mug\nweb 5 mug\nweb 6 mug' ] || fail "It prints the right lines, but ~/archive/web.txt doesn't hold the orders from the web."
 [ ! -e "$sandbox/today/web.txt" ] || fail "It prints the right lines, but today's orders are still in ~/today."
-pass "All three mistakes found, without running half a script."
+
+# The learner's own orders: still in ~/today, or in the lists of the archive.
+# If half of the broken script ran, they are in neither.
+orders=$(cat "$LEARNER_HOME"/today/*.txt "$LEARNER_HOME"/archive/{web,phone,shop}.txt 2> /dev/null | grep -c " 104[1-6] ")
+if ((orders < 6)); then
+  pass "The script is right now. On this machine it ran too early or once too often, though: the orders of today are gone."
+fi
+pass "All three mistakes found, and no order was lost."

@@ -2,6 +2,7 @@
 // does (words, quotes, operators, redirections, substitutions) and looks up
 // commands and options in the reference pages (virtual:command-data). It never
 // runs anything. What it doesn't know it says, rather than guessing.
+import { describeChmod } from "./file-mode.ts";
 
 export interface OptionInfo {
   flags: string[];
@@ -865,6 +866,7 @@ class Reader {
       const isLast = /^[ \t]*($|[\n;&|<>)])/.test(this.src.slice(this.i + word.length));
       role = roles.args?.[index] ?? (roles.last && isLast && c.positional > 0 ? roles.last : roles.rest);
     }
+    if (c.name === "chmod" && c.positional === 0 && !c.seen.has("--reference")) role = `The permissions to set. ${describeChmod(word) ?? ""}`.trim();
     if (c.name === "ssh" && c.positional > 0) role = "The command to run on the other machine.";
     if (c.name === "git" && c.positional > 0) role = "";
     if (!roles && (c.script || this.own.has(c.name))) role = `An argument for ${c.name}${c.positional < 9 ? `: there, it's $${c.positional + 1}` : ""}.`;

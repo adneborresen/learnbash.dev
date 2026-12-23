@@ -77,6 +77,7 @@ only now, type `bash`, and `exit` to come back.
 
 ## Usual mistakes
 
+- **`ps: command not found`**, or `unrecognized option: p`, in a small container: `cat /proc/$$/comm` prints the same name.
 - **Settings in the wrong file.** zsh, the usual shell on a Mac, reads `~/.zshrc` and not `~/.bashrc`.
 - **`echo $BASH_VERSION` prints an empty line**: then it isn't Bash.
 - **The `$$` in double quotes in `sh -c "…"`** is replaced by the outer shell. Use single quotes, as above.

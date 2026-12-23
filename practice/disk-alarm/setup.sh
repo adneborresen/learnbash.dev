@@ -13,6 +13,7 @@ fill 200000 /srv/photos/2026/12/scarf.raw
 fill 180000 /srv/backup/daily/monday.tar.gz
 fill 180000 /srv/backup/daily/tuesday.tar.gz
 cd "$LEARNER_HOME" || exit 1
+mkdir .cache # crontab keeps a backup of the previous version there, and complains if it can't
 cat > disk-alarm.sh <<'EOF'
 #!/bin/bash
 # Usage: ./disk-alarm.sh LIMIT FOLDER

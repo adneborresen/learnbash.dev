@@ -75,8 +75,8 @@ something else than what happens.
 
 `mv` overwrites without asking, so the loop asks `[ -e "$new" ]` before it settles on a name. This
 is what makes the second run safe: the photos of yesterday have their names, and one that arrives
-later gets the next free number. A script that simply starts at 001 again would replace the first photo
-of the day with another one.
+later gets the next free number. A script that simply starts at 001 again would replace the first
+photo of the day with another one.
 
 The array is there for the dry run. With `-n`, no file is renamed, so the folder alone would say
 that `_001` is still free for every photo of the day.

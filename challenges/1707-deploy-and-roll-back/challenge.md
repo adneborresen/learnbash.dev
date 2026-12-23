@@ -48,7 +48,7 @@ lower number, there is a message on the error output, the exit status is 1, and 
 **For any other call,** without a folder or with one that doesn't exist, the line
 `Usage: ./deploy.sh FOLDER | --back` appears on the error output, and the exit status is 2.
 
-`~/site/current` must be a symbolic link all the time. If `~/site` doesn't exist yet, the script creates it. To try it,
+`~/site/current` must be a symbolic link, not a copy. If `~/site` doesn't exist yet, the script creates it. To try it,
 there are two new versions: `winter-site` is good, and in `spring site` a price is missing.
 
 ## Hint 1

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!--icons-->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crontab line explained: when does it run? · learnbash.dev</title>
+  <meta name="description" content="Paste a cron schedule such as 30 8 * * 1-5 and see in plain words when it runs, the next dates, and the usual mistakes in the line.">
+</head>
+<body>
+<!--header-->
+
+<main class="hub calculator" id="main">
+  <h1>When does this cron job run?</h1>
+  <p class="lead">Paste a line of a crontab, or only its five time fields. It stays in your browser.</p>
+
+  <form id="cron-form">
+    <label for="cron-line">Crontab line</label>
+    <input id="cron-line" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="30 8 * * 1-5">
+    <div class="buttons"><button type="button" id="copy-link">Copy link</button> <span id="copy-status" class="muted" role="status"></span></div>
+  </form>
+  <div id="cron-result" aria-live="polite"></div>
+
+  <section class="prose">
+    <h2>Common schedules</h2>
+    <div class="table-wrap"><table id="common">
+      <thead><tr><th scope="col">Schedule</th><th scope="col">Runs</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#*%20*%20*%20*%20*"><code class="nw">* * * * *</code></a></td><td>Every minute.</td></tr>
+        <tr><td><a href="#*/5%20*%20*%20*%20*"><code class="nw">*/5 * * * *</code></a></td><td>Every 5 minutes.</td></tr>
+        <tr><td><a href="#0%20*%20*%20*%20*"><code class="nw">0 * * * *</code></a></td><td>Every hour, on the hour.</td></tr>
+        <tr><td><a href="#0%20*/2%20*%20*%20*"><code class="nw">0 */2 * * *</code></a></td><td>Every 2 hours, from 00:00 to 22:00.</td></tr>
+        <tr><td><a href="#0%203%20*%20*%20*"><code class="nw">0 3 * * *</code></a></td><td>At 03:00 every day.</td></tr>
+        <tr><td><a href="#30%208%20*%20*%201-5"><code class="nw">30 8 * * 1-5</code></a></td><td>At 08:30 from Monday to Friday.</td></tr>
+        <tr><td><a href="#0%209,17%20*%20*%20*"><code class="nw">0 9,17 * * *</code></a></td><td>At 09:00 and 17:00 every day.</td></tr>
+        <tr><td><a href="#*/10%208-17%20*%20*%201-5"><code class="nw">*/10 8-17 * * 1-5</code></a></td><td>Every 10 minutes from 08:00 to 17:50, from Monday to Friday.</td></tr>
+        <tr><td><a href="#0%200%20*%20*%200"><code class="nw">0 0 * * 0</code></a></td><td>At 00:00 every Sunday.</td></tr>
+        <tr><td><a href="#0%200%201%20*%20*"><code class="nw">0 0 1 * *</code></a></td><td>At 00:00 on the 1st of every month.</td></tr>
+        <tr><td><a href="#0%200%201%201,4,7,10%20*"><code class="nw">0 0 1 1,4,7,10 *</code></a></td><td>At 00:00 on the 1st of January, April, July and October.</td></tr>
+        <tr><td><a href="#@reboot"><code class="nw">@reboot</code></a></td><td>Once, each time the machine starts.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>The five fields</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Values</th></tr></thead>
+      <tbody>
+        <tr><td>1. minute</td><td>0 to 59</td></tr>
+        <tr><td>2. hour</td><td>0 to 23</td></tr>
+        <tr><td>3. day of the month</td><td>1 to 31</td></tr>
+        <tr><td>4. month</td><td>1 to 12, or <code>jan</code> to <code>dec</code></td></tr>
+        <tr><td>5. day of the week</td><td>0 to 7, or <code>sun</code> to <code>sat</code>; both 0 and 7 are Sunday</td></tr>
+      </tbody>
+    </table></div>
+    <p><code>*</code> stands for every value, <code>1-5</code> for a range, <code>1,15</code> for a list, and
+      <code>*/10</code> for every tenth value, counted from the first.</p>
+
+    <h2>What cron can't say</h2>
+    <ul>
+      <li><strong>The last day of the month.</strong> Run the job on <code>28-31</code> and let it check whether tomorrow is
+        the 1st: <code>[ "$(date -d tomorrow +\%d)" = 01 ] &amp;&amp; /home/ada/bin/month-end</code>. The backslash is needed
+        in a crontab.</li>
+      <li><strong>Every 45 minutes, or every other Friday.</strong> The fields don't remember the last run. Start the job more
+        often, and let the script decide.</li>
+      <li><strong>Seconds.</strong> A minute is the shortest time. Schedules with six or seven fields belong to other
+        programs, such as Quartz or Spring.</li>
+    </ul>
+
+    <h2>Go on</h2>
+    <ul>
+      <li><a href="/guides/cron/">Run something on a schedule with cron</a>: write the line, and find out why a job doesn't run</li>
+      <li><a href="/commands/crontab/">The command <code>crontab</code></a></li>
+      <li>Practice: <a href="/practice/cron-never-runs/">a cron job that never runs</a></li>
+    </ul>
+  </section>
+</main>
+
+<!--footer-->
+<script type="module" src="/src/pages/cron.ts"></script>
+</body>
+</html>

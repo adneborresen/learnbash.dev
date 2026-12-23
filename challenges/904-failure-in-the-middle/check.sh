@@ -21,6 +21,7 @@ for till in 8 9; do
   said=$(<"$sandbox/$till.out") err=$(<"$sandbox/$till.err") status=$(<"$sandbox/$till.status")
   [[ $said != *complete* ]] || fail "$story: read-till says so with its exit status, but the script still prints: ${said%%$'\n'*}"
   [ "$status" != 0 ] || fail "$story: the script doesn't call it complete any more, but it ends with status 0, which means success."
+  [[ $said != *"something is missing"* ]] || fail "$story: the script says that something is missing, but on the normal output. It belongs on the error output."
   [[ $err == *"something is missing"* ]] || fail "$story: the script should say on the error output: Till $till: something is missing.  It ended with status $status before it could."
 done
 

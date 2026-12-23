@@ -12,8 +12,8 @@ debug=$(awk 'BEGIN {
   split("mug lamp vase blanket teapot tray candle", product, " ")
   for (month = 9; month <= 12; month++) {
     file = sprintf("/srv/shop/orders/2026-%02d.csv", month)
-    for (i = 1; i <= 300; i++)
-      printf "%d,2026-%02d-%02d,%s,%.2f\n", month * 10000 + i, month, 1 + i / 11, product[1 + int(rand() * 7)], 4 + rand() * 90 > file
+    for (i = 1; i <= 150; i++)
+      printf "%d,2026-%02d-%02d,%s,%.2f\n", month * 10000 + i, month, 1 + i / 5.6, product[1 + int(rand() * 7)], 4 + rand() * 90 > file
   }
   split("blue mug,lamp,tea towels,vase", picture, ",")
   for (i in picture) {

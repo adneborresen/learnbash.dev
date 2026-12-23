@@ -2,7 +2,7 @@
 . /usr/local/lib/learnbash/check-lib.sh
 need_script update-site.sh executable
 
-# One run for four deliveries. What each one leaves behind goes into files:
+# One run for five deliveries. What each one leaves behind goes into files:
 # its output, its exit status, the first line of a-to-z.txt, and sold-out.txt.
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='rm -rf deliveries; mkdir -p site deliveries/{none,no-prices,no-products,some}
@@ -15,7 +15,10 @@ prepare='rm -rf deliveries; mkdir -p site deliveries/{none,no-prices,no-products
     read -r list < site/a-to-z.txt
     sold=empty; [ -s site/sold-out.txt ] && sold=full
     echo "$status $sold $list" > $d.result
-  done' seconds=15 run_script update-site.sh some
+  done
+  rm site/a-to-z.txt; mkdir site/a-to-z.txt
+  ./update-site.sh none > late.out 2> /dev/null; echo "$?" > late.status
+  rmdir site/a-to-z.txt' seconds=15 run_script update-site.sh some
 
 # updated: "Site updated." is a line of the output.
 updated() { [[ $'\n'$out$'\n' == *$'\n'"Site updated."$'\n'* ]]; }
@@ -39,6 +42,10 @@ load no-prices
 load no-products
 [[ $out != *"Site updated"* ]] || fail "It stops if prices.txt is missing. But if products.txt is missing, it goes on and says: Site updated."
 [ "$status" != 0 ] || fail "A delivery without products.txt: the script stops, but with exit status 0. That means success."
+
+out=$(<"$sandbox/late.out") status=$(<"$sandbox/late.status")
+[[ $out != *"Site updated"* ]] || fail "It stops if cp fails. But if ~/site/a-to-z.txt can't be written, the script goes on and says: Site updated."
+[ "$status" != 0 ] || fail "If ~/site/a-to-z.txt can't be written, the script stops, but with exit status 0. That means success."
 
 load none
 [ "$list" != old ] || fail "It stops when a file is missing. But with a complete delivery and nothing sold out, it stops as well: grep reports \"nothing found\" with status 1."

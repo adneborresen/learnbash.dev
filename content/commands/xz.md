@@ -21,7 +21,7 @@ options:
   - flags: ["-v", "--verbose"]
     text: Show the progress and how much smaller the file became.
   - flags: ["-f", "--force"]
-    text: Overwrite an existing file without asking.
+    text: Replace a file that has the new name already, instead of stopping.
   - flags: ["-0"]
     text: Compress as quickly as possible, which gives a larger file.
   - flags: ["-6"]
@@ -127,5 +127,5 @@ xz: access.log: Out of memory
 - **`File exists`**: there's an `.xz` with this name already. `-f` replaces it.
 - **`File format not recognized`** when unpacking: the name ends in `.xz`, but the content is something else, often an
   error page saved by a download. `head -n 5 NAME` shows it.
-- **`xz: command not found`**, or `tar: xz: Cannot exec`: on Debian and Ubuntu, `sudo apt install xz-utils`.
+- **`xz: command not found`**, or `tar (child): xz: Cannot exec`: on Debian and Ubuntu, `sudo apt install xz-utils`.
 - **Compressing photos or videos.** They are compressed already and hardly become smaller.

@@ -8,7 +8,7 @@ prepare='mkdir -p "stock/hall 2/old.photos" shelf
   echo tray > "stock/hall 2/old.photos/tea tray.v3.final.jpg"; echo cup > shelf/cup.jpg; echo pot > shelf/pot.jpg
   ./preview.sh shelf/cup.jpg 2>&1; echo @
   ./preview.sh "stock/hall 2/old.photos/tea tray.v3.final.jpg" 2>&1; echo @' \
-  seconds=8 run_script preview.sh /home/learner/shelf/pot.jpg
+  seconds=20 run_script preview.sh /home/learner/shelf/pot.jpg
 says=$out$'\n'${err:+$err$'\n'}
 try() { # try FOLDER FILE CONTENTS
   local folder=$1 file=$2 said=${says%%@*} place=$1 call="./preview.sh $1/$2"

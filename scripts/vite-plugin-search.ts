@@ -3,7 +3,7 @@
 import type { Plugin } from "vite";
 import type { SearchEntry, SearchKind } from "../src/site/search-rank.ts";
 import {
-  challengeUrl, EXPLAIN_URL, GUIDES_URL, HOME_URL, HOWTO_URL, PLAYGROUND_URL, PRACTICE_URL, practiceUrl, PROGRESS_URL, QUIZ_URL, REFERENCE_URL, START_URL,
+  challengeUrl, CHMOD_URL, CRON_URL, EXPLAIN_URL, GUIDES_URL, HOME_URL, HOWTO_URL, PLAYGROUND_URL, PRACTICE_URL, practiceUrl, PROGRESS_URL, QUIZ_URL, REFERENCE_URL, START_URL,
   type DocKind,
 } from "../src/site/routes.ts";
 import { PARTS } from "../src/content/parts.ts";
@@ -20,7 +20,7 @@ const plain = (s: string) => s.replace(/`/g, "");
 function glossaryEntries(docs: LoadedDoc[]): SearchEntry[] {
   const doc = docs.find((d) => d.url === GLOSSARY_URL);
   return [...(doc?.body ?? "").matchAll(/^- \*\*([^*]+)\*\*: (.+(?:\n  .+)*)/gm)].map(([, word, text]) => {
-    const meaning = plain(text.replace(/\s+/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\*/g, "").replace(/ See [^.]*\.$/, ""));
+    const meaning = plain(text.replace(/\s+/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/`[^`]*`|\*/g, (m) => (m === "*" ? "" : m)).replace(/ See [^.]*\.$/, ""));
     const other = [...text.matchAll(/\*([^*]+)\*/g)].map((m) => m[1]); // synonyms are in italics
     const section = headingId(doc!.body.slice(0, doc!.body.indexOf(`- **${word}**`)).match(/^## (.+)$/gm)!.at(-1)!);
     return { title: word, url: `${GLOSSARY_URL}#${section}`, kind: "Word", text: meaning, words: `meaning · ${other.join(" · ")}` };
@@ -71,6 +71,8 @@ export function searchEntries(): SearchEntry[] {
     page("Guides", GUIDES_URL, "How the shell works, explained step by step", "articles tutorials"),
     page("How do I …?", HOWTO_URL, "Short answers to everyday questions, each with an example that was run", "howto recipes questions answers faq snippets"),
     page("Explain a command", EXPLAIN_URL, "Paste a command line and see what each part does", "explainshell · what does this command do · is this command safe"),
+    page("chmod calculator", CHMOD_URL, "Permissions as a number, as letters and in words: 755, 644, rwxr-xr-x", "chmod 755 · chmod 644 · chmod 777 · permissions calculator · file permissions · octal"),
+    page("When does this cron job run?", CRON_URL, "Paste a crontab line and see when it runs, and what is wrong with it", "cron calculator · crontab guru · cron expression · crontab schedule · cron every 5 minutes · cron generator"),
     page("Quiz", QUIZ_URL, "What does Bash print? Short questions that come back until they stick", "test questions"),
     page("Your progress", PROGRESS_URL, "What you've solved; move it to another browser; certificates", "export import backup certificate"),
   ];

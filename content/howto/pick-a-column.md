@@ -29,7 +29,7 @@ Bergen
 ```
 
 `awk` splits each line at the spaces, however many there are. `$2` is the second column. At the end of a pipe it does the same
-with the output of a command: `ps aux | awk '{ print $2 }'` prints all process IDs.
+with the output of a command: `ps aux | awk '{ print $2 }'` prints all process IDs. `NR > 1 { print $2 }` leaves out the heading.
 
 ## Separated by a comma or another sign
 

@@ -1,3 +1,4 @@
+# shellcheck disable=SC2210 # an earlier attempt left a file called 2
 ./price.sh lamp > 2
 cat > ~/price.sh <<'EOF'
 #!/bin/bash

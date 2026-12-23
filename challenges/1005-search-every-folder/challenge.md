@@ -52,7 +52,7 @@ On a real project the result is often too long to read. Two options cut it down:
 
 | Command | Result in this shop |
 |---|---|
-| `grep -r SUMMER15 ~/shop` | 254 lines from orders, newsletters and the log |
+| `grep -r SUMMER15 ~/shop` | 254 lines, nearly all from the orders and the log |
 | `grep -rl SUMMER15 ~/shop` | 60 names, each file once |
 | `grep -rl --include='*.conf' SUMMER15 ~/shop` | 1 name |
 

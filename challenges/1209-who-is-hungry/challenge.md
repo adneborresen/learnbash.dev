@@ -42,15 +42,16 @@ On a narrow screen, `top` cuts long names and puts a `+` at the end. `ps` shows 
 
 ## Hint 3
 
-Run `ps aux --sort=-%cpu | head`. Skip the lines of `ps`, `head` and `bash`: those are your own. What
-is left at the top is a program from `/opt/shop`. Enter its name without the folder.
+Run `ps aux --sort=-%cpu | head`. Skip the lines of `ps`, `head` and `bash`, which are your
+own, and the names in square brackets, which are parts of Linux. What is left at the top is a program from
+`/opt/shop`. Enter its name without the folder.
 
 ## Explanation
 
 A computer gets slow when something keeps the **processor** busy, or when the **memory** runs out. These
 are different questions, and the answers are often different programs. `search-index` holds the most
-memory here, but it does nothing with it at the moment. `price-import` is small and calculates without a
-break.
+memory here, but it does nothing with it at the moment. `price-import` is small and calculates almost
+without a break.
 
 **`top`** is the tool for a first look at a slow machine:
 

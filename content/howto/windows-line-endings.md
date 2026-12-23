@@ -99,5 +99,5 @@ repository, a file called `.gitattributes` with the line `*.sh text eol=lf` keep
 - **`tr -d '\r' < report.sh > report.sh`** leaves an empty file. Write to a new one, or use `sed -i`.
 - **`dos2unix: command not found`.** The program does the same, but has to be installed on most systems. `sed` is
   there already.
-- **On a Mac**, `sed` doesn't know `\r`. Use `tr -d '\r' < report.sh > new.sh`.
+- **On a Mac**, `sed` may take `\r` for the letter `r`. Use `tr -d '\r' < report.sh > new.sh`.
 - **A program on Windows needs them.** `sed 's/$/\r/' list.csv > windows.csv` adds them.

@@ -40,9 +40,10 @@ prints() { [[ $'\n'$out$'\n' == *$'\n'"$1"$'\n'* ]]; } # prints LINES: they are 
 load 0
 total=$'\n'"$out"
 total=${total##*$'\n'}
-if ! prints "FAILED: test_first_gives_up" || ! prints "ok: test_last_one"; then
-  # Does it stop at the test that calls exit?
-  [[ $out == *test_changes_everything* || $out == *test_last_one* ]] || fail "The first test in a file ends with \"exit 4\", and after that no other test is run. An exit in a test should only end that test. The last line of the output is: ${total:-empty}$complaint"
+if prints "ok: test_b2" && [[ $out != *test_changes_everything* && $out != *test_last_one* ]]; then
+  # The second file is missing, or a test has ended the runner.
+  [[ $total != Tests:* ]] || fail "./run-tests.sh was called with two files, and one has a space in its name. The tests of the first file were run, those of the second weren't.$complaint"
+  fail "The first test in the second file ends with \"exit 4\", and after that no other test is run. An exit in a test should only end that test. The last line of the output is: $total$complaint"
 fi
 for name in test_a test_b2 test_changes_everything test_price_is_still_5 test_reads_its_input test_last_one; do
   prints "ok: $name" && continue

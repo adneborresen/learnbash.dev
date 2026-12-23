@@ -81,8 +81,7 @@ The pattern also matches lines that contain only spaces.
 
 ## Exactly this line, whatever is in it
 
-In a pattern, a dot, a star or a slash means something else. (With a path, you can choose another separator:
-`sed '\|/srv/old|d'`.) `grep -vxF` compares whole lines (`-x`) with the text as
+In a pattern, a dot, a star or a slash means something else. `grep -vxF` compares whole lines (`-x`) with the text as
 it is (`-F`) and prints all others (`-v`). This is the safe way when the line comes from a variable:
 
 ```run
@@ -103,5 +102,7 @@ If that's right, replace the file: `mv newsletter.new newsletter.txt`.
 - **`grep -v debug shop.conf > shop.conf`** leaves an empty file. The shell empties it before `grep` reads it.
 - **Two commands for two numbers.** After `sed -i '3d'`, the old line 8 is line 7. Delete both at once, as in the
   table.
+- **``unknown command: `o'``** after `sed '/srv/old/d'`: the slash in the path ends the pattern. Choose another
+  separator, with a backslash in front of the first one: `sed '\|/srv/old|d'`.
 - **`sed '/debug/d' shop.conf` changes nothing in the file.** Without `-i`, `sed` only prints the result.
 - **Running it twice** with `-i.bak`: the second run replaces the copy by the file that was already changed.

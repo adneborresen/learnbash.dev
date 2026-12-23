@@ -7,7 +7,7 @@ need_script photo-check.sh executable
 # One run for two lists: first one where every photo is there, then one with gaps.
 prepare='printf "Desk lamp\nOak shelf\n" > new-products.txt; ./photo-check.sh 2>&1; echo @
   printf "Garden bench\nDesk lamp\nCup, white\nOak shelf\nBig salad bowl\nVase\n" > new-products.txt' \
-  seconds=8 run_script photo-check.sh
+  seconds=20 run_script photo-check.sh
 full=${out%%@*} out=${out#*@} out=${out#$'\n'}
 want=("Photos missing: 4" "- Garden bench" "- Cup, white" "- Big salad bowl" "- Vase")
 mapfile -t got <<<"$out"

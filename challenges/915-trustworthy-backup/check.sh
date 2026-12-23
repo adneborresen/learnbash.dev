@@ -4,20 +4,23 @@ need_script backup.sh executable
 shopt -s nullglob dotglob
 in_tmp=(/tmp/*)
 
-# One run for seven calls: three wrong ones, two folders with a file that
-# can't be read (one never backed up, one with an older backup), a new
-# folder, and at the end one with an older backup and awkward names.
+# One run for seven calls: three wrong ones, a folder with a file that can't
+# be read (never backed up before), a folder whose name begins with a dash,
+# one with an older backup that can't be copied to the end (files may only be
+# 1 KB, so cp stops as on a full disk), and at the end one with an older
+# backup and awkward names.
 # shellcheck disable=SC2016 # runs in the copy of the home folder
-prepare='rm -rf backups; mkdir -p .t {new,kept,first,"tools 2026"}
-  for f in new/a new/b kept/a kept/b kept/c first/one first/two; do echo "now" > "$f.txt"; done; chmod 000 new/b.txt kept/b.txt
+prepare='rm -rf backups new kept "tools 2026" ./"-old desk"; mkdir -p .t {new,kept,./-old\ desk,"tools 2026"}
+  for f in new/a new/b kept/a kept/c "./-old desk/one" "./-old desk/two"; do echo "now" > "$f.txt"; done; chmod 000 new/b.txt
+  printf "%3000s\n" now > kept/b.txt
   for f in "wide saw.txt" "-r" "nails.txt"; do echo "now" > "tools 2026/$f"; done
   try() { local n=$1; shift; ./backup.sh "$@" > $n.out 2> $n.err; echo $? > $n.status; }
   export TMPDIR=$HOME/.t
-  try none; try two first new; try file first/one.txt
-  try new new; try first first; mkdir -p backups; before=(backups/*); echo "${before[*]}" > names.txt
+  try none; try two new kept; try file new/a.txt
+  try new new; try dash "-old desk"; mkdir -p backups; before=(backups/*); echo "${before[*]}" > names.txt
   mkdir -p backups/{kept,"tools 2026"}
   echo old | tee backups/kept/a.txt backups/kept/b.txt "backups/tools 2026/nails.txt" "backups/tools 2026/sold.txt" > /dev/null
-  try kept kept; [ ! -d backups/kept ] || echo yes > kept.there' seconds=20 run_script backup.sh "tools 2026/"
+  (ulimit -f 1; try kept kept); [ ! -d backups/kept ] || echo yes > kept.there' seconds=20 run_script backup.sh "tools 2026/"
 good=$out good_status=$status good_err=${err%%$'\n'*}
 good_err=${good_err:+  On the error output: ${good_err#*backup.sh: }}
 
@@ -53,22 +56,24 @@ if [ -f "$sandbox/kept.there" ] && [ ! -d "$sandbox/backups/kept" ]; then
   fail "The folder was given as \"tools 2026/\", with a slash at the end. Now all other backups are gone. What is the name of the backup in this case?"
 fi
 
-load first
-if ! holds first now one.txt two.txt; then
+load dash
+said=${out//$'\n'/ / }
+if ! holds "-old desk" now one.txt two.txt; then
   err=${err%%$'\n'*}
-  fail "A folder \"first\" with two files, backed up for the first time: they should be in ~/backups/first afterwards. They aren't.${err:+ On the error output: ${err#*backup.sh: }}"
+  fail "A folder \"-old desk\" with two files, backed up for the first time: they should be in \"~/backups/-old desk\" afterwards. They aren't.${err:+ On the error output: ${err#*backup.sh: }}"
 fi
 if ! { [[ $out == *"Backup complete: 2 files"* ]] && [ "$status" = 0 ]; }; then
-  fail "A folder with two files: the script should print Backup complete: 2 files and end with 0. It printed: ${out:-nothing}  It ended with $status."
+  fail "A folder with two files: the script should print Backup complete: 2 files and end with 0. It printed: ${said:-nothing}  It ended with $status."
 fi
 
 for name in new kept; do
   load "$name"
-  [[ $out != *"Backup complete"* ]] || fail "One of the files in a folder can't be read, but the script still prints: ${out%%$'\n'*}"
-  [ "$status" != 0 ] || fail "One of the files in a folder can't be read. The script doesn't say that the backup is complete, but it ends with status 0."
+  [ "$name" = new ] && story="One of the files in a folder can't be read" || story="In one try, the disk is full before the whole folder is copied"
+  [[ $out != *"Backup complete"* ]] || fail "$story, but the script still prints: ${out%%$'\n'*}"
+  [ "$status" != 0 ] || fail "$story. The script doesn't say that the backup is complete, but it ends with status 0."
 done
 if ! holds kept old a.txt b.txt; then
-  fail "One of the files in a folder can't be read, so there is no new backup. But the older one, which was complete, is no longer as it was."
+  fail "$story, so there is no new backup. But the older one, which was complete, is no longer as it was."
 fi
 [[ " $(<"$sandbox/names.txt") " != *" backups/new "* ]] || fail "A folder is backed up for the first time, and one of its files can't be read. Half a backup is left in ~/backups. It looks like a whole one."
 
@@ -84,6 +89,6 @@ fi
 
 [ "${#elsewhere[@]}" = 0 ] || fail "All backups are right, but the script leaves scratch files behind: ${elsewhere[0]##*/}"
 for file in "$sandbox"/backups/*; do
-  case ${file##*/} in first | kept | "tools 2026") ;; *) fail "All backups are right, but something else is left in ~/backups: ${file##*/}" ;; esac
+  case ${file##*/} in "-old desk" | kept | "tools 2026") ;; *) fail "All backups are right, but something else is left in ~/backups: ${file##*/}" ;; esac
 done
 pass "A whole backup or none, and never a wrong word about it. This is a script you can trust."

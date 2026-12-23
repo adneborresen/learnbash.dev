@@ -20,8 +20,8 @@ prepare='mkdir -p lists .t/{good,bad,missing,stopped}; echo "bowl;6.20" > catalo
   cp catalogue.txt before.txt; export TMPDIR=$PWD/.t/good' seconds=15 run_script import.sh lists/good.txt
 
 if [ "$status" != 0 ] || [ "$out" != "Imported: lists/good.txt" ]; then
-  err=${err%%$'\n'*}
-  fail "A good list: the script should print Imported: lists/good.txt and end with 0. It printed: ${out:-nothing}  It ended with $status.${err:+ Bash says: ${err#*import.sh: }}"
+  err=${err%%$'\n'*} said=${out//$'\n'/ / }
+  fail "A good list: the script should print Imported: lists/good.txt and end with 0. It printed: ${said:-nothing}  It ended with $status.${err:+ Bash says: ${err#*import.sh: }}"
 fi
 [ "$(<"$sandbox/before.txt")" = "bowl;6.20" ] || fail "After a failure, the script used to stop and leave ~/catalogue.txt alone. Now the catalogue changes although the import fails."
 [ "$(<"$sandbox/catalogue.txt")" = $'anchor;55.00\nbowl;6.20\nrope;9.00' ] || fail "After importing a good list, ~/catalogue.txt should hold the old and the new products, sorted. It doesn't."

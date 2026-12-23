@@ -72,7 +72,8 @@ bg          # let it go on in the background
 disown      # closing the terminal doesn't concern it any more
 ```
 
-You can't get its output back later. What it prints after you've left is lost.
+You can't get its output back later. What it prints after you've left is lost, and some programs stop at the first line they
+can't print.
 
 ## Which one?
 

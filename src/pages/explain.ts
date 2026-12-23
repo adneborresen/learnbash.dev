@@ -4,6 +4,8 @@ import "../site/common.ts";
 import "./hub.css";
 import "./explain.css";
 import data from "virtual:command-data";
+import { describeCron, parseCron } from "../site/cron.ts";
+import { CRON_URL } from "../site/routes.ts";
 import { explainCommand, type ExplainedPart } from "../site/explain.ts";
 import { commandWarnings, type Warning } from "../site/explain-warnings.ts";
 
@@ -84,11 +86,22 @@ function render(parts: ExplainedPart[], warnings: Warning[]) {
   output.replaceChildren(line, ...notes, list);
 }
 
-function explain(line: string) {
-  if (line.trim() === "") output.replaceChildren();
-  else {
-    const parts = explainCommand(line.trim(), data);
-    render(parts, commandWarnings(line.trim(), parts));
+function explain(text: string) {
+  let line = text.trim();
+  if (line === "") return output.replaceChildren();
+  // A line of a crontab: the schedule has its own page, the command is explained here.
+  const job = parseCron(line);
+  if (typeof job === "object") line = job.command.replaceAll("\\%", "%");
+  const parts = explainCommand(line, data);
+  render(parts, commandWarnings(line, parts));
+  if (typeof job === "object") {
+    const p = document.createElement("p");
+    const a = document.createElement("a");
+    a.href = `${CRON_URL}#${encodeURIComponent(text.trim())}`;
+    a.textContent = "More about the schedule";
+    p.append(`This is a line for a crontab. When it runs: ${describeCron(job)} `, a);
+    if (line === "") output.replaceChildren(p);
+    else output.prepend(p);
   }
 }
 

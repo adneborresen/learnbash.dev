@@ -4,7 +4,7 @@ unchanged parcels.txt || fail "~/parcels.txt has changed. Press Reset to get it 
 need_script parcels.sh executable
 
 prepare='printf "%s\n" "30771;;Amina Yusuf Ali;Porto" "30772;Cafe Luna;Marco Bianchi;Rio de Janeiro" "30773;;Yuna Park;New York" > parcels.txt' \
-  run_script parcels.sh
+  seconds=20 run_script parcels.sh
 way="your parcel is on its way."
 want=("30771 to Porto (private): Hello Amina, $way" "30772 to Rio de Janeiro (Cafe Luna): Hello Marco, $way" "30773 to New York (private): Hello Yuna, $way")
 [ -n "$out" ] || fail "With three other parcels in the file, the script prints nothing.${err:+ Bash says: ${err%%$'\n'*}}"

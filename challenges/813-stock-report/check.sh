@@ -7,7 +7,7 @@ need_script stock-report.sh executable
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='printf "%s\n" "Oak board;60;18.90" "Salad bowl, large;3;31.00" "Fork;;2.10" "Wine glass;1036;4.25" "Salad bowl;14;22.40" > stock.txt
   ./stock-report.sh "Wine glass" Oak Fork "Salad bowl" Plate "Big jug"; echo "@$?"' \
-  seconds=8 run_script stock-report.sh "Oak board"
+  seconds=20 run_script stock-report.sh "Oak board"
 first=${out%%@*} rest=${out#*@}
 first_status=${rest%%$'\n'*} second=""
 [[ $rest != *$'\n'* ]] || second=${rest#*$'\n'}

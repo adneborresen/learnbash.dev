@@ -70,7 +70,8 @@ echo "${files[-1]}"
 backups/shop 2026-03-03.tar.gz
 ```
 
-It works for dates like `2026-03-01`, not for `1.3.2026`.
+It works for dates like `2026-03-01`, not for `1.3.2026`. When no file matches, you get the pattern itself: test the
+result with `[[ -f … ]]` before you use it.
 
 ## In all folders below
 

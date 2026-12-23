@@ -101,5 +101,5 @@ but its shortest step is one minute.
   end normally. Press it again during the `sleep`.
 - **The output is a flood.** Print only when something has changed: keep the last answer in a variable and
   compare.
-- **`sleep 5s` or `sleep 0.5` fails** on other systems. Fractions and letters work with GNU `sleep` on Linux;
-  whole seconds work everywhere.
+- **`sleep 5m` or `sleep 0.5`** works with GNU `sleep` on Linux, but can fail on older or very small systems.
+  Whole seconds work everywhere.

@@ -12,8 +12,8 @@ edit: [sort-photos.sh]
 ## Story
 
 The shop turns three, and Ngozi is making a wall of photos for the party. Everybody has handed in what
-they had: two cameras, a phone, an old laptop. It is all in `~/cards` now, 27 photos in a dozen folders.
-Before anybody can choose, they have to be in the archive, sorted by year.
+they had: two cameras, a phone, an old laptop. It is all in `~/cards` now, 27 photos in
+folders inside folders. Before anybody can choose, they have to be in the archive, sorted by year.
 
 ## Goal
 
@@ -23,8 +23,8 @@ was taken: `~/archive/2024`, `~/archive/2025` or `~/archive/2026`.
 - A photo is a file whose name ends in `.jpg` or `.JPG`.
 - The year is at the **beginning of its name**. Don't trust the folders: the one called `2024` on the old
   laptop has photos from 2025 in it.
-- The cameras keep small copies in folders called `previews`, under the same names as the photos. These
-  stay where they are, and so do all other files.
+- The cameras and the phone keep small copies in folders called `previews`, under the same names as the
+  photos. These stay where they are, and so do all other files.
 - Both cameras count from 1, so **different photos have the same name**, and some are already taken in
   the archive. No photo may be lost. Give the later one another name. It should still begin with the date
   and end in `.jpg` or `.JPG`; the rest is up to you.

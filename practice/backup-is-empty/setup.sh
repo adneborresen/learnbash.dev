@@ -8,19 +8,25 @@ printf '4702,Priya,45.00\n4703,Ada,6.00\n' > shop/data/orders/2026-11.csv
 printf '4650,too small\n' > "shop/data/orders/sent back.csv"
 printf 'currency=EUR\nshipping=4.90\n' > shop/data/settings/.shop.conf
 
-# day N: sets $day to the date N days ago.
-day() { printf -v day '%(%F)T' $((EPOCHSECONDS - $1 * 86400)); }
-pack() { tar -C shop --mtime='2026-11-01' -czf "backups/shop-$day.tar.gz" "$@"; }
-for n in 6 5 4; do day $n; pack data/customers.csv data/orders data/settings; done
+# pack N,N,N FILE...: packs the files into the archives of N days ago. One is made, the others are copies.
+pack() {
+  local n day first="" copies=()
+  for n in ${1//,/ }; do
+    printf -v day '%(%F)T' $((EPOCHSECONDS - n * 86400))
+    if [ -z "$first" ]; then first=backups/shop-$day.tar.gz; else copies+=("backups/shop-$day.tar.gz"); fi
+  done
+  tar -C shop --mtime='2026-11-01' -czf "$first" "${@:2}"
+  tee "${copies[@]}" < "$first" > /dev/null
+}
+pack 6,5,4 data/customers.csv data/orders data/settings
 printf '4711,Nikos,39.00\n4712,Ada,4.00\n' > shop/data/orders/2026-12.csv
 mkdir -p "$EXPECTED"
 cp -a shop/data "$EXPECTED/data"
 # Then the data moved to the new disk, and the archives have been empty since.
-for n in 3 2 1 0; do day $n; pack -T /dev/null; done
-rm "backups/shop-$day.tar.gz"
+pack 3,2,1 -T /dev/null
 mv shop/data disk2/shop-data
 ln -s "$LEARNER_HOME/disk2/shop-data" shop/data
-for n in 6 5 4 3 2 1; do day $n; keep "backups/shop-$day.tar.gz"; done
+cp -a backups "$EXPECTED/backups"
 
 cat > backup.sh <<'EOF'
 #!/bin/bash

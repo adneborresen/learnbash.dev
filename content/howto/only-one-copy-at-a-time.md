@@ -70,7 +70,8 @@ fi
 ```
 
 This only protects against other starts that use `flock` too. Somebody who starts the script by hand gets past
-it, so the lines inside the script are safer.
+it, so the lines inside the script are safer. Choose one of the two: if the script locks the same file again, it
+finds the lock of its own `flock` and always says "already running".
 
 If it's normal for your cron job that a run is skipped, use `exit 0` without a message. Otherwise you get a mail
 each time.
@@ -98,8 +99,8 @@ fi
 trap 'rmdir /tmp/import.lock' EXIT
 ```
 
-After a power cut or `kill -9`, the folder stays behind and has to be deleted by hand. That's why `flock` is
-better where it exists.
+After `kill -9`, the folder stays behind and has to be deleted by hand. That's why `flock` is better where it
+exists.
 
 ## Usual mistakes
 
@@ -112,5 +113,6 @@ better where it exists.
 - **It says "already running", but nothing is.** A program that the script left in the background still holds
   the lock. Start it with `9>&-`, as in `./server 9>&- &`. `sudo lsof /tmp/import.lock` shows who has the file
   open.
-- **Another user started it first.** Then the file belongs to them, and `exec` says `Permission denied`. Let one
-  user run the script, or put the lock in a folder that all of them may write to.
+- **Another user started it first.** Then the file belongs to them, and you see `Permission denied`, on many systems
+  even as root. Without `set -e`, the script goes on and claims to be running already. Let one user run it, or
+  prepare a file outside `/tmp` that all may write to: `sudo install -m 666 /dev/null /srv/shop/import.lock`.

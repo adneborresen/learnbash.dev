@@ -15,4 +15,4 @@ head -c 840000 /dev/zero > /srv/media/films/how-we-make-candles.mp4
 head -c 840000 /dev/zero > /srv/media/products/lamps/all-lamps.zip
 head -c 90000 /dev/zero > /srv/media/products/mugs/mug-red.jpg
 head -c 40000 /dev/zero > /srv/media/products/scarves/scarf-blue.jpg
-head -c 1580000 /dev/zero > /srv/backup/monday.tar
+head -c 1620000 /dev/zero > /srv/backup/monday.tar

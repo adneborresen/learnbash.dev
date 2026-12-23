@@ -50,7 +50,7 @@ USER     COMMAND
 nobody   busybox-extras httpd -p 127.0.0.1:8080 -u nobody -h /srv/www
 ```
 
-`sudo ls -l /proc/PID/cwd` shows the folder it was started in.
+`sudo ls -l /proc/PID/cwd` shows the folder it works in, usually the one it was started from.
 
 ## Free the port
 
@@ -95,4 +95,4 @@ This needs no `sudo`, because it doesn't ask for the name of the program.
   it to end.
 - **Nothing is listed, but the message stays.** Perhaps it's a UDP port: use `ss -lunp`. Or the old program has
   only just ended and its connections still count; wait a minute.
-- **`Permission denied` for port 80 or 443** is another problem. Ports below 1024 are for root.
+- **`Permission denied` for port 80 or 443** is another problem. Ports below 1024 are normally for root.

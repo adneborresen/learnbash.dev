@@ -81,7 +81,8 @@ It has a limit that matters here. **Set but empty is fine for `set -u`:**
 | `name=""`, or `./forget.sh ""` | nothing | the script goes on |
 | `name=$(…)`, and the command printed nothing | nothing | the script goes on |
 
-For a line as dangerous as this one, there is a stricter way to write the variable. `:?` stops the
+So `./forget.sh ""` still deletes every customer. For a line as dangerous as this one, there is a
+stricter way to write the variable. `:?` stops the
 script if the variable is not set or empty:
 
 ```sh

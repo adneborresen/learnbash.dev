@@ -44,6 +44,8 @@ packed 5 photos
 packed 5 photos
 ```
 
+The numbers before the last one are gone, because each was overwritten.
+
 In a log or in cron, the same line a thousand times is only noise. `[[ -t 2 ]]` is true when the error output is
 a terminal, so the second run shows no progress. The `echo` after the loop moves on to a new line.
 
@@ -81,6 +83,7 @@ cat > wait-for.sh <<'END'
 set -euo pipefail
 sleep 3 &
 pid=$!
+trap 'kill "$pid" 2> /dev/null || true' EXIT
 while kill -0 "$pid" 2> /dev/null; do
   printf '.' >&2
   sleep 1
@@ -98,7 +101,8 @@ finished
 ```
 
 `sleep 3` stands for the long command. `kill -0` sends nothing; it only asks whether the process still exists.
-`wait` at the end takes over the exit status, so that a failure of the command stops the script.
+`wait` at the end takes over the exit status, so that a failure of the command stops the script. The line with
+`trap` is for Ctrl+C: a command in the background doesn't notice it, and would go on without the script.
 
 ## Usual mistakes
 

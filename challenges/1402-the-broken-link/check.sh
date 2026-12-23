@@ -22,5 +22,5 @@ while read -r link picture; do
     fail "~/$pictures/$link leads to another picture than before: $(readlink "$pictures/$link"). It used to be ${picture##*/}."
   fi
 done < "$EXPECTED/broken"
-((broken == 0)) || fail "$broken of the 3 links still lead nowhere, for example ~/$pictures/$example. It leads to: $(readlink "$pictures/$example")"
+((broken == 0)) || fail "Links that still lead nowhere: $broken of 3, for example ~/$pictures/$example. It leads to: $(readlink "$pictures/$example")"
 pass "All 14 frames show their picture again, and the studio is as tidy as before."

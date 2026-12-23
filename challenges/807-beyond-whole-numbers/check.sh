@@ -5,7 +5,7 @@ need_script unit-price.sh executable
 # One run for all prices: every output ends with a line "@".
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='call() { ./unit-price.sh "$@" 2>&1; echo @; }
-  call 28.80 12; call 18 4; call 200 3; call 4.50 12' seconds=8 run_script unit-price.sh 49.90 6
+  call 28.80 12; call 18 4; call 200 3; call 4.50 12' seconds=20 run_script unit-price.sh 49.90 6
 says=$out$'\n'${err:+$err$'\n'}
 try() { # try ARGUMENTS CUT_OFF ROUNDED
   local said=${says%%@*} price

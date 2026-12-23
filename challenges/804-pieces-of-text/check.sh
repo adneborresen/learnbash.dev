@@ -8,7 +8,7 @@ need_script article.sh executable
 prepare='for n in TEA7031OAK RUG0088RED TEA7031OA TEA7031OAKS; do
     ./article.sh "$n" > .out 2> .err
     printf "%s\n%s\n@\n%s\n@\n" "$?" "$(< .out)" "$(< .err)"
-  done' seconds=8 run_script article.sh ""
+  done' seconds=20 run_script article.sh ""
 empty=$status empty_err=$err says=$out$'\n'
 next() {
   status=${says%%$'\n'*} says=${says#*$'\n'}

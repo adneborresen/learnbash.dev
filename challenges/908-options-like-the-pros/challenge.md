@@ -29,7 +29,7 @@ Change `~/label.sh` so that it is used like this. Square brackets mark what may 
 | `./label.sh "Fragile glass"` | `[ Fragile glass ]`, once |
 | `./label.sh -u Mugs` | `[ MUGS ]` |
 | `./label.sh -n 3 Mugs` | `[ Mugs ]`, three times |
-| `./label.sh -n 2 -u Mugs` and `./label.sh -u -n 2 Mugs` | `[ MUGS ]`, twice |
+| `./label.sh -n 2 -u Mugs`, `./label.sh -u -n 2 Mugs` and `./label.sh -un 2 Mugs` | `[ MUGS ]`, twice |
 | `./label.sh -x Mugs`, `./label.sh -n`, `./label.sh` | nothing on the normal output |
 
 In the last row, the option doesn't exist, the number is missing, or there is no text. Then the line
@@ -96,7 +96,8 @@ ignored, and people would believe that it did something.
 
 Typical slips:
 
-- **The colon forgotten**: with `"un"`, `-n 3 Mugs` leaves `$OPTARG` empty, and `3` counts as the text.
+- **The colon forgotten**: with `"un"`, `-n 3 Mugs` leaves `$OPTARG` empty and `3 Mugs` over. That is one
+  word too many, so you only get the usage line.
 - **No value to start with**: then `copies` is empty if nobody uses `-n`, and nothing is printed.
 - **An option after the text**: `./label.sh Mugs -u` doesn't work. `getopts` stops at the first argument
   that isn't an option.

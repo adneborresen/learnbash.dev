@@ -66,12 +66,12 @@ awk -v first="$(date -d yesterday '+%F 22:')" 'BEGIN {
   for (i = 0; i < 400; i++) printf "%s%02d:%02d order %d received\n", first, i / 10, i % 10 * 6, 4311 + i
 }' > /var/log/shop/orders.log
 chown -R learner:learner /var/log/shop /run/shop
+# The first rotation was last night, and the service has had its log open since before that.
 # shellcheck disable=SC2016 # runs as the learner
 su -s /bin/bash learner -c 'cd
 setsid bin/orders run > /dev/null 2>&1 < /dev/null &
-echo $! > /run/shop/orders.pid'
-# The first rotation, last night: the service has had its log open since before that.
-until grep -q "order 4711 " /var/log/shop/orders.log; do sleep 0.2; done
-su -s /bin/bash learner -c "$LEARNER_HOME/bin/rotate-logs"
+echo $! > /run/shop/orders.pid
+until grep -q "order 4711 " /var/log/shop/orders.log; do :; done
+bin/rotate-logs'
 echo "0 0 * * *  $LEARNER_HOME/bin/rotate-logs" | crontab -u learner -
 start_cron

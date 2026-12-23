@@ -9,6 +9,7 @@ setup: |
   host_names files.example
   mkdir -p /srv/www
   for month in 01 02 03; do printf 'orders of month %s\n' "$month" > "/srv/www/report-$month.csv"; done
+  for n in 1 2 3; do printf 'photo %s\n' "$n" > "/srv/www/photo-$n.jpg"; done
   start_web_server /srv/www 80
   for month in 01 02 09 03; do echo "http://files.example/report-$month.csv"; done > addresses.txt
 ---
@@ -42,11 +43,16 @@ Stay with a small number after `-P`. Many servers block visitors who open dozens
 `curl` can count by itself. Quote the address, so that Bash leaves the brackets alone:
 
 ```run
-curl -fsSO 'http://files.example/report-[01-03].csv'
+curl -fsSO 'http://files.example/photo-[1-3].jpg'
+ls photo-*
 ```
 
-`{north,south}` in an address works as well. The exit status is only that of the last file, so count the files
-afterwards.
+```output
+photo-1.jpg  photo-2.jpg  photo-3.jpg
+```
+
+`[01-12]` counts with leading zeros, and `{north,south}` takes one word after the other. The exit status is only that
+of the last file. With `--fail-early`, `curl` stops at the first one that fails.
 
 ## Continue where it stopped
 
@@ -62,8 +68,9 @@ mkdir -p "$folder"
 failed=0
 while IFS= read -r url || [[ -n $url ]]; do
   if [[ -z $url ]]; then continue; fi
-  name=${url##*/}         # after the last slash
-  name=${name%%\?*}       # without ?id=7
+  name=${url%%\?*}        # without ?id=7
+  name=${name##*/}        # after the last slash
+  : "${name:?no file name in $url}"
   if [[ -e $folder/$name ]]; then continue; fi
   echo "$name"
   if curl -fsSL --retry 3 -o "$folder/$name.part" "$url"; then
@@ -91,7 +98,8 @@ curl: (22) The requested URL returned error: 404
 1 failed
 ```
 
-Each file is called `.part` until it's complete. So a file with its real name is never half a file.
+Each file is called `.part` until it's complete. So a file with its real name is never half a file. The last line
+decides the exit status: the script fails if a file is missing.
 
 ## With wget
 

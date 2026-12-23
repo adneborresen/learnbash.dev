@@ -32,6 +32,6 @@ touch -d '2026-10-05 16:40' delivery.html returns.html gift-cards/index.html .pa
 
 cd "$LEARNER_HOME" || exit 1
 page website/index.html "Our shop" "Lamps, mugs and more."
-page website/impressum.html "About us" "Since 2017."
-keep help-pages website/index.html website/impressum.html
+page website/about.html "About us" "Since 2017."
+keep help-pages website/index.html website/about.html
 fix_owner

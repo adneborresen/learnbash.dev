@@ -60,9 +60,10 @@ The script was right for one user at a time. With two, this happened:
 | writes its products to `/tmp/slip.txt` | |
 | waits for the printer | replaces `/tmp/slip.txt` with its own |
 | prints `/tmp/slip.txt`: the wrong products | |
-| deletes the file | `rm: cannot remove …`, or prints nothing |
+| deletes the file | finds it gone: an empty slip, or at least `rm: cannot remove …` |
 
-If both write at exactly the same time, the file can even hold a mixture: a line `e` at the end of a
+Which table gets the wrong slip is a matter of chance. If both write at exactly the same time, the file
+can even hold a mixture: a line `e` at the end of a
 slip is what was left of a longer list. A mistake like this only shows when the timing is unlucky.
 Nobody finds it by trying the script once.
 

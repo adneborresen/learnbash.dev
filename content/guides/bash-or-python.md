@@ -21,8 +21,7 @@ data**.
 
 - the work consists of commands you'd also type: copy, pack, search, start, check whether it worked;
 - programs have to be connected with pipes;
-- the script has to run where nothing else is installed: in an installer, a small container, on a server you
-  only visit once;
+- the script has to run where nothing else is installed: in an installer, or on a server you only visit once;
 - it's short. Up to about 100 lines, a Bash script is usually the simplest thing that works.
 
 ## Another language is a better choice when
@@ -34,7 +33,10 @@ data**.
 - it needs **tests, several files or several authors**;
 - it has to run on Windows as well.
 
-One sign is enough to think about it. With two of them, a change now is cheaper than later.
+One of these is enough to think about it. With two of them, changing now is cheaper than later.
+
+First make sure that the other language is there: `python3 --version`. Most Linux servers have Python. Small
+containers, Windows and new Macs often don't.
 
 ## The same task in both
 
@@ -59,18 +61,18 @@ from pathlib import Path
 
 for folder in sorted(Path("photos").iterdir()):
     if folder.is_dir():
-        count = sum(1 for f in folder.rglob("*") if f.suffix.lower() == ".jpg")
+        count = sum(f.is_file() and f.suffix.lower() == ".jpg" for f in folder.rglob("*"))
         print(folder.name, count)
 ```
 
 About the same length, and Bash is quicker to write if you know the commands. Now a small extension: print the
 folders ordered by count, with the total size in MB, and write the result as JSON for a web page. In Python
 that's a dictionary, a call of `sorted` and one of `json.dumps`. In Bash you'd collect the numbers in an array,
-pass text through `sort`, calculate with `awk` and build the JSON with `jq`: four languages in one file.
+pass text through `sort`, calculate with `awk` and build the JSON with `jq`: three languages in one file.
 
 ## Use both
 
-It isn't a decision for ever, and a script can call the other language where it's stronger.
+You don't have to choose only one. A script can call the other language where that one is stronger.
 
 **Bash around, Python inside.** The script prepares files and starts things; a small Python program does the
 part with the data:
@@ -91,11 +93,11 @@ import subprocess
 subprocess.run(["rsync", "-a", "report.json", "web01:/srv/site/"], check=True)
 ```
 
-`check=True` stops the program when the command fails, like `set -e` in Bash.
+`check=True` stops the program when the command fails, like `set -e` in Bash. Without it, Python goes on.
 
 ## When a script has grown too large
 
-- Don't rewrite everything on one day. Take out the part with the data first, and let the old script call the
+- Don't rewrite everything at once. Take out the part with the data first, and let the old script call the
   new program.
 - Write down what the old one does with odd input before you change it: [tests](/guides/test-your-scripts/) for
   the old script are also tests for the new one.
@@ -105,7 +107,7 @@ subprocess.run(["rsync", "-a", "report.json", "web01:/srv/site/"], check=True)
 
 - **`sh`** instead of Bash makes sense where Bash is missing: Alpine containers, routers. You lose arrays and
   `[[ ]]`. See [Bash, sh and zsh](/guides/bash-sh-zsh/).
-- **`awk`** is a complete language for text in columns, and is installed everywhere. See
+- **`awk`** is a complete language for text in columns, and is installed almost everywhere. See
   [which text tool](/guides/which-text-tool/).
-- **Go or Rust** make one file that runs without an installation. That's useful for a tool that you hand to many
-  people.
+- **Go or Rust** turn a program into one file that runs without anything else installed. That's useful for a tool
+  that you hand to many people.

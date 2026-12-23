@@ -31,9 +31,10 @@ not running
 running
 ```
 
-## The name is only `python3` or `java`
+## The name is only `python3`, `java` or `bash`
 
-Then look for the program's file or its options. `-f` compares the whole command line, and `-a` shows it:
+A program that runs inside another one has that one's name. So does a script started with `bash stock-sync`. Look for its
+file or its options instead: `-f` compares the whole command line, and `-a` shows it:
 
 ```run
 pgrep -af 'stock-sync website'
@@ -78,6 +79,7 @@ A web server can be running and still answer nothing but errors. If that's your 
 ## Usual mistakes
 
 - **`ps aux | grep nginx`** always finds something: the `grep` itself.
-- **Names with more than 15 characters** never fit with `-x`, because Linux cuts them off. Use `-f`.
+- **`process name longer than 15 characters will result in zero matches`**: Linux keeps only the first 15 characters of the
+  name. Use `-f`.
 - **"Start it if it isn't running" from cron.** Two of them can check at the same moment. [Use a
   lock](/howto/only-one-copy-at-a-time/), or a systemd service, which starts again by itself.

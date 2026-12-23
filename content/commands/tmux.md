@@ -23,6 +23,10 @@ options:
     text: With new, new-window or split-window, start in this folder.
   - flags: ["-h"]
     text: With split-window, put the new pane on the right instead of below.
+  - flags: ["-v"]
+    text: With split-window, put the new pane below, as it does without an option.
+  - flags: ["-g"]
+    text: With set, change the setting for all sessions, not only for this one.
   - flags: ["-p"]
     text: With capture-pane, print the text of the pane instead of storing it for pasting.
   - flags: ["-L"]
@@ -150,8 +154,9 @@ set -g mouse on
 set -g history-limit 20000
 ```
 
-They apply to sessions you start after closing all others, or after `tmux source ~/.tmux.conf`. With the mouse on, hold Shift
-in most terminals to select text for copying as before.
+`tmux` reads the file when its first session starts. If it's running already, `tmux source ~/.tmux.conf` reads it again, and
+the number of lines then counts for new windows. With the mouse on, hold Shift in most terminals to select text for copying
+as before.
 
 ## Usual mistakes
 

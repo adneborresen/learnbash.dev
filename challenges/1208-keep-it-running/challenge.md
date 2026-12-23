@@ -20,7 +20,7 @@ At the end, `~/upload-photos.sh` is running (once) **although the terminal in wh
 closed**, and everything it prints is in `~/upload.log`.
 
 On this machine, the command `close-terminal` does what happens when you close the window or the
-connection breaks. A new terminal opens by itself after a few seconds.
+connection breaks. A new terminal then opens by itself. Give it a few seconds, on a slow phone longer.
 
 1. Do it like Ifeoma first: `./upload-photos.sh > ~/upload.log &`, then `close-terminal`. In the new
    terminal, look with `pgrep -a upload` whether anything is left.

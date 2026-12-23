@@ -63,14 +63,14 @@ This is what happened on Friday evening:
 | Line | What it did |
 |---|---|
 | `cd ~/label-queue` | failed, so the script stayed in the folder it was started in: the home folder |
-| `rm *.txt` | worked, but there |
+| `rm *.txt` | worked, but in the home folder |
 | `echo "Label queue is empty."` | worked, too, so the script ended with status 0 |
 
 **`|| exit 1`** at the end of a line means: if this fails, the script ends here, with a status that says
 so. You need no message of your own when the command prints one, as `cd` does:
 
 ```
-./clear-labels.sh: line 3: cd: /home/ines/label-queue: No such file or directory
+./clear-labels.sh: line 3: cd: /home/learner/label-queue: No such file or directory
 ```
 
 If you want to say more, group a message with the `exit`:

@@ -79,14 +79,16 @@ curl is /usr/bin/curl
 -bash: type: git: not found
 ```
 
-If it's missing, the package often has the name of the command, but not always: `dig` is in `dnsutils` on Debian
-and Ubuntu. `apt-file search bin/dig` or a web search for "dig command package" finds it.
+If it's missing, the package often has the name of the command, but not always: `dig` is in `bind9-dnsutils` on
+Debian and Ubuntu. Ubuntu names the package when you type a command that it doesn't have. Elsewhere, a web search
+for "dig command package" finds it.
 
 ## Usual mistakes
 
 - **`which`** is a program of its own. Some systems don't have it, and some versions don't report a failure.
-  `command -v` is part of every shell.
-- **`if [ command -v jq ]`** is an error. `command` is the command that `if` runs; no brackets.
+  `command -v` is built into Bash and `sh`.
+- **`if [ command -v jq ]`** gives `[: -v: binary operator expected`, and the answer is always no. `command` is the
+  command that `if` runs: no brackets.
 - **It's installed, but cron doesn't find it.** cron has a shorter `PATH`. Set `PATH` at the top of the script,
   before the check.
 - **It's there, but too old.** Then the check says yes. [Compare the version](/howto/compare-versions/) too, if

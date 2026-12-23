@@ -19,7 +19,7 @@ echo "$SHOP_DATA"
 /srv/shop
 ```
 
-An `export` at the prompt is gone when you close the terminal. Bash reads `~/.bashrc` each time it starts, so a line there
+An `export` at the prompt is gone when you close the terminal. Bash reads `~/.bashrc` whenever you open one, so a line there
 sets the variable again. The second command reads the file now, for the terminal that's already open. In zsh, as on a Mac,
 the file is `~/.zshrc`.
 
@@ -28,7 +28,7 @@ the file is `~/.zshrc`.
 | The variable is for | Write | Into |
 |---|---|---|
 | your terminals | `export NAME=value` | `~/.bashrc` |
-| everybody who logs in | `export NAME=value` | a file in `/etc/profile.d/` |
+| everybody who logs in | `export NAME=value` | a file in `/etc/profile.d/`, with a name that ends in `.sh` |
 | programs you start from the desktop too | `NAME=value` | `/etc/environment` |
 | a cron job | `NAME=value` | the top of the crontab |
 | a systemd service | `Environment=NAME=value` | the service's file, below `[Service]` |
