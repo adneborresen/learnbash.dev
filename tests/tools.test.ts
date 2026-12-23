@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest";
 import { explainCommand, type CommandData, type ExplainedPart } from "../src/site/explain.ts";
 import { commandWarnings } from "../src/site/explain-warnings.ts";
 import { highlightBash, tokenize } from "../src/site/highlight.ts";
+import { ofTheDay } from "../src/site/of-the-day.ts";
 import { advise, isOver, type Answer } from "../src/site/placement.ts";
 import { mergeProgress, readExport, writeExport } from "../src/site/progress-file.ts";
 import { STORAGE_KEY } from "../src/site/progress.ts";
@@ -356,6 +357,16 @@ describe("moving progress", () => {
     expect(() => readExport(to, '{"format":"learnbash-progress","progress":{"solved":{"a":5}}}')).not.toThrow();
     expect(mergeProgress({ solved: {}, hints: {} }, { solved: {}, hints: {} })).toEqual({ solved: {}, hints: {} });
   });
+});
+
+test("the exercise of the day: each once before any returns", () => {
+  for (const count of [1, 2, 78, 100]) {
+    const items = Array.from({ length: count }, (_, i) => i);
+    const seen = items.map((i) => ofTheDay(items, new Date(2027, 0, 1 + i, 23, 59)));
+    expect(new Set(seen).size).toBe(count);
+  }
+  expect(ofTheDay([])).toBeUndefined();
+  expect(ofTheDay([1, 2, 3], new Date(2027, 0, 5, 0, 1))).toBe(ofTheDay([1, 2, 3], new Date(2027, 0, 5, 23, 59)));
 });
 
 describe("where should I start?", () => {

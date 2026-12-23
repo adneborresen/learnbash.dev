@@ -5,11 +5,21 @@ import practice from "virtual:practice-index";
 import { LEVELS } from "../content/practice.ts";
 import { markSolved } from "../site/exercise-list.ts";
 import { ProgressStore } from "../site/progress.ts";
+import { ofTheDay } from "../site/of-the-day.ts";
 import { practiceUrl } from "../site/routes.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const progress = new ProgressStore();
 markSolved(progress);
+
+const today = ofTheDay(practice);
+if (today) {
+  $("today").hidden = false;
+  const link = $<HTMLAnchorElement>("today-link");
+  link.href = practiceUrl(today.id);
+  link.textContent = today.title;
+  $("today-note").textContent = progress.isSolved(today.id) ? "✔ Solved. There is a new one tomorrow." : `${today.level} · ${today.topics.join(", ")}`;
+}
 
 const level = $<HTMLSelectElement>("level");
 const topic = $<HTMLSelectElement>("topic");
