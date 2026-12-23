@@ -17,7 +17,7 @@ options:
     arg: FILE
     text: Give the files the same group as this file.
 related: [commands/chown, commands/chmod, commands/groups, commands/usermod, guides/permissions]
-exercises: [the-team-folder, shared-project]
+exercises: [the-team-folder, shared-project, cannot-write-together]
 setup: |
   allow_sudo
   groupadd shopteam

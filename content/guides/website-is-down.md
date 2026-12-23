@@ -4,7 +4,7 @@ description: "A checklist from the outside in: name, connection, web server, app
 category: Work on servers
 keywords: [site not reachable, 502 bad gateway, 503 service unavailable, connection refused, nginx not starting, troubleshoot website, curl status code, dns not resolving, certificate expired]
 related: [commands/curl, commands/ss, commands/systemctl, errors/connection-refused, guides/read-logs]
-exercises: [did-it-answer, is-anybody-listening, ask-the-server, is-the-site-up]
+exercises: [did-it-answer, is-anybody-listening, ask-the-server, is-the-site-up, site-says-forbidden, wrong-host]
 setup: |
   mkdir -p www/cgi-bin
   printf '<h1>Shop</h1>\n' > www/index.html

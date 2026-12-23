@@ -27,7 +27,7 @@ options:
   - flags: ["-H", "--threads-show"]
     text: Show each thread on its own line.
 related: [commands/ps, commands/kill, commands/free, commands/uptime, guides/server-is-slow]
-exercises: [who-is-hungry, runaway-service]
+exercises: [who-is-hungry, runaway-service, endless-loop]
 setup: |
   # a "database" that keeps a lot in memory
   cat > shopdb <<'EOF'

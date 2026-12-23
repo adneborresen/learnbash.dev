@@ -4,7 +4,7 @@ description: "Find the mistake in a script in a fixed order: read the message, c
 category: Write better scripts
 keywords: [script not working, bash -x, set -x, trace script, syntax check, troubleshoot shell script, print variables, shellcheck, line number of error]
 related: [syntax/debugging, guides/pitfalls, guides/test-your-scripts, guides/strict-mode, guides/how-bash-reads-a-line]
-exercises: [watch-it-think, spot-the-typo]
+exercises: [watch-it-think, spot-the-typo, report-is-wrong]
 setup: |
   mkdir -p invoices
   printf 'x\n' > 'invoices/March 1041.txt'

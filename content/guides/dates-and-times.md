@@ -4,7 +4,7 @@ description: "Print, calculate and compare dates in scripts: formats for file na
 category: Write better scripts
 keywords: [current date, yesterday, date arithmetic, days between dates, timestamp, date format, unix time, epoch, measure time, utc, add days to date]
 related: [commands/date, commands/touch, commands/find, guides/cron, commands/time]
-exercises: [what-time-is-it]
+exercises: [what-time-is-it, days-between]
 setup: |
   printf 'x\n' > report.txt
   touch -d '2026-03-01 12:00' report.txt

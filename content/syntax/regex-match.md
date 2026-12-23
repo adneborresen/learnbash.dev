@@ -4,7 +4,7 @@ description: Check a text against a regular expression in Bash, and take out the
 category: Tests and decisions
 keywords: [regex, "=~", BASH_REMATCH, validate input, pattern match, extract number, check if number, capture group]
 related: [syntax/compare-strings, syntax/case, commands/grep, guides/wildcards-and-regular-expressions, syntax/parameter-expansion]
-exercises: [any-digit, how-many-times, temperature]
+exercises: [any-digit, how-many-times, temperature, password-check]
 ---
 
 ## Check the form of a text

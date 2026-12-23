@@ -4,7 +4,7 @@ description: Wildcards match file names, regular expressions match text. The sta
 category: Understand the shell
 keywords: [glob vs regex, asterisk, pattern matching, star in grep, regex tutorial, find name pattern, wildcard characters]
 related: [syntax/glob, commands/grep, syntax/regex-match, commands/find, commands/sed]
-exercises: [the-interns-logs, match-one-character, any-digit, how-many-times]
+exercises: [the-interns-logs, match-one-character, any-digit, how-many-times, dates-turned-round, emails-in-a-mess, mask-the-cards]
 setup: |
   cd "$LEARNER_HOME"
   touch app.log app.log.1 app.log.2 shop.log report-05.txt report-06.txt report-12.txt

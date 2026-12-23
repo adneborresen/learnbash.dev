@@ -4,7 +4,7 @@ description: Which files Bash reads when it starts, why a setting works in one w
 category: Understand the shell
 keywords: [bashrc vs bash_profile, bash configuration, dotfiles, login shell, interactive shell, make alias permanent, reload bashrc, .profile]
 related: [commands/alias, commands/export, guides/where-commands-come-from, commands/source, guides/terminal-shell-bash]
-exercises: [a-shorter-name, find-your-own-commands, desk-setup]
+exercises: [a-shorter-name, find-your-own-commands, desk-setup, command-vanished]
 ---
 
 An alias or variable you set at the prompt is gone when you close the shell. To keep it, you write

@@ -4,7 +4,7 @@ description: "The number every command leaves behind: 0 means it worked, anythin
 category: Basics
 keywords: [return code, exit code, error code, check if a command succeeded, did it work, "127", "126", "137", "130"]
 related: [syntax/if, syntax/and-or, commands/exit, syntax/strict-mode, syntax/special-variables]
-exercises: [did-it-work, say-when-it-fails]
+exercises: [did-it-work, say-when-it-fails, retry]
 setup: |
   printf 'lamp 24\ndesk 180\n' > prices.txt
 ---

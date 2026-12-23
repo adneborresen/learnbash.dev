@@ -16,7 +16,7 @@ options:
   - flags: ["-r", "--real"]
     text: Print who started the process instead of whose rights it has; use it with -u, -g or -G.
 related: [commands/whoami, commands/groups, commands/sudo, commands/usermod, guides/permissions]
-exercises: [who-am-i, a-new-colleague]
+exercises: [who-am-i, a-new-colleague, users-report]
 setup: |
   allow_sudo
   groupadd shopteam

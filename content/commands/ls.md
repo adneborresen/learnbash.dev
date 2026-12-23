@@ -50,7 +50,7 @@ options:
     arg: STYLE
     text: With -l, write dates in another way, such as long-iso for 2025-06-01 17:05.
 related: [commands/cd, commands/tree, commands/stat, commands/find, syntax/glob]
-exercises: [look-around, read-the-permissions]
+exercises: [look-around, read-the-permissions, hidden-config, newest-file]
 setup: |
   mkdir -p shop/images shop/css
   printf 'API_KEY=example\n' > shop/.env

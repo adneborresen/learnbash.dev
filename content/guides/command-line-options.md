@@ -4,7 +4,7 @@ description: "Read arguments, check them, and add options such as -v, -o FILE or
 category: Write better scripts
 keywords: [parse command line arguments, getopts tutorial, long options, flags, script parameters, optarg, default values, usage message, argument parsing]
 related: [syntax/positional-parameters, syntax/getopts, syntax/case, guides/script-template, commands/shift]
-exercises: [greet-by-name, every-argument, how-do-i-use-this, options-like-the-pros]
+exercises: [greet-by-name, every-argument, how-do-i-use-this, options-like-the-pros, args-parser]
 setup: |
   mkdir -p site
   printf 'hello\n' > site/index.html

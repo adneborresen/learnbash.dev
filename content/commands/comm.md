@@ -21,7 +21,7 @@ options:
   - flags: ["-z", "--zero-terminated"]
     text: Read and print entries that end in a null byte instead of lines.
 related: [commands/diff, commands/sort, commands/uniq, commands/join, syntax/process-substitution]
-exercises: [compare-without-files]
+exercises: [compare-without-files, in-both-lists, missing-number, only-in-the-first]
 setup: |
   printf '%s\n' ada@example.com ben@example.com chen@example.com > may.txt
   printf '%s\n' chen@example.com ada@example.com dora@example.com > june.txt

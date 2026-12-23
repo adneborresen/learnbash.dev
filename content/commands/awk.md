@@ -17,7 +17,7 @@ options:
   - flags: ["-k", "--csv"]
     text: "Read CSV files, with values in quotes that may contain commas (GNU awk 5.3 or newer)."
 related: [commands/cut, commands/sed, commands/sort, commands/uniq, guides/read-csv-and-json]
-exercises: [pick-a-word, rows-that-match, add-it-up, totals-per-name]
+exercises: [pick-a-word, rows-that-match, add-it-up, totals-per-name, average-per-shop, between-two-marks, last-word, longest-line, status-codes, sum-a-column, unique-in-order]
 setup: |
   cat > sales.txt <<'XSETUPX'
   date       city   item  qty price

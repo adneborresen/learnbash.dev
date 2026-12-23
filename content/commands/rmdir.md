@@ -12,7 +12,7 @@ options:
   - flags: ["--ignore-fail-on-non-empty"]
     text: Don't report an error when a folder is not empty; leave it as it is.
 related: [commands/rm, commands/mkdir, commands/find, errors/directory-not-empty]
-exercises: []
+exercises: [empty-folders]
 setup: |
   mkdir -p old-photos drafts uploads/2025/june
   printf 'price list\n' > drafts/prices.txt

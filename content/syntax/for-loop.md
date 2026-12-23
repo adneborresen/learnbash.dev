@@ -4,7 +4,7 @@ description: Repeats commands once for each word, file, number or array element 
 category: Loops and functions
 keywords: [bash for loop, loop over files, foreach, for i in, count from 1 to 10, repeat command, iterate, for each file in folder]
 related: [syntax/while-loop, syntax/read-lines, syntax/break-continue, syntax/brace-expansion, guides/safe-loops-over-files]
-exercises: [once-for-each, every-file, count-to-ten, loop-as-a-stage]
+exercises: [once-for-each, every-file, count-to-ten, loop-as-a-stage, fizzbuzz, tidy-downloads]
 setup: |
   mkdir orders
   printf 'sofa\nlamp\n' > orders/april.txt

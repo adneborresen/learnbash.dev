@@ -27,7 +27,7 @@ options:
   - flags: ["-z", "--zero-terminated"]
     text: Read and print entries that end in a null byte instead of lines.
 related: [commands/awk, commands/paste, commands/sort, commands/tr, syntax/string-operations]
-exercises: [pick-a-field, clean-handover]
+exercises: [pick-a-field, clean-handover, busiest-hour]
 setup: |
   cat > customers.csv <<'XSETUPX'
   id;name;city;email

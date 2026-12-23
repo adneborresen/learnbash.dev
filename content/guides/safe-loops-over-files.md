@@ -4,7 +4,7 @@ description: "Do something with every file in a folder, or in all folders below 
 category: Write better scripts
 keywords: [for each file, iterate over files, loop through directory, process all files, find while read, batch rename, recursive loop, bash for file in folder]
 related: [syntax/for-loop, syntax/glob, commands/find, commands/xargs, guides/filenames-with-spaces]
-exercises: [every-file, rename-them-all, awkward-names, a-careful-loop, every-folder-down]
+exercises: [every-file, rename-them-all, awkward-names, a-careful-loop, every-folder-down, flatten-the-folders, rename-photos, skipped-files]
 setup: |
   mkdir -p photos/2025 photos/2026/march
   printf 'aaaa' > 'photos/desk lamp.jpg'

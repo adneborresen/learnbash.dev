@@ -18,7 +18,7 @@ options:
   - flags: ["-t", "--terse"]
     text: Print all values on one line, for programs to read.
 related: [commands/ls, commands/touch, commands/chmod, commands/date, guides/permissions]
-exercises: []
+exercises: [rename-photos]
 setup: |
   mkdir -p keys
   printf 'sku,price\nlamp,49\nchair,120\n' > prices.csv

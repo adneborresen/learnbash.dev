@@ -6,7 +6,7 @@ keywords: [next argument, process arguments, loop over arguments, remove first a
 usage: shift [NUM]
 options: []
 related: [syntax/positional-parameters, commands/getopts, guides/command-line-options, commands/set]
-exercises: [every-argument, options-like-the-pros]
+exercises: [every-argument, options-like-the-pros, args-parser]
 setup: |
   cat > pack.sh <<'EOF'
   #!/bin/bash

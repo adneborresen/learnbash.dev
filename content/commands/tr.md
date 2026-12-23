@@ -14,7 +14,7 @@ options:
   - flags: ["-t", "--truncate-set1"]
     text: Ignore the characters of the first set that have no partner in the second.
 related: [commands/sed, commands/cut, syntax/string-operations, syntax/redirect-input]
-exercises: [normalise-case, feed-a-file]
+exercises: [normalise-case, feed-a-file, caesar, most-common-word]
 setup: |
   printf 'Lamp OAK\ndesk Oak\n' > stock.txt
   printf 'name:   Ada    Olsen\n' > spaces.txt

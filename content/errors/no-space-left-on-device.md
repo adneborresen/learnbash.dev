@@ -4,7 +4,7 @@ description: The disk is full, or it has run out of room for more files. How to 
 category: Files and permissions
 keywords: ["disk full", ENOSPC, "write error: No space left", "disk quota exceeded", "df shows free space", inodes, "deleted file still uses space"]
 related: [guides/disk-full, commands/df, commands/du, commands/lsof, commands/find]
-exercises: [how-full-is-it, what-takes-the-space, disk-full, deleted-but-full]
+exercises: [how-full-is-it, what-takes-the-space, disk-full, deleted-but-full, disk-is-full]
 setup: |
   mkdir -p /srv/shop /srv/mails
   mount -t tmpfs -o size=1m,mode=755 shopdisk /srv/shop

@@ -29,7 +29,7 @@ options:
     arg: HOW
     text: Keep existing files under another name before overwriting; numbered gives name.~1~, name.~2~.
 related: [commands/cp, commands/rename, commands/rm, syntax/glob]
-exercises: [rename-and-clean, the-interns-logs]
+exercises: [rename-and-clean, the-interns-logs, lower-case-names, only-the-pictures, rename-photos]
 setup: |
   mkdir -p done scans/may
   printf 'invoice draft\n' > invoice-draft.txt

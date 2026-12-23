@@ -20,7 +20,7 @@ options:
     arg: FILE
     text: Give the files the same owner and group as this file.
 related: [commands/chgrp, commands/chmod, commands/sudo, guides/permissions, errors/operation-not-permitted]
-exercises: [change-the-owner, shared-project]
+exercises: [change-the-owner, shared-project, who-owns-what]
 setup: |
   allow_sudo
   groupadd shopteam

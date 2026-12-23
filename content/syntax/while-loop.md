@@ -4,7 +4,7 @@ description: Repeats commands as long as a condition is true, or with until as l
 category: Loops and functions
 keywords: [bash while loop, until loop, infinite loop, while true, repeat until, retry, wait for, do while]
 related: [syntax/for-loop, syntax/read-lines, syntax/break-continue, commands/sleep, commands/watch]
-exercises: [until-it-works, line-by-line]
+exercises: [until-it-works, line-by-line, endless-loop, roman-numerals, wait-for-port]
 setup: |
   cat > upload.sh <<'EOF'
   #!/bin/bash

@@ -24,7 +24,7 @@ options:
   - flags: ["-n"]
     text: Take only addresses, and don't look up names.
 related: [commands/ss, commands/curl, commands/ping, guides/website-is-down, errors/connection-refused]
-exercises: []
+exercises: [wait-for-port]
 setup: |
   host_names web01
   mkdir -p /srv/www

@@ -8,7 +8,7 @@ options:
   - flags: ["-0", "--zero"]
     text: Read entries that end in a null byte instead of lines.
 related: [commands/tac, commands/cut, commands/awk, syntax/string-operations]
-exercises: []
+exercises: [palindrome]
 setup: |
   printf '%s\n' photos/2026/lamp.jpg photos/desk.jpg logs/app.log > paths.txt
   printf '%s\n' ada@shop.example ben@mail.example chen@shop.example > contacts.txt

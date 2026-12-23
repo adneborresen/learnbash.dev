@@ -9,7 +9,7 @@ options:
     arg: VAR
     text: Put the result into this variable instead of printing it.
 related: [commands/echo, commands/awk, commands/column, commands/numfmt, commands/date]
-exercises: [neat-columns]
+exercises: [neat-columns, wordcount-table]
 setup: |
   printf 'lamp,12,24.9\ndesk,104,1180\nchair,3,45.5\n' > stock.csv
 ---

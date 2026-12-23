@@ -16,7 +16,7 @@ options:
   - flags: ["-v", "--verbose"]
     text: Always print the file name above the lines.
 related: [commands/tail, commands/less, commands/sed, syntax/pipe]
-exercises: [first-and-last-lines, top-visitor]
+exercises: [first-and-last-lines, top-visitor, middle-of-the-file]
 setup: |
   mkdir -p exports
   cat > products.csv <<'EOF'

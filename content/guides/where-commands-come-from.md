@@ -4,7 +4,7 @@ description: "How Bash finds the command you type: aliases, functions, built-ins
 category: Understand the shell
 keywords: [PATH variable, add to path, which command runs, type command, own commands, ~/bin, local bin, wrong version runs]
 related: [commands/type, errors/command-not-found, commands/alias, syntax/environment-variables, guides/startup-files]
-exercises: [which-one-runs, find-your-own-commands, a-shorter-name]
+exercises: [which-one-runs, find-your-own-commands, a-shorter-name, command-vanished]
 setup: |
   printf '#!/bin/bash\necho "Shop is open until 17:00"\n' > hours
   chmod +x hours

@@ -51,7 +51,7 @@ const metaSchema = z
     /** Other documents, e.g. ["commands/sed", "guides/quoting"]. */
     related: z.array(z.string().regex(/^[a-z]+\/[a-z0-9-]+$/)).max(8).default([]),
     /** Exercises (course or practice) that use this, by id. */
-    exercises: z.array(z.string()).max(8).default([]),
+    exercises: z.array(z.string()).max(12).default([]),
     /** Bash code that creates the example files, see docSetup. */
     setup: z.string().optional(),
   })

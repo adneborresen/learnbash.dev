@@ -16,7 +16,7 @@ options:
   - flags: ["-I"]
     text: Show all the machine's addresses. Small versions, such as BusyBox's, don't have it.
 related: [commands/uname, commands/whoami, commands/ip, commands/ssh]
-exercises: []
+exercises: [wrong-host]
 setup: |
   allow_sudo
 ---

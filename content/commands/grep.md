@@ -43,7 +43,7 @@ options:
     arg: GLOB
     text: With -r, only search files whose name matches, such as '*.log'.
 related: []
-exercises: [which-log-broke, how-many-errors, save-the-evidence]
+exercises: [which-log-broke, how-many-errors, save-the-evidence, emails-in-a-mess, find-the-setting, no-blank-lines, no-comments]
 setup: |
   mkdir -p site/css
   cat > app.log <<'EOF'

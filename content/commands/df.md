@@ -32,7 +32,7 @@ options:
     arg: SIZE
     text: Show sizes in this unit, such as M or G.
 related: [commands/du, commands/mount, commands/lsblk, guides/disk-full, errors/no-space-left-on-device]
-exercises: [how-full-is-it, disk-full]
+exercises: [how-full-is-it, disk-full, disk-alarm]
 setup: |
   mkdir -p /srv/shop
   mount -t tmpfs -o size=2M,nr_inodes=1000 shopdata /srv/shop

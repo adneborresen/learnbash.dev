@@ -4,7 +4,7 @@ description: Give several commands a name, pass them arguments, and use what the
 category: Loops and functions
 keywords: [define function, bash function, function arguments, return value, call function, reuse code, subroutine]
 related: [syntax/local-variables, syntax/positional-parameters, syntax/exit-status, commands/source, commands/alias]
-exercises: [name-a-task, function-inputs, function-answers]
+exercises: [name-a-task, function-inputs, function-answers, retry, tic-tac-toe]
 setup: |
   printf 'desk;140\nlamp;25\n' > prices.csv
 ---

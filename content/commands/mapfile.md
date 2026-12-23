@@ -26,7 +26,6 @@ related: [syntax/arrays, commands/read, syntax/read-lines, syntax/process-substi
 exercises: [lines-into-a-list]
 setup: |
   # Bash's <( ) hands out names in /dev/fd. Linux systems normally have it.
-  [ -e /dev/fd ] || ln -s /proc/self/fd /dev/fd
   printf 'article,stock\ndesk lamp,12\noffice chair,0\nbookshelf,7\n' > stock.csv
   mkdir orders
   touch orders/{monday,tuesday}.txt 'orders/next week.txt'

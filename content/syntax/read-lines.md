@@ -4,7 +4,7 @@ description: Go through a file or a command's output line by line in Bash, witho
 category: Loops and functions
 keywords: [read file line by line, loop over lines, for each line in file, process a text file, read csv, last line missing]
 related: [commands/read, syntax/while-loop, commands/mapfile, syntax/process-substitution, guides/read-csv-and-json]
-exercises: [line-by-line, split-the-record, a-careful-loop]
+exercises: [line-by-line, split-the-record, a-careful-loop, merge-configs, users-report]
 setup: |
   printf 'desk\n  desk, small\nlamp C:\\new' > names.txt
   printf 'desk;140;2\nlamp;25;40\n' > stock.csv

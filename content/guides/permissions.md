@@ -4,7 +4,7 @@ description: "Who may read, change and run a file on Linux: how to read ls -l, c
 category: Work on servers
 keywords: [file permissions, chmod explained, rwx, "755", "644", owner group others, setgid, sticky bit, umask, permission denied, "777"]
 related: [commands/chmod, commands/chown, errors/permission-denied, commands/umask, commands/sudo]
-exercises: [read-the-permissions, permissions-in-numbers, a-locked-folder, the-team-folder]
+exercises: [read-the-permissions, permissions-in-numbers, a-locked-folder, the-team-folder, cannot-write-together, site-says-forbidden]
 setup: |
   allow_sudo
   useradd -m noor

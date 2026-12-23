@@ -14,7 +14,7 @@ options:
   - flags: ["--ignore-missing"]
     text: When checking, skip files in the list that you don't have.
 related: [commands/cmp, commands/diff, commands/curl, commands/base64, guides/backups]
-exercises: [is-it-intact]
+exercises: [is-it-intact, intact-or-not, same-content]
 setup: |
   printf 'desk lamp 29\noffice chair 89\nstanding desk 199\n' > prices.csv
   printf 'order,total\n1001,29\n1002,199\n' > orders.csv

@@ -45,7 +45,7 @@ options:
   - flags: ["-f", "--from-file"]
     text: Read the filter from a file instead of the command line.
 related: [commands/curl, guides/read-csv-and-json, commands/awk, commands/column]
-exercises: [read-the-json, pick-from-the-json]
+exercises: [read-the-json, pick-from-the-json, cheapest-per-category, orders-from-json]
 setup: |
   printf '%s' '{"id":1007,"customer":{"name":"Ada Olsen","city":"Bergen"},' \
     '"paid":true,"items":[{"sku":"lamp","qty":2,"price":24.9},' \

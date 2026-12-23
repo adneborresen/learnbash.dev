@@ -4,7 +4,7 @@ description: "Find out what happened on a server: where the logs are, how to sea
 category: Work on servers
 keywords: [log files, /var/log, journalctl, tail -f, find errors in log, syslog, nginx access log, analyse log, log rotation, dmesg]
 related: [commands/grep, commands/tail, commands/journalctl, commands/less, guides/one-liners]
-exercises: [which-log-broke, follow-the-log, traffic-report, squeeze-the-logs]
+exercises: [which-log-broke, follow-the-log, traffic-report, squeeze-the-logs, busiest-hour, log-rotation-broke, slowest-requests, status-codes]
 setup: |
   mkdir -p logs
   cat > logs/shop.log <<'EOF'

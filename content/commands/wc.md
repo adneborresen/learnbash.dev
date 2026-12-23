@@ -19,7 +19,7 @@ options:
     arg: WHEN
     text: "Choose when the line with the total appears: auto, always, only or never."
 related: [commands/grep, commands/uniq, commands/ls, syntax/pipe]
-exercises: [count-the-lines, how-many-errors]
+exercises: [count-the-lines, how-many-errors, lines-in-total]
 setup: |
   mkdir -p orders
   printf '1001 lamp\n1002 chair\n1003 lamp\n' > orders/may.txt

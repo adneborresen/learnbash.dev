@@ -4,7 +4,7 @@ description: Handle files whose names contain spaces, quotes, leading dashes or 
 category: Understand the shell
 keywords: [space in filename, special characters in file names, no such file or directory with spaces, find xargs spaces, filename starts with dash, ifs]
 related: [guides/quoting, guides/safe-loops-over-files, commands/xargs, commands/find, syntax/word-splitting]
-exercises: [names-with-spaces, awkward-names, names-that-bite, a-careful-loop]
+exercises: [names-with-spaces, awkward-names, names-that-bite, a-careful-loop, skipped-files, spaces-to-dashes]
 setup: |
   mkdir -p photos
   touch photos/'desk lamp.jpg' photos/'pen tray (blue).jpg' photos/bookend.jpg

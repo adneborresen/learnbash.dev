@@ -4,7 +4,7 @@ description: "What set -e, set -u and pipefail do, where they don't stop a scrip
 category: Write better scripts
 keywords: [set -e, errexit, nounset, pipefail, stop script on error, unofficial bash strict mode, exit on error, inherit_errexit]
 related: [syntax/strict-mode, commands/set, syntax/trap, guides/debug-a-script, syntax/exit-status]
-exercises: [it-carried-on, stop-at-the-first-error, a-name-that-isnt-set, failure-in-the-middle]
+exercises: [it-carried-on, stop-at-the-first-error, a-name-that-isnt-set, failure-in-the-middle, backup-is-empty]
 setup: |
   printf '1041,desk lamp\n1042,bookend\n' > orders.csv
 ---

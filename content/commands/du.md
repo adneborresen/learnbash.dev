@@ -33,7 +33,7 @@ options:
   - flags: ["-m"]
     text: Show sizes in mebibytes, rounded up.
 related: [commands/df, commands/sort, commands/find, guides/disk-full, errors/no-space-left-on-device]
-exercises: [what-takes-the-space, disk-full]
+exercises: [what-takes-the-space, disk-full, disk-is-full]
 setup: |
   mkdir -p shop/photos/2025 shop/logs shop/.cache
   head -c 900K /dev/zero > shop/photos/2025/lamp.png

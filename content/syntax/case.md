@@ -4,7 +4,7 @@ description: Compares one value with several patterns and runs the commands of t
 category: Tests and decisions
 keywords: [switch, switch case, case statement, select by value, menu, many if elif, esac]
 related: [syntax/if, syntax/compare-strings, syntax/glob, syntax/getopts, syntax/select]
-exercises: [choose-a-path, options-like-the-pros]
+exercises: [choose-a-path, options-like-the-pros, args-parser, tidy-downloads]
 setup: |
   cat > server.sh <<'EOF'
   #!/bin/bash

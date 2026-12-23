@@ -36,7 +36,7 @@ options:
     arg: FD
     text: Read from this file descriptor instead of the normal input.
 related: [syntax/read-lines, syntax/here-string, commands/mapfile, syntax/case]
-exercises: [ask-the-user, line-by-line, split-the-record, a-careful-loop]
+exercises: [ask-the-user, line-by-line, split-the-record, a-careful-loop, password-check]
 setup: |
   printf 'desk;140;12\nlamp;25;40\n' > stock.csv
   cat > order.sh <<'EOF'

@@ -4,7 +4,7 @@ description: "Take values out of CSV files and JSON in a script: with read, awk 
 category: Write better scripts
 keywords: [parse csv bash, parse json bash, jq tutorial, comma separated values, read columns, json to csv, api response, loop over json array]
 related: [commands/jq, commands/awk, syntax/read-lines, commands/cut, commands/curl]
-exercises: [split-the-record, read-the-json, pick-from-the-json, pass-a-value]
+exercises: [split-the-record, read-the-json, pick-from-the-json, pass-a-value, cheapest-per-category, csv-column, orders-from-json]
 setup: |
   printf 'item,stock,price\ndesk lamp,4,30\nbookend,0,12\npen tray,17,8\n' > stock.csv
   printf 'id,item,price\n7,"Lamp, blue",30\n8,Bookend,12\n' > export.csv

@@ -26,7 +26,7 @@ options:
   - flags: ["-H", "--no-header"]
     text: Leave out the line with the names of the columns, for scripts.
 related: [commands/lsof, commands/nc, commands/systemctl, guides/website-is-down, errors/connection-refused]
-exercises: [is-anybody-listening]
+exercises: [is-anybody-listening, port-already-taken]
 setup: |
   allow_sudo
   mkdir -p /srv/www

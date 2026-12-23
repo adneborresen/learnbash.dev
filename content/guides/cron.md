@@ -4,7 +4,7 @@ description: "Start a script every night or every five minutes with cron: write 
 category: Work on servers
 keywords: [cron job, crontab syntax, schedule script, run every 5 minutes, crontab not working, cron environment, nightly backup, systemd timer]
 related: [commands/crontab, commands/flock, guides/script-template, guides/read-logs, guides/dates-and-times]
-exercises: [every-night-at-three, works-here-not-there]
+exercises: [every-night-at-three, works-here-not-there, cron-never-runs]
 setup: |
   mkdir -p site bin .cache
   printf 'hello\n' > site/index.html

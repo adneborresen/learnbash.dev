@@ -4,7 +4,7 @@ description: Patterns for file names. Bash replaces them with the names of all f
 category: Variables and expansion
 keywords: [glob, globbing, asterisk, star, all files, match file names, question mark, nullglob, globstar, extglob]
 related: [guides/wildcards-and-regular-expressions, syntax/brace-expansion, commands/find, syntax/for-loop, syntax/shopt]
-exercises: [match-one-character, every-file, every-folder-down]
+exercises: [match-one-character, every-file, every-folder-down, only-the-pictures]
 setup: |
   mkdir -p photos/2025 empty
   touch lamp1.png lamp2.png lamp10.png desk.png notes.txt .settings

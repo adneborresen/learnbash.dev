@@ -43,7 +43,7 @@ options:
   - flags: ["-z", "--zero-terminated"]
     text: Read and print entries that end in a null byte instead of lines, for names from find -print0.
 related: [commands/uniq, commands/cut, commands/shuf, commands/awk, syntax/pipe]
-exercises: [put-lines-in-order, top-visitor, rank-the-rows, one-entry-each]
+exercises: [put-lines-in-order, top-visitor, rank-the-rows, one-entry-each, longest-line, slowest-requests]
 setup: |
   printf '%s\n' plum Fig apple fig pear > fruit.txt
   printf '%s\n' 100 9 25 1000 > numbers.txt

@@ -13,7 +13,7 @@ options:
   - flags: ["-v", "--verbose"]
     text: Print a line for each folder that is created.
 related: [commands/rmdir, commands/cd, commands/ls, syntax/brace-expansion, errors/file-exists]
-exercises: [make-room, make-a-set, safe-to-repeat]
+exercises: [make-room, make-a-set, safe-to-repeat, folders-for-the-year]
 setup: |
   mkdir orders
   printf 'lamp 4\n' > prices

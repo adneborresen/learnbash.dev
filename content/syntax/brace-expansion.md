@@ -4,7 +4,7 @@ description: Writes several similar words for you, for example a series of file 
 category: Variables and expansion
 keywords: [curly braces, range, sequence of numbers, count from 1 to 10, create several files, leading zeros]
 related: [syntax/glob, syntax/for-loop, commands/seq, commands/mkdir, commands/cp]
-exercises: [make-a-set]
+exercises: [make-a-set, folders-for-the-year]
 setup: |
   echo 'port=8080' > server.conf
 ---

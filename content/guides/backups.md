@@ -4,7 +4,7 @@ description: "Plan and write a backup with tar or rsync: what to copy, where to,
 category: Work on servers
 keywords: [backup script, tar backup, rsync backup, incremental backup, restore, rotate backups, 3-2-1 rule, database dump, snapshot, offsite]
 related: [commands/tar, commands/rsync, guides/cron, commands/sha256sum, guides/script-template]
-exercises: [trustworthy-backup, an-exact-copy, is-it-intact, rotate-the-backups]
+exercises: [trustworthy-backup, an-exact-copy, is-it-intact, rotate-the-backups, backup-is-empty, backup-with-date]
 setup: |
   mkdir -p shop/orders shop/cache backup
   printf 'order 1041\n' > shop/orders/1041.txt

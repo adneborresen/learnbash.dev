@@ -51,7 +51,7 @@ options:
   - flags: ["--wildcards"]
     text: When unpacking or listing, allow patterns such as '*.jpg' in the names.
 related: [commands/gzip, commands/zip, commands/rsync, commands/sha256sum, guides/backups]
-exercises: [pack-it-up, look-before-you-unpack]
+exercises: [pack-it-up, look-before-you-unpack, one-file-from-the-archive, pack-without-cache]
 setup: |
   mkdir -p site/images
   echo '<h1>Shop</h1>' > site/index.html

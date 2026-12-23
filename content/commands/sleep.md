@@ -6,7 +6,7 @@ keywords: [wait, pause, delay, wait seconds, retry after some time]
 usage: sleep TIME...
 options: []
 related: [commands/wait, commands/timeout, commands/watch, syntax/while-loop, commands/crontab]
-exercises: [until-it-works, in-the-background]
+exercises: [until-it-works, in-the-background, retry]
 setup: |
   cat > ready.sh <<'EOF'
   #!/bin/bash

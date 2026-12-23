@@ -27,7 +27,7 @@ options:
   - flags: ["-z", "--zero-terminated"]
     text: Read and print entries that end in a null byte instead of lines.
 related: [commands/sort, commands/comm, commands/awk, commands/wc, syntax/pipe]
-exercises: [count-repeat-visits, top-visitor, one-entry-each]
+exercises: [count-repeat-visits, top-visitor, one-entry-each, busiest-hour, most-common-word, same-content]
 setup: |
   printf '%s\n' /lamp /lamp /desk /lamp /chair /desk > pages.txt
   cat > service.log <<'XSETUPX'

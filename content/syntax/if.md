@@ -4,7 +4,7 @@ description: Runs commands only when a condition is true, with elif and else for
 category: Tests and decisions
 keywords: [bash if else, if then else, else if, condition, if statement, one line if, if not]
 related: [syntax/test, syntax/file-tests, syntax/compare-strings, syntax/compare-numbers, syntax/case]
-exercises: [only-if, otherwise, release-check]
+exercises: [only-if, otherwise, release-check, fizzbuzz]
 setup: |
   printf 'desk\nlamp\nsofa\n' > products.txt
 ---

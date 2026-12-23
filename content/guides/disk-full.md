@@ -4,7 +4,7 @@ description: "No space left on device: find what takes the space, free some safe
 category: Work on servers
 keywords: [no space left on device, disk full, free up space, large files, du df, deleted file still using space, inodes full, clean up server, docker prune]
 related: [commands/df, commands/du, errors/no-space-left-on-device, commands/find, commands/lsof]
-exercises: [disk-full, how-full-is-it, what-takes-the-space]
+exercises: [disk-full, how-full-is-it, what-takes-the-space, big-and-old, deleted-but-full, disk-is-full]
 setup: |
   mkdir -p shop/logs shop/cache/thumbs shop/invoices
   awk 'BEGIN { for (i = 0; i < 20000; i++) print "09:00 DEBUG nothing happened in worker " i % 7 }' > shop/logs/debug.log

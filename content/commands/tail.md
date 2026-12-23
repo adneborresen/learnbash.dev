@@ -28,7 +28,7 @@ options:
   - flags: ["--retry"]
     text: With -f, keep trying to open a file that doesn't exist yet.
 related: [commands/head, commands/less, commands/grep, guides/read-logs]
-exercises: [first-and-last-lines, skip-the-header, follow-the-log]
+exercises: [first-and-last-lines, skip-the-header, follow-the-log, lines-in-total]
 setup: |
   cat > app.log <<'EOF'
   08:01 INFO  shop started

@@ -4,7 +4,7 @@ description: Your user may not read, write, open or run this file or folder. Fin
 category: Files and permissions
 keywords: ["bash: ./script.sh: Permission denied", "cannot open directory", "cannot create regular file", "access denied", EACCES, "126", "sudo echo permission denied"]
 related: [commands/chmod, commands/sudo, guides/permissions, errors/operation-not-permitted, commands/chown]
-exercises: [permission-denied, a-locked-folder, borrowed-powers]
+exercises: [permission-denied, a-locked-folder, borrowed-powers, script-wont-start]
 setup: |
   allow_sudo
   mkdir -p /srv/shop private

@@ -4,7 +4,7 @@ description: Without quotes, Bash cuts the value of a variable at spaces and rep
 category: Variables and expansion
 keywords: [unquoted variable, IFS, spaces in file names, SC2086, split string, too many arguments, field separator]
 related: [syntax/quoting, guides/filenames-with-spaces, syntax/arrays, syntax/glob, errors/too-many-arguments]
-exercises: [keep-it-together, every-argument, split-the-record]
+exercises: [keep-it-together, every-argument, split-the-record, report-is-wrong]
 setup: |
   printf 'best regards\n' > 'cover letter.txt'
   touch cover.txt letter.txt

@@ -34,7 +34,7 @@ options:
   - flags: ["+L1"]
     text: Show files that have been deleted but are still open, and so still take up space.
 related: [commands/ss, commands/ps, errors/device-or-resource-busy, guides/disk-full, commands/kill]
-exercises: [who-has-the-file, disk-full]
+exercises: [who-has-the-file, disk-full, deleted-but-full, log-rotation-broke, port-already-taken]
 setup: |
   allow_sudo
   printf 'order 1001\norder 1002\n' > orders.log

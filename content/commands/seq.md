@@ -14,7 +14,7 @@ options:
     arg: FORMAT
     text: "Print each number in this form, such as 'photo-%03g.jpg'."
 related: [syntax/for-loop, syntax/brace-expansion, commands/shuf, commands/printf]
-exercises: []
+exercises: [missing-number]
 ---
 
 ## Count

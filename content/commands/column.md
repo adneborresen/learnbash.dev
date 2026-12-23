@@ -36,7 +36,7 @@ options:
   - flags: ["-x", "--fillrows"]
     text: Without -t, fill the rows first instead of the columns.
 related: [commands/printf, commands/paste, commands/cut, commands/awk]
-exercises: []
+exercises: [csv-to-table]
 setup: |
   cat > stock.csv <<'XSETUPX'
   name,stock,price

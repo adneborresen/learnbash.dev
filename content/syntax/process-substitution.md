@@ -4,7 +4,7 @@ description: Use a command's output where a file name is expected, for example t
 category: Input and output
 keywords: ["<( )", ">( )", compare output of two commands, command output as file, diff two commands, temporary file, while read variable lost]
 related: [commands/diff, syntax/read-lines, syntax/pipe, syntax/command-substitution, commands/comm]
-exercises: [compare-without-files]
+exercises: [compare-without-files, in-both-lists, only-in-the-first]
 setup: |
   printf 'sofa\nlamp\ndesk\n' > shop.txt
   printf 'desk\nchair\nlamp\n' > warehouse.txt

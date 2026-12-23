@@ -15,7 +15,7 @@ options:
     arg: FILE
     text: Give the files the same permissions as this file.
 related: [commands/chown, commands/umask, commands/ls, guides/permissions, errors/permission-denied]
-exercises: [permission-denied, permissions-in-numbers, a-locked-folder, the-team-folder]
+exercises: [permission-denied, permissions-in-numbers, a-locked-folder, the-team-folder, readable-by-everyone]
 setup: |
   printf '#!/bin/bash\necho "backup done"\n' > backup.sh
   echo 'db_password=example' > shop.conf
