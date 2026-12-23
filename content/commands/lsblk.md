@@ -94,6 +94,9 @@ because names such as `sdb` can change when a disk is added.
 lsblk -ndo SIZE /dev/sdb
 ```
 
+The answer can have a space in front, such as ` 20G`. With `-b` it's a plain number of bytes that a script can
+compare.
+
 ## Usual mistakes
 
 - **A long list of `loop0`, `loop1` …** on Ubuntu: those are installed snap packages, not disks. Hide

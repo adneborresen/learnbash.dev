@@ -17,7 +17,7 @@ options:
     text: Mount it read-only, so that nothing can be changed.
   - flags: ["--bind"]
     text: Show an existing folder in a second place as well.
-related: [commands/lsblk, commands/df, commands/lsof, errors/device-or-resource-busy, errors/read-only-file-system]
+related: [guides/fstab, commands/lsblk, commands/df, errors/device-or-resource-busy, errors/read-only-file-system]
 exercises: []
 setup: |
   allow_sudo
@@ -123,8 +123,9 @@ UUID=5a1d7c0e-3f52-4c0e-9a51-0d6f2b7a9e11  /srv/data  ext4  defaults,nofail  0  
 ```
 
 `sudo blkid` shows the UUID, which stays the same when disks change their order. `nofail` lets the
-machine start even when the disk is missing. Test the file **before** you restart, with
-`sudo mount -a`: a mistake can keep a server from starting.
+machine start even when the disk is missing. A mistake can keep a server from starting, so test the file
+**before** you restart: `sudo findmnt --verify` looks for mistakes, `sudo mount -a` mounts what's missing, and
+`df -h` must then show it. [The file /etc/fstab](/guides/fstab/) explains every field.
 
 ## Usual mistakes
 

@@ -193,8 +193,10 @@ UUID=6b19796c-27d0-425a-a986-2e0185e7e783  /srv/data  ext4  defaults,nofail  0  
 | 6 | `2` | check it at the start, after the main disk. `0` for never, and for `xfs` |
 
 **`nofail` is important.** Without it, a server whose second disk is missing or broken waits for 90 seconds, and then
-stops in *emergency mode*, where nobody can log in over the network. With it, the server starts, and only the disk is missing.
-Leave `nofail` out only if the machine is useless without that disk.
+stops in *emergency mode*, where nobody can log in over the network. With it, the server starts, and only the disk is
+missing.
+Leave `nofail` out only if the machine is useless without that disk. More options, and lines for network drives, are
+in [the guide to /etc/fstab](/guides/fstab/).
 
 ## Test it before you restart
 
@@ -269,7 +271,8 @@ sudo xfs_growfs /                # ... for xfs, with the folder instead
 
 Without a partition, the second step is enough, with the name of the disk. `growpart` is in the package
 `cloud-guest-utils` on Debian and Ubuntu, `cloud-utils-growpart` on Fedora. If `lsblk` shows `lvm` in the column TYPE,
-your system has another layer in between, and these commands aren't enough. Look for `lvextend` then.
+your system has another layer in between, and these commands aren't enough: see [LVM](/guides/lvm/). The whole way,
+with the output of each step, is in [use a bigger disk](/howto/use-a-bigger-disk/).
 
 ## Usual mistakes
 

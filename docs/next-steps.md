@@ -43,18 +43,21 @@ Browser tests run with Chromium, and in CI also with others. They don't show how
 
 ## Have it read by someone who knows
 
-Every example runs in the machine of the site. Statements about other systems were tried on Ubuntu 24.04 and 26.04, Debian 13 and Fedora
-in containers, as far as a container allows. These come from documentation and knowledge only:
+Every example with a Run button runs in the machine of the site. Pages about systemd, disks, firewalls and web servers were tried on an
+emulated Ubuntu 24.04 server with systemd (not on Debian, Fedora or real hardware), and small examples also in containers of Ubuntu 26.04,
+Debian 13 and Fedora. These come from documentation and knowledge only:
 
-- **macOS**: the different options of `date`, `sed -i`, `stat`, `ps`, `dscl`, and what Homebrew installs. Best places to start:
-  `guides/linux-and-macos`, `guides/bash-sh-zsh`.
+- **macOS**: the different options of `date`, `sed -i`, `stat`, `find`, `ps`, `dscl`, and what Homebrew installs. Best places to start:
+  `guides/linux-and-macos`, `guides/bash-sh-zsh`, and the last sections of the step-by-step guides.
 - **Windows and WSL**: `guides/from-windows`, `guides/open-a-terminal`.
-- **systemd on a real machine**: `commands/systemctl`, `commands/journalctl`, `guides/run-a-script-as-a-service`, `guides/how-linux-starts`,
-  `errors/service-failed`.
-- **Real disks and hardware**: `guides/add-a-disk`, `howto/add-swap`, `howto/what-hardware-is-this`.
-- **Mail and certificates**, which change: `howto/send-an-email`, and the lifetime of Let's Encrypt certificates in
-  `howto/when-does-a-certificate-expire`.
+- **Fedora and Red Hat on a real server**: `commands/dnf`, the second half of `howto/install-updates-automatically` (sources disagree where
+  `dnf5` looks for its settings), `guides/selinux` and `commands/firewall-cmd` (both tried on Ubuntu, with other default rules), `nmtui`.
+- **Ubuntu's installer**: how much of the disk it gives to the system, in `guides/lvm`.
+- **Certificates**: `guides/host-a-website` was tried with Let's Encrypt's test server, not with the real one. Its limits, and the lifetime of
+  certificates in `howto/when-does-a-certificate-expire`, change now and then.
+- **Mail**: `howto/send-an-email`.
 - **CI services**: the workflow files in `guides/test-your-scripts` and `guides/scripts-in-containers-and-ci`.
+- **Linux certifications**: prices, versions and dates in `guides/linux-certifications`. Look at them once a year.
 - The story in challenge 903 (a script that deleted the files of its users) is told from memory.
 
 ## Decisions

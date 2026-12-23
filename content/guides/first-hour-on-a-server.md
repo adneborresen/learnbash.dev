@@ -193,7 +193,8 @@ sudo dpkg-reconfigure -plow unattended-upgrades
 cat /etc/apt/apt.conf.d/20auto-upgrades
 ```
 
-Ubuntu servers often have it already. It's on when both lines of that file end in `"1";`. On Fedora and Red Hat it's `dnf-automatic`.
+Ubuntu servers often have it already. It's on when both lines of that file end in `"1";`. On Fedora and Red Hat
+it's `dnf-automatic`.
 
 ### 6. Name and time
 

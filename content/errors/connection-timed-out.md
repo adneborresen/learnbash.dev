@@ -115,7 +115,8 @@ sudo ufw allow 443/tcp
 The other belongs to the provider and is set in its web console, often under the name "security group" or
 "network". Allow only what the public needs, such as 80 and 443. Give SSH or a database to certain addresses
 only. If SSH worked yesterday, your own address may have changed since the rule was written. If it worked until you
-typed a wrong password a few times, a program such as `fail2ban` may have blocked you for some minutes.
+typed a wrong password a few times, a program that guards the logins may have blocked you for some minutes. (With
+`fail2ban` on Ubuntu, you see `Connection refused` instead.)
 
 Networks of companies, hotels and trains also block ports on the way out, mostly 22. GitHub therefore
 accepts SSH on port 443 as well: `ssh -T -p 443 git@ssh.github.com`.

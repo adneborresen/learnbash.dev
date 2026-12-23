@@ -90,7 +90,8 @@ Rss: … kB Pss: … kB
 ```
 
 On this machine, `Rss` is about 4 MB for each of the four, and `Pss` about 1 MB. Only the numbers after `Pss` can be added
-up. The program `smem` does that for all processes, if you install it: `sudo smem -t -k`.
+up. The program `smem` does that for all processes, if you install it: `sudo smem -t -k`. (On Debian and Ubuntu, take
+`sudo apt install --no-install-recommends smem`. Otherwise a whole library for charts comes with it.)
 
 On a server with systemd, `systemctl status nginx` shows the memory of a whole service, and `systemd-cgtop -m` compares all
 of them. For containers it's `docker stats`.

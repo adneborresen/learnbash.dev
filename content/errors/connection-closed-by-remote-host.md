@@ -88,7 +88,8 @@ debug1: kex_exchange_identification: banner line 0: Not allowed at this time
 Wait. It starts with seconds and can go up to ten minutes, and every further failed login makes it longer.
 
 On Debian and Ubuntu, your address can also be in the file `/etc/hosts.deny`, perhaps written there by a program that
-guards the logins. The log of the server then says `refused connect from …`. (`fail2ban` usually blocks in the firewall instead. Then it's `Connection refused`, or no answer.)
+guards the logins. The log of the server then says `refused connect from …`. (`fail2ban` usually blocks in the
+firewall instead. Then it's `Connection refused`, or no answer.)
 
 To find out whether it's about your address, try it from another network, such as that of your phone. If it works
 there, you're blocked.
