@@ -41,26 +41,26 @@ is_running() { [ "$(docker inspect -f '{{.State.Running}}' "$box" 2> /dev/null)"
 
 # Hands on standard input: "run 'cat > file' < file" copies a file. Whoever has nothing to say gives it /dev/null.
 by_ssh() {
-  # Without --foreground, a program that reads the terminal is stopped, and waits for ever.
-  timeout --foreground "${LAB_TIMEOUT:-300}" docker exec -i "$box" ssh -i /lab/key -p 2222 -o LogLevel=ERROR \
-    -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10 ada@127.0.0.1 "$@"
+  # The time limit is inside the box. Outside, it would end only "docker exec", and leave ssh behind.
+  in_box timeout "${LAB_TIMEOUT:-300}" ssh -i /lab/key -p 2222 -o LogLevel=ERROR \
+    -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 ada@127.0.0.1 "$@"
 }
 
 wait_for_it() {
-  local try
-  for try in $(seq 120); do
+  local end=$((SECONDS + 1800))
+  while ((SECONDS < end)); do
     sleep 3
     if ! is_running; then
       docker logs --tail 5 "$box" >&2 2>&1 || true
       fail "it isn't running"
     fi
-    if LAB_TIMEOUT=20 by_ssh true < /dev/null 2> /dev/null; then
+    if LAB_TIMEOUT=40 by_ssh true < /dev/null 2> /dev/null; then
       # "degraded" means that some service failed. That's no reason to stop here.
       LAB_TIMEOUT=900 by_ssh 'cloud-init status --wait > /dev/null 2>&1; systemctl is-system-running --wait; uptime' < /dev/null || true
       return
     fi
   done
-  fail "no answer after $try tries. Look at: $0 console"
+  fail "no answer after 30 minutes. Look at: $0 console"
 }
 
 # The image of the emulator, the system's disk from Ubuntu, and a key to log in.
@@ -172,7 +172,8 @@ case $action in
     if [ $# -gt 0 ]; then
       by_ssh "$@"
     else
-      by_ssh 'cat > /tmp/in.sh; bash /tmp/in.sh'
+      # shellcheck disable=SC2016 # $f belongs to the shell on the server
+      by_ssh 'f=$(mktemp) && cat > "$f" && bash "$f"'
     fi
     ;;
   wait) wait_for_it ;;
