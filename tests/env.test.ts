@@ -54,6 +54,7 @@ describe("tools of the later parts", () => {
     ["process tools", "ps -o comm= -p $$; pgrep -x init | head -n 1", /bash[\s\S]*^1$/m],
     ["process substitution", "cat <(echo from-a-process)", /^from-a-process$/m],
     ["/dev/stdin", "echo through | cat /dev/stdin", /^through$/m],
+    ["the machine's own full name", "hostname -f", /^learnbash$/m],
     ["time zones", "TZ=Asia/Tokyo date -d @0 '+%H:%M %Z'", /^09:00 JST$/m],
     ["ping without root", "ping -c 1 localhost", /1 packets received/],
     ["localhost for wget and nc too", "getent hosts localhost", /^127\.0\.0\.1 /m],
@@ -100,6 +101,7 @@ describe("tools of the later parts", () => {
   test("more users can be added", async () => {
     await startChallenge(node, { setup: `${LIB}allow_sudo` });
     await sh("sudo groupadd shop; sudo useradd -m -G shop amara");
+    expect((await node.session.agent.run("ls -A /home/amara")).out).toContain(".bashrc");
     expect((await sh("id -nG amara")).output).toMatch(/amara shop/);
     await startChallenge(node);
   });

@@ -34,7 +34,8 @@ RUN adduser -D -s /bin/bash -h /home/learner learner \
  && passwd -d learner >/dev/null \
  && echo learnbash > /etc/hostname
 COPY overlay/ /
-RUN chown -R learner:learner /home/learner
+# New users (useradd -m) get the same start files as the learner.
+RUN mkdir -p /etc/skel && cp /home/learner/.bash* /etc/skel/ && chown -R learner:learner /home/learner
 # Uncompressed manual pages make the whole snapshot (compressed as one piece)
 # smaller. Only the pages for commands and a few overviews are kept.
 RUN sh /usr/local/lib/learnbash/trim-image && rm /usr/local/lib/learnbash/trim-image
