@@ -69,7 +69,7 @@ Build outputs land in `build/`: `build/image/` (kernel, initramfs, `packages.txt
   feedback and `/api/usage` anonymous counts of what happens on challenge pages
   (`src/feedback/`), in a Cloudflare D1 database bound as `FEEDBACK_DB`.
 - `src/site/` – shared styles, URLs, progress (saved in the browser's localStorage), and the
-  logic of the tools: explainer (`explain.ts`, `explain-warnings.ts`), common mistakes in scripts (`script-hints.ts`), search
+  logic of the tools: explainer (`explain.ts`, `explain-warnings.ts`; one line about commands without a page in `explain-commands.ts`, words such as `git commit` in `explain-tools.ts`), common mistakes in scripts (`script-hints.ts`), search
   (`search-rank.ts`), highlighting, permissions, cron, regular expressions, quiz. It needs no
   browser, so `tests/tools.test.ts`, `tests/regex.test.ts` and
   `tests/script-hints.test.ts` cover it.

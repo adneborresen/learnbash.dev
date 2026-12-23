@@ -22,6 +22,7 @@ const EXAMPLES = [
   `ps aux | awk '$3 > 50 {print $2, $11}'`,
   `make > build.log 2>&1 && echo done || tail build.log`,
   `[[ -f "$1" ]] || { echo "usage: $0 FILE" >&2; exit 1; }`,
+  `docker run --rm -it -v "$PWD":/app -w /app node npm test`,
 ];
 
 let nextId = 0;
