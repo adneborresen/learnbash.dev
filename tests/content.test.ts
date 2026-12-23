@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, expect, test } from "vitest";
 import { challengeShard, CHALLENGES_DIR, findTodoReviews, loadAllExercises, loadChallenges } from "../scripts/lib/challenges.ts";
-import { docExamples, loadDocs } from "../scripts/lib/docs.ts";
+import { docBodyHtml, docExamples, loadDocs } from "../scripts/lib/docs.ts";
 import { commandData } from "../scripts/vite-plugin-docs.ts";
 import { searchEntries } from "../scripts/vite-plugin-search.ts";
 import { searchPages } from "../src/site/search-rank.ts";
@@ -179,4 +179,13 @@ test("a pasted error message leads to its page", () => {
     "ping: shop.example: Name or service not known": "/errors/could-not-resolve-host/", "ln: failed to create symbolic link 'new': Already exists": "/errors/file-exists/",
   };
   for (const [line, url] of Object.entries(others)) expect(first(line), line).toBe(url);
+});
+
+test("tables and outputs work with a keyboard and a screen reader", () => {
+  for (const doc of loadDocs().docs) {
+    const html = docBodyHtml(doc);
+    expect(html, `${doc.url}: a wide table scrolls, so the keyboard has to reach it`).not.toContain('<div class="table-wrap"><table>');
+    expect(html, `${doc.url}: a heading of a column without words`).not.toContain("<th></th>");
+    expect(html, `${doc.url}: an empty box`).not.toMatch(/<pre[^>]*><code>\s*<\/code>/);
+  }
 });

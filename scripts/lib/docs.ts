@@ -190,10 +190,12 @@ export function docBodyHtml(doc: LoadedDoc): string {
     markdown(body.slice(last, m.index));
     last = m.index + m[0].length;
     const text = m[2].replace(/\n$/, "");
+    // An empty output is for the tests: the example has to print nothing. The page says so in words.
+    if (m[1] === "output" && !text) continue;
     html +=
       m[1] === "run"
         ? `<div class="example"><pre tabindex="0" class="lang-sh"><code>${highlightBash(text)}\n</code></pre><button type="button" class="run" data-run="${escapeHtml(text)}">Run</button></div>\n`
-        : `<pre tabindex="0" class="output" aria-label="Output"><code>${escapeHtml(text)}\n</code></pre>\n`;
+        : `<pre tabindex="0" class="output" role="group" aria-label="Output"><code>${escapeHtml(text)}\n</code></pre>\n`;
   }
   markdown(body.slice(last));
   const used = new Set(pageIds);

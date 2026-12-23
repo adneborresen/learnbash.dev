@@ -11,7 +11,9 @@ How to write one: [authoring.md](authoring.md#documents). The models are `conten
   aren't mentioned.
 - **It's true.** Every `run` block is run by the tests. Statements without an example are tried in the
   VM or checked against its manual pages. Say when other systems (macOS, BusyBox, older Bash) behave
-  differently, if people run into it.
+  differently, if people run into it. What needs systemd, disks, a firewall or a restart can't run in the VM: write it as
+  an ordinary `sh` block, and try it on the emulated Ubuntu server, `scripts/server-lab.sh` (it needs Docker). Its output goes on
+  the page, not one from memory.
 - **It warns before damage.** Commands that delete or overwrite show how to look first.
 - **It ends with the usual mistakes**: what people type, what they see, what to do instead.
 - **It's short.** 40 to 150 lines. A page isn't a manual: the manual page is one `man` away.

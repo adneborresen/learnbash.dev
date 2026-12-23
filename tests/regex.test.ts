@@ -118,7 +118,7 @@ describe("regular expressions", () => {
   });
 
   test("the explainer links to the tester", () => {
-    const option = (flag: string, arg?: string) => ({ flags: [flag], arg, text: "" });
+    const option = (flag: string, arg?: string) => ({ flags: [flag], arg, text: `What ${flag} does.` });
     const command = (...options: Array<ReturnType<typeof option>>) => ({ text: "", url: "/", options });
     const commandData: CommandData = {
       commands: { grep: command(option("-r"), option("-n"), option("-i"), option("-E"), option("-F"), option("-P")), sed: command(option("-E"), option("-n")), find: command() },

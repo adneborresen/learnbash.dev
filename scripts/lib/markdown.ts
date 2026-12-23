@@ -33,10 +33,11 @@ const marked = new Marked({
       return `<code${text.length <= 24 ? ' class="nw"' : ""}>${escapeHtml(text)}</code>`;
     },
     table(token) {
-      // Same as marked's own, in a box that scrolls sideways on phones.
+      // Same as marked's own, in a box that scrolls sideways on phones, also with the keyboard.
+      // The empty corner above the names of the rows isn't a heading, so it's an ordinary cell.
       const row = (cells: typeof token.header, tag: string) =>
-        `<tr>${cells.map((c) => `<${tag}>${this.parser.parseInline(c.tokens)}</${tag}>`).join("")}</tr>\n`;
-      return `<div class="table-wrap"><table>\n<thead>\n${row(token.header, "th")}</thead>\n<tbody>\n${token.rows.map((r) => row(r, "td")).join("")}</tbody>\n</table></div>\n`;
+        `<tr>${cells.map((c) => (c.text ? `<${tag}>${this.parser.parseInline(c.tokens)}</${tag}>` : "<td></td>")).join("")}</tr>\n`;
+      return `<div class="table-wrap" tabindex="0"><table>\n<thead>\n${row(token.header, "th")}</thead>\n<tbody>\n${token.rows.map((r) => row(r, "td")).join("")}</tbody>\n</table></div>\n`;
     },
   },
 });

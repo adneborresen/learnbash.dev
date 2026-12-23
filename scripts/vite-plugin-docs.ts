@@ -26,7 +26,7 @@ function optionsTable(doc: LoadedDoc): string {
   const rows = doc.meta.options
     .map((o) => `<tr><td>${o.flags.map((f) => code(o.arg && f === o.flags[o.flags.length - 1] ? `${f}${f.startsWith("--") ? "=" : " "}${o.arg}` : f)).join(", ")}</td><td>${inline(o.text)}</td></tr>`)
     .join("\n");
-  return `<h2 id="options">Options worth knowing</h2>\n<div class="table-wrap"><table class="options"><thead><tr><th>Option</th><th>What it does</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>\n`;
+  return `<h2 id="options">Options worth knowing</h2>\n<div class="table-wrap" tabindex="0"><table class="options"><thead><tr><th>Option</th><th>What it does</th></tr></thead><tbody>\n${rows}\n</tbody></table></div>\n`;
 }
 
 interface Site {
