@@ -106,5 +106,5 @@ own, before the first such pattern.
 - **`-name` with a path**, as in `! -name ./prices.csv`, matches no file, so the one you want to keep is deleted as well.
   `find` warns that `-name` "matches against basenames only", and goes on. Write only the name.
 - **`-bash: !: event not found`**, or in a script ``syntax error near unexpected token `('``: `extglob` is off.
-- **`rm !(keep.txt)` in the wrong folder.** `pwd` shows where you are. In a script, stop when `cd` fails:
-  `cd "$dir" || exit 1`.
+- **`rm !(keep.txt)` in the wrong folder.** `pwd` shows where you are. In a script, stop when `cd` fails or
+  when the variable is empty: `cd "${dir:?}" || exit 1`.

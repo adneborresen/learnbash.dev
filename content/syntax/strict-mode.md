@@ -112,7 +112,7 @@ no chairs
 - Inside `$( )`, a failure in the middle is ignored. `shopt -s inherit_errexit` changes that.
 - For the command in `<(command)`.
 
-So check the really important steps yourself: `cd "$folder" || exit 1` is clear with and without `-e`.
+So check the really important steps yourself: `cd "${folder:?}" || exit 1` is clear with and without `-e`.
 
 ## Where it stops unexpectedly
 

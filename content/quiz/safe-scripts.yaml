@@ -10,7 +10,7 @@ questions:
       - "an error message"
     explain: |
       A failed command doesn't stop a script. After a failed `cd` it goes on, in the wrong folder. Hiding the
-      message makes it worse. Write `cd "$dir" || exit 1`.
+      message makes it worse. Write `cd /the/folder || exit 1`.
     more: /guides/strict-mode/
   - id: set-e-stops
     code: |
