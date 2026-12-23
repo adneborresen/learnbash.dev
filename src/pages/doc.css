@@ -50,21 +50,12 @@
   .toc a:hover { color: var(--text); }
 }
 
-/* The terminal at the bottom of the window. */
-.drawer { position: fixed; inset: auto 0 0; z-index: 20; padding: 6px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); box-shadow: 0 -8px 30px rgb(0 0 0 / 0.2); }
-.drawer-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-.drawer-bar span { flex: 1; min-width: 0; color: var(--bad); font-size: 0.9rem; }
-.drawer-bar button { min-height: 34px; padding: 4px 12px; font-size: 0.9rem; }
-.drawer #term { height: min(40vh, 420px); }
-.drawer .keys { margin-top: 6px; }
-.drawer-open { padding-bottom: calc(min(40vh, 420px) + 80px); }
-
 .doc .report { margin-top: 40px; }
 
 @media print {
   .doc-page { display: block; max-width: none; }
   .doc { padding: 0; }
-  .try, .crumbs, .toc, .drawer, .more, .report { display: none !important; }
+  .try, .crumbs, .toc, .more, .report { display: none !important; }
   .doc h2 { margin: 16pt 0 6pt; font-size: 13pt; }
   .doc table { font-size: 9.5pt; }
   .doc th, .doc td { padding: 3pt 6pt; }

@@ -21,6 +21,9 @@ cd
 
 To keep it, add the line to `~/.bashrc`. To get the old prompt back, open a new terminal.
 
+The [prompt builder](/prompt/) writes the line for you: choose the parts and the colours, and see at once how it looks. It also
+makes one for zsh.
+
 ## What you can put in
 
 | Write | Shows |

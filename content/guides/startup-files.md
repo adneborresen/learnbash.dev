@@ -107,7 +107,7 @@ quiet again
 
 ## What goes where
 
-**`~/.bashrc`**: everything for typing: aliases, functions, the prompt, history settings, `shopt`
+**`~/.bashrc`**: everything for typing: aliases, functions, the [prompt](/prompt/), history settings, `shopt`
 options.
 
 **`~/.bash_profile`** (or `~/.profile`): the line that reads `~/.bashrc`, and variables that

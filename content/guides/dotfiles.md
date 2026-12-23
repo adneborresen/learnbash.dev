@@ -56,7 +56,7 @@ Those you've written yourself and would miss:
 
 | File | Settings for |
 |---|---|
-| `~/.bashrc` | [Bash](/guides/startup-files/): aliases, functions, history, the prompt |
+| `~/.bashrc` | [Bash](/guides/startup-files/): aliases, functions, history, the [prompt](/prompt/) |
 | `~/.inputrc` | [the keys at the prompt](/commands/bind/), and what Tab does |
 | `~/.vimrc` | [Vim](/guides/vim-basics/) |
 | `~/.gitconfig` | [Git](/commands/git/): your name, the editor, short commands |

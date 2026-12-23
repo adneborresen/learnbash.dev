@@ -1,5 +1,5 @@
 // The header and footer every page shares. Pages contain the placeholders
-// <!--icons-->, <!--header-->, <!--terminal--> and <!--footer-->;
+// <!--icons-->, <!--header-->, <!--terminal-->, <!--drawer--> and <!--footer-->;
 // scripts/vite-plugin-layout.ts fills them in.
 import {
   EXPLAIN_URL,
@@ -86,6 +86,17 @@ const TERMINAL = `<div class="term-frame">
     <div class="keys" id="keys"></div>
     <span id="after-term" tabindex="-1"></span>`;
 
+/** The terminal at the bottom of the window; see src/site/drawer.ts. */
+const DRAWER = `<aside class="drawer" id="drawer" aria-label="Linux terminal" hidden>
+  <div class="drawer-bar">
+    <strong>Terminal</strong>
+    <span id="drawer-note" role="status"></span>
+    <button type="button" id="drawer-reset" disabled>Start over</button>
+    <button type="button" id="drawer-close">Close</button>
+  </div>
+  ${TERMINAL}
+</aside>`;
+
 const ICONS = `<link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
@@ -100,5 +111,6 @@ export function withLayout(html: string, url: string): string {
     .replace("<!--icons-->", () => ICONS)
     .replace("<!--header-->", () => headerHtml(url))
     .replace("<!--terminal-->", () => TERMINAL)
+    .replace("<!--drawer-->", () => DRAWER)
     .replace("<!--footer-->", () => footerHtml());
 }

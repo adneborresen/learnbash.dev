@@ -40,6 +40,7 @@ export default defineConfig({
         chmod: page("chmod/index.html"),
         cron: page("cron/index.html"),
         regex: page("regex/index.html"),
+        prompt: page("prompt/index.html"),
         quiz: page("quiz/index.html"),
         start: page("start/index.html"),
         progress: page("progress/index.html"),

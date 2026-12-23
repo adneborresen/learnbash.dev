@@ -15,6 +15,7 @@ export const SYMBOLS_URL = "/guides/symbols/";
 export const CHMOD_URL = "/chmod/";
 export const CRON_URL = "/cron/";
 export const REGEX_URL = "/regex/";
+export const PROMPT_URL = "/prompt/";
 export const QUIZ_URL = "/quiz/";
 export const START_URL = "/start/";
 export const PROGRESS_URL = "/progress/";

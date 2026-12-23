@@ -1,0 +1,35 @@
+/* The prompt builder. */
+.presets, .calculator .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.prompt-preview, .prompt-code { margin: 0 0 8px; padding: 14px 16px; border-radius: var(--radius); background: var(--term-bg); color: #e6e6e6; font-family: var(--mono); line-height: 1.5; }
+.prompt-preview { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.05rem; }
+.prompt-code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.92rem; margin-top: 12px; }
+.prompt-code code { background: none; padding: 0; color: inherit; }
+/* The terminal's own colours differ a little from one to the next; these can be read. */
+.prompt-preview .b { font-weight: 700; }
+.c-red { color: #f28b82; }
+.c-green { color: #6fdc8c; }
+.c-yellow { color: #f0d060; }
+.c-blue { color: #82aaff; }
+.c-magenta { color: #d7a1f0; }
+.c-cyan { color: #6fd6dc; }
+.c-grey { color: #9ba1a8; }
+.c-alarm { background: #b3261e; color: #ffffff; }
+.cursor { background: #e6e6e6; }
+
+.parts { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+.parts li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.part-name { flex: 0 0 13em; font-weight: 600; font-size: 0.95rem; }
+.parts input[type="text"] { width: 9em; }
+.looks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.looks label { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; font-weight: 400; }
+.moves { display: flex; gap: 4px; margin-left: auto; }
+.moves button { min-width: 42px; min-height: 42px; padding: 0; }
+.inputs p, .inputs select { min-width: 0; max-width: 100%; }
+.add { align-items: end; }
+@media (max-width: 640px) {
+  .parts li { padding: 6px 8px; gap: 6px 8px; }
+  .part-name { flex-basis: 100%; }
+  .looks { gap: 8px; }
+  .looks select { width: 7em; }
+  .parts input[type="text"] { width: 100%; }
+}

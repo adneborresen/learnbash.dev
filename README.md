@@ -58,7 +58,7 @@ Build outputs land in `build/`: `build/image/` (kernel, initramfs, `packages.txt
   the Node tests), `browser-vm.ts` (lazy-loads v86 + the snapshot), `terminal-view.ts` (xterm.js +
   mobile key bar), `agent-client.ts` (guest agent protocol).
 - `index.html` (landing), `challenge.html`, `doc.html`, `practice/`, `reference/`, `guides/`,
-  `howto/`, `playground/`, `explain/`, `chmod/`, `cron/`, `regex/`, `quiz/`, `start/`,
+  `howto/`, `playground/`, `explain/`, `chmod/`, `cron/`, `regex/`, `prompt/`, `quiz/`, `start/`,
   `progress/`, `licenses/`, `privacy/`, `404.html`, `src/pages/` – the pages. The build writes
   one page per exercise from `challenge.html` and one per document from `doc.html`. The licenses
   page is generated from the image's package list.
@@ -70,8 +70,8 @@ Build outputs land in `build/`: `build/image/` (kernel, initramfs, `packages.txt
   (`src/feedback/`), in a Cloudflare D1 database bound as `FEEDBACK_DB`.
 - `src/site/` – shared styles, URLs, progress (saved in the browser's localStorage), and the
   logic of the tools: explainer (`explain.ts`, `explain-warnings.ts`; one line about commands without a page in `explain-commands.ts`, words such as `git commit` in `explain-tools.ts`), common mistakes in scripts (`script-hints.ts`), search
-  (`search-rank.ts`), highlighting, permissions, cron, regular expressions, quiz. It needs no
-  browser, so `tests/tools.test.ts`, `tests/regex.test.ts` and
+  (`search-rank.ts`), highlighting, permissions, cron, regular expressions, prompts, quiz. It needs no
+  browser, so `tests/tools.test.ts`, `tests/regex.test.ts`, `tests/prompt.test.ts` and
   `tests/script-hints.test.ts` cover it.
 - `dev/` – developer pages (engine playground).
 - `docs/` – how to write content (`authoring.md`), the plans of the course, the practice exercises

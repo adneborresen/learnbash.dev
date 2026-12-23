@@ -387,6 +387,40 @@ test("chmod calculator: number, letters and boxes belong together", async ({ pag
   await expect(page.locator("#mode-command")).toHaveText("chmod 1777 FOLDER");
 });
 
+test("prompt builder: parts, colours and the lines for ~/.bashrc", async ({ page }) => {
+  await page.goto("/prompt/");
+  await page.getByLabel("Your shell").selectOption("bash");
+  await expect(page.locator("#prompt-code")).toHaveText(/^PS1='.*\\\$ '$/);
+  await page.getByRole("button", { name: "With Git" }).click();
+  await expect(page.locator("#preview")).toContainText("~/projects/shop (main) $ cat old.txt");
+  await expect(page.locator("#preview")).toContainText("[1] ~/projects/shop (main) $");
+  await expect(page.locator("#prompt-code")).toContainText("git branch --show-current");
+
+  await page.getByRole("button", { name: "Part 1, Exit status after a failure: remove" }).click();
+  await expect(page.getByRole("button", { name: "Part 1, Folder, whole path: remove" })).toBeFocused();
+  await page.getByLabel("One more part").selectOption("text");
+  await page.getByRole("button", { name: "Add" }).click();
+  await page.keyboard.type("go> ");
+  await page.getByLabel("Part 6, Text: colour").selectOption("magenta");
+  await page.getByRole("button", { name: "Part 6, Text: move up" }).click();
+  await expect(page.getByRole("button", { name: "Part 5, Text: move up" })).toBeFocused();
+  await expect(page.locator("#preview")).toContainText("(main) $go>  cat old.txt");
+  await expect(page.locator("#prompt-code")).toContainText("\\$\\[\\e[0;35m\\]go> \\[\\e[0m\\] '");
+
+  // The address holds it, and the machine shows it.
+  await page.reload();
+  await expect(page.locator("#preview")).toContainText("(main) $go>  cat old.txt");
+  await page.getByRole("button", { name: "Try it in a terminal" }).click();
+  await ready(page);
+  await expect.poll(() => screenText(page)).toContain("~ $go>");
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("button", { name: "Try it in a terminal" })).toBeFocused();
+
+  await page.getByLabel("Your shell").selectOption("zsh");
+  await expect(page.locator("#file")).toHaveText("~/.zshrc");
+  await expect(page.locator("#prompt-code")).toContainText("setopt PROMPT_SUBST");
+});
+
 test("cron: a line in words, its next times and its mistakes", async ({ page }) => {
   await page.goto("/cron/#" + encodeURIComponent("0 3 * * * tar -czf b-$(date +%F).tgz site"));
   await expect(page.locator(".when")).toHaveText("At 03:00 every day.");
@@ -519,7 +553,7 @@ test.describe("offline", () => {
   });
 });
 
-for (const url of ["/", "/practice/", "/reference/", "/guides/", "/howto/", "/playground/", "/explain/#ls%20-la%20%7C%20grep%20x", "/chmod/", "/cron/", "/regex/", "/quiz/", "/start/", "/progress/", "/commands/grep/", "/challenges/greet-by-name/"]) {
+for (const url of ["/", "/practice/", "/reference/", "/guides/", "/howto/", "/playground/", "/explain/#ls%20-la%20%7C%20grep%20x", "/chmod/", "/cron/", "/regex/", "/prompt/", "/quiz/", "/start/", "/progress/", "/commands/grep/", "/challenges/greet-by-name/"]) {
   test(`phone: ${url} fits without sideways scrolling`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(url);
