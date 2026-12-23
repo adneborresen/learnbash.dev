@@ -3,7 +3,7 @@
 given=$(number_answer) || fail "$given"
 case $given in
   14) pass "14 calls in five days. Noura picks up the phone at once." ;;
-  37 | 39) fail "$given includes lines with longer words, such as Lisbon and Linen. Only the word Li by itself counts." ;;
+  36 | 37 | 39) fail "$given includes lines with longer words, such as Lisbon and Linen. Only the word Li by itself counts." ;;
   23 | 40) fail "$given isn't the number of lines with the word Li. Longer words, such as Lisbon and Linen, don't count." ;;
   7) fail "7 lines have a space on both sides of the name. In the others there is a comma, a full stop or something else next to it." ;;
   13) fail "13 is one too few. On one line, the name is the very last thing." ;;

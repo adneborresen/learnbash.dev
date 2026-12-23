@@ -92,5 +92,5 @@ Before you give a script to cron, try it with `env -i` as in the second hint. Wh
 fail at six in the morning, too. Or set the job to `* * * * *` for a few minutes, watch the log with
 `tail -f`, and then put the real time back.
 
-One more trap waits in the crontab itself: a `%` there means "end of the line". Write `\%`, as in `date
-+\%F`, or keep such things in the script.
+One more trap waits in the crontab itself: a `%` there means "end of the line". Write `\%`, as in
+`date +\%F`, or keep such things in the script.

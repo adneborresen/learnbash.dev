@@ -82,9 +82,9 @@ With a single `>` in there, Tariq would have lost his access.
 
 **The question at the beginning** is about the other direction. The server also has a key, and it proves
 with it that it is the machine you mean. `ssh` can't know that on the first day, so it asks you. Your
-`yes` is remembered in `~/.ssh/known_hosts`. If one day a large warning says `REMOTE HOST IDENTIFICATION
-HAS CHANGED`, either the server was set up anew, or somebody is pretending to be it. Ask before you go
-on.
+`yes` is remembered in `~/.ssh/known_hosts`. If one day a large warning says
+`REMOTE HOST IDENTIFICATION HAS CHANGED`, either the server was set up anew, or somebody is pretending
+to be it. Ask before you go on.
 
 If it still says `Permission denied (publickey)`, it's nearly always one of these:
 

@@ -35,8 +35,8 @@ high value, then take the name out of each of those. `jq` has its own pipe betwe
 ## Hint 2
 
 - `.[]` takes a list apart: it gives one entry after the other.
-- `select(…)` lets an entry through if the condition in the brackets is true, such as `select(.value >
-  500)`.
+- `select(…)` lets an entry through if the condition in the brackets is true, such as
+  `select(.value > 500)`.
 - `|` hands the results of one step to the next, inside the filter. Put the whole filter in single
   quotes, or your shell takes the `|` and the `>` for itself.
 

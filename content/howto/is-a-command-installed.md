@@ -80,7 +80,7 @@ curl is /usr/bin/curl
 ```
 
 If it's missing, the package often has the name of the command, but not always: `dig` is in `bind9-dnsutils` on
-Debian and Ubuntu. Ubuntu names the package when you type a command that it doesn't have. Elsewhere, a web search
+Debian and Ubuntu. Ubuntu usually names the package when you type a command it doesn't have. Elsewhere, a web search
 for "dig command package" finds it.
 
 ## Usual mistakes

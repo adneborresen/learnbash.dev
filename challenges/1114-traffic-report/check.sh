@@ -31,6 +31,7 @@ what_else() {
     { p = $7; sub(/\?.*/, "", p) }
     p == page { all++; allb += $10 }
     p == page && $9 == 200 { good++; goodb += $10 }
+    p == page && $9 == 200 && !/[Bb]ot\// { nobots++ }
     p == page && !/[Bb]ot\// { people++; peopleb += $10 }
     p == page && !/[Bb]ot\// && $9 == 200 && $7 !~ /\?/ { plain++ }
     p == page && $9 == 200 && tolower($0) !~ /bot/ { nobot++ }
@@ -41,6 +42,7 @@ what_else() {
       else if (visits == nobot) print "Requests by people are missing: on some lines, \"bot\" is a part of something else."
       else if (visits == plain) print "The addresses with a ? behind the page are missing."
       else if (bytes == peopleb) print "This number includes error pages with a size of 200 bytes. What counts is the status 200."
+      else if (visits > nobots && visits < good) print "This number includes some of the bots. Their names end in bot or in Bot."
       else if (bytes == allb || bytes == goodb) print "This number includes requests that do not count."
     }' "$EXPECTED/access.log"
 }
@@ -72,6 +74,7 @@ done
 for i in "${!want[@]}"; do
   [ "${got[i]}" != "${want[i]}" ] || continue
   [ "${got[i]%% *}" = "${want[i]%% *}" ] || fail "All numbers are right. The page with the most visits should come first. Below the titles, line $i is ${got[i]%% *}, and it should be ${want[i]%% *}."
-  fail "All numbers are right, but the columns aren't where they should be. This line should be \"${want[i]}\". It is \"${got[i]}\"."
+  # A web page shows several spaces as one, so each gets a dot.
+  fail "All numbers are right, but the columns aren't where they should be. With a · for each space, this line should be: ${want[i]// /·}  It is: ${got[i]// /·}"
 done
 pass "$well_done"

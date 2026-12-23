@@ -68,6 +68,8 @@ as `parcels`, the sum would be right all the same, because words count as 0. An 
 because it is divided by the number of lines. So leave the header out, whatever it says. `awk` can do that
 itself, as you will see later in this part.
 
+Small changes to the program answer other questions. Here is what they print if the header is left out:
+
 | Program | Prints |
 |---|---|
 | `{ total += $3 } END { print total }` | the sum |

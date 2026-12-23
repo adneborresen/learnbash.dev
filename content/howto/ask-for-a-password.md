@@ -56,7 +56,8 @@ while true; do
 done
 echo "Password set."
 END
-printf '%s\n' lamp-71 lamp-17 lamp-71 lamp-71 | bash new-password.sh 2>&1 | grep .
+printf '%s\n' lamp-71 lamp-17 lamp-71 lamp-71 |
+  bash new-password.sh 2>&1 | grep .
 ```
 
 ```output

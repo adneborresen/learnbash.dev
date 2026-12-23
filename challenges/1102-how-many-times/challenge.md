@@ -56,14 +56,14 @@ grep -E '^[A-Z]+DASH[0-9]{6}$' ~/typed.txt > ~/cards.txt
 
 ## Explanation
 
-Signs that say how often something may appear are called **quantifiers**. They always belong to the
-one character directly before them, or to the square brackets before them:
+Signs that say how often something may appear are called **quantifiers**. A quantifier belongs only to
+what stands directly before it, which is one character or a pair of square brackets:
 
 | Sign | The character before it appears | Example | Fits |
 |---|---|---|---|
-| `*` | any number of times, or never | `A*` | nothing, `A`, `AA`, `AAA` |
+| `*` | any number of times, or never | `A*` | an empty text, `A`, `AA`, `AAA` |
 | `+` | at least once | `A+` | `A`, `AA`, `AAA` |
-| `?` | once or never | `A?` | nothing, `A` |
+| `?` | once or never | `A?` | an empty text, `A` |
 | `{6}` | exactly 6 times | `A{6}` | `AAAAAA` |
 | `{2,4}` | 2 to 4 times | `A{2,4}` | `AA`, `AAA`, `AAAA` |
 | `{2,}` | at least twice | `A{2,}` | `AA`, `AAA` and so on |

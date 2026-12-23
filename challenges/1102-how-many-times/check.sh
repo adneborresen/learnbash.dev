@@ -5,7 +5,7 @@ unchanged typed.txt || fail "~/typed.txt has changed. Press Reset to get it back
 [ -e "$file" ] || fail "There is no ~/cards.txt yet."
 [ -f "$file" ] || fail "~/cards.txt should be a file."
 [ -s "$file" ] || fail "~/cards.txt is empty: no line fitted the pattern. The signs + ? and { } only have a special meaning with grep -E."
-same_text "$file" "$wanted" && pass "$(grep -c . "$wanted") real card numbers. Those customers did have a problem, and Jelena will look into it."
+same_text "$file" "$wanted" && pass "$(grep -c . "$wanted") lines with a correct card number. Those customers did have a problem, and Jelena will look into it."
 
 other=$(grep -vxFf "$wanted" "$file" | head -n 1)
 if [ -n "$other" ]; then

@@ -74,8 +74,8 @@ The **slash after the first folder** is what most people get wrong:
 | `rsync -a help-pages/ website/help/` | `website/help/index.html` |
 | `rsync -a help-pages website/help/` | `website/help/help-pages/index.html` |
 
-The slash after the second folder makes no difference here. `help-pages/*` is no replacement for `help-pages/`: the
-`*` leaves out hidden files, and `--delete` doesn't clear the top folder then.
+The slash after the second folder makes no difference here. `help-pages/*` is no replacement for
+`help-pages/`: the `*` leaves out hidden files, and `--delete` doesn't clear the top folder then.
 
 `--delete` does what it says, in the folder you name. With `~/website/` as the second one, it would delete the
 whole website except the help pages. With the two folders swapped, it would make your original the same as

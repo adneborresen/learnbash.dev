@@ -10,8 +10,10 @@ if [ -n "$lost" ]; then
     fail "/srv/shop/$folder is a link now, but it leads nowhere: $(readlink "$folder"). The path is followed from the folder the link is in."
   fi
   [ ! -L "$folder" ] || fail "/srv/shop/$folder is a link to $(readlink "$folder"), but ${lost##*/} isn't there."
-  # Where are they now? (The scans of 2024 have the same names.)
-  moved=$(find /srv/archive /home/learner -name "${lost##*/}" ! -path '/srv/archive/scans/2024/*' | head -n 1)
+  # Where is it now? (Scans of different years can have the same name, so compare the contents.)
+  sum=$(grep -F "  $lost" /run/learnbash/needed.sha256)
+  moved=$(find /srv/archive /home/learner -name "${lost##*/}" -exec sha256sum {} + 2> /dev/null | grep -m 1 "^${sum%% *}")
+  moved=${moved#*  }
   if [ ! -e "$folder" ]; then
     packed=$(find /srv /home/learner -name '*.tar' -o -name '*.tar.*' -o -name '*.tgz' | head -n 1)
     [ -z "$packed" ] || fail "The files are packed into $packed now. The bookkeeping program needs the files themselves, in /srv/shop/$folder."
@@ -20,7 +22,7 @@ if [ -n "$lost" ]; then
   fi
   [ ! -e "$lost.gz" ] || fail "/srv/shop/$lost is compressed now, with another name. The bookkeeping program looks for the old one."
   [ -e "$lost" ] || [ -z "$moved" ] ||
-    fail "The files are in ${moved%/*} now, but /srv/shop/$folder is still a folder of its own, without them. The way to the files has to take the place of that folder."
+    fail "The files are in ${moved%/*} now, but /srv/shop/$folder is still a folder of its own, without them. Something that leads to the files has to take its place."
   fail "/srv/shop/$lost is missing or has changed, and it is still needed. Press Reset to get it back."
 fi
 

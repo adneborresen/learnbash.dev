@@ -77,5 +77,5 @@ The usual mistakes:
   who owned what. Read the path twice before you press Enter.
 - **Two words instead of one.** In `chown ikram printing FILE`, `printing` is taken for a file.
 
-It's always worth asking how the files came to have the wrong owner. Whatever is created with `sudo`
-belongs to root, so the next copy will need `chown` again.
+It's always worth asking how the files came to have the wrong owner. What you create with `sudo` belongs
+to root, so the next copy made that way will need `chown` again.

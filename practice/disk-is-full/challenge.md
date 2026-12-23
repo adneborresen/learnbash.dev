@@ -41,7 +41,7 @@ look at what it is and when it was last used. Then start the service.
 ~/bin/orders start                              # No space left on device
 df -h /srv/shop                                 # 3.0M  3.0M  0  100%
 du -sh /srv/shop/*                              # orders and pictures: not even 1 MB together
-du -ah /srv/shop | sort -rh | head -n 5         # 2.1M  /srv/shop/.import/debug.log
+du -ah /srv/shop | sort -rh | head -n 5         # 2.2M  /srv/shop/.import/debug.log
 ```
 
 **`df`** asks the file system how full it is. **`du`** adds up the files it finds. When `df` says far

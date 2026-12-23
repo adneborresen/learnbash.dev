@@ -65,7 +65,8 @@ Internally, Linux only works with the numbers. On most Linux systems, your main 
 as you, and nobody else is in it. Every further group opens a door. `/srv/suppliers` belongs to the
 group `contracts`, so Ngozi can go in and Tamar can't.
 
-This is how the machine decides, each time you open a file:
+This is how the machine decides, each time you open a file. (Only `root`, the administrator, is let in
+without these questions.)
 
 1. Are you the owner? Then the first three letters of `ls -l` count.
 2. If not, are you in the file's group? Then the middle three count.

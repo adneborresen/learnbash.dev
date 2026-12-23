@@ -92,8 +92,9 @@ Host *
 
 The usual mistakes:
 
-- **No `Host` line of its own.** Then the new lines belong to the server above, and suddenly `ssh web01`
-  goes to the wrong machine. The indentation is only for your eyes; what counts is the `Host` line.
+- **No `Host` line of its own.** Then the new lines belong to the server above. `nas` is still unknown,
+  and `ssh web01` suddenly tries port 2222. The indentation is only for your eyes; what counts is the
+  `Host` line.
 - **`Host storage.shop.test` alone.** That gives settings to the long name. `ssh nas` still fails with
   `Could not resolve hostname nas`.
 - **`HostName` forgotten.** Then `ssh` looks for a machine that is really called `nas`.

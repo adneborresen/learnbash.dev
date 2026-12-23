@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/check-lib.sh
 cd /srv/shop || fail "/srv/shop is gone. Press Reset to get it back."
-lost=$(sha256sum -c /run/learnbash/needed.sha256 2> /dev/null | grep -m 1 -v ': OK$')
+lost=$(md5sum -c /run/learnbash/needed.md5 2> /dev/null | grep -m 1 -v ': OK$')
 [ -z "$lost" ] || fail "/srv/shop/${lost%: FAILED*} is missing or has changed, and the shop needs it. Press Reset to get it back."
 
 # free: KB left on the disk of the shop.

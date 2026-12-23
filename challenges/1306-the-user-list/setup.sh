@@ -23,3 +23,5 @@ mailer:x:994:994:Newsletter program:/var/spool/mailer:/sbin/nologin
 bartosz:x:1002:1002:Bartosz Zielinski:/home/bartosz:/bin/bash
 EOF
 awk -F : '$3 >= 1000 && $3 != 65534 && $1 != "learner" { print $1 ":x:" $4 ":" }' /etc/passwd >> /etc/group
+# The story and the checker say 37. If the image gets another account, change them.
+[ "$(wc -l < /etc/passwd)" -eq 37 ]

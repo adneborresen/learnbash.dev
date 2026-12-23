@@ -24,8 +24,8 @@ Change the file `~/website/texts.txt` itself:
 - `over 50 EUR` becomes `over 60 EUR`, everywhere, also where it's on a line twice.
 - Everything else stays as it is. That goes for other amounts such as `up to 50 EUR`, `over 150 EUR` and
   `over 500 EUR`, too.
-- If something goes wrong, Kerstin wants to go back. So the file as it was must be kept beside it, with the
-  name `texts.txt.bak`.
+- If something goes wrong, Kerstin wants to be able to go back. So the file as it was must be kept beside it,
+  with the name `texts.txt.bak`.
 
 ## Hint 1
 

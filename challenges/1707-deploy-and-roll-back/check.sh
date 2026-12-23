@@ -8,7 +8,7 @@ need_script deploy.sh executable
 # shellcheck disable=SC2016 # runs in the copy of the home folder
 prepare='cat > .check <<"END"
 #!/bin/bash
-readlink -f ~/site/current > ~/.asked
+(cd -P ~/site/current && pwd) > ~/.asked 2> /dev/null
 [ -d "$1" ] && [ ! -e "$1/bad.txt" ]
 END
   chmod 755 .check; mv -f .check check-site.sh
@@ -16,7 +16,8 @@ END
   n=0
   try() {
     ./deploy.sh "$@" > .$n.out 2> .$n.err; echo $? > .$n.status
-    if [ -L site/current ]; then readlink -f site/current; elif [ -e site/current ]; then echo "no link"; fi > .$n.link
+    if [ ! -L site/current ]; then [ ! -e site/current ] || echo "no link"
+    else (cd -P site/current 2> /dev/null && pwd) || readlink -f site/current; fi > .$n.link
     list=(site/releases/*); echo "${list[*]##*/}" > .$n.list; n=$((n + 1))
   }
   mkdir -p "new version/pictures" broken locked
@@ -24,7 +25,7 @@ END
   echo x > broken/bad.txt; echo x > locked/index.html; echo x > locked/prices.txt; chmod 000 locked/prices.txt
   rm -rf site; try "new version/"
   rm -rf site; mkdir -p site/releases/{2,10}; ln -s releases/2 site/current; echo two > site/releases/2/index.html
-  rm -f .asked; try "new version"; [ ! -f .asked ] || cat .asked > .before
+  rm -f .asked; try "new version"; [ ! -f .asked ] || echo "$(<.asked)" > .before
   try broken; try locked
   rm -rf site/current; ln -s releases/10 site/current
   try --back; try --back' seconds=28 run_script deploy.sh nowhere

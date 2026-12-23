@@ -87,6 +87,6 @@ JSON may write a `/` as `\/`. A quote inside a text is written `\"`. `jq` knows 
 you the real text.
 
 If you misspell a name, there is no error. `jq .pickup.kode` prints `null`, and `jq -r` prints the word
-`null` too. If you see it where you expected a value, look at the path. An error like `parse error:
-Invalid numeric literal` means that the input wasn't JSON at all. Often it is an error page, so look at
-the answer without `jq`.
+`null` too. If you see it where you expected a value, look at the path. An error like
+`parse error: Invalid numeric literal` means that the input wasn't JSON at all. Often it is an error
+page, so look at the answer without `jq`.

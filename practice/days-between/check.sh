@@ -1,5 +1,6 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/check-lib.sh
+[[ $(answer_trimmed) != 955[.,]* ]] || fail "That is one hour short of a whole number of days. Does every day have 24 hours here?"
 given=$(number_answer) || fail "$given"
 case $given in
   956) pass "956 days, with the leap day and in spite of summer time." ;;

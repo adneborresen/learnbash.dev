@@ -43,7 +43,7 @@ editor. With `echo password > file` it would stay in your shell's history.
 
 ```sh
 mkdir -p ~/.config/shop
-install -m 600 /dev/null ~/.config/shop/token     # an empty file; replaces an existing one
+install -m 600 /dev/null ~/.config/shop/token   # empty; replaces an old one
 nano ~/.config/shop/token
 ```
 
@@ -59,7 +59,8 @@ if [[ $(stat -L -c %a "$file") != [64]00 ]]; then
   exit 1
 fi
 token=$(< "$file")
-curl -fsS -H @- http://api.example/cgi-bin/orders <<< "Authorization: Bearer $token"
+curl -fsS -H @- http://api.example/cgi-bin/orders \
+  <<< "Authorization: Bearer $token"
 END
 bash orders.sh
 chmod 644 ~/.config/shop/token

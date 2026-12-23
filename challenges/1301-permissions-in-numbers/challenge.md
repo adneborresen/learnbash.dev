@@ -6,6 +6,8 @@ concept: "Setting all permissions at once with a three-digit number"
 introduces: [chmod octal]
 reuses: [chmod, permissions, "ls -l", "*"]
 check: state
+other_ways:
+  letters-with-equals: "With `=` instead of `+`, letters set everything as well, whatever was there before: `u=rw` for the owner, `g=r` for the group, and nothing after `o=` for the others."
 ---
 
 ## Story
@@ -85,8 +87,8 @@ The usual mistakes:
 
 - **One number for everything.** `chmod 640 ~/wages/*` also takes the `x` from the script, and
   `chmod 750 ~/wages/*` turns every list into a "program".
-- **A digit too few.** `chmod 64 file` means `064`: nothing for you, and reading and writing for the
-  group.
+- **A digit too few.** `chmod 64 file` means `064`: nothing for you, reading and writing for the
+  group, and reading for everybody else.
 - **`chmod 777`**, because it makes every "Permission denied" go away. It lets every user and every
   program on the machine change the file. Work out which permission is missing, and for whom.
 

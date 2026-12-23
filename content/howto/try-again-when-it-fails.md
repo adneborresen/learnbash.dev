@@ -87,7 +87,8 @@ When it finally fails, the function returns 1, and `set -e` stops the script.
 `curl` can do this itself, and knows which errors are worth another try:
 
 ```sh
-curl -fsSL --retry 5 --retry-connrefused -m 60 -o prices.csv https://shop.example.com/prices.csv
+curl -fsSL --retry 5 --retry-connrefused -m 60 -o prices.csv \
+  https://shop.example.com/prices.csv
 ```
 
 It repeats after a timeout and after answers such as 503, not after a 404, which won't get better. With

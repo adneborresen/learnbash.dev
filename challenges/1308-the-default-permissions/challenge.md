@@ -84,8 +84,8 @@ A few things to know:
 - **It belongs to the running shell** and to everything started from it. The `umask 077` in the script
   ends with the script, and your terminal doesn't notice it. For all your terminals, put the line into
   `~/.bashrc`.
-- **It can't add anything.** New files never get an `x`, whatever the umask is, because programs don't
-  ask for one. That's why a new script always needs `chmod u+x`.
+- **It can't add anything.** An editor or `>` never asks for an `x`, so the new file doesn't get one,
+  whatever the umask is. That's why a new script always needs `chmod u+x`.
 
 The usual mistake is to write the permissions you want to have. `umask 600` takes reading and writing
 away from **you** and leaves them to everybody else.

@@ -65,8 +65,9 @@ right places.
 
 ## Explanation
 
-Round brackets do two things: they hold a part of a pattern together, and they make `sed` remember the
-text that this part has fitted. The groups are numbered from left to right:
+Round brackets do two things. They hold a part of a pattern together, so `([0-9]{2}-){2}` fits two digits
+and a dash, twice. And they make `sed` remember the text that this part has fitted. The groups are
+numbered from left to right:
 
 ```
 s/([0-9]{2})-([0-9]{2})-([0-9]{4})/\3-\1-\2/g
@@ -95,7 +96,7 @@ command's RHS``. RHS is the right-hand side, so: you use group 3, but there isn'
 of writing groups without `-E` is `\(` and `\)`.
 
 When you need the whole match, you don't need a group. `&` in the replacement stands for all of it:
-`sed -E 's/[0-9]+ watt/about &/'` prints `about 60 watt`.
+`sed -E 's/[0-9]+ watt/about &/'` turns `60 watt` into `about 60 watt`.
 
 Dates with the year first have another advantage. If you sort them as text, they are also in order of
 time. The format has a number, ISO 8601, and most programs understand it.

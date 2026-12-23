@@ -29,6 +29,8 @@ Save to `~/cups.txt` how many cups each person had in November, according to `~/
 - one line for each person: the name, a space, the **total number of cups**
 - in alphabetical order of the names
 
+In another month it might have begun like this:
+
 ```
 Alice 14
 Bruno 9

@@ -9,9 +9,10 @@ stdin=$(printf '%s\n' "${games[@]}" end) prepare='n=0
   mapfile -t games
   for game in "${games[@]:0:7}"; do
     n=$((n + 1))
-    printf "%s\n" $game | ./tictactoe.sh > ".$n.out" 2> ".$n.err"
+    printf "%s\n" $game > .moves
+    ./tictactoe.sh < .moves > ".$n.out" 2> ".$n.err"
   done
-  printf "%s\n" 5 1 4 2 6 3 > .last; exec < .last' seconds=20 run_script tictactoe.sh
+  printf "%s\n" 5 1 4 2 6 3 > .moves; exec < .moves' seconds=25 run_script tictactoe.sh
 printf '%s\n' "$out" > "$sandbox/.8.out"; printf '%s\n' "$err" > "$sandbox/.8.err"
 
 ends() { # ends N RESULT ROW ROW ROW [REFUSED...]

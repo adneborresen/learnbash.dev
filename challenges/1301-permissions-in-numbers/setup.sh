@@ -20,7 +20,7 @@ awk 'BEGIN {
 cat > wages/total.sh <<'EOF'
 #!/bin/bash
 # Adds up what was paid, in all lists together.
-awk -F , 'FNR > 1 { total += $3 } END { print "Paid so far: " total " EUR" }' ~/wages/*.csv
+awk -F , 'FNR > 1 { total += $3 } END { print "Paid so far: " total " EUR" }' /home/learner/wages/*.csv
 EOF
 mkdir -p "$EXPECTED"
 cat wages/* > "$EXPECTED/wages"

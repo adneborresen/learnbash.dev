@@ -79,5 +79,6 @@ choose, so a `catalogue.tar.gz` made with `-cf` is much too large, and some prog
 it. (With `-a` in place of `-z`, `tar` does choose the compression by the name.) A common short form
 of the ending is `.tgz`.
 
-Text gets much smaller: a letter to about half, long lists and web pages often to a tenth. Photos, films and music are compressed already, so
-packing them saves hardly any space. It's still practical, because it makes one file out of many.
+Text gets much smaller, often to a third, and long lists and logs to a fifth or less. Photos, films and
+music are compressed already, so packing them saves hardly any space. It's still practical, because it
+makes one file out of many.

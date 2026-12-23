@@ -1,11 +1,11 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/check-lib.sh
 print=$LEARNER_HOME/print.txt
+unchanged route.txt || fail "~/route.txt has changed. Press Reset to get it back, and save the text under another name: ~/print.txt."
 if [ ! -f "$print" ]; then
   [ -f "$LEARNER_HOME/notes/print.txt" ] && fail "Your print.txt is in ~/notes. It should be directly in the home folder: ~/print.txt."
   fail "There is no ~/print.txt yet."
 fi
-unchanged route.txt || fail "~/route.txt has changed. Press Reset to get it back, and save the text under another name: ~/print.txt."
 same_text "$print" "$EXPECTED/print.txt" && pass "24 delivery notes in one go, in the order Gabriela drives."
 
 [ -s "$print" ] || fail "~/print.txt is empty. The names in the list only work from your home folder, because they begin with notes/."
@@ -15,6 +15,7 @@ fi
 notes=$(grep -c '^Delivery note ' "$print")
 case $notes in
   0) fail "~/print.txt has no delivery note in it. It begins with: $(head -n 1 "$print")" ;;
+  1) fail "~/print.txt has only one delivery note in it. There are 24 on the route." ;;
   24) ;;
   40) fail "~/print.txt has all 40 notes in it. Only the 24 on today's route are wanted." ;;
   *) fail "~/print.txt has $notes delivery notes in it. There are 24 on the route." ;;

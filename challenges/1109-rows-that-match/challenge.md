@@ -55,7 +55,7 @@ awk -F ';' '$4 >= 1500 && ...' ~/inventory.txt > ~/damage.txt
 
 ## Explanation
 
-Everything in `awk` has the same form: a **condition**, and behind it an **action** in braces.
+An `awk` program is made of pairs: a **condition**, and behind it an **action** in braces.
 
 ```sh
 awk -F ';' '$4 >= 1500 { print $1, $4 }' ~/inventory.txt
@@ -83,7 +83,8 @@ Three mistakes give you a wrong list without an error message:
 
 - **`$4 >= "1500"`** compares text, because of the quotes. Text is compared from left to right, one
   character at a time. So 950 is more than 1500, since 9 comes after 1, and 10400 is less. Write numbers
-  without quotes. (In Bash it's the other way round: `[[ $a > $b ]]` always compares text.)
+  without quotes. (In Bash, it isn't the quotes that decide: `[[ $a > $b ]]` always compares text, and
+  `(( a > b ))` numbers.)
 - **`$2 == Hall A`** finds nothing. Without quotes, `Hall` and `A` are the names of variables, and
   these are empty.
 - **`$2 = "Hall A"`**, with a single `=`, doesn't compare. It writes `Hall A` into the second field of every

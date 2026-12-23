@@ -42,8 +42,8 @@ of names, and `-p` for the program behind each port.
 
 ## Hint 3
 
-Run `ss -ltnp` and look for `stock-api` in the last column. The port is in the same line, under `Local
-Address:Port`, after the last colon.
+Run `ss -ltnp` and look for `stock-api` in the last column. The port is in the same line, under
+`Local Address:Port`, after the last colon.
 
 ## Explanation
 

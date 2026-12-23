@@ -67,7 +67,7 @@ awk -F : '$3 >= 1000 && $3 <= 60000' /etc/passwd | wc -l
 | Field | Example | Meaning |
 |---|---|---|
 | 1 | `ilse` | the user name |
-| 2 | `x` | once the password. Today it's in `/etc/shadow`, which only root can read |
+| 2 | `x` | once the password. Today it's in `/etc/shadow`, scrambled, and ordinary users can't read that file |
 | 3 | `1007` | the user number, the one that `id` shows |
 | 4 | `1007` | the number of the main group |
 | 5 | `Ilse Brandt` | the full name, or a note |
@@ -79,12 +79,13 @@ damage to its own files. Many of them have `/sbin/nologin` as their last field, 
 can log in under that name.
 
 What were the traps? `frank` is the franking machine, although he has a home folder and Bash like
-everybody else. Gwen is on leave, and has `nologin` for as long. And `nobody` has the number 65534, far
-above 1000. It's an account that exists on every Linux system, for programs that should be allowed as
+everybody else. Gwen has `nologin` until she comes back from leave. And `nobody` has the number 65534,
+far above 1000. That account exists on nearly every Linux system, for programs that should be allowed as
 little as possible. The usual mistake is to ask only for "1000 or more" and to count it as a person.
 
 The border isn't the same everywhere. On nearly all systems today people begin at 1000, on some old ones
-at 500. Most distributions write it down in `/etc/login.defs`, as `UID_MIN` and `UID_MAX`.
+at 500. Most distributions write it down in `/etc/login.defs`, as `UID_MIN` and `UID_MAX`. (This small
+machine leaves them out.)
 
 For a single account, `getent` is handier than searching the file:
 

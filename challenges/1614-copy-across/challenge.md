@@ -83,8 +83,8 @@ Three more things to know:
 - `scp` replaces files on the other side without asking, just as `cp` does.
 - You can only write where the user on the server may write. For a folder like `/etc`, copy the file to
   the home folder first, log in and move it with `sudo`.
-- Put a pattern for files on the server in quotes, so that it is expanded over there: `scp
-  'shop@web01:reports/*.csv' .`
+- Put a pattern for files on the server in quotes, so that it is expanded over there:
+  `scp 'shop@web01:reports/*.csv' .`
 
 **For more than a few files, `rsync` is better.** You know it from copying folders. It takes the same
 names with a colon:

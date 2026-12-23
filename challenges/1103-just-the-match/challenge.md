@@ -66,8 +66,8 @@ pattern decides where each result begins and where it ends:
 A dash between two characters makes a range. At the end of the square brackets, as here, it is just a
 dash.
 
-A pattern takes **as much as it can**. That's why you get `blue-mug.jpg` and not `g.jpg`. It becomes a
-trap with "any text":
+A match begins **as early** on the line as it can. That's why you get `blue-mug.jpg` and not `g.jpg`. From
+there, it takes **as much as it can**, and with "any text" that becomes a trap:
 
 ```
 $ echo 'src="mug.jpg" alt="A mug"' | grep -o '".*"'

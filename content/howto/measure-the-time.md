@@ -52,7 +52,8 @@ seconds, and can be one too high or too low.
 
 ```run
 seconds=4985
-printf '%d:%02d:%02d\n' $(( seconds / 3600 )) $(( seconds % 3600 / 60 )) $(( seconds % 60 ))
+printf '%d:%02d:%02d\n' \
+  $(( seconds / 3600 )) $(( seconds % 3600 / 60 )) $(( seconds % 60 ))
 ```
 
 ```output
@@ -69,7 +70,8 @@ trap 'echo "status $? after $SECONDS seconds" >&2' EXIT
 
 ## Milliseconds
 
-Since version 5, Bash has the exact time in `EPOCHREALTIME`, with six digits after the point. Without the point, it's a whole number of microseconds, with which Bash can calculate:
+Since version 5, Bash has the exact time in `EPOCHREALTIME`, with six digits after the point. Without the point,
+it's a whole number of microseconds, with which Bash can calculate:
 
 ```run
 start=${EPOCHREALTIME/[.,]/}

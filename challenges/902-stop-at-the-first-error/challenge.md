@@ -7,6 +7,8 @@ introduces: ["set -e"]
 reuses: ["|| exit", "||", "$?", if, grep, cp, sort, ">", "$1"]
 check: state
 edit: [update-site.sh]
+other_ways:
+  only-status-one-is-fine: 'This forgives `grep` only for finding nothing (status 1). If the file is missing, the script still stops. `set -o errexit` is the long name of `set -e`.'
 ---
 
 ## Story
@@ -64,8 +66,9 @@ grep "sold out" ~/site/products.txt > ~/site/sold-out.txt || true
 
 This reads "look for it, and if there is none, fine". (It forgives every failure of that line, even a
 misspelt file name. So write it only where you have thought about it.) Without `|| true`, the script
-stops on Tuesday without a word, because `grep` prints no error message when it finds nothing. If a script with `set -e` ends
-for no visible reason, look for a `grep`, a `diff` or a test in the place where it stopped.
+stops on Tuesday without a word, because `grep` prints no error message when it finds nothing. If a
+script with `set -e` ends for no visible reason, look for a `grep`, a `diff` or a test in the place
+where it stopped.
 
 `set -e` deliberately ignores a failure when you seem to be asking a question:
 

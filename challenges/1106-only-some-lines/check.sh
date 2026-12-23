@@ -19,7 +19,7 @@ if ! same_text "$public" "$EXPECTED/public.txt"; then
   esac
   line=$(grep -vxFf "$original" "$public" | head -n 1)
   [ -z "$line" ] || fail "~/public.txt has a line that isn't in the minutes: \"$line\""
-  fail "~/public.txt has $(wc -l < "$public") lines. It should have 37: every line that doesn't begin with INTERNAL, once, and in the same order."
+  fail "~/public.txt has $(wc -l < "$public") lines. It should have 37: every line that doesn't begin with INTERNAL, the empty ones too, once and in the same order."
 fi
 
 if ! same_text "$agenda" "$EXPECTED/agenda.txt"; then

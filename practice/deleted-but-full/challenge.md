@@ -13,7 +13,7 @@ The shop's disk, `/srv/shop`, is nearly full. A colleague writes:
 
 > Yesterday I looked for the largest file there, an old log, and deleted it. But the monitoring still
 > complains: `df` says more than 80% used. I've counted twice, and all files together aren't even
-> 300 KB. Is the disk broken?
+> 100 KB. Is the disk broken?
 
 The disk is fine, and it really is nearly full. Get the space back. In the end:
 
@@ -36,9 +36,9 @@ one, and how large it is. Close it by restarting the service the process belongs
 ## Explanation
 
 ```sh
-df -h /srv/shop          # 4.0M  3.3M  700K  83%
-du -sh /srv/shop         # not even 200K
-lsof +L1                 # shopctl 450 … 1w … 3400034 0 … /srv/shop/log/mailer.log (deleted)
+df -h /srv/shop          # 2.0M  1.7M  368K  83%
+du -sh /srv/shop         # 80K
+lsof +L1                 # shopctl 450 … 1w … 1638400 … 0 … /srv/shop/log/mailer.log (deleted)
 ```
 
 `df` asks the file system, `du` adds up the files it can find by name. When `df` says much more, and

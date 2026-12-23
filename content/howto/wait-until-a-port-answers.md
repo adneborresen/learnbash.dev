@@ -18,7 +18,8 @@ setup: |
 ---
 
 ```sh
-timeout 30 bash -c 'until true < "/dev/tcp/$1/$2"; do sleep 1; done' _ localhost 5432 2> /dev/null
+timeout 30 bash -c 'until true < "/dev/tcp/$1/$2"; do sleep 1; done' \
+  _ localhost 5432 2> /dev/null
 ```
 
 The line tries once a second to open a connection to port 5432, and ends as soon as it works. After 30 seconds
@@ -37,10 +38,10 @@ set -euo pipefail
 # wait_for_port HOST PORT SECONDS
 wait_for_port() {
   local end=$(( SECONDS + $3 ))
-  until timeout 2 bash -c 'true < "/dev/tcp/$1/$2"' _ "$1" "$2" 2> /dev/null; do
+  until timeout 2 bash -c 'true < "/dev/tcp/$1/$2"' _ "$1" "$2"; do
     if (( SECONDS >= end )); then return 1; fi
     sleep 1
-  done
+  done 2> /dev/null
 }
 
 ./start-shop.sh
@@ -61,10 +62,11 @@ the shop is ready
 `timeout 2` is for machines that don't refuse the connection but say nothing at all. Without it, a single try can
 take minutes.
 
-If nothing ever listens there:
+If nothing ever listens, the line from the top ends with 124:
 
 ```run
-timeout 2 bash -c 'until true < /dev/tcp/localhost/5432; do sleep 1; done' 2> /dev/null
+timeout 2 bash -c 'until true < /dev/tcp/localhost/5432; do sleep 1; done' \
+  2> /dev/null
 echo "exit status: $?"
 ```
 
@@ -78,7 +80,7 @@ Many servers open the port first and are ready a little later. If the service of
 For a website, ask for a page; `-f` counts errors such as 503 as "not yet":
 
 ```run
-timeout 30 bash -c 'until curl -fsS -m 2 -o /dev/null "$1"; do sleep 1; done' \
+timeout 30 bash -c 'until curl -fs -m 2 -o /dev/null "$1"; do sleep 1; done' \
   _ http://localhost:8080/health && echo "healthy"
 ```
 

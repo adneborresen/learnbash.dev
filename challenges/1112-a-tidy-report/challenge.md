@@ -99,5 +99,5 @@ awk -F , '
 ' ~/invoices.csv
 ```
 
-`printf` is also the safer choice for large sums. `print` shows numbers with decimals in six digits, so
-1234567.80 becomes `1.23457e+06`.
+`printf` is also the safer choice for large sums. `print` rounds a calculated number with decimals to six
+digits, so a total of 1234567.80 comes out as `1.23457e+06`.

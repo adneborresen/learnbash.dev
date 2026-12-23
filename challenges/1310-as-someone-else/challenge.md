@@ -8,6 +8,8 @@ reuses: [sudo, id, folder permissions, /dev/null, "*", cat]
 check: answer
 answer_label: File name
 expected_answer: receipt.txt
+other_ways:
+  find-as-checkout: "`find` has a test for this: `! -readable`. It names the folder that `checkout` can't get into, and `ls` shows you what is in it."
 ---
 
 ## Story
@@ -69,9 +71,9 @@ closed:
 drwx------ 2 learner learner  60 Dec 22 17:40 /etc/checkout/mail
 ```
 
-The folder was made yesterday under your user name, with a `umask` of 077. It works for its owner, it
-works for root, and for nobody else. That's behind many cases of "but it works for me".
-`chmod 755 /etc/checkout/mail` would repair it.
+The folder was made yesterday under your user name, with a `umask` of 077, and then the file was moved
+into it. It works for its owner, it works for root, and for nobody else. That's behind many cases of
+"but it works for me". `chmod 755 /etc/checkout/mail` would repair it.
 
 Some more ways to use it:
 

@@ -86,8 +86,8 @@ Only for scripts that run at night, you leave it empty.
 
 `-t ed25519` is the kind of key: short, fast and safe. Newer versions make this kind without being
 asked. In older instructions you will find `-t rsa -b 4096`, which is fine too, only longer. The name at
-the end of the public line is a comment, for you and Siobhan. You can choose it with `-C "yours,
-laptop"`.
+the end of the public line is a comment, for you and Siobhan. You can choose it with
+`-C "yours, laptop"`.
 
 If `ssh-keygen` says that the file exists already and asks `Overwrite (y/n)?`, say no. You have a key,
 and every server that knows it would lock you out.

@@ -14,8 +14,8 @@ Machines find each other by address, such as `203.0.113.7`. People prefer names.
 somewhere in the network, called DNS, knows which address belongs to a name.
 
 On Monday the shop gets a new stock system, under the name `stock.test`. It is running already, and
-Chinedu would like to test it today. But its name will only be in the DNS on Monday. Until then, `curl
-http://stock.test/` answers `Could not resolve host`: nobody here knows a machine of that name.
+Chinedu would like to test it today. But its name will only be in the DNS on Monday. Until then,
+`curl http://stock.test/` answers `Could not resolve host`: nobody here knows a machine of that name.
 
 ## Goal
 

@@ -75,13 +75,14 @@ name is up to you. For several values, write several `-v`:
 awk -F ';' -v town="$1" -v min="$2" '$3 == town && $4 >= min' ~/deliveries.txt
 ```
 
-If the value looks like a number, `awk` compares it as a number.
+If the value and the field both look like numbers, `awk` compares them as numbers.
 
 The usual mistakes:
 
 - **`-v town=$1`** without the double quotes works for Leeds. For Milton Keynes, Bash makes two words of it,
   `awk` takes `Keynes` for the program, and then it complains that there is no file called `$3 == town`.
-- **`$3 == $town`** has a `$` too many. In `awk`, a `$` means a field, and there is no field number Leeds.
+- **`$3 == $town`** has a `$` too many. In `awk`, a `$` means a field. As a number, `Leeds` counts as 0, and
+  `$0` is the whole line, which is never the same as its third field.
 - **Double quotes around the whole program** let Bash fill in everything, also the `$3`.
 
 In older scripts you will come across `'$3 == "'"$1"'"'`: the single quotes end, Bash adds the value, the
@@ -92,4 +93,5 @@ There is one exception: `-v` turns `\t` into a tab and `\n` into a new line, so 
 as it was.
 
 `sed` has nothing like `-v`. There, the program goes into double quotes if you need a variable in it:
-`sed "s/TOWN/$town/"`.
+`sed "s/TOWN/$town/"`. Then the value does become a part of the program, so a `/` or an `&` in it causes
+trouble.

@@ -25,6 +25,7 @@ while IFS='|' read -r number letters group path; do
   if [ -z "$path" ] && ((mode & 7)); then fail "/srv/fair is $letters, so people outside the group get in as well."; fi
   if [[ $letters == d* ]]; then
     ((~mode & 8#070)) && fail "The folder $here is $letters. The group needs r, w and x there, to add and delete files."
+    ((mode & 8#1000)) && fail "The folder $here is $letters. With the t at the end, only the owner of a file can delete it, not the others in the group."
     ((mode & 8#2000)) || unset_bit=${unset_bit:-$here}
   else
     ((~mode & 8#060)) && fail "$here is $letters, so the group fair can't read and change it."
@@ -49,6 +50,8 @@ letters=$(stat -c %A "$note")
 problem=$(leave_note tomasz "and hello from me")
 text=$(cat "$note" 2> /dev/null)
 rm -f "$note"
+[ "$text" != "tomasz: and hello from me" ] ||
+  fail "Nadia left a note with new-note.sh. Then Tomasz used the same name, and Nadia's text was gone: the script should add to the note."
 [ "$text" = "nadia: hello  there"$'\n'"tomasz: and hello from me" ] ||
   fail "Nadia left a note with new-note.sh. Tomasz tried to add to it, and couldn't: the new file was $letters."
 pass "Nadia, Tomasz and Lucia share everything, today and tomorrow, and nobody else gets in."

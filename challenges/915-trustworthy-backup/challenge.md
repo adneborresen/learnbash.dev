@@ -25,8 +25,9 @@ Write `~/backup.sh`, so that `./backup.sh FOLDER` keeps a copy of a folder that 
   and ends with status 0.
 - **There is an older backup** of the folder: the new one takes its place. A file that is no longer in the
   folder isn't in the backup either.
-- **A file can't be copied**, because you aren't allowed to read it or because the disk is full: no `Backup complete`, and an exit status other than 0. An older backup stays
-  exactly as it was. If there was none, there is still none, and not half of one.
+- **A file can't be copied**, because you aren't allowed to read it or because the disk is full: no
+  `Backup complete`, and an exit status other than 0. An older backup stays exactly as it was. If there
+  was none, there is still none, and not half of one.
 - **It isn't called with exactly one folder:** the line `Usage: ./backup.sh FOLDER` appears on the error
   output, the exit status is 2, and nothing changes.
 
@@ -52,8 +53,9 @@ backup in its place.
 ## Hint 3
 
 Go through the awkward cases one by one: no argument, a file instead of a folder, a slash at the end, a
-name with a space, a file called `-r`, a folder called `-old desk`, a file you can't read, with an older backup and without, and the
-same folder twice in a row. After each, look into `~/backups` and `/tmp`, and at the exit status.
+name with a space, a file called `-r`, a folder called `-old desk`, a file you can't read, with an older
+backup and without, and the same folder twice in a row. After each, look into `~/backups` and `/tmp`, and at
+the exit status.
 
 ## Explanation
 
@@ -94,8 +96,8 @@ Why not look first whether every file can be read, and then replace the old back
 a copy can also fail half way, for example when the disk is full. Only a finished copy proves that it
 could be made.
 
-The script has a limit, too: `*` leaves out hidden files, whose names begin with a dot. If a folder has
-any, copy it with `cp -r -- "$folder"/. "$work"/`, and count what has arrived.
+The script has a limit, too: `*` leaves out hidden files, whose names begin with a dot.
+`cp -r -- "$folder"/. "$work"/` takes them along, and `find "$work" -type f | wc -l` counts them as well.
 
 A script like this is worth ten that work on good days. And try it out once more from the other end: a
 backup is only a backup when you have taken a file back out of it.

@@ -21,7 +21,7 @@ if ! tar -xzf "$archive" -C "$new" 2> /dev/null; then
   [ "$(tail -c +258 "$archive" | head -c 5 | tr -d '\0')" != ustar ] ||
     fail "~/catalogue.tar.gz is an archive, but it isn't compressed: it has $kb KB. The name alone doesn't change that."
   tar -tf "$archive" > /dev/null 2>&1 &&
-    fail "~/catalogue.tar.gz is compressed, but not with gzip, as its name says. The print shop can't open it. The option for gzip is -z."
+    fail "~/catalogue.tar.gz is compressed with another program, although the .gz in its name promises gzip. The option for gzip is -z."
   fail "~/catalogue.tar.gz isn't an archive that tar can unpack. Make it again."
 fi
 cd "$new" || exit 1

@@ -20,7 +20,8 @@ for i in "${!want[@]}"; do
   read -r -a wanted <<<"${want[i]}"
   about="Line $((i + 1)) should be \"${want[i]}\". It is \"$line\"."
   if [ "${words[*]}" = "${wanted[*]}" ]; then
-    fail "$about The text is right, but the columns aren't where they should be."
+    # A web page shows several spaces as one, so each gets a dot.
+    fail "Line $((i + 1)) has the right text, but not the right spaces. With a · for each space, it should be: ${want[i]// /·}  It is: ${line// /·}"
   fi
   [ -n "$line" ] || fail "~/report.txt has ${#got[@]} lines. It should have ${#want[@]}: the titles and $((${#want[@]} - 1)) invoices."
   fail "$about"

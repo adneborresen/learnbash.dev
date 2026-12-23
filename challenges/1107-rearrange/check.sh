@@ -11,7 +11,7 @@ cmp -s "$file" "$EXPECTED/orders.txt" && fail "~/orders-iso.txt is the same as t
 mapfile -t got < "$file"
 mapfile -t want < "$wanted"
 mapfile -t swapped < "$EXPECTED/swapped.txt"
-[ "${#got[@]}" = "${#want[@]}" ] || fail "~/orders-iso.txt has ${#got[@]} lines. The list has ${#want[@]}, and all of them belong in the copy, with or without a date."
+[ "${#got[@]}" = "${#want[@]}" ] || fail "The list has ${#want[@]} lines, and all of them belong in the copy, with or without a date. In ~/orders-iso.txt there are ${#got[@]}."
 for i in "${!want[@]}"; do
   line=${got[i]}
   [ "$line" != "${want[i]}" ] || continue

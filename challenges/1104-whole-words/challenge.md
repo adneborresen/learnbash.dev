@@ -63,11 +63,11 @@ border of a word. Like `^` and `$`, it is a place and not a character:
 | `\bLi` | words that begin with `Li` |
 | `Li\b` | words that end with `Li` |
 
-You need `\b` when only one side matters, or when the word is only a part of your pattern. `sed` knows
-it too, where there is no option like `-w`: `s/\bLi\b/Li Wei/`.
+You need `\b` when only one side matters, or when the word is only a part of your pattern. GNU `sed` knows
+it too, which helps because `sed` has no option like `-w`: `s/\bLi\b/Li Wei/`.
 
 Put a pattern with `\b` in single quotes. Without quotes, Bash takes the backslash away, and `grep`
 searches for `bLib`.
 
-A word is still not a person. If the shop had another customer called Li, her calls would be in the
+A word is still not a person. If the shop had another customer called Li, those calls would be in the
 result as well. That's why reading the lines comes before counting them.

@@ -2,9 +2,9 @@
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
 mkdir -p bin /srv/shop /run/shop
-mount -t tmpfs -o size=4M,mode=755 shop-disk /srv/shop
+mount -t tmpfs -o size=2M,mode=755 shop-disk /srv/shop
 mkdir -p /srv/shop/data /srv/shop/log
-awk 'BEGIN {
+LC_ALL=C awk 'BEGIN {
   srand(21)
   split("mug lamp vase blanket teapot tray candle", product, " ")
   for (i = 1; i <= 400; i++)
@@ -13,7 +13,7 @@ awk 'BEGIN {
   while (length(list) < 60000) list = list list
   printf "%s", list > "/srv/shop/data/customers.txt"
 }' > /srv/shop/data/orders.csv
-(cd /srv/shop && sha256sum data/* > /run/learnbash/needed.sha256)
+(cd /srv/shop && md5sum data/* > /run/learnbash/needed.md5)
 
 cat > bin/shopctl <<'EOF'
 #!/bin/bash
@@ -66,9 +66,6 @@ for name in orders mailer pictures; do
   setsid ~/bin/shopctl run "$name" >> "/srv/shop/log/$name.log" 2>&1 < /dev/null &
   echo $! > "/run/shop/$name.pid"
 done'
-awk 'BEGIN {
-  text = "2026-12-21 23:10:04 connection refused, trying again\n"
-  while (length(text) < 100000) text = text text
-  for (i = 0; i < 31; i++) printf "%s", text
-}' >> /srv/shop/log/mailer.log
+# (A size limit of 1600 KB ends "yes".)
+(ulimit -f 1600; yes "2026-12-21 23:10:04 connection refused, trying again" >> /srv/shop/log/mailer.log) 2> /dev/null || true
 rm /srv/shop/log/mailer.log

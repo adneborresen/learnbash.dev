@@ -14,7 +14,7 @@ for i in "${!want[@]}"; do
   line=${got[i]-} time=${want[i]% *} name=${want[i]#* }
   [ "$line" != "${want[i]}" ] || continue
   case $line in
-    '') ((i < ${#got[@]})) || fail "~/arrivals.txt has ${#got[@]} lines. There are ${#want[@]} in ~/clock.txt."
+    '') ((i < ${#got[@]})) || fail "There are ${#want[@]} lines in ~/clock.txt. In ~/arrivals.txt there are ${#got[@]}."
       fail "Line $((i + 1)) of ~/arrivals.txt is empty. It should be: ${want[i]}" ;;
     "${original[i]}") fail "~/arrivals.txt has complete lines in it. Only the time and the name are wanted: ${want[i]}" ;;
     "$name $time") fail "Line $((i + 1)) is \"$line\". The time should come first, and then the name." ;;
@@ -23,4 +23,4 @@ for i in "${!want[@]}"; do
   esac
   fail "Line $((i + 1)) should be \"${want[i]}\". It is \"$line\"."
 done
-fail "~/arrivals.txt has ${#got[@]} lines. There are ${#want[@]} in ~/clock.txt."
+fail "There are ${#want[@]} lines in ~/clock.txt. In ~/arrivals.txt there are ${#got[@]}."

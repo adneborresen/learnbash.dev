@@ -24,7 +24,8 @@ Make all three folders work again for **you**, their owner: you can see the name
 open the files, and add and delete files.
 
 - The group and all others get nothing in these folders, as before.
-- Viktor didn't touch the files inside. Their permissions stay as they are.
+- Viktor didn't touch the files inside. Keep them all, with the permissions they have. To try out
+  deleting, make a copy of a photo and delete the copy.
 
 Try out what works and what doesn't before you change anything, and compare it with `ls -l ~/catalogue`.
 
@@ -58,12 +59,12 @@ A folder is a list of names. Its permissions say what you can do with that list:
 | Letter | For a file | For a folder | Without it |
 |---|---|---|---|
 | `r` | read it | list the names in it | `ls: cannot open directory` (that was `prices`) |
-| `w` | change it | add, rename and delete names | `cannot create`, `cannot remove` (that was `photos`) |
+| `w` | change it | add, rename and delete names (only together with `x`) | `cannot create`, `cannot remove` (that was `photos`) |
 | `x` | run it | go in, and reach what's inside | nothing inside can be opened (that was `texts`) |
 
 `x` is the one that surprises people. Viktor had given `texts` the number 600, which is right for a
-private file. For a folder it means: you may read the list of names, but not follow any of them. So `ls`
-could print the names and nothing else about them:
+private file. For a folder it means: you may read the list of names, but not follow any of them. So
+`ls -l` could print the names and nothing else about them:
 
 ```
 ls: cannot access '/home/learner/catalogue/texts/tents.txt': Permission denied
@@ -82,8 +83,9 @@ than for files:
 Two things follow from this:
 
 - **Deleting a file changes the folder, not the file.** In `photos` you couldn't delete a photo that was
-  yours and that you were allowed to change. The other way round, where you have `w` on the folder you
-  can delete a file that you may not even read. (`rm` only asks you first.)
+  yours and that you were allowed to change. The other way round, where you have `w` and `x` on a
+  folder, you can delete a file that you may not even read. `rm` only asks you first. (`/tmp` is an
+  exception: the `t` at the end of its permissions keeps people from deleting each other's files.)
 - **Every folder on the way counts.** To open `~/catalogue/texts/tents.txt`, you need `x` on `/`,
   `/home`, `/home/learner`, `catalogue` and `texts`. When a file looks right and you still get
   "Permission denied", go up the path with `ls -ld FOLDER`. The `-d` shows the folder itself instead of

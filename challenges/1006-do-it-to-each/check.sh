@@ -29,5 +29,5 @@ if ((${#locked[@]} > 0)); then
 fi
 ((${#runnable[@]} < 24)) || fail "All 24 files still have the execute permission."
 ((${#runnable[@]} == 0)) || fail "$((24 - ${#runnable[@]})) of 24 files are done. Still with an x, for example: ${runnable[0]}"
-((${#other[@]} == 0)) || fail "The x is gone, but ${other[0]} has lost or got another permission too. It should be -rw-r--r-- like before."
+((${#other[@]} == 0)) || fail "The x is gone, but ${other[0]} has lost or got another permission too. It should be -rw-r--r-- now."
 pass "24 manuals are documents again, and all the folders still open."

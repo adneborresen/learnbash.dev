@@ -24,7 +24,11 @@ visits=()
 for page in "${pages[@]}"; do visits+=(-o /dev/null "$page"); done
 mapfile -t codes < <(curl -s -m 10 -w '%{http_code}\n' "${visits[@]}")
 for i in "${!pages[@]}"; do
-  [ "${codes[i]-000}" = 200 ] || fail "The new version is on web01, but ${pages[i]} answers with ${codes[i]-000}. Visitors can't see that page."
+  [ "${codes[i]-000}" != 200 ] || continue
+  # The web server keeps the folder it was started in, whatever that one is called now.
+  [ "$(readlink "/proc/$(pgrep -f 'httpd -p' | head -n 1)/cwd")" = "$www" ] ||
+    fail "The folder www on web01 is a new one, but the web server still shows the one it was started in. Press Reset, and change only what is in www."
+  fail "The new version is on web01, but ${pages[i]} answers with ${codes[i]-000}. Visitors can't see that page."
 done
 [ -z "$old" ] || fail "The new version is online. But something of the old one is still there: $site/$old"
 

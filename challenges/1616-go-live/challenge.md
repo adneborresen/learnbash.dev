@@ -22,7 +22,10 @@ home when you have seen every page yourself.
 ## Goal
 
 The website is `http://shop.test/`. It shows the files in the folder `www` of the user `shop` on the
-server `web01`, where your key lets you in. When you are done:
+server `web01`, where your key lets you in. The web server was started in that folder, so keep the
+folder itself and only change what is in it.
+
+When you are done:
 
 - **The new version is there.** `www` on `web01` contains the same files as `~/new-site`. Files that
   only the old version had are gone, so `http://shop.test/christmas-sale.html` answers with 404.
@@ -80,8 +83,9 @@ done < ~/pages.txt
 
 `contact.html` didn't answer with 200. On Duc's computer the file had the permissions `-rw-------`, and
 `rsync -a` carries those over faithfully. The user `shop` could read it, but the web server runs as
-another user. `ssh shop@web01 chmod 644 www/contact.html` repairs it on the server. It is even better to
-do it in `~/new-site` and copy again, because otherwise the next version brings the problem back.
+another user. (This one answers with 404 in such a case, others with 403, "Forbidden".)
+`ssh shop@web01 chmod 644 www/contact.html` repairs it on the server. It is even better to do it in
+`~/new-site` and copy again, because otherwise the next version brings the problem back.
 
 What went wrong in other shops on evenings like this:
 
@@ -89,8 +93,8 @@ What went wrong in other shops on evenings like this:
   is no error, and visitors see the old version.
 - **The wrong witness.** The copying says that it worked, and it did. It only says nothing about the
   website.
-- **No way back.** Here, the old version was overwritten. Before a real launch, keep a copy of it: `ssh
-  shop@web01 cp -a www www-4.1`.
+- **No way back.** Here, the old version was overwritten. Before a real launch, keep a copy of it:
+  `ssh shop@web01 cp -a www www-4.1`.
 
 The check is worth a script of its own, because then it is quick enough to run every time. In the last
 part you will write one that watches a website, and one that goes back to the old version by itself if

@@ -59,16 +59,16 @@ without it, `tee` replaces the whole list.
 ## Explanation
 
 **root** is the administrator of a Linux machine: the user with the number 0, who isn't stopped by any
-permissions. You don't work as root all day, because then every typing mistake counts double. **`sudo`**
-runs one command as root, and afterwards you are yourself again:
+permissions. You don't work as root all day, because then nothing stops a typing mistake either.
+**`sudo`** runs one command as root, and afterwards you are yourself again:
 
 ```sh
 cat /etc/alarm/closed-days         # Permission denied
 sudo cat /etc/alarm/closed-days    # works
 ```
 
-On most systems, `sudo` asks for a password first: **your own**, not root's. You see nothing while you
-type it. This practice machine doesn't ask.
+On most systems, `sudo` asks for a password first: **your own**, not root's. Often you see
+nothing while you type it, not even stars, but it arrives. This practice machine doesn't ask.
 
 And why is this refused, although it begins with `sudo`?
 
@@ -98,4 +98,5 @@ The usual mistakes:
 - **`sudo cd /root`** can't work, because `cd` is a part of the shell and not a program. Use
   `sudo ls /root`.
 
-Who may use `sudo`, and for what, is written down in `/etc/sudoers`. `sudo -l` shows what you may do.
+Who may use `sudo`, and for what, is written down in `/etc/sudoers` and in the files in
+`/etc/sudoers.d`. `sudo -l` shows what you may do.

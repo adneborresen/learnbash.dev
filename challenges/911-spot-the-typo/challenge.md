@@ -70,6 +70,7 @@ mistake is. In the last case that is even below the last line, because until the
 come. So read upwards from there, and check that each `if` has its `then` and `fi`, and each `for` its `do`
 and `done`. Indented lines make that easy to see.
 (Bash 5.3 also names the command that is still open and the line where it began.)
+<!-- TODO-REVIEW: described like this in an article about Bash 5.3 (Linux Magazine 305), but not tried: the machine has 5.2. -->
 
 An editor with colours helps with quotes: if half of the script suddenly has the colour of text, a `"`
 is missing where it begins.

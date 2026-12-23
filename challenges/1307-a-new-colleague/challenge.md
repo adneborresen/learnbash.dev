@@ -71,7 +71,11 @@ root, and Aylin can't save anything in her own home folder until you use `chown`
 
 The last one is a famous accident. There is no error message, and nobody notices until Oscar can't open
 the warehouse's folder the next morning. On servers, people have thrown themselves out of the group that
-may use `sudo` this way, and then nobody could put it right. So look at `id` before and after.
+may use `sudo` this way, and then they couldn't put it right themselves. So look at `id` before and
+after.
+
+The order of the two letters matters, because the name of the group belongs to `-G`. With `-Ga service`,
+`usermod` looks for a group called `a`.
 
 If Oscar is logged in at the moment, he has to log out and in again. The groups of a session are fixed
 when it begins.
@@ -79,7 +83,7 @@ when it begins.
 What's still missing is a password. `sudo passwd aylin` sets one, and until then no password opens the
 account. (On servers, people often log in with an SSH key instead. A later part shows how.)
 
-A few relatives: `groupadd NAME` creates a new group, and `usermod -rG vans oscar` takes Oscar out of
+A few relatives: `groupadd NAME` creates a new group, and `gpasswd -d oscar vans` takes Oscar out of
 one group. `userdel -r NAME` deletes a user together with the home folder. On Debian and Ubuntu there is
-also `adduser NAME`, which asks you for everything one by one. It's more pleasant at the keyboard, but
-no use in a script.
+also `adduser NAME`, which makes the home folder without being told and asks you for the rest. That's
+more pleasant at the keyboard. `useradd` never asks, which suits a script.

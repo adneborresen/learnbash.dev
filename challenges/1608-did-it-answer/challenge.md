@@ -88,8 +88,9 @@ There are two ways to use this in a script:
 
 - **`-w '%{http_code}'`** gives you the number, so you can tell a 404 from a 503 or write it into a log.
 - **`-f`** ("fail") makes `curl` itself fail with status 22 if the code is 400 or more, and it doesn't
-  print the page. That is enough for a simple yes or no: `curl -sf -o /dev/null "$url" || echo
-  "problem"`. Use it for downloads too, then no error page ends up in your file.
+  print the page. That is enough for a simple yes or no:
+  `curl -sf -o /dev/null "$url" || echo "problem"`. Use it for downloads too, then no error page ends up
+  in your file.
 
 The `%{…}` is `curl`'s own way of writing, not Bash's. Single quotes keep Bash away from it. Other
 useful names are `%{time_total}`, how many seconds it took, and `%{url_effective}`, where you ended up

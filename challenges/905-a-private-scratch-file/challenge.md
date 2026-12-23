@@ -63,9 +63,8 @@ The script was right for one user at a time. With two, this happened:
 | deletes the file | finds it gone: an empty slip, or at least `rm: cannot remove …` |
 
 Which table gets the wrong slip is a matter of chance. If both write at exactly the same time, the file
-can even hold a mixture: a line `e` at the end of a
-slip is what was left of a longer list. A mistake like this only shows when the timing is unlucky.
-Nobody finds it by trying the script once.
+can even hold a mixture: a line `e` at the end of a slip is what was left of a longer list. A mistake
+like this only shows when the timing is unlucky. Nobody finds it by trying the script once.
 
 **`mktemp`** creates an empty file and prints its name, such as `/tmp/tmp.kQ3vX9aPzL`. It keeps trying
 until it has a name that isn't taken, so two runs can never get the same file. Only you may read and

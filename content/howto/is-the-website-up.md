@@ -58,7 +58,10 @@ Some sites answer with 200 although nothing works. Look for a text that's only t
 
 ```sh
 page=$(curl -fsSL -m 10 https://shop.example.com/) || exit 1
-[[ $page == *"Add to basket"* ]] || { echo "the page looks wrong" >&2; exit 1; }
+if [[ $page != *"Add to basket"* ]]; then
+  echo "the page looks wrong" >&2
+  exit 1
+fi
 ```
 
 ## Tell me only when something changes

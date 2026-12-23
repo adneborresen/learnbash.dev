@@ -32,9 +32,9 @@ First look at the file, and at what you get with a command you know:
 
 ## Hint 1
 
-To `cut`, every single space is a separator. Between two columns there may be one space or ten, so the
-name is in another field on nearly every line. You need a tool that takes all the spaces between two
-words for one gap.
+To `cut`, every single space is a separator. Between two columns there may be two spaces or ten, so for
+`cut` the time is in another field on nearly every line. You need a tool that takes all the spaces between
+two words for one gap.
 
 ## Hint 2
 
