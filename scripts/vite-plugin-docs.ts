@@ -44,6 +44,14 @@ function loadSite(): { site: Site; errors: string[] } {
   return { site: { docs, exercises }, errors };
 }
 
+/** What the terminal of a page is good for. Some examples need another system, or are only to read. */
+export function tryHere(doc: LoadedDoc): string {
+  const blocks = [...doc.body.matchAll(/^```(\w+)[^\n]*\n[\s\S]*?\n?```$/gm)].map((m) => m[1]).filter((kind) => kind !== "output");
+  if (!blocks.includes("run")) return "A real Linux machine in your browser, to try things out.";
+  if (blocks.every((kind) => kind === "run")) return "Every example can be run here, in a real Linux machine in your browser.";
+  return "Examples with a Run button run here, in a real Linux machine in your browser.";
+}
+
 /** Fills doc.html with one document. */
 export function docPage(template: string, doc: LoadedDoc, site: Site): string {
   const { meta } = doc;
@@ -71,6 +79,7 @@ export function docPage(template: string, doc: LoadedDoc, site: Site): string {
       ["<!--crumbs-->", `<a href="${hubUrl}">${hubName}</a> <span aria-hidden="true">›</span> ${KIND_NAME[doc.kind]}`],
       ["<!--title-->", inline(meta.title)],
       ["<!--lead-->", inline(meta.description)],
+      ["<!--try-->", tryHere(doc)],
       ["<!--body-->", content],
       ["<!--more-->", more],
       ["<!--toc-->", toc],

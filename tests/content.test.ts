@@ -7,7 +7,7 @@ import path from "node:path";
 import { afterAll, expect, test } from "vitest";
 import { challengeShard, CHALLENGES_DIR, findTodoReviews, loadAllExercises, loadChallenges } from "../scripts/lib/challenges.ts";
 import { docBodyHtml, docExamples, loadDocs } from "../scripts/lib/docs.ts";
-import { commandData } from "../scripts/vite-plugin-docs.ts";
+import { commandData, tryHere } from "../scripts/vite-plugin-docs.ts";
 import { searchEntries } from "../scripts/vite-plugin-search.ts";
 import { searchPages } from "../src/site/search-rank.ts";
 import { OTHER_COMMANDS, SAME_AS, SEE } from "../src/site/explain-commands.ts";
@@ -188,4 +188,16 @@ test("tables and outputs work with a keyboard and a screen reader", () => {
     expect(html, `${doc.url}: a heading of a column without words`).not.toContain("<th></th>");
     expect(html, `${doc.url}: an empty box`).not.toMatch(/<pre[^>]*><code>\s*<\/code>/);
   }
+});
+
+test("a page only promises examples to run when it has them", () => {
+  const words = new Map<string, number>();
+  for (const doc of loadDocs().docs) {
+    const text = tryHere(doc);
+    words.set(text, (words.get(text) ?? 0) + 1);
+    const buttons = docBodyHtml(doc).split('class="run"').length - 1;
+    expect(/Every|Run button/.test(text), `${doc.url} has ${buttons} examples to run`).toBe(buttons > 0);
+    expect(text.startsWith("Every"), `${doc.url}: other blocks of code`).toBe(buttons > 0 && !/^```(?!run$|output$)\w+/m.test(doc.body));
+  }
+  expect(words.size).toBe(3);
 });
