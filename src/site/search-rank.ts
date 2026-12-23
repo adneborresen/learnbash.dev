@@ -90,11 +90,14 @@ function errorOf(entries: SearchEntry[], query: string): SearchEntry | undefined
 /** People type "lets encrypt" as often as "let's encrypt". */
 const small = (text: string) => text.toLowerCase().replace(/(?<=[a-z])['’](?=[a-z])/g, "");
 
+/** Only the commas and question marks around a word. */
+const bare = (w: string) => (/[a-z]/i.test(w) ? w.replace(/^[$?.,:;!"'`“”‘’()]+|[?.,:;!"'`“”‘’()]+$/g, "") : w.replace(/^(\$[({])[)}]$/, "$1"));
+
 /** "folder?" is the word folder and "$PATH" is path, but $? and || stay what they are. */
 const wordsOf = (text: string): string[] =>
   small(text)
     .split(/\s+/)
-    .map((w) => (/[a-z]/.test(w) ? w.replace(/^[$?.,:;!"'`“”‘’()]+|[?.,:;!"'`“”‘’()]+$/g, "") : w.replace(/^(\$[({])[)}]$/, "$1")))
+    .map(bare)
     .filter(Boolean);
 
 /** Whether two words differ by one letter: missing, added, another one (but not the first: "sound" isn't "found"), or swapped with its neighbour. */
@@ -133,12 +136,13 @@ export function respell(entries: SearchEntry[], query: string): string | undefin
   if (query.includes(": ")) return undefined; // a message
   const { text, words, others } = vocabulary(entries);
   let changed = false;
-  const corrected = wordsOf(query).map((word) => {
-    if (!/^[a-z]{4,}$/.test(word) || text.includes(word) || others.has(word)) return word;
+  const corrected = query.toLowerCase().split(/\s+/).map(bare).filter(Boolean).map((written) => {
+    const word = small(written);
+    if (!/^[a-z]{4,}$/.test(word) || text.includes(word) || others.has(word)) return written;
     // "directorys" is found as directory.
-    if (word.endsWith("s") && text.includes(word.slice(0, -1))) return word;
+    if (word.endsWith("s") && text.includes(word.slice(0, -1))) return written;
     const near = [...words].filter(([w]) => almost(word, w)).sort((a, b) => b[1] - a[1])[0];
-    if (!near) return word;
+    if (!near) return written;
     changed = true;
     return near[0];
   });

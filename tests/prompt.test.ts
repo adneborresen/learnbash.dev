@@ -70,7 +70,8 @@ describe("prompt builder", () => {
 
   test("zsh", () => {
     expect(zshPrompt(PRESETS[0][1])).toBe("%B%F{green}%n@%m%b%f:%B%F{blue}%~%b%f%# ");
-    expect(promptCode([p("text", "", false, "100% 'x' $y ")], "zsh")).toBe("PROMPT='100%% '\\''x'\\'' $y '");
+    expect(promptCode([p("text", "", false, "100% 'x' $y ")], "zsh")).toBe("setopt PROMPT_SUBST\nPROMPT='100%% '\\''x'\\'' \\$y '");
+    expect(promptCode([p("text", "", false, "100% "), p("sign")], "zsh")).toBe("PROMPT='100%% %#'");
     expect(promptCode([p("text", "", false, "$y"), p("git")], "zsh")).toContain("setopt PROMPT_SUBST\nPROMPT='\\$y$(prompt_git)'");
   });
 

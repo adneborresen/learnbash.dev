@@ -139,7 +139,7 @@ const ROLES: Record<string, { args?: string[]; rest?: string; last?: string }> =
   ping: { rest: "The machine to reach." },
   nc: { args: ["The machine to connect to.", "The port."] },
   dig: { rest: "The name to look up (or @ and the server to ask)." },
-  mount: { args: ["The disk or partition.", "The folder where its files appear."] },
+  mount: { args: ["The disk or partition. With --bind, --rbind or --make-rslave, a folder.", "The folder where its files appear."] },
   umount: { rest: "The disk, or the folder it is mounted on." },
   systemctl: { args: ["What to do, for example status, start, stop, restart or enable."], rest: "The service." },
   apt: { args: ["What to do, for example update, install, remove or search."], rest: "The package." },
@@ -1226,6 +1226,9 @@ class Reader {
       c.noMoreOptions = true;
       return this.push(word.length, c.name === "git" ? "Files follow: names of files, even if a branch is called the same." : "The end of the options: what follows isn't an option, even if it starts with a dash.");
     }
+    // '-gps*=': an option in quotes is one all the same.
+    const inQuotes = c.noMoreOptions ? undefined : /^(['"])(-[^'"\s]+)\1$/.exec(word)?.[2];
+    if (inQuotes && this.options(c).some((o) => o.flags.includes(inQuotes))) return this.option(inQuotes, word);
     // chmod -x file: permissions to take away, not an option.
     const permissions = c.name === "chmod" && c.positional === 0 && /^-[rwxXst]+$/.test(word);
     if (/^-./.test(word) && !c.noMoreOptions && !permissions && !/^-\d+$/.test(word)) return this.option(word);
@@ -1362,7 +1365,7 @@ class Reader {
     const tool = last?.args || last?.rest ? last : { rest: c.tools.slice(1).reverse().find((t) => t.rest)?.rest };
     // python3 -m json.tool file: the program is named already.
     const index = c.positional - c.toolAt + (/^python3?$/.test(c.name) && (c.seen.has("-m") || c.seen.has("-c")) ? 1 : 0);
-    if (tool.args || tool.rest) role = tool.args?.[index] ?? tool.rest ?? "";
+    if (tool.args || tool.rest) role = tool.args?.[index] ?? (index > 0 && isLast ? tool.last : undefined) ?? tool.rest ?? "";
     else if (c.tools.length > 1) role = "";
     if (c.name === IN_CONTAINER) role = "An argument for the program in the container.";
     else if (!roles && (c.script || this.own.has(c.name))) role = `An argument for ${c.name}${c.positional < 9 ? `: there, it's $${c.positional + 1}` : ""}.`;
@@ -1506,7 +1509,7 @@ class Reader {
     const exact = find(flag);
     if (exact) {
       if (flag !== word) return this.push(written.length, `${exact.text} Here: ${short(word.slice(eq + 1))}.`, page);
-      if (c.name === "find" && /^-(exec|execdir|ok|okdir)$/.test(word)) {
+      if (c.name === "find" ? /^-(exec|execdir|ok|okdir)$/.test(word) : /^fd(find)?$/.test(c.name) && /^(-[xX]|--exec(-batch)?)$/.test(word)) {
         c.runsAfter = 0; // the next word is a command
         c.positional = 0;
         c.noMoreOptions = false;

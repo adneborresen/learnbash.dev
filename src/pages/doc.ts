@@ -53,9 +53,9 @@ for (const pre of navigator.clipboard ? document.querySelectorAll<HTMLElement>("
   box.append(button);
 }
 
-$("open-terminal").addEventListener("click", (event) => {
+$("open-terminal").addEventListener("click", () => {
   void drawer.open().then((m) => {
     // Loading takes a while: not away from what the learner has gone to since then.
-    if ([event.currentTarget, document.body, null].includes(document.activeElement)) m?.view.focus();
+    if ([$("open-terminal"), document.body, null].includes(document.activeElement as HTMLElement | null)) m?.view.focus();
   });
 });

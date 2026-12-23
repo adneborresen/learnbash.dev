@@ -387,6 +387,21 @@ test("chmod calculator: number, letters and boxes belong together", async ({ pag
   await expect(page.locator("#mode-command")).toHaveText("chmod 1777 FOLDER");
 });
 
+test("the terminal of a page: open while Linux is loading, closed when it's closed", async ({ page }) => {
+  await page.goto("/commands/grep/");
+  await page.getByRole("button", { name: "Run" }).first().click();
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Run" }).nth(1).click();
+  await expect(page.locator("#drawer")).toBeVisible({ timeout: 1000 });
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("button", { name: "Run" }).nth(1)).toBeEnabled({ timeout: 90_000 });
+  await expect(page.locator("#drawer")).toBeHidden();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Open a terminal" }).click();
+  await expect(page.locator("#drawer textarea")).toBeFocused({ timeout: 90_000 });
+});
+
 test("prompt builder: parts, colours and the lines for ~/.bashrc", async ({ page }) => {
   await page.goto("/prompt/");
   await page.getByLabel("Your shell").selectOption("bash");
@@ -413,12 +428,19 @@ test("prompt builder: parts, colours and the lines for ~/.bashrc", async ({ page
   await page.getByRole("button", { name: "Try it in a terminal" }).click();
   await ready(page);
   await expect.poll(() => screenText(page)).toContain("~ $go>");
+  // Another try works from any folder.
+  await page.keyboard.type("cd /etc\n");
+  await page.getByRole("button", { name: "Short" }).click();
+  await page.getByRole("button", { name: "Try it in a terminal" }).click();
+  await expect.poll(() => screenText(page)).toMatch(/prompt\.shetc \$/);
   await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("button", { name: "Try it in a terminal" })).toBeFocused();
 
   await page.getByLabel("Your shell").selectOption("zsh");
   await expect(page.locator("#file")).toHaveText("~/.zshrc");
-  await expect(page.locator("#prompt-code")).toContainText("setopt PROMPT_SUBST");
+  await expect(page.locator("#prompt-code")).toHaveText(/^PROMPT=/);
+  await page.goto("/prompt/#zsh:text=%24%28x%29%20");
+  await expect(page.locator("#prompt-code")).toHaveText("setopt PROMPT_SUBST\nPROMPT='\\$(x) '");
 });
 
 test("cron: a line in words, its next times and its mistakes", async ({ page }) => {

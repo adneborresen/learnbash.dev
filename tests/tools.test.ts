@@ -815,7 +815,7 @@ describe("cron schedules", () => {
     for (const [line, message] of [
       ["* 3 * * * /x", "0 3 * * *"], ["*/7 * * * * /x", "only 4"], ["*/90 * * * * /x", "same as 0"], ["0 0 13 * 5 /x", "either"], ["0 0 31 2 * /x", "never runs"],
       ["0 3 * * * tar -czf b-$(date +%F).tgz x", "\\%"], ["0 3 * * * ./x.sh", "whole path"], ["0 3 * * * bash backup.sh", "whole path"], ["0 3 * * * root /x", "/etc/cron.d"],
-      ["0 3 * * * /x 2>&1 >> log", "wrong way round"], ["0 3 * * * /x &> log", "sh"], ["0 0 12 * * ? /x", "without seconds"],
+      ["0 3 * * * /x 2>&1 >> log", "wrong way round"], ["0 3 * * * /x &> log", "sh"], ["0 0 12 * * 1 /x", "without seconds"],
     ]) expect(warned(line), line).toContain(message);
     for (const line of ["0 3 * * * /home/ada/backup.sh >> /home/ada/backup.log 2>&1", "*/5 * * * * cd /srv/shop && php cron.php", "0 0 * * 0 bash -c 'x'", "@daily ~/bin/x", "0 0 * * * date +\\%F >> ~/log", "0 */6 * * * /x", "0 9 1 * * /x"]) {
       expect(warned(line), line).toBe("");
@@ -826,7 +826,7 @@ describe("cron schedules", () => {
   test("the same for a systemd timer", () => {
     for (const [line, ...lines] of [
       ["30 8 * * 1-5", "Mon..Fri *-*-* 08:30:00"], ["*/5 * * * *", "*-*-* *:00/5:00"], ["* * * * *", "*-*-* *:*:00"], ["0 */2 * * *", "*-*-* 00/2:00:00"], ["0 9,17 * * 0,6", "Sat,Sun *-*-* 09,17:00:00"],
-      ["0 0 1 1,4,7,10 *", "*-01/3-01 00:00:00"], ["15 3 */2 * *", "*-*-01/2 03:15:00"], ["0 8-18 * * 7", "Sun *-*-* 08..18:00:00"], ["@daily", "*-*-* 00:00:00"], ["@reboot"],
+      ["0 0 1 1,4,7,10 *", "*-01/3-01 00:00:00"], ["15 3 */2 * *", "*-*-01..31/2 03:15:00"], ["0 0 * * 1,4,7", "Mon,Thu,Sun *-*-* 00:00:00"], ["0 8-18 * * 7", "Sun *-*-* 08..18:00:00"], ["@daily", "*-*-* 00:00:00"], ["@reboot"],
       ["0 6 13 * 5", "*-*-13 06:00:00", "Fri *-*-* 06:00:00"],
     ]) expect(onCalendar(parseCron(line) as CronJob), line).toEqual(lines);
   });

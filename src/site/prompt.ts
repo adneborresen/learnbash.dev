@@ -68,8 +68,8 @@ const ZSH_COLOURS: Record<Colour, string> = { "": "", red: "%F{red}", green: "%F
 
 /** Bash reads the prompt twice: first the codes with a backslash, then $ and backticks. */
 const bashText = (value: string) => value.replace(/\\/g, "\\\\\\\\").replace(/[$`]/g, "\\\\$&");
-const zshText = (value: string, substitutes: boolean) => {
-  const escaped = substitutes ? value.replace(/[\\$`]/g, "\\$&") : value;
+const zshText = (value: string, escape: boolean) => {
+  const escaped = escape ? value.replace(/[\\$`]/g, "\\$&") : value;
   return escaped.replace(/%/g, "%%");
 };
 const quoted = (value: string) => `'${value.replace(/'/g, `'\\''`)}'`;
@@ -89,9 +89,16 @@ export function bashPrompt(parts: Part[]): string {
   return out;
 }
 
+/**
+ * Whether the line needs PROMPT_SUBST. Text with $, ` or \ needs it too: Oh My
+ * Zsh switches it on, and the text would run as a command there if it weren't
+ * escaped. Escaped, it is only right with the option.
+ */
+const substitutes = (parts: Part[]) => parts.some((p) => p.kind === "git" || (p.kind === "text" && /[\\$`]/.test(p.text)));
+
 /** The value of PROMPT. */
 export function zshPrompt(parts: Part[]): string {
-  const substitutes = parts.some((p) => p.kind === "git");
+  const escape = substitutes(parts);
   let out = "";
   let now = "";
   const change = (code: string) => {
@@ -101,7 +108,7 @@ export function zshPrompt(parts: Part[]): string {
   };
   for (const p of parts) {
     change((p.bold ? "%B" : "") + ZSH_COLOURS[p.colour]);
-    out += p.kind === "text" ? zshText(p.text, substitutes) : ZSH[p.kind];
+    out += p.kind === "text" ? zshText(p.text, escape) : ZSH[p.kind];
   }
   change("");
   return out;
@@ -113,7 +120,7 @@ export function promptCode(parts: Part[], shell: Shell): string {
   const lines: string[] = [];
   if (has("git")) lines.push(FUNCTIONS.git(shell));
   if (shell === "zsh") {
-    if (has("git")) lines.push("setopt PROMPT_SUBST");
+    if (substitutes(parts)) lines.push("setopt PROMPT_SUBST");
     lines.push(`PROMPT=${quoted(zshPrompt(parts))}`);
   } else {
     if (has("status")) lines.push(FUNCTIONS.status());
@@ -155,7 +162,8 @@ export function preview(parts: Part[], at: Situation, shell: Shell = "bash"): Pi
 }
 
 /** What may trip people up with this prompt. */
-export function promptNotes(parts: Part[], shell: Shell): string[] {
+export function promptNotes(all: Part[], shell: Shell): string[] {
+  const parts = all.filter((p) => p.kind !== "text" || p.text !== "");
   const notes: string[] = [];
   const last = parts.at(-1);
   if (parts.length === 0) notes.push("An empty prompt shows nothing at all: you can't see where the shell waits for you.");
@@ -171,11 +179,16 @@ const PLACE = /^([a-z]+)(?:-([a-z]+))?(-b)?(?:=(.*))?$/;
 
 /** The parts as they stand in an address: user-green-b.text=%40.host. */
 export const toAddress = (parts: Part[]): string =>
-  parts.map((p) => `${p.kind}${p.colour && `-${p.colour}`}${p.bold ? "-b" : ""}${p.kind === "text" ? `=${encodeURIComponent(p.text).replace(/[.'()*!~]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}` : ""}`).join(".");
+  parts.length === 0 ? "empty" : parts.map((p) => `${p.kind}${p.colour && `-${p.colour}`}${p.bold ? "-b" : ""}${p.kind === "text" ? `=${encodeURIComponent(p.text).replace(/[.'()*!~]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}` : ""}`).join(".");
+
+export const MOST_PARTS = 40;
+/** The page neither takes nor reads these: a terminal would obey them (U+009B begins a colour, like Esc and [). */
+export const CONTROL_CHARACTERS = /[\x00-\x1f\x7f-\x9f]/g;
 
 /** Undefined if it isn't one of ours. */
 export function fromAddress(address: string): Part[] | undefined {
   const parts: Part[] = [];
+  if (address === "empty") return parts;
   for (const piece of address.split(".")) {
     const m = PLACE.exec(piece);
     if (!m || !Object.hasOwn(KINDS, m[1])) return undefined;
@@ -188,8 +201,8 @@ export function fromAddress(address: string): Part[] | undefined {
     } catch {
       return undefined;
     }
-    if (/[\x00-\x1f\x7f]/.test(value) || value.length > 60) return undefined;
+    if (value.search(CONTROL_CHARACTERS) >= 0 || value.length > 60) return undefined;
     parts.push({ kind: m[1] as Kind, colour: colour as Colour, bold, text: value });
   }
-  return parts.length > 40 ? undefined : parts;
+  return parts.length > MOST_PARTS ? undefined : parts;
 }

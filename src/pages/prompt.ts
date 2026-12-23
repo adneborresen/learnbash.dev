@@ -4,7 +4,7 @@ import "./hub.css";
 import "./calculator.css";
 import "./prompt.css";
 import { Drawer } from "../site/drawer.ts";
-import { COLOURS, fromAddress, KINDS, PRESETS, preview, promptCode, promptNotes, toAddress, type Colour, type Kind, type Part, type Shell, type Situation } from "../site/prompt.ts";
+import { COLOURS, CONTROL_CHARACTERS, fromAddress, KINDS, MOST_PARTS, PRESETS, preview, promptCode, promptNotes, toAddress, type Colour, type Kind, type Part, type Shell, type Situation } from "../site/prompt.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const list = $("parts");
@@ -12,7 +12,7 @@ const shell = $<HTMLSelectElement>("shell");
 const kind = $<HTMLSelectElement>("kind");
 const copy = $<HTMLButtonElement>("copy");
 const tryIt = $<HTMLButtonElement>("try");
-const drawer = new Drawer(undefined, tryIt);
+const drawer = new Drawer(undefined, tryIt, copy);
 /** What "Try it" saves in the machine. */
 const TRY_FILE = "prompt.sh";
 
@@ -55,7 +55,9 @@ function show() {
   const zsh = shell.value === "zsh";
   $("file").textContent = zsh ? "~/.zshrc" : "~/.bashrc";
   $("prompt-code").textContent = promptCode(parts, shell.value as Shell);
-  $("notes").replaceChildren(...promptNotes(parts, shell.value as Shell).map((note) => el("p", "warning", note)));
+  // Only what is new: a screen reader would read the same notes again for each letter that is typed.
+  const notes = promptNotes(parts, shell.value as Shell);
+  if (notes.join("\n") !== [...$("notes").children].map((p) => p.textContent).join("\n")) $("notes").replaceChildren(...notes.map((note) => el("p", "warning", note)));
   tryIt.hidden = $("try-note").hidden = zsh;
   $("copy-status").textContent = "";
 }
@@ -83,6 +85,8 @@ function row(part: Part, index: number): HTMLLIElement {
     input.spellcheck = false;
     input.setAttribute("aria-label", `Part ${index + 1}: text`);
     input.addEventListener("input", () => {
+      // Such as a tab that was pasted.
+      if (input.value.search(CONTROL_CHARACTERS) >= 0) input.value = input.value.replace(CONTROL_CHARACTERS, "");
       part.text = input.value;
       nameIt();
       changed();
@@ -146,6 +150,7 @@ function move(index: number, by: -1 | 1) {
 
 function draw() {
   list.replaceChildren(...parts.map(row));
+  $<HTMLButtonElement>("add").disabled = parts.length >= MOST_PARTS;
 }
 
 kind.append(...Object.entries(KINDS).map(([value, text]) => option(value, text)));
@@ -180,7 +185,7 @@ copy.addEventListener("click", async () => {
 });
 tryIt.addEventListener("click", () => {
   const code = promptCode(parts, "bash");
-  drawer.type(`source ${TRY_FILE}`, tryIt, (m) => m.session!.writeFile(TRY_FILE, `${code}\n`));
+  drawer.type(`source ~/${TRY_FILE}`, tryIt, (m) => m.session!.writeFile(TRY_FILE, `${code}\n`));
 });
 
 /** False if there is nothing of ours in the address. */
@@ -193,7 +198,8 @@ function read(): boolean {
   return true;
 }
 addEventListener("hashchange", () => {
-  if (!read()) return;
+  // "Skip to content" puts #main there, and the prompt would be lost with the next reload.
+  if (!read()) return changed();
   draw();
   show();
 });

@@ -165,6 +165,7 @@ test("the search answers what people ask", () => {
   };
   for (const [query, url] of Object.entries(first)) expect(searchPages(entries, query)[0]?.url, query).toBe(url);
   expect(respell(entries, "premissions of direcotry")).toBe("permissions of directory");
+  expect(respell(entries, "let's encypt?")).toBe("let's encrypt");
   for (const query of ["permi", "grep -rn x", "kubernetes", "zzzz", "sound", "wget: unabel to resolve"]) expect(respell(entries, query), query).toBeUndefined();
 });
 

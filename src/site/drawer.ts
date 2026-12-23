@@ -16,15 +16,16 @@ export class Drawer {
   private queue: Promise<void> = Promise.resolve();
 
   /**
-   * setup: a script that prepares the machine. opener: gets the keyboard focus
-   * back when the terminal is closed.
+   * setup: a script that prepares the machine. openers: the first of them
+   * that can be used gets the keyboard focus back when the terminal is closed.
    */
-  constructor(setup: string | undefined, opener: HTMLElement) {
+  constructor(setup: string | undefined, ...openers: HTMLElement[]) {
     this.setup = setup;
     $("drawer-close").addEventListener("click", () => {
       this.element.hidden = true;
       document.body.classList.remove("drawer-open");
-      opener.focus();
+      // A button that is hidden or off doesn't take it.
+      openers.find((o) => (o.focus(), document.activeElement === o));
     });
   }
 
@@ -42,6 +43,7 @@ export class Drawer {
 
   /** Types this command. The button is off until then; prepare runs just before. */
   type(command: string, button: HTMLButtonElement, prepare?: (machine: Machine) => Promise<unknown>): void {
+    void this.open();
     this.queue = this.queue.then(() => this.run(command, button, prepare));
   }
 
@@ -75,7 +77,8 @@ export class Drawer {
     const focused = document.activeElement === button;
     button.disabled = true;
     try {
-      const m = await this.open();
+      // Not open(): it may have been closed since.
+      const m = await this.machine;
       if (!m?.session) return;
       const busy = await m.session.runningCommand();
       if (busy) {

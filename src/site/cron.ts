@@ -199,11 +199,14 @@ export function nextRuns(job: CronJob, from: Date, count: number): Date[] {
   return runs;
 }
 
-/** Values as systemd writes them: * for all, 0/15 for steps, 9..17 for ranges. */
+/** Values as systemd writes them: * for all, 0/15 for steps, 9..17 for ranges. It knows no steps for weekdays. */
 function forSystemd(values: number[], from: number, to: number, show: (v: number) => string): string {
   if (values.length === to - from + 1) return "*";
   const step = values[1] - values[0];
-  if (step > 1 && values[0] === from && values.length > 2 && values.at(-1)! + step > to && values.every((v, i) => v === from + i * step)) return `${show(from)}/${step}`;
+  if (to !== 6 && step > 1 && values[0] === from && values.length > 2 && values.at(-1)! + step > to && values.every((v, i) => v === from + i * step)) {
+    // systemd 255 (Ubuntu 24.04) leaves out 1 January with 01/7, but not with 01..31/7.
+    return to === 31 ? `${show(from)}..${show(to)}/${step}` : `${show(from)}/${step}`;
+  }
   const parts: string[] = [];
   for (let i = 0; i < values.length; ) {
     let last = i;
