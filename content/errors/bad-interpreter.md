@@ -126,11 +126,13 @@ with `noexec`; start it with `bash SCRIPT` then.
 
 ## It isn't a script but a program
 
-`cannot execute: required file not found`, or `No such file or directory` for a program that is clearly
-there, means that the program needs a *loader* that this system doesn't have. The usual case is a
-program made for Debian or Ubuntu on Alpine Linux, for example in a container: Alpine has another C
-library (musl instead of glibc). `head -c 4 FILE` shows `ELF` for a program. Get the version for Alpine or
-musl, or use a container based on Debian.
+If a program that isn't a script gives this message, `No such file or directory` or `not found`, although
+it's clearly there, it needs a second program to start it, the *loader*, and this system doesn't have it.
+The usual case is a program made for Debian or Ubuntu on Alpine Linux, for example in a container: Alpine
+has another C library (musl instead of glibc). Get the version for Alpine or musl, or use a container
+based on Debian.
+
+`head -c 4 FILE` shows which of the two it is: `#!/b` for a script, `ELF` for a program.
 
 ## Without the first line
 

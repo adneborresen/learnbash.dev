@@ -36,8 +36,8 @@ echo $((10#$month + 1))
 9
 ```
 
-Here the `$` is needed, unlike in the rest of a calculation: `10#month` would be read as digits. The
-variable must not be empty, and the number can't have a minus sign.
+Here the `$` is needed, unlike in the rest of a calculation: `10#month` would be read as digits. If the
+variable is empty or starts with a minus sign, the message is `invalid integer constant`.
 
 ## Or get the number without the zero
 
@@ -53,7 +53,8 @@ date -d '2026-08-09' '+%-m %-d'
 8 9
 ```
 
-This is an extra of GNU `date`, the one on Linux.
+`date +%-m` also works on a Mac. `-d`, which chooses another date, is an extra of GNU `date`, the one on
+Linux.
 
 To put zeros in front of a result, for example in a file name, use `printf`:
 

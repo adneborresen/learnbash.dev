@@ -132,3 +132,5 @@ If 0 would be wrong, check the value first: `[[ $extra =~ ^[0-9]+$ ]] || exit 1`
 - **A comma as the decimal sign.** `$((1,5 * 2))` is 10: the comma separates two calculations, and only
   the last one counts.
 - **`$(5 + 3)`** with single brackets runs a command called `5`. Arithmetic needs two.
+- **The script goes on** after the message, in Bash 5.2 even with `set -e`. If a wrong number would do
+  harm, check the value before you calculate.

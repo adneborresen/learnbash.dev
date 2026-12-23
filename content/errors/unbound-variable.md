@@ -140,7 +140,7 @@ set -u
 
 - **A letter too many in a text.** In `"$name_backup"`, the variable is `name_backup`. Write
   `"${name}_backup"`.
-- **It works by hand, but not in cron.** `USER`, `DISPLAY` and your own exported variables aren't set
-  there.
-- **`set -u` in your terminal.** Then a typo in a command, or something your prompt uses, shows this
-  message. `set +u` switches it off.
+- **It works by hand, but not in cron.** `DISPLAY`, your own exported variables and on some systems even
+  `USER` aren't set there.
+- **`set -u` in your terminal.** Then a typo in a command, or something your prompt or the Tab key uses,
+  shows this message. `set +u` switches it off.

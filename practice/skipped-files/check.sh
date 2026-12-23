@@ -7,10 +7,10 @@ try() {
   local name last there
   printf -v names '%q ' "$@"
   prepare="rm -rf inbox archive; mkdir -p archive 'inbox/old scans'
-echo scan > 'inbox/old scans/page 1.pdf'; echo note > 'inbox/to do.txt'; echo table > prices.pdf.csv; mv prices.pdf.csv inbox/
+echo scan > 'inbox/old scans/page 1.pdf'; echo note > 'inbox/to do.txt'; echo table > inbox/prices.pdf.csv
 for name in $names; do echo \"invoice \$name\" > \"inbox/\$name\"; done" run_script archive-invoices.sh
   for name in "$@"; do
-    [ "$(cat "$sandbox/archive/$name" 2> /dev/null)" = "invoice $name" ] ||
+    { [ -f "$sandbox/archive/$name" ] && [ "$(< "$sandbox/archive/$name")" = "invoice $name" ]; } ||
       fail "With an invoice called \"$name\" in ~/inbox, the script didn't bring it to ~/archive."
     [ ! -e "$sandbox/inbox/$name" ] || fail "\"$name\" is in ~/archive now, but still in ~/inbox as well."
   done
@@ -23,9 +23,8 @@ for name in $names; do echo \"invoice \$name\" > \"inbox/\$name\"; done" run_scr
   [ "$last" = "Archived: $#" ] || fail "With $# invoices, the last line should be: Archived: $#  It was: ${last:-empty}"
 }
 
-try 2026-130.pdf "blue mug (3).pdf" "Berg & Sons.pdf" Sons.pdf
+try 2026-130.pdf "blue mug (3).pdf" "Berg & Sons.pdf" Sons.pdf "[final] price list.pdf" list.pdf
 try "phone  bill.pdf" " starts with a space.pdf" "ends with one .pdf" "what is this *.pdf" "say \"hello\".pdf" "it's late.pdf"
-try "[final] price list.pdf" list.pdf
 
 # An empty inbox isn't an error.
 prepare="rm -rf inbox archive; mkdir inbox archive" run_script archive-invoices.sh

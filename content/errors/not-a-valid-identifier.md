@@ -11,8 +11,8 @@ setup: |
 
 ## What it means
 
-An identifier is the name of a variable. It may contain letters, digits and `_`, and can't start with a
-digit. The text between the marks is what Bash was given as a name:
+An identifier is a name, here that of a variable. It may contain letters, digits and `_`, and can't start
+with a digit. The text between the marks is what Bash was given as a name:
 
 ```run
 export shop-port=8080
@@ -75,8 +75,8 @@ Boston
 
 The same goes for `export`, `unset`, `local` and `for`: it's `for file in *`, not `for $file in *`.
 
-If the variable is empty or contains a possible name, there is no message, and another variable is
-changed. So look for a `$` in these places even when nothing complains.
+If the value happens to be a possible name, such as `Paris`, there is no message: `read` then sets a
+variable called `Paris`. So look for a `$` in these places even when nothing complains.
 
 ## A file with settings
 

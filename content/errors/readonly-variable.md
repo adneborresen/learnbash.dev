@@ -2,7 +2,7 @@
 title: "readonly variable"
 description: This variable can't be changed. Bash protects a few of its own, such as UID, and scripts can protect theirs.
 category: Scripts
-keywords: ["UID: readonly variable", "cannot unset: readonly variable", "declare -r", "constant in bash", "cannot assign", "is read only"]
+keywords: ["UID: readonly variable", "cannot unset: readonly variable", "read-only variable", "is read only", "declare -r", "constant in bash", "remove readonly"]
 related: [commands/declare, syntax/variables, syntax/special-variables, syntax/local-variables]
 exercises: [remember-a-value, function-inputs]
 ---
@@ -18,7 +18,8 @@ UID=0
 ```
 
 `UID` is the number of your user, and Bash sets it itself. You can read it, but not change it. The value
-stays as it was.
+stays as it was. In `sh` on Debian and Ubuntu, the message for a protected variable is `is read only`, in
+zsh `read-only variable`.
 
 ## A name that belongs to Bash
 
@@ -124,7 +125,7 @@ The function goes on with the value of the constant. Give the local variable ano
 
 ## Usual mistakes
 
-- **Overlooking it.** A script usually goes on in the next line, with the old value. With `set -e` it
-  ends here.
+- **Overlooking it.** Bash gives up the line, and with it the whole loop or function that it's in. After
+  that the script goes on, with the old value. With `set -e` it ends here.
 - **`readonly result=$(command)`** hides whether the command failed. Write two lines:
   `result=$(command) || exit 1`, then `readonly result`.

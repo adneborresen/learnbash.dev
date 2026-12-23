@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
-mkdir -p shop bin settings.d .local/share/shop
+mkdir -p shop bin settings.d .local/share/shop .cache   # crontab keeps a copy in ~/.cache
 cat > settings.d/10-shop.conf <<'EOF'
 # The shop. Asked often: Dana.
 name=The shop

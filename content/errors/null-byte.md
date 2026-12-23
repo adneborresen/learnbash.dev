@@ -117,7 +117,7 @@ identical
 
 ## Usual mistakes
 
-- **Trying to hide the warning** with `2> /dev/null`. It comes from Bash itself, not from the command,
-  so it stays. And the missing bytes wouldn't come back.
+- **Trying to hide the warning** with `2> /dev/null` behind the command. It comes from Bash itself, not
+  from the command, so it stays. And the missing bytes wouldn't come back.
 - **A random password** from `$(head -c 16 /dev/urandom)`. Some bytes are lost or can't be typed. Use
   `$(head -c 16 /dev/urandom | base64)`.

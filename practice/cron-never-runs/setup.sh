@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/setup-lib.sh
 cd "$LEARNER_HOME" || exit 1
-mkdir -p shop/data shop/reports /usr/local/bin "$EXPECTED"
+mkdir -p shop/data shop/reports .cache /usr/local/bin "$EXPECTED"   # crontab keeps a copy in ~/.cache
 # In a folder that a terminal looks into, but cron doesn't.
 cat > /usr/local/bin/sum-sales <<'EOF'
 #!/bin/bash

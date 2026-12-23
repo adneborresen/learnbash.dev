@@ -22,8 +22,8 @@ echo "average: $((total / orders))"
 -bash: total / orders: division by 0 (error token is "orders")
 ```
 
-Nothing can be divided by zero, so there is no result. The *error token* shows what was zero. The rest
-of the line isn't run: not even `average:` was printed. The remainder, `%`, follows the same rule.
+Nothing can be divided by zero, so there is no result. The *error token* shows what was zero. The command
+isn't run: not even `average:` was printed. The remainder, `%`, follows the same rule.
 
 ## Why is it zero?
 
@@ -112,5 +112,6 @@ none
 - **Rounded down to zero before.** Bash has no decimals, so `$((3 / 5))` is 0. If you divide by such a
   result, it fails. Multiply first: a percentage is `$((100 * part / whole))`, not
   `$((part / whole * 100))`.
-- **The script goes on.** Only the rest of this line is skipped. A variable that should have received
-  the result keeps its old value.
+- **The script goes on.** Bash gives up the line, and with it the whole loop or function that it's in, but
+  not the script. In Bash 5.2, not even `set -e` ends it after a failed `$(( ))`. A variable that should
+  have received the result keeps its old value. So check before you divide.

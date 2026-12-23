@@ -22,7 +22,7 @@ Repair the script. In the end, `./archive-invoices.sh`
 - moves every `.pdf` file that lies directly in `~/inbox` to `~/archive`, under the same name,
   whatever that name is: spaces anywhere, quotes, `*`,
 - leaves other files and all folders in the inbox as they are,
-- prints how many invoices it has moved, as its last line: `Archived: 7`, or `Archived: 0` when there
+- prints how many invoices it has moved, as its last line: `Archived: 12`, or `Archived: 0` when there
   was nothing to do.
 
 You don't have to run it before you press **Check**: the check tries it in a copy of your home folder,

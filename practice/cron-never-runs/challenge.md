@@ -11,10 +11,10 @@ edit: [shop/daily-sales.sh]
 ## Task
 
 Every night at half past two, cron should run `~/shop/daily-sales.sh`. It writes yesterday's sales
-to a file in `~/shop/reports`, for example `~/shop/reports/2026-12-20.txt`:
+to a file in `~/shop/reports`, for example `~/shop/reports/2026-11-05.txt`:
 
 ```
-Sales of 2026-12-20
+Sales of 2026-11-05
 17 sales, 803.40 in total
 ```
 

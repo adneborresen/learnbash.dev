@@ -2,7 +2,7 @@
 title: Keyboard shortcuts in Bash
 description: "The keys that save the most typing in Bash: complete a name, find an earlier command, jump and delete within the line, stop a program."
 category: Start here
-keywords: [hotkeys, terminal shortcuts, ctrl+r, tab completion, history search, readline, delete word, clear screen]
+keywords: [hotkeys, terminal shortcuts, copy and paste, copy paste, ctrl+r, tab completion, history search, readline, delete word, clear screen]
 related: [commands/history, guides/first-ten-commands, guides/cheat-sheet, commands/jobs]
 exercises: [that-command-again, get-your-prompt-back, pause-and-resume]
 ---
