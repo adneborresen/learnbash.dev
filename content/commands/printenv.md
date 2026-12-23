@@ -76,15 +76,15 @@ The variables aren't the same everywhere. Put the command where the question is:
 |---|---|
 | `sudo printenv PATH` | `sudo` passes it on |
 | `ssh web01 printenv PATH` | a command on the other machine gets it |
-| `docker exec shop printenv DB_HOST` | the programs in the container `shop` get it |
+| `docker exec shop printenv DB_HOST` | a command in the container `shop` gets it |
 
 For cron, let a job write the list to a file, and compare it with yours:
 
 ```sh
-* * * * * printenv | sort > /tmp/cron-env.txt
+* * * * * printenv | sort > "$HOME/cron-env.txt"
 ```
 
-Delete the job afterwards. The list often contains passwords.
+Delete the job and the file afterwards. Such a list often contains passwords.
 
 ## In scripts
 

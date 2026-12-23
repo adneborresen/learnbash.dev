@@ -63,15 +63,15 @@ Here it isn't enough. Bash now suggests the same three words everywhere, also af
 
 ```run
 compgen -W 'add remove report' -- re
-compgen -f -- exp
-compgen -d -- exports
+compgen -d -- e
+compgen -f -X '!*.csv' -- exports/m
 ```
 
 ```output
 remove
 report
 exports
-exports
+exports/may.csv
 ```
 
 | Written | Suggests |
@@ -178,14 +178,15 @@ not `compgen -W "$(cut -d , -f 1 stock.csv)"`, for a reason: `-W` expands its wo
 Bash.
 
 ```run
-compgen -W 'tray $(date)' -- "$(date +%a)"
+compgen -W 'tray $(whoami)'
 ```
 
 ```output
-…
+tray
+learner
 ```
 
-`date` was run. In a list that you write yourself, that does no harm. In a list from a file or a server,
+`whoami` was run. In a list that you write yourself, that does no harm. In a list from a file or a server,
 somebody else could put [a command](/guides/secure-scripts/) there, and pressing Tab would start it.
 
 Keep the function fast. A list from a slow server makes the terminal hang at every Tab: save it in a file and read
@@ -212,8 +213,8 @@ cp stock.bash "$folder/stock"
 The file must be named like the command. For all users of a machine, the folder is
 `/usr/local/share/bash-completion/completions`.
 
-If you hand your command to others, put this file next to it. A file that brings its own completion is common too:
-`gh completion -s bash` or `kubectl completion bash` print a script like the one above.
+If you hand your command to others, put this file next to it. Some commands print
+their own completion: `gh completion -s bash` and `kubectl completion bash` show a script like the one above.
 
 ## Test it without pressing Tab
 
@@ -266,8 +267,7 @@ To see what happens at a real Tab, let the function write to a file: `declare -p
   `local` puts it right:
   `if [[ $prev == = ]]; then prev=${COMP_WORDS[COMP_CWORD - 2]}; fi`.
 - **The function was changed and Tab does the same as before.** Load the file again with `source`.
-- **It works in your terminal and not on a Mac.** `mapfile` needs Bash 4, and the Bash of macOS is older. In zsh,
-  the standard there, `autoload -U bashcompinit && bashcompinit` after `compinit` makes `complete` available,
-  but not `mapfile` or `compopt`.
+- **It works in your terminal and not on a Mac.** `mapfile` needs Bash 4, and the Bash of macOS is older. The standard
+  shell there is zsh, which has a completion system of its own.
 - **Completion is a help, not a check.** People can still type anything. Your command has to look at its arguments
   itself: see [arguments and options](/guides/command-line-options/).

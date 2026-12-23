@@ -54,8 +54,8 @@ backup
 ```
 
 ```output
--rw-r--r-- 1 learner learner 38 … backup.sh
--rwxr-xr-x 1 root root 38 … /usr/local/bin/backup
+-rw-r--r-- 1 learner learner 35 … backup.sh
+-rwxr-xr-x 1 root root 35 … /usr/local/bin/backup
 3 folders saved
 ```
 

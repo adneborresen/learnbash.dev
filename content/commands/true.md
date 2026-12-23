@@ -1,6 +1,6 @@
 ---
 title: "true"
-description: "Does nothing and succeeds; false does nothing and fails. With the colon, a third do-nothing command, they are the small parts scripts need."
+description: "Does nothing and succeeds. false does nothing and fails, and the colon is a third such command: for endless loops, accepted errors and required values."
 category: Shell built-ins
 keywords: ["|| true", "while true", colon command, ":", "false", do nothing, no-op, pass, empty function, infinite loop, ignore error, "exit status 0"]
 usage: "true"
