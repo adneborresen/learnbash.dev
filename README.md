@@ -1,10 +1,18 @@
 # learnbash.dev
 
-Learn Bash by solving small challenges in a real Linux system that runs entirely in your
-browser (the [v86](https://github.com/copy/v86) x86 emulator + a tiny Alpine Linux with GNU tools).
+Learn Bash and Linux in a real Linux system that runs entirely in your browser (the
+[v86](https://github.com/copy/v86) x86 emulator + a small Alpine Linux with GNU tools):
 
-Status: getting ready to launch (milestone M6). To add a challenge, see
-[docs/authoring.md](docs/authoring.md).
+- a **course** from the first command to running servers and writing dependable scripts
+  (the plan: [docs/curriculum.md](docs/curriculum.md)),
+- **practice**: drills, scripts to write and broken machines to repair,
+- a **reference** (commands, Bash syntax, error messages) and **guides** whose examples run on
+  the page,
+- a **playground**, a **command explainer**, a **quiz**, search, and offline use.
+
+Everything that makes a claim is proven by tests in the same Linux system: every exercise's
+solution and wrong attempts, every example in a document, every quiz answer. To write content,
+see [docs/authoring.md](docs/authoring.md).
 
 ## Requirements
 
@@ -16,8 +24,10 @@ Status: getting ready to launch (milestone M6). To add a challenge, see
 ```sh
 npm ci
 npm run build:vm    # build kernel + root filesystem, boot once, save the VM snapshot
-npm test            # boot the snapshot: environment, engine and every challenge
-npm run check:content  # validate challenge files
+npm test            # boot the snapshot: environment, engine, every exercise, example and quiz answer
+                    # (hours on one computer; CI deals it out. One exercise: npm test --
+                    # tests/challenges.test.ts -t look-around)
+npm run check:content  # validate the exercises, documents and quiz questions
 npm run todo-review    # list statements marked for expert review
 npm run feedback       # learner feedback from the live site (see below)
 npm run stats          # how far learners get: anonymous counts per challenge (see below)
@@ -43,9 +53,12 @@ Build outputs land in `build/`: `build/image/` (kernel, initramfs, `packages.txt
 - `src/engine/` – the engine: `vm-session.ts` (restore/setup/check/reset, shared by the website and
   the Node tests), `browser-vm.ts` (lazy-loads v86 + the snapshot), `terminal-view.ts` (xterm.js +
   mobile key bar), `agent-client.ts` (guest agent protocol).
-- `index.html` (landing), `challenge.html`, `licenses/index.html`, `404.html`, `src/pages/` –
-  the pages. The build writes one `challenges/<id>/index.html` per challenge from
-  `challenge.html`. The licenses page is generated from the image's package list.
+- `index.html` (landing), `challenge.html`, `doc.html`, `practice/`, `reference/`, `guides/`,
+  `playground/`, `explain/`, `quiz/`, `progress/`, `licenses/`, `privacy/`, `404.html`, `src/pages/` –
+  the pages. The build writes one page per exercise from `challenge.html` and one per document
+  from `doc.html`. The licenses page is generated from the image's package list.
+- `scripts/vite-plugin-*.ts` – what the build adds: header and footer, exercises, documents, quiz,
+  search index, metadata, licenses, and the service worker (`scripts/service-worker.js`).
 - `public/_headers` – caching and security headers (Cloudflare Pages format).
 - `functions/` – server code (Cloudflare Pages Functions): `/api/feedback` saves learner
   feedback and `/api/usage` anonymous counts of what happens on challenge pages
@@ -54,9 +67,10 @@ Build outputs land in `build/`: `build/image/` (kernel, initramfs, `packages.txt
 - `dev/` – developer pages (engine playground).
 - `docs/spike-results.md` – measurements from the M0 prototype.
 - `scripts/` – build scripts and the Node VM harness.
-- `challenges/` – the course content, one folder per challenge (see docs/authoring.md).
+- `challenges/` and `practice/` – the exercises, one folder each (see docs/authoring.md).
+- `content/` – the reference, the guides and the quiz questions.
 - `tests/` – tests that run against the real VM snapshot, including every challenge's
-  solution and wrong attempts. `e2e/` – browser tests of the built site (Playwright).
+  solution and wrong attempts, every example in a document and every quiz answer. `e2e/` – browser tests of the built site (Playwright).
 
 ## Feedback and usage counts
 
