@@ -28,16 +28,16 @@ How to write one: [authoring.md](authoring.md#documents). The models are `conten
 | Reading files | cat less head tail wc nl tac nano vi strings xxd file |
 | Searching | grep find which locate |
 | Working with text | sort uniq cut tr sed awk tee paste join comm diff cmp column fold rev shuf split xargs printf iconv dos2unix pv |
-| Shell built-ins | echo read export alias source type history test set shift exit unset declare eval exec wait trap getopts mapfile jobs help command pushd umask time let printenv true disown complete bind |
+| Shell built-ins | echo ulimit read export alias source type history test set shift exit unset declare eval exec wait trap getopts mapfile jobs help command pushd umask time let printenv true disown complete bind |
 | Processes | ps top kill pkill pgrep nohup nice timeout watch lsof sleep flock crontab tmux killall pstree stty tput strace at script |
 | Permissions and users | chmod chown chgrp sudo su id whoami groups useradd usermod userdel groupadd passwd last w chage visudo chattr getent |
 | Archives and copies | tar gzip xz zip rsync dd sha256sum base64 patch bzip2 zstd md5sum openssl gpg |
-| Disk and system | df du mount free uptime uname date cal env hostname who dmesg systemctl journalctl apt man lsblk apk dnf fdisk mkfs vmstat nproc logger git make shutdown dpkg ldd |
+| Disk and system | df du mount free uptime uname date cal env hostname who dmesg systemctl journalctl apt man lsblk apk dnf fdisk mkfs vmstat nproc logger git make shutdown dpkg ldd logrotate |
 | Network | curl wget ssh scp sftp ssh-keygen ping nc ss ip dig traceroute ssh-copy-id ssh-agent ifconfig netstat ufw firewall-cmd nmcli nslookup nmap tcpdump |
 | Data and calculation | jq bc seq expr factor numfmt |
 
 `zip`, `file`, `systemctl`, `journalctl`, `apt`, `lsblk`, `dig`, `apk`, `dnf`, `fdisk`, `mkfs`, `strace`, `at`, `zstd`,
-`openssl`, `gpg`, `git`, `make`, `ufw`, `firewall-cmd`, `nmcli`, `shutdown`, `locate`, `dpkg`, `nmap`, `tcpdump` and `pv` aren't on this machine: their examples are `sh`
+`openssl`, `gpg`, `git`, `make`, `ufw`, `firewall-cmd`, `nmcli`, `shutdown`, `locate`, `dpkg`, `nmap`, `tcpdump`, `logrotate` and `pv` aren't on this machine: their examples are `sh`
 blocks with the output in a plain block, and the page says so in one sentence. `pushd` also covers `popd` and `dirs`,
 `jobs` covers `fg` and `bg`, `declare` covers `local` and `readonly`, `gzip` covers `gunzip` and `zcat`, `true` covers
 `false` and `:`, `killall` covers `pidof`, `truncate` covers `fallocate`, `nproc` covers `lscpu`, `complete` covers `compgen`.
@@ -51,7 +51,7 @@ A page's options are listed the way this machine's version has them.
 | Variables and expansion | variables environment-variables command-substitution arithmetic parameter-expansion default-values string-operations brace-expansion glob word-splitting special-variables positional-parameters arrays associative-arrays ansi-c-quoting random |
 | Tests and decisions | if test file-tests compare-strings compare-numbers regex-match case |
 | Loops and functions | for-loop while-loop read-lines break-continue functions local-variables select |
-| Input and output | pipe redirect-output redirect-input redirect-errors dev-null here-document here-string process-substitution |
+| Input and output | pipe redirect-output redirect-input redirect-errors dev-null here-document here-string process-substitution coproc |
 | Script options | strict-mode debugging trap getopts shopt |
 
 `getopts` and `trap` have a command page (the options, short) and a syntax page (how to use it in a script).
@@ -73,8 +73,8 @@ The title is the message as people see it, without the changing parts.
 |---|---|
 | Start here | open-a-terminal first-ten-commands get-help keyboard-shortcuts cheat-sheet linux-folders terminal-shell-bash glossary learning-plan from-windows for-teachers what-is-linux linux-certifications project-ideas |
 | Understand the shell | how-bash-reads-a-line quoting filenames-with-spaces wildcards-and-regular-expressions output-errors-and-pipes where-commands-come-from startup-files bash-sh-zsh which-text-tool awk-step-by-step sed-step-by-step regular-expressions find-step-by-step jq-step-by-step linux-and-macos dotfiles ubuntu-26-04 |
-| Write better scripts | script-template strict-mode debug-a-script pitfalls safe-loops-over-files command-line-options read-csv-and-json use-a-web-api dates-and-times parallel test-your-scripts one-liners bash-or-python scripts-in-containers-and-ci bigger-scripts secure-scripts faster-scripts tab-completion bash-versions |
-| Work on servers | permissions ssh-keys cron read-logs processes-and-signals disk-full server-is-slow website-is-down backups first-hour-on-a-server run-a-script-as-a-service interview-questions package-managers networking-basics add-a-disk fstab lvm selinux systemd-timers host-a-website vim-basics how-linux-starts docker-basics |
+| Write better scripts | script-template strict-mode debug-a-script pitfalls safe-loops-over-files command-line-options read-csv-and-json use-a-web-api dates-and-times parallel test-your-scripts one-liners bash-or-python scripts-in-containers-and-ci git-basics bigger-scripts secure-scripts faster-scripts tab-completion bash-versions |
+| Work on servers | permissions ssh-keys cron read-logs processes-and-signals disk-full server-is-slow website-is-down backups first-hour-on-a-server run-a-script-as-a-service interview-questions package-managers networking-basics add-a-disk fstab lvm selinux systemd-timers host-a-website vim-basics how-linux-starts docker-basics build-from-source databases-from-the-shell |
 
 ## How do I …?: `content/howto/`
 

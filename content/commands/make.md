@@ -24,7 +24,7 @@ options:
     text: After an error, go on with everything that doesn't depend on it.
   - flags: ["-i", "--ignore-errors"]
     text: Go on after commands that fail.
-related: [guides/bigger-scripts, guides/scripts-in-containers-and-ci, commands/git, syntax/variables]
+related: [guides/bigger-scripts, guides/scripts-in-containers-and-ci, commands/git, syntax/variables, guides/build-from-source]
 exercises: []
 ---
 
@@ -147,7 +147,8 @@ sudo make install
 ```
 
 The first looks at your system and writes the Makefile, the second compiles, the third copies the result, usually to
-`/usr/local`. Updates and removal are then up to you, so take the package of your system if there is one.
+`/usr/local`. Updates and removal are then up to you, so take the package of your system if there is one. The whole way, with its
+usual errors: [install a program from its source](/guides/build-from-source/).
 
 ## Usual mistakes
 

@@ -3,7 +3,7 @@ title: "fork: retry: Resource temporarily unavailable"
 description: The shell can't start another program, because you have too many processes or no memory is left. How to look, and how to get out.
 category: Running commands
 keywords: ["fork: Cannot allocate memory", "bash: fork: retry: no child processes", "cannot fork", "fork failed", EAGAIN, "ulimit -u", "too many processes", "max user processes", "fork bomb", "unable to create native thread", "pthread_create failed"]
-related: [commands/ps, commands/pkill, commands/free, errors/killed, guides/server-is-slow]
+related: [commands/ps, commands/pkill, commands/free, errors/killed, guides/server-is-slow, commands/ulimit]
 exercises: [endless-loop, runaway-service]
 setup: |
   mkfifo -m 644 /srv/answer

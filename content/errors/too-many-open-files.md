@@ -3,7 +3,7 @@ title: "Too many open files"
 description: A program has reached its limit of open files and connections. Find what doesn't get closed, or raise the limit with ulimit -n.
 category: Running commands
 keywords: [EMFILE, "ulimit -n", "errno 24", "accept4() failed (24: Too many open files)", "OSError: [Errno 24] Too many open files", "No file descriptors available", "inotify cannot be used, reverting to polling", "nofile limit", "file descriptor limit", LimitNOFILE]
-related: [commands/lsof, errors/bad-file-descriptor, syntax/redirect-input, errors/argument-list-too-long, guides/run-a-script-as-a-service]
+related: [commands/lsof, errors/bad-file-descriptor, syntax/redirect-input, errors/argument-list-too-long, guides/run-a-script-as-a-service, commands/ulimit]
 exercises: []
 setup: |
   mkdir -p orders logs

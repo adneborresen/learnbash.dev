@@ -58,7 +58,8 @@ grep -E '^[0-9]{5}$' <<< "10115"
 10115
 ```
 
-It also answers the question of a script you want to test: `./order.sh <<< "yes"`.
+It also answers the question of a script you want to test: `./order.sh <<< "yes"`. If you have many questions for the same `bc`, a
+[`coproc`](/syntax/coproc/) keeps it running.
 
 ## Several lines
 

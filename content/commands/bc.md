@@ -11,7 +11,7 @@ options:
     text: Don't show the welcome text.
   - flags: ["-i", "--interactive"]
     text: Wait for calculations from the keyboard, even when the input isn't a terminal.
-related: [syntax/arithmetic, commands/awk, commands/printf, commands/expr]
+related: [syntax/arithmetic, commands/awk, commands/printf, commands/expr, syntax/coproc]
 exercises: [beyond-whole-numbers, temperature]
 setup: |
   printf '24.90\n180.00\n45.50\n' > prices.txt

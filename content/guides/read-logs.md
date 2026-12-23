@@ -187,7 +187,7 @@ access.log  shop.log  shop.log.1.gz
 2026-03-04 16:20:55 ERROR payment: card refused
 ```
 
-If the log you're looking at is empty or starts at midnight, look in `.1`. The program `logrotate`
+If the log you're looking at is empty or starts at midnight, look in `.1`. The program [`logrotate`](/commands/logrotate/)
 does this, and its rules are in `/etc/logrotate.d/`.
 
 ## The journal

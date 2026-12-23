@@ -207,7 +207,7 @@ find shop/cache/thumbs -type f -mtime +7 -delete
 
 ## 8. So that it doesn't happen again
 
-- **Logs:** a file in `/etc/logrotate.d/` for each application. For the journal, `SystemMaxUse=500M`
+- **Logs:** a file in `/etc/logrotate.d/` for each application, see [`logrotate`](/commands/logrotate/). For the journal, `SystemMaxUse=500M`
   in `/etc/systemd/journald.conf`.
 - **Backups and temporary files:** the script that creates them also deletes the old ones.
 - **A warning at 80 per cent**, from your monitoring or from a small script that

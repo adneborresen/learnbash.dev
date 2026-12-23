@@ -99,7 +99,7 @@ Without systemd there's no `journalctl`. Look in `/var/log/syslog` or `/var/log/
 
 ## The file grows for ever
 
-Most Linux servers have `logrotate`. It starts a new file regularly and deletes the oldest. A few lines in
+Most Linux servers have [`logrotate`](/commands/logrotate/). It starts a new file regularly and deletes the oldest. A few lines in
 `/etc/logrotate.d/shop-backup` are enough:
 
 ```

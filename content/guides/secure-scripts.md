@@ -129,7 +129,7 @@ ls: cannot access 'gotcha': No such file or directory
 **The fix** is the second one: the program in single quotes, and the value handed over with `-v`. (`index` searches
 for plain text.) GNU `sed` can start commands as well and has no `-v`. See
 [a variable in sed or awk](/howto/variable-in-sed-or-awk/). In `mysql -e "… '$name'"`, a quote in the value ends the
-text, and the rest is SQL. Check such values [first](#check-what-comes-in).
+text, and the rest is SQL. Check such values [first](#check-what-comes-in), or [let the database quote them](/guides/databases-from-the-shell/#values-from-outside).
 
 ### Numbers that aren't numbers
 

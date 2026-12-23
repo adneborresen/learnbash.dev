@@ -153,7 +153,7 @@ Often the answer is this plain. If not, the log of the application at the time o
 `sudo journalctl -u shop --since '10 min ago'`. Look for the [first error](/guides/read-logs/), not the
 last.
 
-Then go one step further. Does the database run? `systemctl status mariadb`. For PostgreSQL on Debian and
+Then go one step further. Does the [database](/guides/databases-from-the-shell/#when-it-doesnt-work) run? `systemctl status mariadb`. For PostgreSQL on Debian and
 Ubuntu, that always says `active (exited)`; there, `pg_lsclusters` shows whether it's `online` or
 `down`. Can the application reach it?
 

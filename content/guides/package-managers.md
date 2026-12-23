@@ -197,7 +197,7 @@ sha256sum -c shelfctl.sha256
 shelfctl: OK
 ```
 
-Programs that you install like this get no updates by themselves. Put them into `~/bin` or
+Programs that you install like this, or [from their source](/guides/build-from-source/), get no updates by themselves. Put them into `~/bin` or
 `/usr/local/bin`, never over the files of a package in `/usr/bin`, and write down where they came from.
 
 ## Snap, Flatpak and the package managers of languages

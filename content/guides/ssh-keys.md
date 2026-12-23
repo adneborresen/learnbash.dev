@@ -129,7 +129,7 @@ ssh shop pwd
 /home/learner
 ```
 
-`scp`, `rsync`, `sftp` and Git read the same file, so the short name works there too:
+`scp`, `rsync`, `sftp` and [Git](/guides/git-basics/#github-and-gitlab) read the same file, so the short name works there too:
 
 ```run
 scp -q index.html shop:copy-of-index.html

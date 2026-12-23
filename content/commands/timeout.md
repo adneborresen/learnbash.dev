@@ -17,7 +17,7 @@ options:
     text: Return the command's own exit status, even when the time was up.
   - flags: ["-f", "--foreground"]
     text: Let the command use the terminal, for commands that ask questions inside a script.
-related: [commands/sleep, commands/kill, syntax/exit-status, commands/curl, commands/trap]
+related: [commands/sleep, commands/kill, syntax/exit-status, commands/curl, commands/trap, commands/ulimit]
 exercises: [time-limit]
 setup: |
   cat > check-shop.sh <<'EOF'

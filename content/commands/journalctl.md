@@ -53,7 +53,7 @@ options:
     text: Delete messages older than this, such as 30d.
   - flags: ["--list-boots"]
     text: List the starts of the system that the log knows.
-related: [commands/systemctl, commands/dmesg, commands/tail, guides/read-logs, guides/website-is-down]
+related: [commands/systemctl, commands/dmesg, commands/tail, guides/read-logs, guides/website-is-down, commands/logrotate]
 exercises: []
 ---
 

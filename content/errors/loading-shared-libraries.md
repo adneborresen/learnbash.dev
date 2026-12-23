@@ -89,7 +89,7 @@ At worst, it starts, and crashes later or calculates wrong results.
 
 ## A library that you installed by hand
 
-After `make install`, it's usually in `/usr/local/lib`. The system keeps a list of all libraries. Until you renew it, the new one isn't found:
+After [`make install`](/guides/build-from-source/), it's usually in `/usr/local/lib`. The system keeps a list of all libraries. Until you renew it, the new one isn't found:
 
 ```sh
 sudo ldconfig

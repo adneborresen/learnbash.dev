@@ -148,4 +148,4 @@ such as sessions, caches or mail. `sudo du --inodes -x / | sort -n | tail` finds
 ## Usual mistakes
 
 - **Deleting whatever is large.** Files under `/var/lib` can be a database. Find out what it is first.
-- **Making room once.** If a log filled the disk, it will again. Let `logrotate` cut it regularly.
+- **Making room once.** If a log filled the disk, it will again. Let [`logrotate`](/commands/logrotate/) cut it regularly.

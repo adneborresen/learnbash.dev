@@ -3,7 +3,7 @@ title: Backups that work
 description: "Plan and write a backup with tar or rsync: what to copy, where to, how many to keep, how to check them, and how to practise the restore."
 category: Work on servers
 keywords: [backup script, tar backup, rsync backup, incremental backup, restore, rotate backups, 3-2-1 rule, database dump, snapshot, offsite]
-related: [commands/tar, commands/rsync, guides/cron, commands/sha256sum, guides/script-template]
+related: [commands/tar, commands/rsync, guides/cron, commands/sha256sum, guides/script-template, guides/databases-from-the-shell]
 exercises: [trustworthy-backup, an-exact-copy, is-it-intact, rotate-the-backups, backup-is-empty, backup-with-date]
 setup: |
   mkdir -p shop/orders shop/cache backup
@@ -185,8 +185,11 @@ sudo -u postgres pg_dump -Fc shop > shop-$(date +%F).dump
 Without `sudo`, a database on Debian or Ubuntu doesn't let you in, as long as nobody has created a user for you:
 `Access denied for user 'ada'@'localhost'`, or `role "ada" does not exist`.
 
-Put `set -o pipefail` in the script. Otherwise a failed `mysqldump` leaves you with a tidy, empty
-`.gz` file and exit status 0.
+Put `set -o pipefail` in the script. Otherwise a failed `mysqldump` leaves you with a tidy `.gz` file without your data, and exit status 0.
+A complete one ends with the line `-- Dump completed on` and the date.
+
+How to put such a file back, and how to get in without a password in the script:
+[databases from the shell](/guides/databases-from-the-shell/).
 
 ## Restore, before you have to
 

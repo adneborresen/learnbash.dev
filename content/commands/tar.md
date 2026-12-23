@@ -50,7 +50,7 @@ options:
     text: Pack the files that symbolic links point to instead of the links.
   - flags: ["--wildcards"]
     text: When unpacking or listing, allow patterns such as '*.jpg' in the names.
-related: [commands/gzip, commands/zip, commands/rsync, commands/sha256sum, guides/backups]
+related: [commands/gzip, commands/zip, commands/rsync, commands/sha256sum, guides/backups, guides/build-from-source]
 exercises: [pack-it-up, look-before-you-unpack, one-file-from-the-archive, pack-without-cache]
 setup: |
   mkdir -p site/images

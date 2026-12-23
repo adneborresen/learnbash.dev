@@ -56,12 +56,12 @@ options:
     text: With pull, stop if both sides have new commits, instead of joining them.
   - flags: ["--abort"]
     text: With merge or rebase, give up and go back to the state before.
-related: [commands/diff, commands/ssh-keygen, howto/recover-a-deleted-file, howto/keep-passwords-out-of-scripts, guides/scripts-in-containers-and-ci]
+related: [commands/diff, commands/ssh-keygen, howto/recover-a-deleted-file, howto/keep-passwords-out-of-scripts, guides/scripts-in-containers-and-ci, guides/git-basics]
 exercises: []
 ---
 
 `git` isn't on this practice machine, so the output here comes from another one. This page covers what you need to
-keep your scripts safe. It isn't a course.
+keep your scripts safe. It isn't a course: that's [Git step by step](/guides/git-basics/).
 
 ## Every day
 
@@ -208,7 +208,7 @@ A new script needs the right to run, and `git` remembers that too: `chmod +x bac
 - **"! [rejected] main -> main (fetch first)"**, or **"Need to specify how to reconcile divergent branches"** from
   `git pull`: somebody has pushed before you. `git pull --rebase` puts your commits after theirs, then `git push`
   works. Don't use `--force`: it deletes their commits.
-- **"CONFLICT"**: two people changed the same lines. In the file, both versions stand between `<<<<<<<` and `>>>>>>>`.
+- **"CONFLICT"**: two people changed [the same lines](/guides/git-basics/#a-conflict). In the file, both versions stand between `<<<<<<<` and `>>>>>>>`.
   Correct it, then `git add` the file and do what `git status` says. To go back to before, use `git rebase --abort` or
   `git merge --abort`.
 - **"You are in 'detached HEAD' state"**: you're looking at an old version. `git switch -` brings you back.

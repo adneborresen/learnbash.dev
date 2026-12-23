@@ -8,7 +8,7 @@ options:
   - flags: ["-m", "--mode"]
     arg: MODE
     text: Set the permissions of the pipe, such as 600 so that only you can use it.
-related: [syntax/pipe, syntax/process-substitution, syntax/background, commands/mktemp, commands/tee]
+related: [syntax/pipe, syntax/process-substitution, syntax/background, commands/mktemp, commands/tee, syntax/coproc]
 exercises: []
 setup: |
   cat > export.sh <<'SCRIPT'

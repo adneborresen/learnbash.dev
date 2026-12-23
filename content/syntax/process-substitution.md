@@ -85,7 +85,8 @@ you fill an array: `mapfile -t names < <(sort shop.txt)`.
 ./backup.sh | tee >(gzip > backup.log.gz) | grep error
 ```
 
-It's rarely needed, and has a catch: Bash doesn't wait for the command in `>( )` before it goes on.
+It's rarely needed, and has a catch: Bash doesn't wait for the command in `>( )` before it goes on. To write to a program and read its
+answers, use [`coproc`](/syntax/coproc/).
 
 ## Usual mistakes
 

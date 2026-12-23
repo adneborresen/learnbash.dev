@@ -91,7 +91,7 @@ So hand passwords over in another way. Most programs offer one:
 | Program | Instead of an argument |
 |---|---|
 | `curl` | `-H @-` reads the header from the input, as above; `--netrc` uses `~/.netrc` |
-| `mysql`, `mysqldump` | `~/.my.cnf`, or `--defaults-extra-file=FILE` as the first option |
+| [`mysql`, `mysqldump`](/guides/databases-from-the-shell/) | `~/.my.cnf`, or `--defaults-extra-file=FILE` as the first option |
 | `psql`, `pg_dump` | `~/.pgpass` |
 | `docker login` | `--password-stdin` |
 | `ssh`, `rsync` | a key instead of a password: see [SSH keys](/guides/ssh-keys/) |

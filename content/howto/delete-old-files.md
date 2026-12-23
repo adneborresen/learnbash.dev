@@ -95,7 +95,7 @@ Put the line into a [cron job](/guides/cron/), with the full path of the folder:
 30 3 * * * find /srv/backups -type f -name '*.tar.gz' -mtime +30 -delete
 ```
 
-For log files, look first whether `logrotate` does it already: `ls /etc/logrotate.d`.
+For log files, look first whether [`logrotate`](/commands/logrotate/) does it already: `ls /etc/logrotate.d`.
 
 ## Usual mistakes
 
