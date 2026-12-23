@@ -96,6 +96,8 @@ In a script, don't rely on either. `LC_ALL=C sort` gives the same order everywhe
 - **Never compare the text of an error message.** Use the exit status: `if mkdir photos 2> /dev/null; then …`. It's
   the reason why most scripts notice nothing of the change.
 - `ls --version | grep GNU`, as a test for "is this Linux and not a Mac?", now fails. `uname -s` answers that question.
+- **`ln -sfn` deletes the old link before it makes the new one.** For a moment there is none, which a busy website notices. If you
+  switch versions that way, [rename a new link over the old one](/commands/ln/#point-it-somewhere-else) instead.
 
 ## Go back to the old ones
 

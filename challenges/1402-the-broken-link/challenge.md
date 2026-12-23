@@ -37,7 +37,7 @@ where is that picture now? For the last one you know a command already.
 - `find ~/studio -name …` finds the new place of a picture.
 
 `ln -s` doesn't replace an existing link. Delete the old one first, or use `ln -sf`: the `f` stands for
-"force" and replaces it in one step.
+"force" and does both.
 
 ## Hint 3
 

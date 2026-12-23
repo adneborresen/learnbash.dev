@@ -41,7 +41,8 @@ sudo poweroff
 These two do it at once, without a question. On a server, first run `hostname`, to be sure that you're on the right one. If
 it's in a data centre, a machine that you switched off can only be started from the provider's web page.
 
-The connection ends with `Connection to web01 closed by remote host.` A restart mostly takes one to five minutes.
+Your SSH connection ends with `Connection to web01 closed by remote host.` A virtual server is often back within a minute, a
+physical one can take ten.
 
 Both end all programs first and give them time to save their data. `shutdown` does the same, and can wait:
 
@@ -87,7 +88,8 @@ sudo shutdown -c
 
 ## Is a restart needed?
 
-A new kernel is only used after a restart. Ubuntu, and Debian in some cases, leaves a file when one is due:
+A new kernel is only used after a restart. Ubuntu leaves a file when one is due. Debian does so if the package
+`unattended-upgrades` is installed.
 
 ```run
 cat /var/run/reboot-required
@@ -101,7 +103,7 @@ linux-base
 linux-image-6.8.0-55-generic
 ```
 
-The second file names the packages that asked for it. If there's no such file, no restart is needed. In a script:
+The second file names the packages that asked for it. If there's no such file, no package has. In a script:
 
 ```run
 if [[ -e /var/run/reboot-required ]]; then
@@ -119,7 +121,8 @@ On Fedora and Red Hat, `sudo dnf needs-restarting -r` answers the question.
 
 - Is somebody else working on it? [`w`](/commands/w/) shows who is logged in.
 - Do your services start by themselves? `systemctl is-enabled nginx` must say `enabled`.
-- Did you change `/etc/fstab`? `sudo findmnt --verify` finds mistakes that would stop the machine from starting.
+- Did you change `/etc/fstab`? [Test it first](/guides/add-a-disk/#test-it-before-you-restart). A mistake there can stop the
+  machine from starting.
 - Can you open the console on your provider's web page, in case SSH doesn't come back?
 
 ## Afterwards
@@ -135,13 +138,12 @@ reboot`](/commands/last/) lists the earlier restarts.
 
 ## Usual mistakes
 
-- **`shutdown -r 10`** means in 10 minutes, too, but **`shutdown -r 5m`** gives `Failed to parse time specification`. Write
-  `+5`.
+- **`shutdown -r 5m`** gives `Failed to parse time specification: 5m`. Write `+5`: the number is always in minutes.
 - **The wrong time zone.** `23:30` is the time of the server, which often runs on UTC. Check with `date`. If the time is over for
   today, it means tomorrow.
 - **`halt`** stops the system, but on many machines the power stays on. Use `poweroff`.
-- **`sudo shutdown -r "back soon"`**: a message needs a time in front of it.
-- **"System has not been booted with systemd as init system"**: you're in a container. Restart that from the outside, for example
-  with `docker restart NAME`. On Windows, `wsl --shutdown` ends all WSL systems.
+- **`shutdown -r "back soon"`** takes the message for a time, and fails. Put the time first.
+- **"System has not been booted with systemd as init system"**: you're probably in a container. Restart that from the outside, for
+  example with `docker restart NAME`. For WSL on Windows, it's `wsl --shutdown` in PowerShell.
 - **`shutdown: command not found`** on Alpine Linux: there, you only have `reboot` and `poweroff`.
 - **It seems to hang** at `A stop job is running for …`. A service doesn't end, and systemd waits, normally for 90 seconds. Let it.

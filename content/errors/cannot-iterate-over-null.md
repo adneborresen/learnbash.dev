@@ -1,8 +1,8 @@
 ---
-title: "jq: Cannot iterate over null"
+title: "Cannot iterate over null"
 description: The path in front of [] leads to nothing. The field has another name, is somewhere else, or the server sent an error message instead of data.
 category: Running commands
-keywords: ["jq: error: Cannot iterate over null (null)", "Cannot iterate over string", "Cannot iterate over number", "Cannot index array with string", "Cannot index string with string", "Cannot index number with", "Cannot index object with number", "jq: parse error: Invalid numeric literal", "parse error: Unfinished JSON term", "jq null output", "curl jq error"]
+keywords: ["jq: error: Cannot iterate over null (null)", "Cannot iterate over string", "Cannot iterate over number", "Cannot index array with string", "Cannot index string with string", "Cannot index object with number", "Cannot index number with string", "parse error: Invalid numeric literal", "parse error: Unfinished JSON term", "parse error: Invalid string literal", "jq prints null", "curl jq error"]
 related: [commands/jq, guides/read-csv-and-json, commands/curl, howto/send-json-with-curl, syntax/strict-mode]
 exercises: [read-the-json, pick-from-the-json, orders-from-json]
 setup: |

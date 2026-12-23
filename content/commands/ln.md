@@ -70,7 +70,9 @@ cat current/version.txt
 version 42
 ```
 
-Many websites are updated like this: the new version is put in its own folder, then the link is switched.
+Many websites are updated like this: the new version is put in its own folder, then the link is switched. GNU `ln` renames the new link
+over the old one, so there is always one. The `ln` of a Mac and of Ubuntu 26.04 delete the old link first: for a very short
+time, there is none. If that matters, make the link under another name and rename it with `mv -T next current`.
 
 ## The target is seen from the link
 

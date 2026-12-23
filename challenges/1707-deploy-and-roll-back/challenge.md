@@ -124,9 +124,8 @@ the old one.
 
 **Without a gap.** With `rm` first and `ln -s` after it, there is no site for a moment, and with enough visitors
 somebody will notice. GNU `ln -sfn` avoids that: it makes the new link under another name and renames it to
-`current`, and renaming replaces the old link in a single step. The `ln` of a Mac deletes the old one first.
-<!-- TODO-REVIEW: macOS ln -sfn unlinks first (FreeBSD ln.c does unlink, then symlink); GNU ln renames in coreutils 9.7 (tried); since which version? -->
-Where that matters, people write the two steps out:
+`current`, and renaming replaces the old link in a single step. Other versions of `ln` delete the old one first, on a Mac
+for example, and in Ubuntu 26.04. Where that matters, people write the two steps out:
 
 ```sh
 ln -s releases/10 ~/site/next

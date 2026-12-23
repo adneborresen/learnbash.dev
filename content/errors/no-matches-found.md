@@ -1,8 +1,8 @@
 ---
-title: "zsh: no matches found"
+title: "no matches found"
 description: zsh took a ?, * or [ ] in your command for a wildcard and found no such file. Put the address or the pattern in quotes.
 category: Running commands
-keywords: ["zsh: no matches found: https://", "no matches found: *.csv", "zsh curl question mark", "zsh wget url", "pip install brackets zsh", "no matches found: HEAD^", "zsh git reset HEAD^", "zsh no matches found scp", "bash: no match", "ls: No match.", "fish: No matches for wildcard", "zsh disable glob"]
+keywords: ["zsh: no matches found", "zsh curl question mark in url", "zsh wget url", "pip install brackets zsh", "zsh git reset HEAD^", "zsh scp wildcard", "bash: no match", "ls: No match", "No matches for wildcard", "zsh wildcard error", "zsh disable globbing"]
 related: [syntax/glob, syntax/quoting, guides/bash-sh-zsh, errors/paths-must-precede-expression, howto/which-shell-am-i-using]
 exercises: [the-interns-logs, match-one-character]
 setup: |
@@ -30,8 +30,8 @@ machine runs Bash, which does something else, so the messages of zsh are only sh
 curl 'https://shop.test/list?page=2'
 ```
 
-Inside single quotes, no character has a special meaning. That's right in every shell, so get used to it for web addresses. They need
-it in Bash as well, as soon as there is an `&` in them.
+Inside single quotes, no character has a special meaning. That's right in every shell, so get used to it for web
+addresses. Bash needs it too, as soon as there is an `&` in the address.
 
 These are the usual places:
 
@@ -46,9 +46,9 @@ These are the usual places:
 | `sudo apt remove php*` | `sudo apt remove 'php*'` |
 | `git reset HEAD^` | `git reset 'HEAD^'`, or `HEAD~1` |
 
-In all of them, the pattern isn't meant for your shell. `find` and `grep` want to compare names themselves, and the files for `scp` are on the
-other machine. The last one happens only with the setting `extendedglob`, which gives `^` a meaning too. Many collections of
-settings for zsh switch it on.
+In all of them, the pattern isn't meant for your shell. `find` and `grep` want to compare names themselves, and the files
+for `scp` are on the other machine. The last one happens only with the setting `extendedglob`, which gives `^` a meaning
+too. Some collections of settings for zsh switch it on.
 
 ## You did mean files
 
@@ -62,8 +62,8 @@ zsh: no matches found: *.log
 Look where you are and what's there, with `pwd` and `ls`. A wildcard counts capital letters (`*.jpg` doesn't find `LAMP.JPG`),
 and doesn't look into folders below this one.
 
-`rm -f *.log` fails as well, although `-f` should ignore missing files. In a zsh script or in your settings, `(N)` behind a pattern means
-"nothing, if there's nothing":
+`rm -f *.log` fails as well, although `-f` should ignore missing files: `rm` isn't even started. In zsh, `(N)` behind a
+pattern means "nothing, if there's nothing":
 
 ```sh
 rm -f *.log(N)
@@ -82,8 +82,8 @@ curl http://localhost:8080/list?page=2
 page 2: desks, chairs
 ```
 
-It's only luck, though. When a file fits by chance, Bash puts in its name, and with files, you get the
-message from the command instead of the shell:
+It's only luck, though: if a file fits by chance, Bash puts in its name. And if you did mean files, the complaint comes
+from the command instead of the shell:
 
 ```run
 cd export
@@ -136,8 +136,8 @@ alias curl='noglob curl'
 alias pip='noglob pip'
 ```
 
-Then `*` no longer works for this command either. That's no loss for these two, but don't do it for `scp` or `rsync`, which also need the
-names of files on your side.
+Then `*` no longer works for these commands. That's hardly a loss here, but don't do it for `scp` or `rsync`, which also
+need the names of files on your side.
 
 `setopt nonomatch` in the same file makes zsh behave like Bash everywhere. It ends the messages. It also hides typing
 mistakes: `find . -name *.csv` works again, until [there are two such files](/errors/paths-must-precede-expression/) in the folder.
@@ -145,7 +145,7 @@ mistakes: `find . -name *.csv` works again, until [there are two such files](/er
 ## Usual mistakes
 
 - **Only the part with the `?` left out.** `curl https://shop.test/list` asks for another page.
-- **Double quotes around something with `$` or `!`.** In `"…?price=$5"`, the shell puts in a value for `$5`. Single quotes leave it
-  alone.
-- **A command from the web that "works for everybody else".** They use Bash. Type `bash`, and it works for you too, but the quotes are
-  less effort.
+- **Double quotes around an address with `$`.** In `"…?price=$5"`, the shell puts in a value for `$5`. Single quotes leave
+  it alone.
+- **A command from the web that works for everybody else.** It was written for Bash. After typing `bash`, it works for you
+  too, but the quotes are less effort.
