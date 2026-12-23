@@ -2,7 +2,7 @@
 title: "invalid option"
 description: The program doesn't know an option you gave it. Usually a typo, one dash instead of two, or a file name that starts with a dash.
 category: Running commands
-keywords: ["invalid option --", "unrecognized option", "illegal option --", "unknown option", "bad option", "file name starts with dash", "Try --help for more information"]
+keywords: ["invalid option --", "unrecognized option", "illegal option --", "unknown option", "bad option", "file name starts with dash", "Try --help for more information", "unexpected argument"]
 related: [commands/man, commands/help, guides/get-help, commands/rm]
 exercises: [ask-for-help, names-that-bite]
 setup: |
@@ -22,7 +22,8 @@ Try 'cat --help' for more information.
 ```
 
 `cat` has no option `-l`, and stopped before it did anything. Other programs word it differently:
-`unrecognized option`, `unknown option`, `bad option`, or, often on a Mac, `illegal option`.
+`unrecognized option`, `unknown option`, `bad option`, or, often on a Mac, `illegal option`. In Ubuntu 26.04,
+many commands say `error: unexpected argument '-l' found`, [without their name](/guides/ubuntu-26-04/).
 
 ## Look the option up
 

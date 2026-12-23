@@ -2,7 +2,7 @@
 title: "missing operand"
 description: The command needs a file name or another argument that isn't there. Often a variable was empty or a search found nothing.
 category: Running commands
-keywords: ["missing file operand", "missing destination file operand after", "cp: missing", "rm: missing operand", "too few arguments", "not enough arguments"]
+keywords: ["missing file operand", "missing destination file operand after", "cp: missing", "rm: missing operand", "too few arguments", "not enough arguments", "the following required arguments were not provided"]
 related: [commands/cp, commands/xargs, syntax/default-values, errors/unbound-variable]
 exercises: [make-a-backup, a-name-that-isnt-set]
 setup: |
@@ -26,6 +26,9 @@ Try 'mkdir --help' for more information.
 cp: missing destination file operand after 'orders.csv'
 Try 'cp --help' for more information.
 ```
+
+In Ubuntu 26.04, `mkdir` and some others say
+`error: the following required arguments were not provided:` instead ([why](/guides/ubuntu-26-04/)).
 
 The second message shows how far `cp` got: it has `orders.csv`, but doesn't know where to copy it. Name
 the place as well. (`.` is the current folder, `..` the one above it.)

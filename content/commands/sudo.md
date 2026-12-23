@@ -56,7 +56,8 @@ cat: /etc/shop-notice: Permission denied
 closed on Monday
 ```
 
-On most systems `sudo` asks for a password: **your own**, not root's. Nothing appears while you type it.
+On most systems `sudo` asks for a password: **your own**, not root's. Nothing appears while you type it,
+or, in [Ubuntu 26.04](/guides/ubuntu-26-04/), a star for every character.
 For some minutes afterwards it doesn't ask again. This practice machine never asks.
 
 Forgot the `sudo`? `sudo !!` repeats the last command with it.

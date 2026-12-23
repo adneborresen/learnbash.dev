@@ -2,7 +2,7 @@
 title: "is not in the sudoers file"
 description: Your user isn't allowed to use sudo on this machine. An administrator has to add it to the right group.
 category: Files and permissions
-keywords: ["This incident will be reported", "This incident has been reported to the administrator", "user is not in the sudoers file", "is not allowed to execute", "add user to sudo", "wheel group", "visudo", "usermod: command not found"]
+keywords: ["This incident will be reported", "This incident has been reported to the administrator", "user is not in the sudoers file", "is not allowed to execute", "add user to sudo", "wheel group", "visudo", "usermod: command not found", "I'm sorry. I'm afraid I can't do that"]
 related: [commands/sudo, commands/usermod, commands/su, commands/id]
 exercises: [borrowed-powers, a-new-colleague]
 ---
@@ -24,6 +24,12 @@ password first, and it was right: otherwise you would see `Sorry, try again.`
 
 The "incident" is a line in a log file or a mail to root. Older versions say
 `This incident will be reported.` On your own machine, nobody else ever sees it.
+
+Ubuntu 26.04 has a [new version of `sudo`](/guides/ubuntu-26-04/), which says the same in other words:
+
+```
+sudo: I'm sorry ada. I'm afraid I can't do that
+```
 
 `Sorry, user ada is not allowed to execute … as root` is different: this user may use `sudo`, but only
 for certain commands. `sudo -l` lists them.

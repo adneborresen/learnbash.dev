@@ -2,7 +2,7 @@
 title: "File exists"
 description: "The name is already taken, by a file, a folder or a link. mkdir and ln refuse to replace it."
 category: Files and permissions
-keywords: ["mkdir: cannot create directory: File exists", "ln: failed to create symbolic link: File exists", "cannot overwrite existing file", EEXIST, noclobber, "folder already exists"]
+keywords: ["mkdir: cannot create directory: File exists", "ln: failed to create symbolic link: File exists", "cannot overwrite existing file", EEXIST, noclobber, "folder already exists", "ln: Already exists"]
 related: [commands/mkdir, commands/ln, commands/rm, syntax/redirect-output]
 exercises: [make-room, safe-to-repeat, a-shortcut]
 setup: |
@@ -21,6 +21,8 @@ mkdir reports
 ```output
 mkdir: cannot create directory ‘reports’: File exists
 ```
+
+In [Ubuntu 26.04](/guides/ubuntu-26-04/) it's shorter: `mkdir: reports: File exists`, and `ln` says `Already exists`.
 
 There is already something called `reports` in this place. "File" includes folders and links. Nothing
 was changed, and what's inside is safe.
