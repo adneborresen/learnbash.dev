@@ -7,6 +7,7 @@ umask 022
 export LEARNER_HOME=/home/learner
 # Only root can look in here: reference copies for the checker.
 export EXPECTED=/run/learnbash/expected
+mkdir -p "$EXPECTED"
 
 # Gives everything in the learner's home back to the learner. Call this at
 # the end of every setup script that creates files there.

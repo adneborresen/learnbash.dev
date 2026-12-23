@@ -16,3 +16,8 @@ hostname -F /etc/hostname
 /bin/busybox ip link set lo up
 # Everybody may use ping, as on other systems.
 echo '0 2147483647' > /proc/sys/net/ipv4/ping_group_range
+# The machine stands still while its browser tab is in the background or the
+# laptop sleeps. The kernel takes that for a hang and would complain about it
+# in the learner's terminal.
+echo 0 > /proc/sys/kernel/watchdog
+echo 1 > /sys/module/rcupdate/parameters/rcu_cpu_stall_suppress

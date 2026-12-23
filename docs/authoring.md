@@ -98,7 +98,7 @@ The learner is user `learner` (home `/home/learner`), with an Ubuntu-like `~/.ba
 
 Also installed: `tar`, `gzip`, `patch`, `bc`, `jq`, `rsync`, `curl`, `ssh`/`scp`/`ssh-keygen`, `ss`,
 `lsof`, `flock`, `column`, `useradd` and friends, `crontab`, `man` (with pages for most of these),
-`tree`, `nano`, and BusyBox's `vi`. Not installed: `git`, `python`, `vim`, `systemctl`, `apt`.
+`tree`, `nano`, `tmux`, `xz`, `tput` and BusyBox's `vi`. Not installed: `git`, `python`, `vim`, `systemctl`, `apt`.
 `sudo` refuses unless setup calls `allow_sudo`. About 7 MB of disk space is free.
 
 ### setup.sh
@@ -116,7 +116,10 @@ fix_owner                                    # give the files to the learner
 - Must be **deterministic**: the same files every time (the tests verify this). Generate "random"
   data with a fixed seed, e.g. `awk 'BEGIN { srand(42); ... }'`.
 - Aim for less than one second here (the agent kills it after 60, but phones are ten times slower): every
-  process started is slow in the emulator, so generate long files with one `awk` program.
+  process started is slow in the emulator, so generate long files with one `awk` program. `keep`
+  starts three processes for each file: for many files, use one `cp -a --parents`.
+- The learner's shell is already running when setup runs. A `~/.bashrc` written by setup only counts
+  after the learner types `bash`. For another time zone, link `/etc/localtime`.
 
 Helpers from `setup-lib.sh`:
 
@@ -156,6 +159,8 @@ and kind ("3 of 5 files moved", not "wrong"). Helpers from `check-lib.sh`:
 | `in_new_terminal CODE` | run Bash code in a new interactive shell of the learner (reads `~/.bashrc`; aliases work) |
 | `need_script FILE [executable]` | the script exists, Bash can read it (and it can be run as `./FILE`) |
 | `run_script FILE ARGS...` | run the learner's script, see below |
+
+`in_new_terminal` starts a login shell, so it reads `~/.bash_profile` too, which typing `bash` doesn't.
 
 #### Checking a learner's script
 
@@ -228,8 +233,13 @@ npx vitest run tests/challenges.test.ts -t '^6\d\d-'         # prove part 6
 npx vitest run tests/challenges.test.ts -t practice/count-words
 npx vitest run tests/docs.test.ts -t commands/grep          # run a document's examples
 npm test                                                    # everything
+npx vitest run tests/docs.test.ts -t howto/ask              # ... of several
 npm run todo-review                                         # list statements awaiting expert review
 ```
+
+If nothing matches the name after `-t`, vitest skips every test and still ends without an error: look
+for "passed" in its last lines. On a busy machine a timeout may only mean load; run it again before you
+change anything.
 
 For each challenge the tests check that the starting state fails, the reference solution passes,
 every accepted alternative passes, every wrong attempt fails, answers with stray spaces are

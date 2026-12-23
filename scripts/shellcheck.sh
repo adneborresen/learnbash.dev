@@ -5,7 +5,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 image_files=$(find image scripts -type f \( -name '*.sh' -o -path 'image/overlay/*' \) \
-                ! -name '*.md' ! -name inittab ! -name hostname ! -path '*/sudoers.d/*' | sort)
+                ! -name '*.md' ! -name inittab ! -name hostname ! -name hosts ! -path '*/sudoers.d/*' | sort)
 # Challenge setup/check scripts source the VM's helper libraries (SC1091: not
 # available on the host).
 challenge_scripts=$(find challenges practice -type f \( -name setup.sh -o -name check.sh \) | sort)
