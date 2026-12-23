@@ -2,7 +2,7 @@
 title: printf
 description: Prints text and numbers in exactly the form you want, for example in columns or with two decimals.
 category: Working with text
-keywords: [format numbers, leading zeros, two decimals, align columns, print without newline, pad string, round number]
+keywords: [format numbers, leading zeros, two decimals, align columns, print without newline, pad string, round number, printf vs echo, echo or printf]
 usage: printf [-v VAR] FORMAT [ARGUMENT]...
 options:
   - flags: ["-v"]

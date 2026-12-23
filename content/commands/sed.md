@@ -2,7 +2,7 @@
 title: sed
 description: Changes text as it passes through - replaces words, deletes lines, or edits a file in place.
 category: Working with text
-keywords: [find and replace, replace text in file, search and replace, delete line, edit file from a script, insert line, stream editor]
+keywords: [find and replace, replace text in file, search and replace, delete line, edit file from a script, insert line, stream editor, replace in place, edit in place]
 usage: sed [OPTION]... SCRIPT [FILE]...
 options:
   - flags: ["-i", "--in-place"]

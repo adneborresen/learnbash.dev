@@ -2,7 +2,7 @@
 title: complete
 description: Tells Bash what the Tab key should offer after a command, for example the actions and options of your own script.
 category: Shell built-ins
-keywords: [tab completion, autocomplete, custom completion, completion for my script, compgen, COMPREPLY, bash completion, press tab, suggestions, list all commands]
+keywords: [tab completion, autocomplete, custom completion, completion for my script, compgen, COMPREPLY, bash completion, press tab, suggestions, list all commands, tab completion not working]
 usage: complete [OPTION]... NAME...
 options:
   - flags: ["-W"]
@@ -174,6 +174,8 @@ there is work to do
 
 ## Usual mistakes
 
+- **Tab does nothing for `git`, `apt` or `systemctl`.** Their completions come with the package `bash-completion`, which small servers and
+  containers often don't have: `sudo apt install bash-completion`, then open a new terminal (in a container: `bash -l`).
 - **Tab offers only file names.** That's what Bash does without a setting. `complete -p NAME` shows whether there is one. It has to be for
   the word you type: a completion for `deploy` isn't used for `./deploy.sh`, unless you add that name as well.
 - **It worked yesterday.** The line was typed in a terminal and not saved in `~/.bashrc`.

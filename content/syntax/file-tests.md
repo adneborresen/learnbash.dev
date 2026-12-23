@@ -2,7 +2,7 @@
 title: "File tests: `-f`, `-d`, `-e`, `-s`"
 description: Check whether a file or folder exists, is empty, can be read, or is newer than another one.
 category: Tests and decisions
-keywords: [check if file exists, check if directory exists, file not exists, folder exists, file is empty, folder is empty, newer than]
+keywords: [check if file exists, check if directory exists, file not exists, folder exists, file is empty, folder is empty, newer than, if file exists, if directory exists]
 related: [syntax/if, syntax/test, commands/test, commands/stat, syntax/redirect-output]
 exercises: [is-it-there, safe-to-repeat, release-check]
 setup: |

@@ -2,7 +2,7 @@
 title: "String operations: `${#text}`, `${text/old/new}`"
 description: "How to take a text apart in Bash without another program: length, substrings, prefixes, suffixes, replacing, capitals."
 category: Variables and expansion
-keywords: [string manipulation, substring, length of a string, file extension, remove extension, replace text in variable, uppercase, lowercase, trim whitespace, concatenate, substring of a variable, uppercase first letter]
+keywords: [string manipulation, substring, length of a string, file extension, remove extension, replace text in variable, uppercase, lowercase, trim whitespace, concatenate, uppercase first letter, string length]
 related: [syntax/parameter-expansion, syntax/compare-strings, commands/basename, commands/sed, commands/tr]
 exercises: [parts-of-a-path, replace-in-place, pieces-of-text, shout-or-whisper, count-by-extension, flatten-the-folders, lower-case-names, palindrome, spaces-to-dashes]
 setup: |

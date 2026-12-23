@@ -2,7 +2,7 @@
 title: "Background: `&`"
 description: Starts a command without waiting for it, so that you or your script can go on at once.
 category: Basics
-keywords: [run in background, ampersand, parallel, at the same time, asynchronous, job, keep running, detach]
+keywords: [run in background, ampersand, parallel, at the same time, asynchronous, job, keep running, detach, pid of last command]
 related: [commands/jobs, commands/wait, commands/nohup, commands/kill, guides/parallel]
 exercises: [in-the-background, wait-for-it, keep-it-running]
 ---

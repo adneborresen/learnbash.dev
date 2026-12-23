@@ -2,7 +2,7 @@
 title: "Special variables: `$?`, `$$`, `$!`"
 description: "The variables that Bash fills in by itself: exit status, arguments, process IDs, line numbers and more."
 category: Variables and expansion
-keywords: ["$?", "$$", "$!", "$#", "$@", "$0", "$_", "$-", dollar question mark, process id of the script, built-in variables]
+keywords: ["$?", "$$", "$!", "$#", "$@", "$0", "$_", "$-", dollar question mark, process id of the script, built-in variables, "process id of the last command"]
 related: [syntax/exit-status, syntax/positional-parameters, syntax/environment-variables, syntax/random, syntax/background]
 exercises: [did-it-work, every-argument, wait-for-it]
 ---

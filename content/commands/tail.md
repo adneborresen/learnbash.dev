@@ -2,7 +2,7 @@
 title: tail
 description: Prints the last lines of a file, and with -f new lines as they are added.
 category: Reading files
-keywords: [last lines, end of file, follow log, watch log file, live log, skip header, skip first line]
+keywords: [last lines, end of file, follow log, watch log file, live log, skip header, skip first line, follow log file, tail -f]
 usage: tail [OPTION]... [FILE]...
 options:
   - flags: ["-n", "--lines"]

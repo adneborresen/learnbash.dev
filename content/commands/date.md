@@ -2,7 +2,7 @@
 title: date
 description: Shows the date and time in any format, and calculates with dates.
 category: Disk and system
-keywords: [current time, format date, timestamp, yesterday, unix time, epoch, date for file name, add days, "invalid date"]
+keywords: [current time, format date, timestamp, yesterday, unix time, epoch, date for file name, add days, "invalid date", get date, current date]
 usage: date [OPTION]... [+FORMAT]
 options:
   - flags: ["-d", "--date"]

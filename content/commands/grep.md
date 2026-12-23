@@ -2,7 +2,7 @@
 title: grep
 description: Prints the lines of files that match a pattern.
 category: Searching
-keywords: [search in files, find text, filter lines, regular expression, egrep, exclude directory, find file by content, only errors in log]
+keywords: [search in files, find text, filter lines, regular expression, egrep, exclude directory, find file by content, only errors in log, multiple strings, grep or, grep and]
 usage: grep [OPTION]... PATTERN [FILE]...
 options:
   - flags: ["-i", "--ignore-case"]
@@ -159,6 +159,9 @@ grep -E 'ERROR|WARN' app.log
 08:14 ERROR payment: card refused
 08:40 WARN  stock low: desk lamp
 ```
+
+For lines with **both** words, let a second `grep` search in what the first one found: `grep ERROR app.log | grep payment`. For lines
+with one word but not the other, `grep ERROR app.log | grep -v payment`.
 
 The [tester for regular expressions](/regex/) shows what a pattern finds, and says what each part of it
 means.

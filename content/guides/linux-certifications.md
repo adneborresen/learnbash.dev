@@ -26,7 +26,7 @@ As of December 2026, from the pages of those who offer them. Look there before y
 | Exam | 010-200 | 101-500 and 102-500 | XK0-006 | LFCS | EX200 |
 | You | answer questions | answer questions | answer questions and solve some tasks | work on a real system | work on a real system |
 | How much | 40 questions, 60 minutes | twice 60 questions, twice 90 minutes | up to 90 questions, 90 minutes | tasks, 2 hours | tasks, about 3 hours |
-| Valid for | always | 5 years | see the website | 2 years | see the website |
+| Valid for | always | 5 years | 3 years | 2 years | 3 years |
 | Distribution | any | any | any | any | Red Hat Enterprise Linux 10 |
 
 The official pages: [Linux Essentials](https://www.lpi.org/our-certifications/linux-essentials-overview/),
@@ -51,12 +51,13 @@ We have nothing to do with any of them, and get nothing if you take one.
 | Topic | Where to learn it here | Asked in |
 |---|---|---|
 | files, text, pipes, archives | parts 1 to 4, 10 and 14 | all |
-| regular expressions, `sed`, `awk` | parts 2 and 11 | all but Essentials, which asks for simple patterns |
-| variables, settings of the shell, `vi` | parts 5 and 15 | LPIC-1, LFCS, RHCSA |
+| `grep` and patterns, `sed`, `awk` | parts 2 and 11 | all want `grep` with patterns; `sed` in LPIC-1 and Linux+ |
+| variables, settings of the shell | part 5 | all |
+| an editor in the terminal | parts 1 and 15 | needed in LFCS and RHCSA; questions about `vi` in LPIC-1 |
 | scripts | parts 6 to 9 | all, a little |
 | processes and jobs | part 12 | all |
 | users, groups, permissions, `sudo` | part 13 | all |
-| logs, `cron`, SSH, ports | part 16 | all |
+| logs, `cron`, SSH, ports | part 16 | all but Essentials, which only touches on them |
 | find out why something doesn't work | part 16, [practice](/practice/#fix) | above all Linux+: 22 % |
 
 In scripts, the course goes much further than any of these exams.
@@ -68,12 +69,12 @@ a machine of your own:
 
 - **Services and starting**: [`systemctl`](/commands/systemctl/), [`journalctl`](/commands/journalctl/), [how Linux
   starts](/guides/how-linux-starts/).
-- **Disks**: [add a disk](/guides/add-a-disk/), [`mount`](/commands/mount/), [swap](/howto/add-swap/). LVM is asked in LFCS, RHCSA and
-  Linux+, and we have no page about it.
+- **Disks**: [add a disk](/guides/add-a-disk/), [`fstab`](/guides/fstab/), [swap](/howto/add-swap/), [LVM](/guides/lvm/). LVM is in all of
+  them but Essentials.
 - **Packages**: [`apt` and `dnf`](/guides/package-managers/). RHCSA also wants Flatpak.
 - **Network**: [the basics](/guides/networking-basics/), [`ip`](/commands/ip/), [firewall](/commands/ufw/). Red Hat uses
-  `firewall-cmd`.
-- **SELinux**, which decides for each program what it may touch: only RHCSA asks for it in depth.
+  [`firewall-cmd`](/commands/firewall-cmd/).
+- **[SELinux](/guides/selinux/)**, which decides for each program what it may touch: a large topic in RHCSA, a smaller one in LFCS and Linux+.
 - **Containers**: [Docker for people who know the shell](/guides/scripts-in-containers-and-ci/). Linux+ and LFCS ask for them. RHCSA no longer
   does since Red Hat Enterprise Linux 10, so older books have a chapter too many.
 - **Ansible, Git, a little Python**: only Linux+.
