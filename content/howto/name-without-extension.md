@@ -3,7 +3,7 @@ title: How do I get a file name without its extension?
 description: Remove the ending of a file name in Bash, get the ending itself, or replace it with another one.
 category: Text and variables
 keywords: [strip extension, remove file extension, filename without extension, get file extension, change file extension, basename without suffix, .tar.gz]
-related: [syntax/string-operations, commands/basename, howto/last-part-of-a-path, howto/rename-many-files, commands/dirname]
+related: [syntax/string-operations, commands/basename, howto/last-part-of-a-path, howto/rename-many-files, commands/dirname, howto/convert-pictures]
 exercises: [rename-them-all, count-by-extension, parts-of-a-path]
 ---
 

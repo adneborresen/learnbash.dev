@@ -98,7 +98,8 @@ For the files that **don't** contain a text, use a capital `-L` instead of `-l`.
 
 - **`grep TEXT *`** looks only at the files in this folder and says `Is a directory` for each folder.
 - **Capitals.** `Call` isn't `call`. `-i` ignores the difference.
-- **PDF and Word files** usually hold their text compressed, so `grep` doesn't find it there.
+- **PDF and Word files** usually hold their text compressed, so `grep` doesn't find it there. For PDFs, there's
+  [`pdfgrep`](/howto/work-with-pdfs/#search).
 - **`Permission denied`** appears for each file you may not read. `-s` hides these messages.
 - **You know the name, not the contents.** Then it's `find folder -name '*invoice*'`, see
   [find](/commands/find/).

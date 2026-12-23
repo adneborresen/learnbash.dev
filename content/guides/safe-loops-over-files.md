@@ -195,6 +195,7 @@ packing photos/desk lamp.jpg
 
 If a command in the loop reads its input, such as `ssh` or `ffmpeg`, it swallows the rest of the
 list. Give it another one: `ssh host … < /dev/null`.
+[Many pictures](/howto/convert-pictures/) and [many films](/howto/convert-audio-and-video/#a-whole-folder) have pages of their own.
 
 ## Keep the names for later
 

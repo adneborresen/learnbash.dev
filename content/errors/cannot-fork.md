@@ -159,5 +159,5 @@ If a program really needs more, raise the limit. For people who log in, that's a
 
 - **Typing the command again and again**, or opening more terminals. That needs even more processes.
 - **Pasting `:(){ :|:& };:` from a web page.** It's a function that starts itself twice, without end, a "fork bomb". It
-  brings a machine to a standstill if there is no limit.
+  brings a machine to a standstill if there is no limit. See [what a joke never does](/guides/fun-in-the-terminal/#what-a-joke-never-does).
 - **Only ending the processes.** Find out who starts them: `crontab -l`, or `ps -o ppid= -p PID` for the parent.

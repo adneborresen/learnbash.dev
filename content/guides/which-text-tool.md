@@ -3,7 +3,7 @@ title: grep, cut, sed or awk? Choose the right text tool
 description: "Which command for which job: find lines, take a column, replace text, add up numbers. With examples on one small file."
 category: Understand the shell
 keywords: [grep vs awk, sed vs awk, cut vs awk, text processing, which tool, difference between grep sed awk, filter text, process log file]
-related: [commands/grep, commands/sed, commands/awk, commands/cut, guides/wildcards-and-regular-expressions]
+related: [commands/grep, commands/sed, commands/awk, commands/cut, guides/wildcards-and-regular-expressions, guides/modern-tools]
 exercises: [how-many-errors, pick-a-field, find-and-replace, totals-per-name]
 setup: |
   cat > orders.csv <<'END'

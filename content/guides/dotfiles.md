@@ -3,7 +3,7 @@ title: "Keep your settings: dotfiles"
 description: "Which settings files are worth keeping, a ~/.bashrc you can still read, one folder with a safe install script, Git without secrets, and a way back in."
 category: Understand the shell
 keywords: [dotfiles, backup bashrc, sync settings between computers, dotfiles git repository, symlink dotfiles, install script, bashrc example, move settings to new computer, broken bashrc, terminal closes immediately, bash --norc, gitconfig]
-related: [guides/startup-files, commands/ln, commands/bind, howto/shortcuts-for-ssh, commands/git]
+related: [guides/startup-files, commands/ln, commands/bind, howto/shortcuts-for-ssh, commands/git, guides/modern-tools]
 exercises: [a-shorter-name, desk-setup, a-shortcut, safe-to-repeat]
 setup: |
   host_names web01

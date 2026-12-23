@@ -3,7 +3,7 @@ title: "Random number: `$RANDOM`"
 description: "Every time you read RANDOM, Bash gives another number from 0 to 32767. With % you get a range of your own."
 category: Variables and expansion
 keywords: [random number, dice, pick a random line, shuffle, random password, random string, coin, random between two numbers, uuid, guid, unique id]
-related: [commands/shuf, syntax/arithmetic, syntax/arrays, syntax/special-variables, commands/sleep]
+related: [commands/shuf, syntax/arithmetic, syntax/arrays, syntax/special-variables, commands/sleep, guides/fun-in-the-terminal]
 exercises: [guess-the-number]
 setup: |
   printf 'Ada\nBo\nChen\nDana\n' > team.txt

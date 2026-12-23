@@ -63,7 +63,8 @@ history | grep lamp
 | Ctrl+G | leave the search |
 | Alt+. | insert the last word of the previous command |
 
-Ctrl+R is the one worth learning. `history | grep` is for when you want to see all matches.
+Ctrl+R is the one worth learning. `history | grep` is for when you want to see all matches. The
+program [`fzf`](/guides/modern-tools/#choose-from-a-list-fzf) makes Ctrl+R show all of them while you type.
 
 ## Repeat with `!`
 

@@ -88,7 +88,7 @@ find shop -type f -size +500k -exec ls -lh {} +
 -rw-r--r-- 1 learner learner … shop/logs/debug.log
 ```
 
-On a whole server that's `sudo find / -xdev -type f -size +500M -exec ls -lh {} +`. If `ncdu` is
+On a whole server that's `sudo find / -xdev -type f -size +500M -exec ls -lh {} +`. If [`ncdu`](/guides/modern-tools/#what-fills-the-disk-ncdu) is
 installed, `sudo ncdu -x /` does all of this in one comfortable screen.
 
 ## 4. The usual suspects

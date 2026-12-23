@@ -52,6 +52,10 @@ or real hardware). Small examples were also tried in containers of Ubuntu 26.04,
 - **Windows and WSL**: `guides/from-windows`, `guides/open-a-terminal`, and in `guides/share-folders` how Windows connects to a share.
 - **A Mac and a Windows desktop**: the lines for them in `howto/open-a-file-from-the-terminal` and `howto/tell-me-when-it-is-done`. The latter also
   has commands for Telegram, Slack and Discord that need a bot or a webhook.
+- **Pictures, sound and films**: the HEIC loop in `howto/convert-pictures` with photos of a real iPhone, and one film of a new phone with
+  `howto/convert-audio-and-video`. We only had files that we made ourselves.
+- **Newer tools** (`guides/modern-tools`): the lines for Fedora, Alpine and the Mac. In `guides/fun-in-the-terminal`, the links to Bandit and Advent
+  of Code couldn't be opened from the machine on which the page was written.
 - **Keyboards** (`howto/type-special-characters`): the keys come from the layouts in Linux and in VS Code, and nobody has pressed them all. Those for
   Nordic and Swiss Macs come from Linux's copies of the Mac layouts. For the Danish Mac, the key for `|` is missing.
 - **Installing Linux** (`guides/install-linux`): only the check of the image and `dd` were tried. Somebody should follow the page once from the

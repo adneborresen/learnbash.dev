@@ -110,7 +110,8 @@ moment or, in older versions, the whole time since the start.
 ## `htop`
 
 `htop` shows the same with colours, bars and function keys, and is easier to use. It isn't installed on this
-machine and has to be added on many servers. `top` is there on nearly all of them.
+machine and has to be added on many servers. `top` is there on nearly all of them. More of this kind:
+[Modern command-line tools](/guides/modern-tools/).
 
 ## Usual mistakes
 

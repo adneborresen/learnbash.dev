@@ -136,7 +136,8 @@ echo "${#names[@]} lines, the second is ${names[1]}"
 
 - **`for line in $(cat file)`** gives words, not lines.
 - **The loop stops after the first line.** A command inside, often `ssh` or `ffmpeg`, reads the rest of the file
-  as its own input. Give it another one: `ssh "$server" uptime < /dev/null`.
+  as its own input. Give it another one: `ssh "$server" uptime < /dev/null`. `ffmpeg` has
+  [an option for it](/howto/convert-audio-and-video/#a-whole-folder).
 - **`< file` after `while`** instead of after `done`: `while read -r line < file` opens the file again in each
   round, and gets the first line for ever.
 - **`cat file | while read …`** loses the variables that are set in the loop. Use `done < file`.

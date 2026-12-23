@@ -2,7 +2,7 @@
 title: How do I find out which Linux this is?
 description: "See the name and version of the Linux distribution in /etc/os-release, use it in a script, and check the kernel and the processor."
 category: Programs and the machine
-keywords: [linux version, check ubuntu version, which distribution, os version, distro, os-release, lsb_release, kernel version, 64 bit, arm or x86, which linux version]
+keywords: [linux version, check ubuntu version, which distribution, os version, distro, os-release, lsb_release, kernel version, 64 bit, arm or x86, which linux version, neofetch]
 related: [commands/uname, commands/source, commands/apt, guides/first-hour-on-a-server]
 exercises: [where-things-live, choose-a-path]
 ---
@@ -69,6 +69,23 @@ You need the second one to choose the right download:
 | `x86_64` | a usual PC or server, 64 bits; downloads often call it `amd64` |
 | `aarch64` | ARM with 64 bits, `arm64`: Raspberry Pi, many cloud servers |
 | `i686` | an old PC with 32 bits, or this practice machine |
+
+## With a logo, for a picture of your screen
+
+`fastfetch` shows the logo of the distribution and beside it version, kernel, processor and memory. On Ubuntu 26.04, the
+package has the same name. Ubuntu 24.04 still has `neofetch`, which does the same and isn't developed any more.
+
+```
+$ fastfetch --logo none
+root@7e64fecc94b3
+-----------------
+OS: Ubuntu 26.04.1 LTS (Resolute Raccoon) x86_64
+Kernel: Linux 6.18.44
+Packages: 210 (dpkg)
+Shell: bash 5.3.9
+Memory: 9.41 GiB / 15.71 GiB (60%)
+…
+```
 
 ## Usual mistakes
 

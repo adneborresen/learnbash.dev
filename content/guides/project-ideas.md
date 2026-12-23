@@ -2,7 +2,7 @@
 title: "Bash projects: ideas for your own scripts"
 description: "Script ideas from half an hour to a weekend: what each one does, what it needs and where the trap is. With one small tool built from the first line to the last."
 category: Start here
-keywords: [bash projects, bash script ideas, shell scripting projects, linux projects for beginners, bash projects for beginners, what can i do with bash, useful bash scripts, bash script examples, automation ideas, terminal games]
+keywords: [bash projects, bash script ideas, shell scripting projects, linux projects for beginners, bash projects for beginners, what can i do with bash, useful bash scripts, bash script examples, automation ideas]
 related: [guides/learning-plan, guides/script-template, guides/pitfalls, guides/test-your-scripts, guides/bash-or-python]
 exercises: [guess-the-number, todo-list, tidy-downloads, rename-photos]
 ---
@@ -124,7 +124,7 @@ The rest of this page is for your own computer. Nobody checks it there, except y
   [`curl` and `jq`](/guides/use-a-web-api/). *The trap:* no internet, and an answer that isn't JSON.
 - **Tidy up in Git.** Lists the branches that are merged already and deletes them after one question. Uses `git branch --merged`. *The trap:*
   the branch you're on, and `main`, are in that list too.
-- **Smaller pictures.** Makes a small copy of every photo in a folder, and only of the new ones the next time. Uses `find -newer` and
+- **Smaller pictures.** Makes a [small copy](/howto/convert-pictures/) of every photo in a folder, and only of the new ones the next time. Uses `find -newer` and
   [several at once](/guides/parallel/). *The trap:* names with spaces, and copies of the copies.
 
 ## A weekend
@@ -136,7 +136,7 @@ The rest of this page is for your own computer. Nobody checks it there, except y
   trap:* your own internet is down, and it reports twenty broken websites.
 - **Set up a computer with one command.** Your programs, your settings, your aliases. Uses [`dotfiles`](/guides/dotfiles/) and
   [`apt`](/commands/apt/). *The trap:* it has to be [safe to run twice](/challenges/safe-to-repeat/). Try it in a container.
-- **Snake.** Or Minesweeper, or the Game of Life. Uses [`tput`](/commands/tput/), `read -t 0.1 -n 1` and arrays. *The trap:* after Ctrl+C, the
+- **Snake.** Or Minesweeper, or something else for [fun in the terminal](/guides/fun-in-the-terminal/), or the Game of Life. Uses [`tput`](/commands/tput/), `read -t 0.1 -n 1` and arrays. *The trap:* after Ctrl+C, the
   terminal has no cursor any more. A [`trap`](/commands/trap/) brings it back.
 - **A podcast catcher.** Reads the feeds that you like and downloads the new episodes. Uses `curl`, `xmllint` and a list of what you have already.
   *The trap:* a download that broke off halfway [looks like a finished one](/howto/download-many-files/).

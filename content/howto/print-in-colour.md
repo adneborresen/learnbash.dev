@@ -3,7 +3,7 @@ title: How do I print text in colour?
 description: Print coloured and bold text from a script with tput, and leave the colours out when the output goes to a file, a pipe or cron.
 category: Inside a script
 keywords: [color output, colored text, bash colors, tput setaf, ansi escape codes, red error message, bold text, green text, NO_COLOR]
-related: [commands/echo, commands/printf, syntax/ansi-c-quoting, howto/show-progress, howto/change-the-prompt]
+related: [commands/echo, commands/printf, syntax/ansi-c-quoting, howto/show-progress, howto/change-the-prompt, guides/fun-in-the-terminal]
 exercises: []
 ---
 

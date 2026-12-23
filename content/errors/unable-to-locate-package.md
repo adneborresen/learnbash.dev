@@ -60,7 +60,7 @@ A package often has another name than its command:
 | `node` | `nodejs` |
 | `java` | `default-jre` |
 | `gcc`, `make` | `build-essential` |
-| `rg` | `ripgrep` |
+| `rg`, `fd`, `bat` | `ripgrep`, `fd-find`, `bat` ([more of these](/guides/modern-tools/)) |
 
 For any other command, `apt-file` finds the package that contains it:
 

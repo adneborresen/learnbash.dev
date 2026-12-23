@@ -15,7 +15,7 @@ options:
     text: Print the file name in front of each piece of text.
   - flags: ["-a"]
     text: Look at the whole file, not only at some parts of a program. Most versions do that anyway.
-related: [commands/xxd, commands/grep, commands/less]
+related: [commands/xxd, commands/grep, commands/less, howto/work-with-pdfs]
 exercises: []
 setup: |
   mkdir -p photos
