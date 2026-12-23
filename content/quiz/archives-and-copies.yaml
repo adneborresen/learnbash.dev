@@ -1,0 +1,196 @@
+topic: Archives and copies
+questions:
+  - id: tar-keeps-folders
+    code: |
+      mkdir -p shop/orders
+      touch shop/orders/may.csv
+      tar -czf backup.tar.gz shop/orders
+      tar -tf backup.tar.gz
+    options:
+      - |
+        shop/orders/
+        shop/orders/may.csv
+      - |
+        orders/
+        orders/may.csv
+      - may.csv
+    explain: |
+      `tar` stores the names as you typed them. When you unpack it, you get `shop/orders` again, inside the folder
+      you're in. `tar -czf backup.tar.gz -C shop orders` would leave `shop` out.
+    more: /commands/tar/
+  - id: tar-letters-swapped
+    question: Somebody typed the letters in another order. What does `ls` show?
+    code: |
+      echo hi > notes.txt
+      tar -cfz backup.tar.gz notes.txt 2> /dev/null
+      ls
+    options:
+      - |
+        notes.txt
+        z
+      - |
+        backup.tar.gz
+        notes.txt
+      - notes.txt
+    explain: |
+      After `f` comes the name of the archive. Here that's `z`, so `tar` writes an archive called `z`, and looks for a file
+      called `backup.tar.gz` to put into it. Keep the `f` at the end: `-czf`.
+    more: /commands/tar/
+  - id: tar-overwrites
+    code: |
+      echo old > prices.txt
+      tar -cf backup.tar prices.txt
+      echo new > prices.txt
+      tar -xf backup.tar
+      cat prices.txt
+    options:
+      - old
+      - new
+      - "an error: the file exists"
+    explain: |
+      `tar -x` replaces files that are there already, without asking. Look with `tar -tf` first, and unpack into an empty
+      folder: `tar -xf backup.tar -C restored`.
+    more: /commands/tar/
+  - id: gzip-replaces
+    code: |
+      seq 100 > app.log
+      gzip app.log
+      ls
+    options:
+      - app.log.gz
+      - |
+        app.log
+        app.log.gz
+      - app.gz
+    explain: |
+      `gzip` puts the compressed file in the place of the original. `gzip -k` keeps both. `gunzip app.log.gz` brings back
+      `app.log`, and the `.gz` file is gone.
+    more: /commands/gzip/
+  - id: gzip-many-files
+    code: |
+      touch a.txt b.txt
+      gzip a.txt b.txt
+      ls
+    options:
+      - |
+        a.txt.gz
+        b.txt.gz
+      - a.txt.gz
+      - |
+        a.txt
+        b.txt.gz
+    explain: |
+      `gzip` compresses each file by itself. To get a single file out of many, pack them with `tar -czf` first.
+    more: /commands/gzip/
+  - id: gzip-joined
+    code: |
+      echo one | gzip > a.gz
+      echo two | gzip > b.gz
+      cat a.gz b.gz | zcat
+    options:
+      - |
+        one
+        two
+      - one
+      - "an error: not in gzip format"
+    explain: |
+      Several compressed files behind each other are still a valid compressed file. So you can add to a log with
+      `gzip >> app.log.gz`, and `zcat` shows everything.
+    more: /commands/gzip/
+  - id: rsync-no-slash
+    question: There's no slash after `photos`. Where is the picture now?
+    code: |
+      mkdir photos backup
+      touch photos/lamp.jpg
+      rsync -a photos backup
+      find backup -name lamp.jpg
+    options:
+      - backup/photos/lamp.jpg
+      - backup/lamp.jpg
+      - nowhere
+    explain: |
+      For `rsync`, `photos` means the folder itself, and `photos/` only what is in it. With the slash, the picture would be
+      in `backup/lamp.jpg`.
+    more: /commands/rsync/
+  - id: rsync-with-delete
+    code: |
+      mkdir here there
+      touch here/new.txt there/old.txt
+      rsync -a --delete here/ there/
+      ls there
+    options:
+      - new.txt
+      - |
+        new.txt
+        old.txt
+      - old.txt
+    explain: |
+      `--delete` removes from the copy whatever isn't in the original. With the wrong folder in front, it empties the
+      wrong one. Try it with `-n` first, which only shows what would happen.
+    more: /commands/rsync/
+  - id: copy-of-a-link
+    code: |
+      echo hi > real.txt
+      ln -s real.txt link.txt
+      cp link.txt copy.txt
+      rm real.txt
+      cat copy.txt
+    options:
+      - hi
+      - "an error: No such file or directory"
+      - nothing
+    explain: |
+      `cp` follows the link and copies the file behind it. With `cp -a` or `cp -P`, `copy.txt` would be a link too, and lead
+      nowhere now.
+    more: /commands/cp/
+  - id: copy-gets-new-time
+    question: What does the last line print?
+    code: |
+      touch -d 2024-01-01 report.txt
+      cp report.txt copy.txt
+      cp -p report.txt exact.txt
+      ls -t | head -n 1
+    options:
+      - copy.txt
+      - exact.txt
+      - report.txt
+    explain: |
+      `ls -t` puts the newest first. A plain copy gets the time of the copying. `cp -p` keeps the time and the permissions,
+      and `cp -a` keeps them for whole folders.
+    more: /commands/cp/
+  - id: checksum-ignores-name
+    code: |
+      echo hi > a.txt
+      cp a.txt b.txt
+      sha256sum a.txt b.txt | cut -d ' ' -f 1 | sort -u | wc -l
+    options:
+      - "1"
+      - "2"
+      - "0"
+    explain: |
+      A checksum only depends on what is in the file, not on its name or its date. That's how you find files that are there
+      twice, and see whether a copy is complete.
+    more: /commands/sha256sum/
+  - id: split-names
+    code: |
+      seq 5 > list.txt
+      split -l 2 list.txt part-
+      ls
+    options:
+      - |
+        list.txt
+        part-aa
+        part-ab
+        part-ac
+      - |
+        list.txt
+        part-1
+        part-2
+        part-3
+      - |
+        part-aa
+        part-ab
+    explain: |
+      Two lines in each part make three parts, the last with one line. The original stays. `cat part-*` puts the parts
+      together again, because the letters keep them in order.
+    more: /commands/split/

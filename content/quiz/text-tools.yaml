@@ -67,7 +67,7 @@ questions:
     explain: |
       `grep -c` counts the lines that match, not the matches. The first line counts once, although the word is in
       it twice. `grep -o error | wc -l` counts every match.
-    more: /commands/head/
+    more: /commands/grep/
   - id: tail-plus
     code: |
       seq 5 | tail -n +4
