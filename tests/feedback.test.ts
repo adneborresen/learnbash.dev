@@ -3,7 +3,7 @@
 // runs there).
 import { DatabaseSync } from "node:sqlite";
 import { expect, test } from "vitest";
-import { FEEDBACK_LIMITS } from "../src/feedback/feedback.ts";
+import { FEEDBACK_LIMITS, parseFeedback } from "../src/feedback/feedback.ts";
 import { handleFeedback, handleUsage, type D1Like } from "../src/feedback/server.ts";
 import { isCrawler } from "../src/feedback/usage.ts";
 
@@ -66,6 +66,12 @@ function post(body: unknown, { origin = ORIGIN, ip = "203.0.113.7", path = "/api
 }
 
 const problem = { challenge: "back-on-track", kind: "problem", comment: "  Hint 3 failed for me  ", hints: 2, lastCheck: "You're in ~/projects.", device: "phone" };
+
+test("accepts reports about exercises and documents, and no other names", () => {
+  const report = (challenge: string) => parseFeedback({ challenge, kind: "problem", comment: "A typo." });
+  for (const name of ["look-around", "commands/grep", "howto/ask-yes-or-no"]) expect(report(name), name).toMatchObject({ challenge: name });
+  for (const name of ["", "/grep", "commands/", "a/b/c", "../x", "Commands/grep", "commands/<b>", "x".repeat(61)]) expect(report(name), name).toBe("bad challenge");
+});
 
 test("saves a report with its context, without the sender's address", async () => {
   const { db, rows } = fakeD1();

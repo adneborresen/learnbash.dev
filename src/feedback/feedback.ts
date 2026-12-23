@@ -1,4 +1,4 @@
-// What the challenge page sends to /api/feedback, shared by the page and the
+// What exercise and reference pages send to /api/feedback, shared by the page and the
 // server so both agree on the rules.
 
 export const FEEDBACK_LIMITS = {
@@ -9,6 +9,7 @@ export const FEEDBACK_LIMITS = {
 } as const;
 
 export interface Feedback {
+  /** The exercise's id, or a document's kind and name, e.g. "commands/grep". */
   challenge: string;
   /** "rating": a thumb after solving; "comment": what the learner added to it; "problem": a report. */
   kind: "rating" | "comment" | "problem";
@@ -27,7 +28,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 export function parseFeedback(body: unknown): (Feedback & { spam: boolean }) | string {
   if (!isObject(body)) return "expected an object";
   const { challenge, kind, rating, comment, hints, lastCheck, device, website } = body;
-  if (typeof challenge !== "string" || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(challenge) || challenge.length > 60) return "bad challenge";
+  if (typeof challenge !== "string" || !/^([a-z]+\/)?[a-z0-9]+(-[a-z0-9]+)*$/.test(challenge) || challenge.length > 60) return "bad challenge";
   if (kind !== "rating" && kind !== "comment" && kind !== "problem") return "bad kind";
   if (rating !== undefined && rating !== "up" && rating !== "down") return "bad rating";
   if (kind !== "problem" && rating === undefined) return "a rating is needed";

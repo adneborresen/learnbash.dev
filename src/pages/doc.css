@@ -59,10 +59,12 @@
 .drawer .keys { margin-top: 6px; }
 .drawer-open { padding-bottom: calc(min(40vh, 420px) + 80px); }
 
+.doc .report { margin-top: 40px; }
+
 @media print {
   .doc-page { display: block; max-width: none; }
   .doc { padding: 0; }
-  .try, .crumbs, .toc, .drawer, .more { display: none !important; }
+  .try, .crumbs, .toc, .drawer, .more, .report { display: none !important; }
   .doc h2 { margin: 16pt 0 6pt; font-size: 13pt; }
   .doc table { font-size: 9.5pt; }
   .doc th, .doc td { padding: 3pt 6pt; }

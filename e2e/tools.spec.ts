@@ -301,3 +301,17 @@ for (const url of ["/", "/practice/", "/reference/", "/guides/", "/howto/", "/pl
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+test("a mistake on a reference page can be reported", async ({ page }) => {
+  let sent: unknown;
+  await page.route("/api/feedback", async (route) => {
+    sent = route.request().postDataJSON();
+    await route.fulfill({ status: 204 });
+  });
+  await page.goto("/commands/grep/");
+  await page.getByText("Something wrong or missing on this page?").click();
+  await page.getByLabel("What should we correct or add?").fill("Please explain -w.");
+  await page.locator("#report-form").getByRole("button", { name: "Send" }).click();
+  await expect(page.locator("#report-status")).toHaveText("Thanks! Your feedback was sent.");
+  expect(sent).toEqual({ challenge: "commands/grep", kind: "problem", comment: "Please explain -w.", device: "computer", website: "" });
+});

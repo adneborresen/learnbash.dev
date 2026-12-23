@@ -101,6 +101,22 @@ export interface NodeSession {
   destroy(): Promise<void>;
 }
 
+/**
+ * Works around a mistake in v86's set_tsc(), which restore_state() uses to put
+ * back the processor's clock: it computes the new offset from the time since
+ * the last restore instead of the real one. Every second restore the clock
+ * would be behind what the kernel has seen, and Linux stands still until it
+ * has caught up: sleep and timeout never end. Setting the clock to the time it
+ * shows makes the old offset 0, and the next restore is right. (The website
+ * isn't affected: VmSession.start() sets the date, which makes the kernel
+ * accept the clock as it is.)
+ */
+function resetClockOffset(vm: V86) {
+  const { cpu } = (vm as unknown as { v86: { cpu: { store_current_tsc(): void; set_tsc(low: number, high: number): void; current_tsc: Uint32Array } } }).v86;
+  cpu.store_current_tsc();
+  cpu.set_tsc(cpu.current_tsc[0], cpu.current_tsc[1]);
+}
+
 /** Creates a VM session from the saved snapshot, exactly like the website. */
 export async function createSession(): Promise<NodeSession> {
   const manifest = JSON.parse(fs.readFileSync(path.join(STATE_DIR, "manifest.json"), "utf8"));
@@ -115,7 +131,10 @@ export async function createSession(): Promise<NodeSession> {
     session,
     terminal,
     save: async () => (await vm.save_state()) as ArrayBuffer,
-    restore: (saved) => vm.restore_state(saved),
+    restore: async (saved) => {
+      resetClockOffset(vm);
+      await vm.restore_state(saved);
+    },
     destroy: () => session.destroy(),
   };
 }

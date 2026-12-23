@@ -95,6 +95,20 @@ describe("VmSession", () => {
   });
 });
 
+// A clock that's behind makes sleep, timeout and the learner's prompt hang.
+test("the machine's clock runs after every start and every restore", async () => {
+  const seconds = async (code: string) => Number((await node.session.agent.run(`s=$(cut -d ' ' -f 1 /proc/uptime); ${code}; awk -v s="$s" '{ print $1 - s }' /proc/uptime`)).out);
+  for (let i = 1; i <= 3; i++) {
+    await startChallenge(node);
+    expect(await seconds("sleep 1"), `start ${i}`).toBeGreaterThanOrEqual(1);
+  }
+  const saved = await node.save();
+  for (let i = 1; i <= 3; i++) {
+    await node.restore(saved);
+    expect(await seconds("sleep 1"), `restore ${i}`).toBeGreaterThanOrEqual(1);
+  }
+});
+
 describe("files in the editor", () => {
   test("are saved as the learner, and read back as they are on disk", async () => {
     await startChallenge(node);

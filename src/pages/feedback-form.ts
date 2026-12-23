@@ -1,5 +1,6 @@
-// Feedback on the challenge page: a thumb (and optional comment) after
-// solving, and "Something wrong or confusing?" next to the hints.
+// Feedback: on exercise pages a thumb (and optional comment) after solving, and
+// on all pages with content "Something wrong or confusing?".
+import "./feedback-form.css";
 import { FEEDBACK_LIMITS, type Feedback } from "../feedback/feedback.ts";
 import { device } from "./usage-report.ts";
 
@@ -26,14 +27,26 @@ async function send(data: Feedback & { website?: string }): Promise<boolean> {
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
+const showResult = (statusId: string, ok: boolean) => {
+  $(statusId).textContent = ok ? "Thanks! Your feedback was sent." : "Sorry, that didn't work. Please try again later.";
+};
+
+/** The form "Something wrong or confusing?" of an exercise ("look-around") or a document ("commands/grep"). */
+export function setUpReport(page: string, context?: () => FeedbackContext) {
+  setUpForm("report-form", "report-text", async (comment, website) => {
+    const ok = await send({ ...about(page, context), kind: "problem", comment, website });
+    showResult("report-status", ok);
+    return ok;
+  });
+}
+
+function about(page: string, context?: () => FeedbackContext) {
+  const { hints, lastCheck } = context?.() ?? {};
+  return { challenge: page, hints, lastCheck: lastCheck?.slice(0, FEEDBACK_LIMITS.lastCheck) || undefined, device: device() };
+}
+
 export function setUpFeedback(challenge: string, context: () => FeedbackContext) {
-  const base = () => {
-    const { hints, lastCheck } = context();
-    return { challenge, hints, lastCheck: lastCheck.slice(0, FEEDBACK_LIMITS.lastCheck) || undefined, device: device() };
-  };
-  const report = (statusId: string, ok: boolean) => {
-    $(statusId).textContent = ok ? "Thanks! Your feedback was sent." : "Sorry, that didn't work. Please try again later.";
-  };
+  setUpReport(challenge, context);
 
   // After solving: one tap sends the rating; a comment can follow.
   let rating: Feedback["rating"];
@@ -46,19 +59,12 @@ export function setUpFeedback(challenge: string, context: () => FeedbackContext)
         t.disabled = true;
       }
       $("rate-form").hidden = false;
-      report("rate-status", await send({ ...base(), kind: "rating", rating }));
+      showResult("rate-status", await send({ ...about(challenge, context), kind: "rating", rating }));
     });
   }
   setUpForm("rate-form", "rate-comment", async (comment, website) => {
-    const ok = await send({ ...base(), kind: "comment", rating, comment, website });
-    report("rate-status", ok);
-    return ok;
-  });
-
-  // While working on it.
-  setUpForm("report-form", "report-text", async (comment, website) => {
-    const ok = await send({ ...base(), kind: "problem", comment, website });
-    report("report-status", ok);
+    const ok = await send({ ...about(challenge, context), kind: "comment", rating, comment, website });
+    showResult("rate-status", ok);
     return ok;
   });
 }

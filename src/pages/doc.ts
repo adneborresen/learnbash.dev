@@ -4,12 +4,14 @@
 import "../site/common.ts";
 import "./doc.css";
 import type { Machine } from "../site/machine.ts";
+import { setUpReport } from "./feedback-form.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const drawer = $("drawer");
 const note = $("drawer-note");
 const setup = $("main").dataset.setup || undefined;
+setUpReport($("main").dataset.doc!);
 let machine: Promise<Machine | undefined> | undefined;
 
 const say = (text: string) => (note.textContent = text);
