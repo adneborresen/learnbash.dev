@@ -2,7 +2,7 @@
 title: systemctl
 description: Starts, stops and checks services such as web servers and databases, on systems with systemd.
 category: Disk and system
-keywords: [start service, restart service, service status, enable at boot, stop service, systemd, unit file, failed service]
+keywords: [start service, restart service, service status, enable at boot, stop service, systemd, unit file, failed service, systemd tutorial]
 usage: systemctl [OPTION]... COMMAND [UNIT]...
 options:
   - flags: ["--now"]

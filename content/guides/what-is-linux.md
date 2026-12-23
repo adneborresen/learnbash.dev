@@ -2,7 +2,7 @@
 title: What is Linux?
 description: "Linux explained from the beginning: what a kernel and a distribution are, where Linux runs, which one to take first, and how to try it without risk."
 category: Start here
-keywords: [what is linux used for, linux for beginners, linux explained, ubuntu or debian or fedora, best linux to start, which linux distribution, linux vs windows, linux kernel, try linux without installing, live usb, is linux free, why learn linux]
+keywords: [what is linux used for, linux for beginners, linux explained, ubuntu or debian or fedora, linux vs windows, linux kernel, try linux without installing, live usb, is linux free, why learn linux, which linux distro should i use, linux distributions for beginners]
 related: [guides/open-a-terminal, guides/first-ten-commands, guides/terminal-shell-bash, guides/from-windows, guides/learning-plan, guides/install-linux]
 exercises: [look-around, where-things-live]
 setup: |

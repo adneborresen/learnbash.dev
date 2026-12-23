@@ -2,7 +2,7 @@
 title: ssh
 description: Logs in to another machine over an encrypted connection, or runs a command there.
 category: Network
-keywords: [connect to server, remote login, remote shell, run command on server, log in to server, port 22, ssh tunnel, port forwarding, ssh port forwarding, ssh run command]
+keywords: [connect to server, remote login, remote shell, run command on server, log in to server, port 22, ssh tunnel, port forwarding, ssh port forwarding, ssh run command, ssh tutorial]
 usage: ssh [OPTION]... [USER@]HOST [COMMAND]
 options:
   - flags: ["-p"]

@@ -2,7 +2,7 @@
 title: How can I tell whether a text is a number?
 description: Check in Bash that an input is a whole number, a negative one or a decimal one, before you calculate with it.
 category: Text and variables
-keywords: [check if number, is numeric, isdigit, validate input, only digits, check integer, is a string an integer, validate number, positive number]
+keywords: [check if number, is numeric, isdigit, validate input, only digits, check integer, is a string an integer, validate number, positive number, string to int, convert string to number]
 related: [syntax/regex-match, guides/regular-expressions, syntax/compare-numbers, errors/integer-expression-expected, howto/numbers-out-of-a-text, howto/calculate-with-decimals]
 exercises: [any-digit, how-many-times, temperature]
 ---
@@ -103,3 +103,22 @@ The first pattern is an empty text, the second anything that contains a characte
 - **Quotes around the pattern.** `=~ "^[0-9]+$"` looks for exactly these characters.
 - **Very long numbers.** Bash calculates with numbers up to 9223372036854775807. Beyond that it's wrong without saying
   so: 18446744073709551616 would pass the test for 100 above. `^[0-9]{1,9}$` limits the length as well.
+
+## From text to a number
+
+You don't have to convert anything. For Bash, every value is text, and `$(( ))` reads it as a number:
+
+```run
+stock="42"
+echo $((stock + 1))
+order="12 pieces"
+echo $((${order%% *} * 2))
+```
+
+```output
+43
+24
+```
+
+[`${order%% *}`](/syntax/string-operations/) is the text up to the first space. A word that isn't a number doesn't give an error: Bash takes it for the
+name of a variable, and an unknown one counts as 0. That's why the check comes first.

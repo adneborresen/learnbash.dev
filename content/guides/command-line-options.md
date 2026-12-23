@@ -2,7 +2,7 @@
 title: Give your script arguments and options
 description: "Read arguments, check them, and add options such as -v, -o FILE or --dry-run to a Bash script, with getopts or with a small loop."
 category: Write better scripts
-keywords: [parse command line arguments, getopts tutorial, long options, flags, script parameters, optarg, default values, usage message, argument parsing]
+keywords: [parse command line arguments, getopts tutorial, long options, flags, script parameters, optarg, default values, usage message, argument parsing, argparse]
 related: [syntax/positional-parameters, syntax/getopts, syntax/case, guides/script-template, commands/shift]
 exercises: [greet-by-name, every-argument, how-do-i-use-this, options-like-the-pros, args-parser]
 setup: |

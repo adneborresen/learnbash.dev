@@ -2,7 +2,7 @@
 title: "The folders of Linux: what is where"
 description: What /etc, /var, /usr, /tmp and the other folders of a Linux system are for, and where to look for settings, logs and programs.
 category: Start here
-keywords: [filesystem hierarchy, directory structure, root directory, /etc, /var/log, /opt, where are config files, where are programs installed]
+keywords: [filesystem hierarchy, directory structure, root directory, /etc, /var/log, /opt, where are config files, where are programs installed, linux file system explained]
 related: [commands/ls, commands/cd, guides/where-commands-come-from, commands/df]
 exercises: [where-things-live, back-on-track]
 setup: |

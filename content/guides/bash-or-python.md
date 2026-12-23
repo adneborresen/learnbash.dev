@@ -2,7 +2,7 @@
 title: Bash or Python?
 description: "When a Bash script is the right choice and when another language is: signs to look for, one task in both, and how to use them together."
 category: Write better scripts
-keywords: [bash vs python, when to use bash, shell script vs python, rewrite bash script, limits of bash, choose scripting language, python venv, pip install]
+keywords: [bash vs python, when to use bash, shell script vs python, rewrite bash script, limits of bash, python venv, pip install, oop, object oriented bash]
 related: [guides/script-template, guides/which-text-tool, guides/pitfalls, guides/test-your-scripts]
 exercises: [release-check, stock-report]
 setup: |
@@ -27,6 +27,7 @@ data**.
 ## Another language is a better choice when
 
 - there are **structures**: lists of records, tables in tables, a JSON document you change and write again;
+- you think in **objects** with their own functions. Bash has only text, lists and [tables of names and values](/syntax/associative-arrays/);
 - you **calculate** with decimals. Bash only knows whole numbers;
 - you need **text beyond simple patterns**: CSV with quoted fields, HTML, dates in many formats;
 - **errors must be handled one by one**: try something else, take back what was done;
