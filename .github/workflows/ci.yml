@@ -6,11 +6,10 @@ on:
   pull_request:
 
 # The VM image is built once (vm), then tested by jobs that run at the same
-# time: the challenge tests in slices (challenges), every other test (tests)
-# and the built website in browsers (site). In a single job this took 27
-# minutes and grew with every new challenge; side by side, a run takes about
-# as long as its slowest job. Nothing is published or deployed until all of
-# them have passed.
+# time: the exercises in slices (challenges), the examples in the documents
+# (docs), every other test (tests) and the built website in three browsers
+# (site, browsers). Side by side, a run takes about as long as its slowest
+# job. Nothing is published or deployed until all of them have passed.
 jobs:
   vm:
     name: Check the code and build the VM image
@@ -48,23 +47,24 @@ jobs:
             build/state/
           if-no-files-found: ignore
 
-  # Proving a challenge takes about 40 seconds in the emulated machine, and
-  # one machine proves them one after another: over 20 minutes for 30
-  # challenges. So they are dealt out to slices that run at the same time:
-  # slice 2 of 6 tests the 2nd, 8th, 14th ... challenge (CHALLENGE_SHARD in
-  # tests/challenges.test.ts). Dealing them out by position leaves no challenge
-  # out and keeps the slices even as the course grows.
+  # Proving a challenge takes about half a minute in the emulated machine, and
+  # one machine proves them one after another: over two hours for the course
+  # and the practice exercises. So they are dealt out to slices that run at
+  # the same time: slice 2 of 10 tests the 2nd, 12th, 22nd ... exercise
+  # (CHALLENGE_SHARD in tests/challenges.test.ts). Dealing them out by position
+  # leaves none out and keeps the slices even as the course grows.
   # When the slices get slow, add a number to the list; the total follows.
+  # (GitHub runs at most 20 jobs of a free account at once.)
   challenges:
     name: Challenge tests (${{ matrix.shard }}/${{ strategy.job-total }})
     needs: vm
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       # Let every slice finish, so one run shows all the failing challenges.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     env:
       CHALLENGE_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
     steps:
@@ -84,6 +84,37 @@ jobs:
 
       - name: Challenge tests (in the real VM)
         run: npm test -- tests/challenges.test.ts
+
+  # Every example in the reference and the guides, and every quiz answer: almost
+  # an hour on one machine, so these are dealt out too.
+  docs:
+    name: Document tests (${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: vm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      DOCS_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: vm-${{ github.sha }}
+          path: build/
+
+      - name: Document tests (in the real VM)
+        run: npm test -- tests/docs.test.ts
 
   tests:
     name: Environment, engine and other tests
@@ -105,13 +136,13 @@ jobs:
           name: vm-${{ github.sha }}
           path: build/
 
-      # Everything except the challenge tests, so a new test file runs here
-      # without being listed.
+      # Everything except the challenge and document tests, so a new test file
+      # runs here without being listed.
       - name: Environment, engine and other tests (in the real VM)
-        run: npm test -- --exclude tests/challenges.test.ts
+        run: npm test -- --exclude tests/challenges.test.ts --exclude tests/docs.test.ts
 
   site:
-    name: Build the website and test it in browsers
+    name: Build the website
     needs: vm
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -133,21 +164,6 @@ jobs:
       - name: Build the website
         run: npm run build
 
-      - name: Install browsers for end-to-end tests
-        run: npx playwright install --with-deps chromium firefox webkit
-
-      - name: End-to-end tests (Chromium, Firefox, WebKit)
-        run: npx playwright test
-
-      - name: Upload end-to-end report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report-${{ github.sha }}
-          path: playwright-report/
-          if-no-files-found: ignore
-
-      # Exactly what was tested is what gets deployed.
       - name: Upload the built website
         uses: actions/upload-artifact@v7
         with:
@@ -156,12 +172,51 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
 
+  # Exactly what is tested here is what gets deployed.
+  browsers:
+    name: Website tests (${{ matrix.browser }})
+    needs: site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-${{ github.sha }}
+          path: dist/
+
+      - name: Install the browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: End-to-end tests
+        run: npx playwright test --project=${{ matrix.browser }}
+
+      - name: Upload end-to-end report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ matrix.browser }}-${{ github.sha }}
+          path: playwright-report/
+          if-no-files-found: ignore
+
   # The GPL requires the source code of the Linux image we serve. Each image's
   # source archive is published as a GitHub release named after its package
   # list (the licenses page links to it), before that image can be deployed.
   sources:
     name: Publish the image's source code
-    needs: [vm, challenges, tests, site]
+    needs: [vm, challenges, docs, tests, site, browsers]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -206,7 +261,7 @@ jobs:
 
   deploy:
     name: Deploy to Cloudflare Pages
-    needs: [vm, challenges, tests, site, sources]
+    needs: [vm, challenges, docs, tests, site, browsers, sources]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15

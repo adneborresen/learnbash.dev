@@ -1,0 +1,1 @@
+mv ~/downloads/* ~/pictures/

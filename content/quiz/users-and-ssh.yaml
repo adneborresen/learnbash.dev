@@ -1,0 +1,171 @@
+topic: Permissions, sudo and SSH
+questions:
+  - id: umask-in-subshell
+    code: |
+      umask 022
+      (umask 077; echo secret > key.txt)
+      stat -c %a key.txt
+    options:
+      - "600"
+      - "644"
+      - "700"
+    explain: |
+      `umask 077` takes everything away from the group and from others. In the round brackets it counts only for this one
+      file. That's better than `chmod` afterwards, because nobody can read the file even for a moment.
+    more: /commands/umask/
+  - id: chmod-capital-x
+    code: |
+      mkdir photos
+      touch photos/lamp.jpg
+      chmod 700 photos
+      chmod 600 photos/lamp.jpg
+      chmod -R a+rX photos
+      stat -c %a photos photos/lamp.jpg
+    options:
+      - |
+        755
+        644
+      - |
+        755
+        755
+      - |
+        744
+        644
+    explain: |
+      The capital `X` gives `x` only to folders, and to files that somebody may run already. With a small `x`, every picture
+      would become a program.
+    more: /commands/chmod/
+  - id: scp-without-colon
+    question: The colon is missing. What does `ls` show?
+    code: |
+      echo hi > notes.txt
+      scp -q notes.txt web01
+      ls
+    options:
+      - |
+        notes.txt
+        web01
+      - notes.txt
+      - web01
+    explain: |
+      Only the colon tells `scp` that `web01` is a machine. Without it, you get a second file here with that name, and no
+      message. Write `scp notes.txt web01:`.
+    more: /commands/scp/
+  - id: scp-small-p
+    question: You want to use port 2222. What happens?
+    code: |
+      echo hi > notes.txt
+      mkdir target
+      scp -p 2222 notes.txt target
+    options:
+      - "An error: there's no file called 2222"
+      - It copies the file through port 2222
+      - It asks for a password
+    prove: |
+      echo hi > notes.txt
+      mkdir target
+      scp -p 2222 notes.txt target 2>&1 | grep 2222 | grep -q 'No such file' && echo "An error: there's no file called 2222"
+    explain: |
+      For `scp`, the port is `-P` with a capital. The small `-p` keeps the times of the files, and so `2222` is the name of the
+      first file. For `ssh`, it's the small `-p`.
+    more: /commands/scp/
+  - id: ssh-config-first-counts
+    question: As which user does `ssh shop` log in?
+    code: |
+      cat > config <<'END'
+      Host *
+        User guest
+      Host shop
+        User ada
+      END
+      ssh -G -F config shop | grep '^user '
+    options:
+      - user guest
+      - user ada
+      - user learner
+    prove: |
+      printf 'Host *\n  User guest\nHost shop\n  User ada\n' > config
+      ssh -G -F config shop 2> /dev/null | grep '^user '
+    explain: |
+      In SSH's settings, the first value that is found counts, not the last. `Host *` fits every machine, so it belongs at the
+      end of the file. (`ssh -G` shows the settings without connecting.)
+    more: /howto/shortcuts-for-ssh/
+  - id: ssh-whose-variable
+    question: The command has double quotes. Whose home folder does it print?
+    code: |
+      ssh web01 "echo $HOME"
+    options:
+      - The one of your own machine
+      - The one on web01
+      - Both
+    prove: |
+      HOME=/home/here
+      line="echo $HOME"
+      [ "$(HOME=/home/there bash -c "$line")" = /home/here ] && echo "The one of your own machine"
+    explain: |
+      Your own shell replaces `$HOME` before `ssh` starts, and the other machine only gets the finished text. In single quotes,
+      `'echo $HOME'`, the variable travels unchanged.
+    more: /commands/ssh/
+  - id: ssh-key-readable
+    question: Everybody may read the private key. What happens?
+    code: |
+      ssh-keygen -q -t ed25519 -N '' -f key
+      chmod 644 key
+      ssh-keygen -y -f key
+    options:
+      - It refuses to use the key
+      - It prints the public key
+      - It asks for a passphrase
+    prove: |
+      ssh-keygen -q -t ed25519 -N '' -f key
+      chmod 644 key
+      ssh-keygen -y -f key 2>&1 | grep -q 'UNPROTECTED PRIVATE KEY FILE' && echo "It refuses to use the key"
+    explain: |
+      A private key that others can read isn't a secret any more, so SSH ignores it, and then asks for a password instead.
+      `chmod 600 key` repairs it.
+    more: /errors/unprotected-private-key/
+  - id: ssh-public-from-private
+    question: The public key was deleted. What does the last line print?
+    code: |
+      ssh-keygen -q -t ed25519 -N '' -f key
+      rm key.pub
+      ssh-keygen -y -f key | cut -d ' ' -f 1
+    options:
+      - ssh-ed25519
+      - "an error: No such file or directory"
+      - an empty line
+    explain: |
+      The public key can be calculated from the private one at any time: `ssh-keygen -y -f key > key.pub`. The other way round is
+      impossible. That's why you may give away the public one.
+    more: /commands/ssh-keygen/
+  - id: sudo-and-variables
+    question: You're allowed to use `sudo`. What does the last line print?
+    code: |
+      export name=Ada
+      sudo bash -c 'echo "Hello $name"'
+    options:
+      - Hello
+      - Hello Ada
+      - Hello root
+    prove: |
+      env -i PATH="$PATH" name= bash -c 'unset name; echo "Hello $name"' | sed 's/ $//'
+    explain: |
+      `sudo` throws nearly all your variables away, so `name` is empty there. Hand it over behind `sudo`:
+      `sudo name="$name" bash -c …`.
+    more: /commands/sudo/
+  - id: sudo-second-command
+    question: Which of the two commands runs as root?
+    code: |
+      sudo apt update && apt upgrade
+    options:
+      - Only the first
+      - Both
+      - Only the second
+    prove: |
+      sudo() { AS=root "$@"; }
+      apt() { echo "$1 ${AS:-you}"; }
+      [ "$(sudo apt update && apt upgrade)" = $'update root\nupgrade you' ] && echo "Only the first"
+    explain: |
+      `sudo` belongs to the one command after it. The shell sees `&&` and starts the second by itself, without root rights.
+      Write `sudo` in front of both.
+    more: /commands/sudo/

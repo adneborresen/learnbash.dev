@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!--icons-->
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Prompt builder: make your own PS1 for Bash or zsh · learnbash.dev</title>
+  <meta name="description" content="Choose what your shell prompt shows, such as the folder, the Git branch or a failed command, and in which colours. Get the lines for .bashrc or .zshrc.">
+</head>
+<body class="drawing">
+<!--header-->
+
+<main class="hub calculator" id="main">
+  <h1>Prompt builder</h1>
+  <p class="lead">Choose what your prompt shows and in which colours. You see at once how it looks, and get the lines for <code>~/.bashrc</code> or <code>~/.zshrc</code>.</p>
+
+  <h2 id="start-title">Start with one of these</h2>
+  <div class="presets fills" id="presets" role="group" aria-labelledby="start-title"></div>
+
+  <div>
+  <h2 id="preview-title">How it looks</h2>
+  <pre class="prompt-preview" id="preview" role="group" tabindex="0" aria-labelledby="preview-title"></pre>
+  <p class="muted small">Here, <code>shop</code> is a Git project, and the last command failed.</p>
+
+  <h2 id="parts-title">Its parts</h2>
+  <ol class="parts" id="parts" aria-labelledby="parts-title"></ol>
+  <div class="inputs add">
+    <p><label for="kind">One more part</label><select id="kind"></select></p>
+    <button type="button" id="add">Add</button>
+  </div>
+  <p id="parts-status" class="visually-hidden" role="status"></p>
+  </div>
+
+  <section aria-labelledby="code-title">
+    <h2 id="code-title">The lines for <code id="file">~/.bashrc</code></h2>
+    <div class="inputs">
+      <p><label for="shell">Your shell</label>
+        <select id="shell"><option value="bash">Bash (most Linux systems, WSL, Git Bash)</option><option value="zsh">zsh (Mac)</option></select></p>
+    </div>
+    <pre class="prompt-code" aria-labelledby="code-title"><code id="prompt-code"></code></pre>
+    <div class="buttons">
+      <button type="button" id="copy">Copy</button>
+      <button type="button" id="try">Try it in a terminal</button>
+      <span id="copy-status" class="muted" role="status"></span>
+    </div>
+    <p id="try-note" class="muted small">The terminal opens on this page. Then go to another folder, or run <code>false</code>, which always fails. That machine has no Git, so it doesn't show a branch.</p>
+    <div id="notes" aria-live="polite"></div>
+  </section>
+
+  <section class="prose">
+    <h2>Where the lines go</h2>
+    <ol>
+      <li>Not sure which shell you have? Run <code>echo "$0"</code>. It says <code>bash</code> or <code>zsh</code>, often with a <code>-</code> in front.</li>
+      <li>Open <code>~/.bashrc</code> (for zsh <code>~/.zshrc</code>) in an <a href="/commands/nano/">editor</a>, and put the lines at the
+        very end. What comes later in the file wins.</li>
+      <li>Open a new terminal. If something isn't right, delete the lines again: the old prompt is still further up in
+        the file.</li>
+    </ol>
+    <p>On a server that several people use, put them only into your own file. For the important server, take the red one:
+      you'll look twice before you delete something there.</p>
+    <p>The address of this page holds your prompt, so a bookmark keeps it.</p>
+
+    <h2>What the signs mean</h2>
+    <div class="table-wrap" tabindex="0"><table>
+      <thead><tr><th scope="col">Shows</th><th scope="col">Bash</th><th scope="col">zsh</th></tr></thead>
+      <tbody>
+        <tr><td>user name</td><td><code class="nw">\u</code></td><td><code class="nw">%n</code></td></tr>
+        <tr><td>name of the machine</td><td><code class="nw">\h</code></td><td><code class="nw">%m</code></td></tr>
+        <tr><td>folder: the whole path, only its name</td><td><code class="nw">\w</code>, <code class="nw">\W</code></td><td><code class="nw">%~</code>, <code class="nw">%1~</code></td></tr>
+        <tr><td>time</td><td><code class="nw">\A</code>, with seconds <code class="nw">\t</code></td><td><code class="nw">%D{%H:%M}</code></td></tr>
+        <tr><td>date</td><td><code class="nw">\D{%F}</code></td><td><code class="nw">%D{%Y-%m-%d}</code></td></tr>
+        <tr><td><code class="nw">$</code> or <code class="nw">%</code>, and <code class="nw">#</code> for root</td><td><code class="nw">\$</code></td><td><code class="nw">%#</code></td></tr>
+        <tr><td>colour on, off</td><td><code class="nw">\[\e[32m\]</code>, <code class="nw">\[\e[0m\]</code></td><td><code class="nw">%F{green}</code>, <code class="nw">%f</code></td></tr>
+        <tr><td>bold on, off</td><td><code class="nw">\[\e[1m\]</code>, <code class="nw">\[\e[0m\]</code></td><td><code class="nw">%B</code>, <code class="nw">%b</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>In Bash, <code>\[</code> and <code>\]</code> stand around every colour. They tell Bash that nothing visible is
+      between them. Without them, it counts wrong, and long commands write over their own beginning.</p>
+
+    <h2>Go on</h2>
+    <ul>
+      <li><a href="/howto/change-the-prompt/">How do I change the Bash prompt?</a> The same by hand, with examples to run</li>
+      <li><a href="/howto/print-in-colour/">Print in colour</a>, for your own scripts</li>
+      <li><a href="/guides/startup-files/">Startup files</a>: which one is read when</li>
+      <li>Course: <a href="/challenges/a-shorter-name/">A shorter name</a>, where you put a first line into <code>~/.bashrc</code></li>
+    </ul>
+  </section>
+</main>
+
+<!--drawer-->
+
+<!--footer-->
+<script type="module" src="/src/pages/prompt.ts"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+cat > ~/shop.sh <<'EOF'
+#!/bin/bash
+case $1 in
+  open) echo open > ~/website/state.txt; echo "The shop is open." ;;
+  close | closed) echo closed > ~/website/state.txt; echo "The shop is closed." ;;
+  state) cat ~/website/state.txt ;;
+  *) echo "Unknown command: $1" >&2 ;;
+esac
+EOF

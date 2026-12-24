@@ -1,0 +1,145 @@
+topic: Regular expressions
+questions:
+  - id: dot-one-character
+    code: |
+      printf '%s\n' cat cut ct | grep -c 'c.t'
+    options:
+      - "2"
+      - "3"
+      - "1"
+    explain: |
+      A dot stands for exactly one character, whichever it is. `ct` has nothing between the `c` and the `t`, so it
+      doesn't fit. `-c` counts the lines that do.
+    more: /guides/regular-expressions/
+  - id: star-means-zero-too
+    question: How many of the two lines does grep find?
+    code: |
+      printf '%s\n' abc xyz | grep -c 'b*'
+    options:
+      - "2"
+      - "1"
+      - "0"
+    explain: |
+      `b*` means "any number of b", and none at all is a number, too. So the pattern fits everywhere. For "at least one b",
+      search for `b`.
+    more: /guides/regular-expressions/
+  - id: plus-needs-e
+    code: |
+      echo aaa | grep -c 'a+'
+    options:
+      - "0"
+      - "1"
+      - "3"
+    explain: |
+      Without `-E`, `grep` takes `+` as an ordinary character and looks for the text `a+`. With `grep -E 'a+'`, it means "one or
+      more". The same goes for `?`, `|`, `{ }` and `( )`.
+    more: /commands/grep/
+  - id: caret-in-brackets
+    question: Which lines does this print?
+    code: |
+      printf '%s\n' a1 22 bb | grep '[^0-9]'
+    options:
+      - |
+        a1
+        bb
+      - bb
+      - "22"
+    explain: |
+      `[^0-9]` is one character that isn't a digit, and one is enough: `a1` has an `a`. For lines without any digit, turn the search
+      round: `grep -v '[0-9]'`.
+    more: /guides/regular-expressions/
+  - id: greedy-star
+    question: How many pieces does grep print?
+    code: |
+      echo '<b>one</b> <b>two</b>' | grep -o '<b>.*</b>' | wc -l
+    options:
+      - "1"
+      - "2"
+      - "0"
+    explain: |
+      `.*` takes as much as it can, so the match goes from the first `<b>` to the last `</b>`. `'<b>[^<]*</b>'` stops at the next `<`
+      and finds both.
+    more: /howto/text-between-two-marks/
+  - id: only-the-match
+    code: |
+      echo 'a1b22' | grep -oE '[0-9]+'
+    options:
+      - |
+        1
+        22
+      - a1b22
+      - "122"
+    explain: |
+      `-o` prints only the parts that fit, each on a line of its own. Without it, you get the whole line.
+    more: /howto/numbers-out-of-a-text/
+  - id: or-and-anchors
+    question: How many of the four lines does grep find?
+    code: |
+      printf '%s\n' cat dog cathouse hotdog | grep -cE '^cat|dog$'
+    options:
+      - "4"
+      - "2"
+      - "3"
+    explain: |
+      The `|` divides the whole pattern: "begins with cat" or "ends with dog". For lines that are exactly one of the two, put the choice in
+      parentheses: `'^(cat|dog)$'`.
+    more: /guides/regular-expressions/
+  - id: same-character-again
+    code: |
+      printf '%s\n' noon moon | grep -E '^(.).*\1$'
+    options:
+      - noon
+      - |
+        noon
+        moon
+      - moon
+    explain: |
+      `\1` means "the same text as in the first parentheses". So the last character must be the same as the first one, and that's only true
+      for `noon`.
+    more: /guides/regular-expressions/
+  - id: four-digits-of-five
+    code: |
+      echo 12345 | grep -cE '[0-9]{4}'
+    options:
+      - "1"
+      - "0"
+      - "2"
+    explain: |
+      Five digits contain four digits. `{4}` doesn't mean "and no more". To check that a text is exactly four digits, say where it begins and
+      ends: `'^[0-9]{4}$'`.
+    more: /howto/is-it-a-number/
+  - id: whole-words
+    code: |
+      printf '%s\n' art start 'art gallery' | grep -cw art
+    options:
+      - "2"
+      - "3"
+      - "1"
+    explain: |
+      `-w` finds `art` only as a word of its own, so not in `start`. The rest of the line may be anything. For lines that are only `art`, use
+      `-x`.
+    more: /commands/grep/
+  - id: wildcard-or-pattern
+    question: The file is called report.txt. What does this print?
+    code: |
+      touch report.txt
+      ls | grep -c '*.txt'
+    options:
+      - "0"
+      - "1"
+      - "an error"
+    explain: |
+      `*.txt` is a wildcard of the shell. For `grep`, a `*` at the beginning is just an asterisk, so it looks for `*`, any character and
+      `txt`. The pattern for "ends with .txt" is `'\.txt$'`.
+    more: /guides/wildcards-and-regular-expressions/
+  - id: quotes-make-it-plain
+    code: |
+      pattern='b+'
+      if [[ abb =~ "$pattern" ]]; then echo yes; else echo no; fi
+    options:
+      - "no"
+      - "yes"
+    explain: |
+      In `[[ … =~ … ]]`, quotes take away the special meaning: Bash looks for the text `b+`. Without the quotes, `$pattern` counts as a pattern,
+      and `abb` fits.
+    more: /syntax/regex-match/

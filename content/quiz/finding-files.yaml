@@ -1,0 +1,148 @@
+topic: Finding files
+questions:
+  - id: find-hidden-files
+    code: |
+      touch .settings notes
+      find . -type f | wc -l
+    options:
+      - "2"
+      - "1"
+      - "0"
+    explain: |
+      `find` also shows names that begin with a dot, unlike `ls` and `*`. To leave them out, add `-not -name '.*'`.
+    more: /commands/find/
+  - id: find-pattern-without-quotes
+    question: Both folders have a .txt file. What does this print?
+    code: |
+      mkdir d
+      touch a.txt d/b.txt
+      find . -name *.txt
+    options:
+      - ./a.txt
+      - |
+        ./a.txt
+        ./d/b.txt
+      - "an error"
+    explain: |
+      The shell replaces `*.txt` before `find` starts, and here that's `a.txt`. So `find` only looks for this name. With two such files, you'd
+      get an error. Always write the pattern in quotes: `-name '*.txt'`.
+    more: /errors/paths-must-precede-expression/
+  - id: find-or-print
+    code: |
+      touch a.txt b.log
+      find . -name '*.txt' -o -name '*.log' -print
+    options:
+      - ./b.log
+      - |
+        ./a.txt
+        ./b.log
+      - ./a.txt
+    explain: |
+      `-print` belongs only to what stands directly before it, the `*.log`. The same trap with `-delete` or `-exec` is worse. Put the choice in
+      parentheses: `find . \( -name '*.txt' -o -name '*.log' \) -print`.
+    more: /commands/find/
+  - id: find-order-counts
+    question: How many lines does this print?
+    code: |
+      touch a b
+      find . -print -name a | wc -l
+    options:
+      - "3"
+      - "1"
+      - "2"
+    explain: |
+      `find` goes from left to right. It prints everything it meets, `.`, `./a` and `./b`, and only then looks at the name. With
+      `-delete` in front of `-name`, everything would be gone. Actions belong at the end.
+    more: /commands/find/
+  - id: find-size-rounds-up
+    question: The file has 100 bytes. How many does find see?
+    code: |
+      truncate -s 100 f
+      find . -type f -size -1k | wc -l
+    options:
+      - "0"
+      - "1"
+    explain: |
+      Sizes are rounded up to whole units: 100 bytes count as 1k, and that isn't less than 1. So `-size -1k` finds only empty files. Count in
+      bytes for small ones: `-size -1024c`.
+    more: /commands/find/
+  - id: find-days-are-cut-off
+    question: Does this find a file that is one and a half days old?
+    code: |
+      touch -d '36 hours ago' f
+      find . -type f -mtime +1 | wc -l
+    options:
+      - "0"
+      - "1"
+    explain: |
+      Parts of days are cut off: one and a half days count as 1, and `+1` means "more than 1", so at least two whole days. For "more than
+      24 hours", use `-mtime +0` or `-mmin +1440`.
+    more: /howto/delete-old-files/
+  - id: find-exec-plus
+    question: How many lines does this print?
+    code: |
+      touch a b c
+      find . -type f -exec echo {} + | wc -l
+    options:
+      - "1"
+      - "3"
+    explain: |
+      With `+`, one `echo` gets all the names at once. With `\;` instead, it runs once for each file. The `+` is much faster with many
+      files, for commands that can take several names.
+    more: /commands/find/
+  - id: find-maxdepth
+    code: |
+      mkdir -p d/e
+      touch a d/b d/e/c
+      find . -maxdepth 2 -type f | wc -l
+    options:
+      - "2"
+      - "1"
+      - "3"
+    explain: |
+      What lies directly in the starting folder has depth 1, so `a`. `d/b` has 2, and `d/e/c` has 3, which is too deep. With `-maxdepth 1`,
+      `find` stays in the folder.
+    more: /commands/find/
+  - id: find-star-and-slash
+    code: |
+      mkdir -p x/y
+      touch x/y/f.txt
+      echo "ls: $(ls x/*.txt 2> /dev/null | wc -l)"
+      echo "find: $(find . -path './x/*.txt' | wc -l)"
+    options:
+      - |
+        ls: 0
+        find: 1
+      - |
+        ls: 0
+        find: 0
+      - |
+        ls: 1
+        find: 1
+    explain: |
+      For the shell, `*` never goes past a `/`. For `-path` of `find`, it does: there, `*` can stand for `y/f`.
+    more: /commands/find/
+  - id: find-behind-a-link
+    code: |
+      mkdir photos
+      touch photos/rome.jpg
+      ln -s photos latest
+      find latest -type f | wc -l
+    options:
+      - "0"
+      - "1"
+    explain: |
+      `latest` is a link, and `find` doesn't follow links. It sees only the link itself. Add a slash, `find latest/ -type f`, or use `-L`.
+    more: /commands/find/
+  - id: find-xargs-spaces
+    question: The folder has one file. How many files does ls look for?
+    code: |
+      touch 'my notes'
+      find . -type f | xargs -n 1 echo | wc -l
+    options:
+      - "2"
+      - "1"
+    explain: |
+      `xargs` splits at spaces, so one name becomes two: `./my` and `notes`. Give the names with a zero byte in between: `find . -type f -print0 |
+      xargs -0 …`, or let `find` start the command with `-exec`.
+    more: /guides/filenames-with-spaces/

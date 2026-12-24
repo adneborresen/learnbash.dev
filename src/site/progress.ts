@@ -28,11 +28,12 @@ function isRecordOf<T>(value: unknown, check: (v: unknown) => v is T): value is 
 const isString = (v: unknown): v is string => typeof v === "string";
 const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
 
-function parse(raw: string | null): ProgressData {
+/** Reads saved progress; anything that doesn't look right is left out. */
+export function parseProgress(raw: string | null): ProgressData {
   const empty: ProgressData = { solved: {}, hints: {} };
   if (!raw) return empty;
   try {
-    const data = JSON.parse(raw) as Partial<ProgressData>;
+    const data = (JSON.parse(raw) ?? {}) as Partial<ProgressData>;
     return {
       solved: isRecordOf(data.solved, isString) ? data.solved : {},
       hints: isRecordOf(data.hints, isCount) ? data.hints : {},
@@ -44,17 +45,27 @@ function parse(raw: string | null): ProgressData {
 
 export class ProgressStore {
   private storage?: StorageLike;
-  private data: ProgressData;
+  private data: ProgressData = parseProgress(null);
+  /** Something couldn't be saved: only this page has it. */
+  private unsaved = false;
 
   constructor(storage: StorageLike | undefined = defaultStorage()) {
     this.storage = storage;
-    let raw: string | null = null;
+    this.reload();
+  }
+
+  /**
+   * Reads what is saved now. Other tabs save progress too, and the browser can
+   * bring a page back from memory hours later, so this comes before every
+   * change: otherwise an old copy would overwrite what was solved since.
+   */
+  reload(): void {
+    if (!this.storage || this.unsaved) return;
     try {
-      raw = storage?.getItem(STORAGE_KEY) ?? null;
+      this.data = parseProgress(this.storage.getItem(STORAGE_KEY));
     } catch {
-      // Unreadable storage: start empty.
+      // Unreadable storage: go on with what this page knows.
     }
-    this.data = parse(raw);
   }
 
   isSolved(id: string): boolean {
@@ -65,7 +76,14 @@ export class ProgressStore {
     return ids.filter((id) => this.isSolved(id)).length;
   }
 
+  /** When the last of these was solved. */
+  lastSolved(ids: string[]): Date {
+    const dates = ids.map((id) => Date.parse(this.data.solved[id])).filter(Number.isFinite);
+    return dates.length > 0 ? new Date(Math.max(...dates)) : new Date();
+  }
+
   markSolved(id: string, when = new Date()): void {
+    this.reload();
     if (this.isSolved(id)) return;
     this.data.solved[id] = when.toISOString();
     this.save();
@@ -76,6 +94,7 @@ export class ProgressStore {
   }
 
   setHintsShown(id: string, count: number): void {
+    this.reload();
     if (count <= this.hintsShown(id)) return;
     this.data.hints[id] = count;
     this.save();
@@ -84,7 +103,9 @@ export class ProgressStore {
   private save(): void {
     try {
       this.storage?.setItem(STORAGE_KEY, JSON.stringify(this.data));
+      this.unsaved = false;
     } catch {
+      this.unsaved = true;
       // Full or blocked storage: keep progress in memory for this visit.
     }
   }

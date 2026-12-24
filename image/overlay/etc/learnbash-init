@@ -4,6 +4,24 @@ mount -t sysfs sysfs /sys
 mount -t devtmpfs devtmpfs /dev 2>/dev/null
 mkdir -p /dev/pts /run /tmp
 mount -t devpts devpts /dev/pts
-mount -t tmpfs -o mode=1777 tmpfs /tmp
-mount -t tmpfs -o mode=755 tmpfs /run
+# Bash's <( ) and programs that take "/dev/stdin" as a file name need these.
+ln -s /proc/self/fd /dev/fd
+ln -s fd/0 /dev/stdin
+ln -s fd/1 /dev/stdout
+ln -s fd/2 /dev/stderr
+# All files are in memory, and about 40 MB of it are free. Without these limits,
+# a large file would take all of it and the machine would stop answering; now it's
+# "No space left on device", as on any other machine.
+mount -o remount,size=48M /
+mount -t tmpfs -o mode=1777,size=10M tmpfs /tmp
+mount -t tmpfs -o mode=755,size=12M tmpfs /run
 hostname -F /etc/hostname
+# The machine's own network interface: servers on localhost can be reached.
+/bin/busybox ip link set lo up
+# Everybody may use ping, as on other systems.
+echo '0 2147483647' > /proc/sys/net/ipv4/ping_group_range
+# The machine stands still while its browser tab is in the background or the
+# laptop sleeps. The kernel takes that for a hang and would complain about it
+# in the learner's terminal.
+echo 0 > /proc/sys/kernel/watchdog
+echo 1 > /sys/module/rcupdate/parameters/rcu_cpu_stall_suppress

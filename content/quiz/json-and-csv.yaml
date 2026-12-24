@@ -1,0 +1,154 @@
+topic: JSON and CSV
+questions:
+  - id: jq-keeps-quotes
+    code: |
+      echo '{"name": "Ada"}' | jq .name
+    options:
+      - '"Ada"'
+      - Ada
+      - "name: Ada"
+    explain: |
+      `jq` prints JSON, and there a text has quotes. In a script you nearly always want `jq -r`, which prints the text alone.
+      Otherwise the quotes end up in file names and addresses.
+    more: /commands/jq/
+  - id: jq-missing-key
+    code: |
+      echo '{"name": "Ada"}' | jq -r .city
+    options:
+      - "null"
+      - an empty line
+      - "an error: no such key"
+    explain: |
+      A key that isn't there gives `null`, and no error. In a script, this becomes the text “null”. `jq -r '.city // empty'`
+      prints nothing instead, and `jq -e` fails.
+    more: /guides/jq-step-by-step/
+  - id: jq-status-of-false
+    code: |
+      echo '{"paid": false}' | jq .paid > /dev/null && echo thanks
+    options:
+      - thanks
+      - nothing
+      - "false"
+    explain: |
+      `jq` worked, so its exit status is 0, whatever it printed. With `-e`, `false` and `null` give 1:
+      `if jq -e .paid order.json > /dev/null; then …`
+    more: /commands/jq/
+  - id: jq-one-by-one
+    code: |
+      echo '[1, 2]' | jq '.[] * 10'
+    options:
+      - |
+        10
+        20
+      - "[10, 20]"
+      - "30"
+    explain: |
+      `.[]` takes the list apart, and what follows works on each value by itself. To get a list again, write
+      `map(. * 10)`, or put `[ ]` around the whole.
+    more: /guides/jq-step-by-step/
+  - id: jq-select-name
+    code: |
+      cat > prices.json <<'END'
+      [{"name": "lamp", "price": 25}, {"name": "desk", "price": 140}]
+      END
+      jq -r '.[] | select(.price > 100) | .name' prices.json
+    options:
+      - desk
+      - "140"
+      - |
+        lamp
+        desk
+    explain: |
+      `select` lets only those through for which the condition is true. After that it's still the whole product, and `.name`
+      picks one value from it.
+    more: /guides/jq-step-by-step/
+  - id: jq-text-and-number
+    code: |
+      echo '{"price": "25"}' | jq '.price + 5'
+    options:
+      - an error
+      - "30"
+      - '"255"'
+    prove: |
+      echo '{"price": "25"}' | jq '.price + 5' 2>&1 | grep -q 'cannot be added' && echo "an error"
+    explain: |
+      In JSON, `"25"` with quotes is a text, and `jq` doesn't turn it into a number by itself. Write
+      `(.price | tonumber) + 5`.
+    more: /commands/jq/
+  - id: jq-single-quotes
+    question: The text has single quotes. What does `jq` do?
+    code: |
+      echo "{'name': 'Ada'}" | jq -r .name
+    options:
+      - It reports an error
+      - It prints Ada
+      - It prints null
+    prove: |
+      echo "{'name': 'Ada'}" | jq -r .name > out 2> err || { [ ! -s out ] && [ -s err ] && echo "It reports an error"; }
+    explain: |
+      JSON only knows double quotes, for keys as well. So write JSON in single quotes in the shell, as in
+      `echo '{"name": "Ada"}'`.
+    more: /commands/jq/
+  - id: jq-shell-variable
+    code: |
+      name=Ada
+      jq -n '{user: "$name"}' -c
+    options:
+      - '{"user":"$name"}'
+      - '{"user":"Ada"}'
+      - '{"user":null}'
+    explain: |
+      In single quotes, the shell leaves `$name` alone, and `jq` sees a text with a dollar sign. Hand the value over:
+      `jq -n --arg name "$name" '{user: $name}'`. That also works if the value has quotes in it.
+    more: /commands/jq/
+  - id: jq-to-csv
+    code: |
+      echo '["Lamp, red", 25]' | jq -r @csv
+    options:
+      - '"Lamp, red",25'
+      - Lamp, red,25
+      - '["Lamp, red",25]'
+    explain: |
+      `@csv` puts texts in quotes, so that a comma inside doesn't look like the next column. `-r` is needed too: without it,
+      the whole line would be a JSON text with quotes of its own.
+    more: /guides/read-csv-and-json/
+  - id: csv-header-sorted
+    question: What is the first line after sorting by price?
+    code: |
+      printf 'name,price\ndesk,140\nlamp,25\n' > prices.csv
+      sort -t , -k 2 -n prices.csv | head -n 1
+    options:
+      - name,price
+      - lamp,25
+      - desk,140
+    explain: |
+      `sort` doesn't know that the first line is a header. For `-n`, the word `price` counts as 0, so it comes first here, and
+      last with `-r`. Take it off before: `tail -n +2 prices.csv | sort …`.
+    more: /commands/sort/
+  - id: csv-from-windows
+    question: The file comes from Windows. How many characters has the price?
+    code: |
+      printf 'lamp,25\r\n' > prices.csv
+      price=$(cut -d , -f 2 prices.csv)
+      echo "${#price}"
+    options:
+      - "3"
+      - "2"
+      - "4"
+    explain: |
+      Windows ends each line with two characters, `\r` and `\n`. `$( )` removes only the `\n`, and the invisible `\r` stays. Then
+      comparisons fail for no visible reason. `tr -d '\r'` or `dos2unix` removes it.
+    more: /howto/windows-line-endings/
+  - id: read-empty-tab-column
+    question: The second column is empty. What is in `b`?
+    code: |
+      IFS=$'\t' read -r a b c <<< $'lamp\t\t25'
+      echo "$b"
+    options:
+      - "25"
+      - nothing
+      - lamp
+    explain: |
+      Tabs and spaces are special for `read`: several in a row count as one, so the empty column disappears. With a comma,
+      `IFS=, read …`, the empty column would stay. For files with tabs, use `awk -F '\t'`.
+    more: /syntax/read-lines/

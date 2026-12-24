@@ -1,0 +1,12 @@
+# Redirects for Cloudflare Pages: folders without a page of their own. A rule
+# matches one spelling only, so each is there with and without the last slash.
+/challenges /#challenges 302
+/challenges/ /#challenges 302
+/commands /reference/#commands 302
+/commands/ /reference/#commands 302
+/syntax /reference/#syntax 302
+/syntax/ /reference/#syntax 302
+/errors /reference/#errors 302
+/errors/ /reference/#errors 302
+/cheatsheet /guides/cheat-sheet/ 302
+/cheatsheet/ /guides/cheat-sheet/ 302

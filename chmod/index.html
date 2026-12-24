@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!--icons-->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>chmod calculator: 755, 644 and rwxr-xr-x explained · learnbash.dev</title>
+  <meta name="description" content="Tick who may read, write and run a file and get the chmod command, or paste 755 or rwxr-xr-x and see in plain words what it allows.">
+</head>
+<body class="drawing">
+<!--header-->
+
+<main class="hub calculator" id="main">
+  <h1>chmod calculator</h1>
+  <p class="lead">Tick what is allowed, or type a number or the letters of <code>ls -l</code>. You get the command, and what it means in words.</p>
+
+  <form id="mode-form" class="fills">
+    <div class="inputs">
+      <p><label for="number">As a number</label>
+        <input id="number" type="text" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" aria-describedby="mode-problem"></p>
+      <p><label for="letters">As letters</label>
+        <input id="letters" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="mode-problem"></p>
+      <p><label for="target">It is a</label>
+        <select id="target"><option value="file">file</option><option value="folder">folder</option></select></p>
+    </div>
+    <p id="mode-problem" class="problem" role="alert"></p>
+    <table class="bits fills">
+      <thead><tr><td></td><th scope="col">Read <code>r</code> = 4</th><th scope="col">Write <code>w</code> = 2</th><th scope="col"><span id="x-name">Run</span> <code>x</code> = 1</th></tr></thead>
+      <tbody id="bits"></tbody>
+    </table>
+    <details id="special">
+      <summary>Special permissions: setuid, setgid, sticky bit</summary>
+      <p><label><input type="checkbox" data-bit="2048"> <code>u+s</code> (4000): a program runs with the rights of its owner</label></p>
+      <p><label><input type="checkbox" data-bit="1024"> <code>g+s</code> (2000): new files in this folder get the folder's group</label></p>
+      <p><label><input type="checkbox" data-bit="512"> <code>+t</code> (1000): in this folder, everybody may only delete their own files</label></p>
+    </details>
+  </form>
+
+  <section aria-labelledby="result-title">
+    <h2 id="result-title">The command</h2>
+    <p class="result"><code id="mode-command"></code> <button type="button" id="copy-command">Copy</button> <span id="copy-status" class="muted" role="status"></span></p>
+    <div id="meaning" aria-live="polite"></div>
+  </section>
+
+  <section class="prose">
+    <h2>Common permissions</h2>
+    <div class="table-wrap" tabindex="0"><table>
+      <thead><tr><th scope="col">Number</th><th scope="col">Letters</th><th scope="col">For</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#644">644</a></td><td><code>rw-r--r--</code></td><td>ordinary files, web pages</td></tr>
+        <tr><td><a href="#755">755</a></td><td><code>rwxr-xr-x</code></td><td>programs, scripts and folders that everyone may use</td></tr>
+        <tr><td><a href="#600">600</a></td><td><code>rw-------</code></td><td>private files, SSH keys, passwords</td></tr>
+        <tr><td><a href="#700">700</a></td><td><code>rwx------</code></td><td>private folders and scripts, <code>~/.ssh</code></td></tr>
+        <tr><td><a href="#640">640</a></td><td><code>rw-r-----</code></td><td>settings that a service may read through its group</td></tr>
+        <tr><td><a href="#2770">2770</a></td><td><code>rwxrws---</code></td><td>a folder that a team works in together</td></tr>
+        <tr><td><a href="#1777">1777</a></td><td><code>rwxrwxrwt</code></td><td>a folder for everybody, such as <code>/tmp</code></td></tr>
+        <tr><td><a href="#777">777</a></td><td><code>rwxrwxrwx</code></td><td>almost never right: everybody may change it</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>How the number comes about</h2>
+    <p>There are three digits: for the owner of the file, for its group, and for everyone else. Each digit is a sum: 4 for
+      reading, 2 for writing, 1 for running. So 7 is 4 + 2 + 1 and allows everything, 6 is reading and writing, 5 is
+      reading and running, and 0 is nothing. A fourth digit in front stands for the special permissions.</p>
+    <p>For a folder, <code>x</code> means that you may enter it and reach what is inside. That's why folders have 755 where
+      files have 644.</p>
+    <p>To change only one permission and leave the rest alone, letters are easier: <code>chmod u+x backup.sh</code> lets
+      the owner run it.</p>
+
+    <h2>Go on</h2>
+    <ul>
+      <li><a href="/guides/permissions/">Permissions explained</a>, with examples to run</li>
+      <li><a href="/commands/chmod/">The command <code>chmod</code></a>, also for whole folders, and <a href="/commands/chown/"><code>chown</code></a></li>
+      <li><a href="/errors/permission-denied/">"Permission denied"</a>: what to look at</li>
+      <li>Course: <a href="/challenges/permissions-in-numbers/">Permissions in numbers</a></li>
+    </ul>
+  </section>
+</main>
+
+<!--footer-->
+<script type="module" src="/src/pages/chmod.ts"></script>
+</body>
+</html>

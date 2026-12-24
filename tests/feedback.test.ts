@@ -3,8 +3,8 @@
 // runs there).
 import { DatabaseSync } from "node:sqlite";
 import { expect, test } from "vitest";
-import { FEEDBACK_LIMITS } from "../src/feedback/feedback.ts";
-import { handleFeedback, handleUsage, type D1Like } from "../src/feedback/server.ts";
+import { FEEDBACK_LIMITS, parseFeedback } from "../src/feedback/feedback.ts";
+import { handleFeedback, handleUsage, network, type D1Like } from "../src/feedback/server.ts";
 import { isCrawler } from "../src/feedback/usage.ts";
 
 function fakeD1() {
@@ -23,7 +23,8 @@ function fakeD1() {
   };
   const rows = () => sqlite.prepare("SELECT * FROM feedback ORDER BY id").all() as Array<Record<string, unknown>>;
   const counts = () => sqlite.prepare("SELECT * FROM usage ORDER BY day, challenge, event, device").all() as Array<Record<string, unknown>>;
-  return { db, rows, counts };
+  const senders = () => sqlite.prepare("SELECT * FROM senders").all() as Array<Record<string, unknown>>;
+  return { db, rows, counts, senders };
 }
 
 const ORIGIN = "https://learnbash.dev";
@@ -67,8 +68,14 @@ function post(body: unknown, { origin = ORIGIN, ip = "203.0.113.7", path = "/api
 
 const problem = { challenge: "back-on-track", kind: "problem", comment: "  Hint 3 failed for me  ", hints: 2, lastCheck: "You're in ~/projects.", device: "phone" };
 
+test("accepts reports about exercises and documents, and no other names", () => {
+  const report = (challenge: string) => parseFeedback({ challenge, kind: "problem", comment: "A typo." });
+  for (const name of ["look-around", "commands/grep", "howto/ask-yes-or-no"]) expect(report(name), name).toMatchObject({ challenge: name });
+  for (const name of ["", "/grep", "commands/", "a/b/c", "../x", "Commands/grep", "commands/<b>", "x".repeat(61)]) expect(report(name), name).toBe("bad challenge");
+});
+
 test("saves a report with its context, without the sender's address", async () => {
-  const { db, rows } = fakeD1();
+  const { db, rows, senders } = fakeD1();
   expect((await handleFeedback(post(problem), { FEEDBACK_DB: db }, NOW)).status).toBe(204);
   expect((await handleFeedback(post({ challenge: "look-around", kind: "rating", rating: "up" }), { FEEDBACK_DB: db }, NOW)).status).toBe(204);
   const [report, rating] = rows();
@@ -82,8 +89,10 @@ test("saves a report with its context, without the sender's address", async () =
     last_check: "You're in ~/projects.",
     device: "phone",
   });
-  expect(report.sender).toMatch(/^[0-9a-f]{24}$/);
-  expect(JSON.stringify(rows())).not.toContain("203.0.113.7");
+  // Nothing in the message tells who sent it.
+  expect(report.sender).toBe("");
+  expect(JSON.stringify([rows(), senders()])).not.toContain("203.0.113.7");
+  expect(senders()).toEqual([{ day: "2026-10-18", sender: expect.stringMatching(/^[0-9a-f]{24}$/), count: 2 }]);
   expect(rating).toMatchObject({ challenge: "look-around", kind: "rating", rating: "up", comment: null });
 });
 
@@ -113,13 +122,41 @@ test("quietly drops messages that filled in the hidden field", async () => {
 });
 
 test("limits how much one sender can send per day", async () => {
-  const { db, rows } = fakeD1();
+  const { db, rows, senders } = fakeD1();
   const send = (ip: string, now = NOW) => handleFeedback(post(problem, { ip }), { FEEDBACK_DB: db }, now).then((r) => r.status);
   for (let i = 0; i < FEEDBACK_LIMITS.perSenderPerDay; i++) expect(await send("198.51.100.1")).toBe(204);
   expect(await send("198.51.100.1")).toBe(429);
   expect(await send("198.51.100.2")).toBe(204); // someone else
   expect(await send("198.51.100.1", new Date("2026-10-19T00:00:01Z"))).toBe(204); // the next day
   expect(rows()).toHaveLength(FEEDBACK_LIMITS.perSenderPerDay + 2);
+  expect(senders().map((s) => s.day)).toEqual(["2026-10-19"]); // the day before is gone
+});
+
+test("all IPv6 addresses of one connection count as one sender", () => {
+  for (const ip of ["2001:db8:1:2:3:4:5:6", "2001:DB8:1:2::9", "2001:0db8:0001:0002::", "2001:db8:1:2:ffff:ffff:ffff:ffff"]) expect(network(ip), ip).toBe("2001:db8:1:2");
+  expect(network("2001:db8::1")).toBe("2001:db8:0:0");
+  expect(network("::1")).toBe("0:0:0:0");
+  expect(network("203.0.113.7")).toBe("203.0.113.7");
+});
+
+test("only accepts names of pages that exist", async () => {
+  const pages = ["/challenges/look-around/", "/practice/back-on-track/", "/commands/grep/"];
+  const ASSETS = { fetch: async (url: URL) => new Response(null, { status: pages.includes(url.pathname) ? 200 : 404 }) };
+  const { db, counts } = fakeD1();
+  const feedback = (challenge: string) => handleFeedback(post({ ...problem, challenge }), { FEEDBACK_DB: db, ASSETS }, NOW).then((r) => r.status);
+  const usage = (challenge: string) =>
+    handleUsage(post({ challenge, event: "opened", device: "phone" }, { path: "/api/usage" }), { FEEDBACK_DB: db, ASSETS }, NOW).then((r) => r.status);
+  for (const name of ["look-around", "back-on-track", "commands/grep"]) expect(await feedback(name), name).toBe(204);
+  for (const name of ["made-up", "commands/made-up"]) expect(await feedback(name), name).toBe(400);
+  expect(await usage("look-around")).toBe(204);
+  expect(await usage("made-up")).toBe(400);
+  expect(counts()).toHaveLength(1);
+});
+
+test("control characters are left out, line breaks stay", () => {
+  const parsed = parseFeedback({ ...problem, comment: "one\r\ntwo\u001b[2J\u0007\tthree\u009b", lastCheck: "\u001b]0;x\u0007fine" });
+  expect(parsed).toMatchObject({ comment: "one\ntwo[2J\tthree", lastCheck: "]0;xfine" });
+  expect(parseFeedback({ ...problem, comment: "\u001b\u0000" })).toMatch(/./);
 });
 
 test("says so when the database isn't set up", async () => {

@@ -1,0 +1,1 @@
+find ~/documents -type f -exec sha256sum {} + | sort | awk '{ path = substr($0, 67) } $1 == last { if (!shown) print first; print path; shown = 1; next } { last = $1; first = path; shown = 0 }' > ~/twins.txt

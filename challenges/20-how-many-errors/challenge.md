@@ -32,6 +32,8 @@ You already know how to *show* the ERROR lines with `grep`. You have also counte
 into the next: `COMMAND1 | COMMAND2`. (Typed on its own, `wc -l` waits for you to type
 text. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to get your prompt back.)
 
+Not on your keys? Many keyboards need <kbd>AltGr</kbd> for it, and a Mac <kbd>Option</kbd>. You can also copy it from here.
+
 ## Hint 3
 
 Run `grep ERROR logs/app.log | wc -l`. The number it prints is your answer.

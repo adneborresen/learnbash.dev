@@ -1,0 +1,152 @@
+topic: File names and wildcards
+questions:
+  - id: star-skips-hidden
+    code: |
+      touch a.txt .secret
+      echo *
+    options:
+      - a.txt
+      - .secret a.txt
+      - "*"
+    explain: |
+      `*` doesn't match names that begin with a dot: they are hidden, for `ls` too. `.*` matches them, and
+      `ls -A` shows everything.
+    more: /syntax/glob/
+  - id: no-match-stays
+    code: |
+      echo *.pdf
+    question: What does this print in an empty folder?
+    options:
+      - "*.pdf"
+      - nothing, just an empty line
+      - "an error: no such file"
+    explain: |
+      When nothing matches, Bash leaves the pattern as it is. So a loop over `*.pdf` runs once, with a file
+      that doesn't exist. Check with `[ -e "$f" ]`, or use `shopt -s nullglob`. (zsh, the usual shell on
+      macOS, stops with an error instead.)
+    more: /syntax/glob/
+  - id: question-mark
+    code: |
+      touch img1.png img2.png img10.png
+      echo img?.png
+    options:
+      - img1.png img2.png
+      - img1.png img10.png img2.png
+      - img1.png
+    explain: |
+      `?` stands for exactly one character. `img10.png` has two between `img` and `.png`.
+    more: /syntax/glob/
+  - id: bracket-range
+    code: |
+      touch log1 log5 log9 logA
+      echo log[1-5]
+    options:
+      - log1 log5
+      - log1 log5 log9
+      - log1 log2 log3 log4 log5
+    explain: |
+      `[1-5]` matches one character from 1 to 5, and only names that exist are listed. `{1..5}` would print
+      all five, whether they exist or not.
+    more: /syntax/glob/
+  - id: braces-dont-look
+    code: |
+      echo file{1..3}.txt
+    question: What does this print in an empty folder?
+    options:
+      - file1.txt file2.txt file3.txt
+      - file{1..3}.txt
+      - nothing, just an empty line
+    explain: |
+      Braces only produce text: Bash doesn't look whether such files exist. That's what makes
+      `touch file{1..3}.txt` work.
+    more: /syntax/brace-expansion/
+  - id: brace-variable
+    code: |
+      n=3
+      echo {1..$n}
+    options:
+      - "{1..3}"
+      - 1 2 3
+      - "{1..$n}"
+    explain: |
+      Bash looks at the braces before the variables. At that moment `$n` isn't a number yet, so the braces stay.
+      Then `$n` is filled in. To count, use `for ((i = 1; i <= n; i++))` or `seq "$n"`.
+    more: /syntax/brace-expansion/
+  - id: brace-empty-part
+    code: |
+      echo cp notes.txt{,.bak}
+    options:
+      - cp notes.txt notes.txt.bak
+      - cp notes.txt .bak
+      - cp notes.txt{,.bak}
+    explain: |
+      What touches the braces is repeated for each part. The first part is empty, so the first name stays as
+      it is. Without the `echo`, this is a short way to make a copy before you change a file.
+    more: /syntax/brace-expansion/
+  - id: sorted-as-text
+    code: |
+      touch 1 2 10
+      echo *
+    options:
+      - 1 10 2
+      - 1 2 10
+      - 10 2 1
+    explain: |
+      File names are sorted as text, not as numbers: `10` starts with `1`, so it comes before `2`. Leading
+      zeros (`01`, `02`, `10`) give the order you expect.
+    more: /syntax/glob/
+  - id: dash-name
+    code: |
+      touch -- -n
+      echo *
+    options:
+      - nothing, not even a line break
+      - "-n"
+      - "an error: invalid option"
+    prove: |
+      touch -- -n
+      [ "$(echo *; echo x)" = x ] && echo "nothing, not even a line break"
+    explain: |
+      `*` becomes `-n`, and `echo` takes that as its option “no line break at the end”. A command can't tell a
+      name that starts with a dash from an option. `echo ./*` prints `./-n`, because that starts with a dot.
+    more: /guides/filenames-with-spaces/
+  - id: slash-not-matched
+    code: |
+      mkdir docs
+      touch a.md docs/b.md
+      echo *.md
+    options:
+      - a.md
+      - a.md docs/b.md
+      - a.md b.md
+    explain: |
+      `*` never matches a `/`, so it doesn't look into folders. `*/*.md` looks one folder down; `**/*.md`
+      looks everywhere after `shopt -s globstar`.
+    more: /syntax/glob/
+  - id: quoted-folder-star
+    code: |
+      dir="my files"
+      mkdir "$dir"
+      touch "$dir/a.txt"
+      for f in "$dir"/*.txt; do echo "$f"; done
+    options:
+      - my files/a.txt
+      - my files/*.txt
+      - a.txt
+    explain: |
+      The quotes keep the folder's name together, with its space. The `*` is outside of them, so it still finds
+      files. In `"$dir/*.txt"` it would be an ordinary character. The names come with the folder in front.
+    more: /syntax/glob/
+  - id: capitals-count
+    question: What does this print on Linux?
+    code: |
+      touch Notes.txt notes.txt
+      ls | wc -l
+    options:
+      - "2"
+      - "1"
+      - "0"
+    explain: |
+      On Linux, `Notes.txt` and `notes.txt` are two different files. On most Macs and on Windows they are the
+      same one, so a script that works there may not find its file on a server.
+    more: /guides/first-ten-commands/

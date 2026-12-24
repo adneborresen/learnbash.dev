@@ -1,10 +1,24 @@
 # learnbash.dev
 
-Learn Bash by solving small challenges in a real Linux system that runs entirely in your
-browser (the [v86](https://github.com/copy/v86) x86 emulator + a tiny Alpine Linux with GNU tools).
+Learn Bash and Linux in a real Linux system that runs entirely in your browser (the
+[v86](https://github.com/copy/v86) x86 emulator + a small Alpine Linux with GNU tools):
 
-Status: getting ready to launch (milestone M6). To add a challenge, see
-[docs/authoring.md](docs/authoring.md).
+- a **course** from the first command to running servers and writing dependable scripts
+  (the plan: [docs/curriculum.md](docs/curriculum.md)),
+- **practice**: drills, scripts to write and broken machines to repair,
+- a **reference** (commands, Bash syntax, error messages), **guides** and short answers to
+  everyday questions (**How do I …?**), whose examples run on the page,
+- **tools**: a playground that also finds common mistakes in scripts, a command explainer that
+  warns before damage, a chmod calculator, a crontab explainer, a tester for regular expressions, a quiz, a test that finds
+  the right part to start with, and a search that knows the words people use.
+
+No account, no ads, and it works offline.
+
+Tests in the same Linux system prove every exercise's solution and wrong attempts, every example
+with a Run button, and every quiz answer. What can't run there (systemd, disks, firewalls, other
+systems) was tried elsewhere or comes from documentation; the pages say so, and
+[docs/next-steps.md](docs/next-steps.md) lists what still needs a real device or an expert. To write
+content, see [docs/authoring.md](docs/authoring.md).
 
 ## Requirements
 
@@ -16,8 +30,10 @@ Status: getting ready to launch (milestone M6). To add a challenge, see
 ```sh
 npm ci
 npm run build:vm    # build kernel + root filesystem, boot once, save the VM snapshot
-npm test            # boot the snapshot: environment, engine and every challenge
-npm run check:content  # validate challenge files
+npm test            # boot the snapshot: environment, engine, every exercise, example and quiz answer
+                    # (hours on one computer; CI deals it out. One exercise: npm test --
+                    # tests/challenges.test.ts -t look-around)
+npm run check:content  # validate the exercises, documents and quiz questions
 npm run todo-review    # list statements marked for expert review
 npm run feedback       # learner feedback from the live site (see below)
 npm run stats          # how far learners get: anonymous counts per challenge (see below)
@@ -43,24 +59,37 @@ Build outputs land in `build/`: `build/image/` (kernel, initramfs, `packages.txt
 - `src/engine/` – the engine: `vm-session.ts` (restore/setup/check/reset, shared by the website and
   the Node tests), `browser-vm.ts` (lazy-loads v86 + the snapshot), `terminal-view.ts` (xterm.js +
   mobile key bar), `agent-client.ts` (guest agent protocol).
-- `index.html` (landing), `challenge.html`, `licenses/index.html`, `404.html`, `src/pages/` –
-  the pages. The build writes one `challenges/<id>/index.html` per challenge from
-  `challenge.html`. The licenses page is generated from the image's package list.
+- `index.html` (landing), `challenge.html`, `doc.html`, `practice/`, `reference/`, `guides/`,
+  `howto/`, `playground/`, `explain/`, `chmod/`, `cron/`, `regex/`, `prompt/`, `quiz/`, `start/`,
+  `progress/`, `licenses/`, `privacy/`, `404.html`, `src/pages/` – the pages. The build writes
+  one page per exercise from `challenge.html` and one per document from `doc.html`. The licenses
+  page is generated from the image's package list.
+- `scripts/vite-plugin-*.ts` – what the build adds: header and footer, exercises, documents, quiz,
+  search index, metadata, licenses, and the service worker (`scripts/service-worker.js`).
 - `public/_headers` – caching and security headers (Cloudflare Pages format).
 - `functions/` – server code (Cloudflare Pages Functions): `/api/feedback` saves learner
   feedback and `/api/usage` anonymous counts of what happens on challenge pages
   (`src/feedback/`), in a Cloudflare D1 database bound as `FEEDBACK_DB`.
-- `src/site/` – shared styles, URLs and progress (saved in the browser's localStorage).
+- `src/site/` – shared styles, URLs, progress (saved in the browser's localStorage), and the
+  logic of the tools: explainer (`explain.ts`, `explain-warnings.ts`; one line about commands without a page in `explain-commands.ts`, words such as `git commit` in `explain-tools.ts`), common mistakes in scripts (`script-hints.ts`), search
+  (`search-rank.ts`), highlighting, permissions, cron, regular expressions, prompts, quiz. It needs no
+  browser, so `tests/tools.test.ts`, `tests/regex.test.ts`, `tests/prompt.test.ts` and
+  `tests/script-hints.test.ts` cover it.
 - `dev/` – developer pages (engine playground).
-- `docs/spike-results.md` – measurements from the M0 prototype.
-- `scripts/` – build scripts and the Node VM harness.
-- `challenges/` – the course content, one folder per challenge (see docs/authoring.md).
+- `docs/` – how to write content (`authoring.md`), the plans of the course, the practice exercises
+  and the documents, what still needs a person or a decision (`next-steps.md`), and measurements from the first prototype
+  (`spike-results.md`).
+- `scripts/` – build scripts and the Node VM harness. `server-lab.sh` starts an emulated Ubuntu server, to try what
+  the pages say about systemd, disks and firewalls.
+- `challenges/` and `practice/` – the exercises, one folder each (see docs/authoring.md).
+- `content/` – the reference, the guides, the how-to answers, the quiz questions and the questions of
+  the placement test.
 - `tests/` – tests that run against the real VM snapshot, including every challenge's
-  solution and wrong attempts. `e2e/` – browser tests of the built site (Playwright).
+  solution and wrong attempts, every example in a document and every quiz answer. `e2e/` – browser tests of the built site (Playwright).
 
 ## Feedback and usage counts
 
-The challenge pages send two kinds of data to the site's server code (`functions/api/`,
+The exercise pages send two kinds of data to the site's server code (`functions/api/`,
 logic in `src/feedback/`), which keeps them in the Cloudflare D1 database
 `learnbash-feedback` (bound to the Pages project as `FEEDBACK_DB`). The server creates the
 tables when the first data arrives. What learners are told about this is on the privacy page
@@ -68,10 +97,12 @@ tables when the first data arrives. What learners are told about this is on the 
 
 | Table | Filled by | What's in it |
 |---|---|---|
-| `feedback` | `POST /api/feedback`: a 👍/👎 after solving (with an optional comment), and "Something wrong or confusing?" | One row per message: time, challenge, kind (`rating`, `comment` or `problem`), rating, text, hints opened, last Check result, phone/computer, and a daily-changing hash of IP and date used only for the limit of 30 messages per sender per day |
+| `feedback` | `POST /api/feedback`: a 👍/👎 after solving (with an optional comment), "Something wrong or confusing?", and reports from reference pages (`commands/grep` instead of a challenge) | One row per message: time, challenge, kind (`rating`, `comment` or `problem`), rating, text, hints opened, last Check result, phone/computer. Nothing about the sender (the column `sender`, from an earlier version, is empty) |
+| `senders` | `POST /api/feedback` | Per day, a hash of the date and the IP address (of IPv6 its /64) with a count, for the limit of 30 messages per sender per day. Deleted with the first message of a later day |
 | `usage` | `POST /api/usage`: `opened`, `downloaded`, `started`, `load-failed`, `start-failed`, `checked`, `solved` (first time in a browser), `hint-1`…`hint-3`, `reset` | Only counts per day, challenge, event and device (`phone`, `computer`, or `bot` for crawlers). No row is about a person |
 
-Both endpoints only accept requests from the site's own pages (the `Origin` header).
+Both endpoints only accept requests from the site's own pages (the `Origin` header), and only
+names of pages that exist.
 
 To read them, wrangler must be logged in to the Cloudflare account that has the database:
 run `npx wrangler login` once per computer (the commands say so when it's missing).

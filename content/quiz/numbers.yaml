@@ -1,0 +1,134 @@
+topic: Calculating
+questions:
+  - id: integer-division
+    code: |
+      echo $((7 / 2)) $((-7 / 2))
+    options:
+      - 3 -3
+      - 3 -4
+      - 3.5 -3.5
+    explain: |
+      Bash only knows whole numbers. It cuts off what comes after the decimal point and doesn't round. For
+      decimals use `bc` or `awk`.
+    more: /syntax/arithmetic/
+  - id: leading-zero
+    question: What happens?
+    code: |
+      month=08
+      echo $((month + 1))
+    options:
+      - "An error: value too great for base"
+      - It prints 9
+      - It prints 09
+    prove: |
+      bash -c 'month=08; echo $((month + 1))' 2>&1 | grep -q 'value too great for base' && echo "An error: value too great for base"
+    explain: |
+      A number that begins with 0 is read as octal, a way of counting that only has the digits 0 to 7. So a
+      script works until July and fails in August. `$((10#$month + 1))` says that it's an ordinary number.
+    more: /errors/value-too-great-for-base/
+  - id: octal-ten
+    code: |
+      echo $((010 + 1))
+    options:
+      - "9"
+      - "11"
+      - "011"
+    explain: |
+      With a 0 in front, Bash reads `010` as octal, and that is 8. There's no error, only a wrong result.
+      Numbers from dates and file names often have such a zero. `$((10#010 + 1))` gives 11.
+    more: /syntax/arithmetic/
+  - id: plus-is-text
+    code: |
+      a=1
+      a+=1
+      echo "$a"
+    options:
+      - "11"
+      - "2"
+      - "1+1"
+    explain: |
+      A value is text unless you say otherwise, and `+=` adds text to its end. To calculate, write
+      `((a += 1))` or `a=$((a + 1))`.
+    more: /syntax/arithmetic/
+  - id: no-dollar-needed
+    code: |
+      width=4
+      echo $((width * width))
+    options:
+      - "16"
+      - width * width
+      - "0"
+    explain: |
+      Inside `$(( ))`, a name is always a variable, so it needs no `$` (`$width` works too). And `*` is
+      multiplication there, not a wildcard.
+    more: /syntax/arithmetic/
+  - id: post-increment-status
+    code: |
+      n=0
+      ((n++)) && echo yes || echo no
+      echo "$n"
+    options:
+      - |
+        no
+        1
+      - |
+        yes
+        1
+      - |
+        no
+        0
+    explain: |
+      `n++` adds 1, but its result is the *old* value, 0, and `(( ))` counts a result of 0 as failure. With
+      `set -e`, a line with only `((n++))` would stop the script here. `n=$((n + 1))` never does.
+    more: /syntax/arithmetic/
+  - id: remainder
+    code: |
+      echo $((17 % 5))
+    options:
+      - "2"
+      - "3"
+      - "3.4"
+      - "0.85"
+    explain: |
+      `%` is what remains of a division, not a percentage: 17 is 3 times 5, and 2 are left. `n % 2 == 0` is true
+      for even numbers.
+    more: /syntax/arithmetic/
+  - id: text-as-number
+    code: |
+      word=hello
+      echo $((word + 1))
+    options:
+      - "1"
+      - hello1
+      - "an error: not a number"
+    explain: |
+      Bash takes `hello` for the name of another variable. That one isn't set, which counts as 0. There's no
+      error, so check that you have a number before you calculate: `[[ $word =~ ^[0-9]+$ ]]`.
+    more: /syntax/arithmetic/
+  - id: sum-without-brackets
+    code: |
+      a=2
+      b=3
+      echo "$a+$b"
+    options:
+      - 2+3
+      - "5"
+      - "23"
+    explain: |
+      Bash fills in the two values, and everything else is ordinary text, the `+` too. It only calculates inside
+      `$(( ))`: `echo "$((a + b))"` prints 5.
+    more: /syntax/arithmetic/
+  - id: compare-decimals
+    question: What happens?
+    code: |
+      [ 2.5 -gt 2 ] && echo bigger
+    options:
+      - "An error: integer expression expected"
+      - It prints bigger
+      - It prints nothing, without a message
+    prove: |
+      [ 2.5 -gt 2 ] 2>&1 | grep -q 'integer.* expected' && echo "An error: integer expression expected"
+    explain: |
+      An integer is a whole number, and Bash only compares those. For decimals, ask another program, for example
+      `awk 'BEGIN { exit !(2.5 > 2) }'` or `bc`.
+    more: /errors/integer-expression-expected/

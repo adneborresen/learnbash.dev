@@ -2,4 +2,6 @@
 # Started by init on ttyS0. Logs the learner in without a password.
 stty sane 2>/dev/null
 cd /home/learner || exit 1
+# Seen after exit or Ctrl+D. (The page clears the screen when the machine starts.)
+echo 'This is a new shell: the last one has ended. Your files are still here.'
 exec /bin/login -f learner

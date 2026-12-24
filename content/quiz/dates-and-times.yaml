@@ -1,0 +1,94 @@
+topic: Dates and times
+questions:
+  - id: date-second-zero
+    code: |
+      date -u -d @0 +%Y
+    options:
+      - "1970"
+      - "2000"
+      - "1900"
+    explain: |
+      Linux counts time in seconds since the beginning of 1970, in UTC. `@` in front of a number means such a count, and `date +%s` prints the
+      current one.
+    more: /howto/timestamp-to-date/
+  - id: date-minutes-or-month
+    code: |
+      date -d '2026-03-09 14:25' '+%H:%m'
+    options:
+      - "14:03"
+      - "14:25"
+      - "02:25"
+    explain: |
+      `%m` is the month, `%M` are the minutes. The mistake is easy to miss, because the result still looks like a time. `%T` is short for
+      `%H:%M:%S`.
+    more: /commands/date/
+  - id: date-one-month-later
+    code: |
+      date -d '2026-01-31 +1 month' +%F
+    options:
+      - "2026-03-03"
+      - "2026-02-28"
+      - "2026-02-31"
+    explain: |
+      `date` only changes the number of the month. The 31st of February doesn't exist, so it counts on: three days after the 28th is the 3rd of
+      March. For the month alone, start from the first day: `date -d "$(date +%Y-%m-01) +1 month"`.
+    more: /howto/last-day-of-the-month/
+  - id: date-american-order
+    code: |
+      date -d 03/04/2026 +%F
+    options:
+      - "2026-03-04"
+      - "2026-04-03"
+      - "an error"
+    explain: |
+      With slashes, `date` reads the American order: month, day, year. Write dates as `2026-04-03`, which means the same everywhere.
+    more: /guides/dates-and-times/
+  - id: date-plus-is-a-time-zone
+    question: What time is it two hours after ten?
+    code: |
+      date -d '2026-03-09 10:00 +2 hours' +%R
+    options:
+      - "09:00"
+      - "12:00"
+      - "an error"
+    explain: |
+      Behind a time, `+2` is read as a time zone: ten o'clock in a place that is two hours ahead is eight here, and `hours` adds one. Write it
+      without the plus, `10:00 2 hours`, or put the change first: `'2 hours 2026-03-09 10:00'`.
+    more: /guides/dates-and-times/
+  - id: date-sort-as-text
+    question: Which date comes first in the sorted list?
+    code: |
+      printf '%s\n' 9-3-2026 10-2-2026 11-1-2026 | sort | head -n 1
+    options:
+      - 10-2-2026
+      - 11-1-2026
+      - 9-3-2026
+    explain: |
+      `sort` compares text from left to right, and `1` comes before `9`. The earliest day would be `11-1-2026`. With the year first, as in
+      `2026-01-11`, the order of the text is the order of time.
+    more: /guides/dates-and-times/
+  - id: date-unknown-time-zone
+    question: In Tokyo, it's nine hours later than in UTC. What does this print?
+    code: |
+      TZ=Tokyo date -d @0 +%H
+    options:
+      - "00"
+      - "09"
+      - "an error"
+    explain: |
+      The name is wrong, and nobody says so: `date` then takes UTC. The right one is `Asia/Tokyo`. The names are the files in
+      `/usr/share/zoneinfo`.
+    more: /howto/set-the-time-zone/
+  - id: date-days-between
+    code: |
+      a=$(date -u -d 2026-02-27 +%s)
+      b=$(date -u -d 2026-03-02 +%s)
+      echo $(( (b - a) / 86400 ))
+    options:
+      - "3"
+      - "5"
+      - "2"
+    explain: |
+      A day has 86400 seconds, and in 2026 February ends with the 28th. With `-u`, every day has the same length. Without it, the night on which
+      the clocks change makes one day shorter, and the division can lose it.
+    more: /howto/days-between-two-dates/

@@ -34,7 +34,7 @@ Run `cat -n ~/rota.txt`. Read the number beside `Owner: Morgan`, including the b
 
 ## Explanation
 
-Many GNU commands print a short guide when you add **`--help`**. It lists their options and how to supply filenames. This is useful on this machine, where `man` is unavailable.
+Many GNU commands print a short guide when you add **`--help`**. It lists their options and how to supply filenames. The complete manual is `man cat`; a later part shows how to find your way in it.
 
 For cat, `-n` (also `--number`) numbers every output line, including blank ones. `-b` numbers only nonempty lines, so it would answer a different question.
 

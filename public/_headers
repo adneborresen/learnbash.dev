@@ -20,6 +20,10 @@
 /vm/state/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The service worker: a new version is seen at once.
+/sw.js
+  Cache-Control: no-cache
+
 # Points to the current snapshot: always check for a newer one.
 /vm/vm.json
   Cache-Control: no-cache

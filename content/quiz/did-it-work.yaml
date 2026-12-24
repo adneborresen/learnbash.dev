@@ -1,0 +1,164 @@
+topic: Did it work?
+questions:
+  - id: status-of-last
+    code: |
+      false
+      echo "first"
+      echo "$?"
+    options:
+      - |
+        first
+        0
+      - |
+        first
+        1
+      - "1"
+    explain: |
+      `$?` belongs to the command just before, and that was a successful `echo`. Save it at once if you need
+      it later: `status=$?`.
+    more: /syntax/exit-status/
+  - id: and-then-or
+    code: |
+      [ 5 -gt 3 ] && ls missing 2> /dev/null || echo "not greater"
+    question: There's no file called `missing`. What does this print?
+    options:
+      - not greater
+      - nothing
+      - missing
+    explain: |
+      5 is greater than 3, so `ls` runs. But it fails, and then the part after `||` runs too. `a && b || c`
+      isn't “if a then b else c”. Use `if` with `else` when `b` can fail.
+    more: /syntax/and-or/
+  - id: or-short-circuit
+    code: |
+      true || echo one
+      false && echo two
+      echo three
+    options:
+      - three
+      - |
+        one
+        three
+      - |
+        one
+        two
+        three
+    explain: |
+      After `||`, the command only runs if the one before failed. After `&&`, only if it succeeded. Neither
+      is the case here. `echo three` is on a line of its own and always runs.
+    more: /syntax/and-or/
+  - id: pipeline-status
+    code: |
+      false | true
+      echo "$?"
+    options:
+      - "0"
+      - "1"
+      - "1 0"
+    explain: |
+      A pipeline's exit status is that of its last command, here `true`. The failure before it is lost. With
+      `set -o pipefail`, a failure anywhere in the pipeline counts.
+    more: /syntax/pipe/
+  - id: grep-status
+    code: |
+      echo "all fine" | grep -q error
+      echo "$?"
+    options:
+      - "1"
+      - "0"
+      - "2"
+    explain: |
+      `grep` returns 0 when it found something, 1 when it found nothing, and 2 when something went wrong,
+      such as a missing file.
+    more: /commands/grep/
+  - id: not-operator
+    code: |
+      if ! grep -q x /dev/null; then echo "no x"; fi
+    options:
+      - no x
+      - nothing
+      - "an error: unexpected token"
+    explain: |
+      `!` turns success and failure round. `/dev/null` is always empty, so `grep` finds nothing and fails.
+      With the `!`, the condition is true.
+    more: /syntax/if/
+  - id: if-any-command
+    question: What does this print in an empty folder?
+    code: |
+      if mkdir photos; then
+        echo created
+      else
+        echo failed
+      fi
+    options:
+      - created
+      - failed
+      - "an error: the condition needs [ ]"
+    explain: |
+      `if` runs a command and looks at its exit status, not at what it prints. Any command can stand there.
+      `[` is only one of them, the one for comparing.
+    more: /syntax/if/
+  - id: exit-in-subshell
+    code: |
+      (exit 3)
+      echo "still here: $?"
+    options:
+      - "still here: 3"
+      - nothing
+      - "still here: 0"
+    explain: |
+      `exit` leaves the copy of the shell that the brackets started, not the script. Its number is the exit
+      status of the brackets.
+    more: /syntax/subshell/
+  - id: assignment-status
+    code: |
+      f() { local x=$(false); echo "$?"; }
+      f
+    options:
+      - "0"
+      - "1"
+      - nothing
+    explain: |
+      `local` is a command too, and the last one here. It succeeded, so the failure inside `$(…)` is hidden.
+      Write `local x` and `x=$(…)` on two lines to notice it.
+    more: /syntax/local-variables/
+  - id: status-too-big
+    code: |
+      (exit 256)
+      echo "$?"
+    options:
+      - "0"
+      - "256"
+      - "255"
+    explain: |
+      An exit status is a number from 0 to 255; larger ones start again at 0. So never use a count as an exit
+      status: 256 mistakes would look like success.
+    more: /syntax/exit-status/
+  - id: not-loses-status
+    code: |
+      if ! (exit 4); then
+        echo "failed with $?"
+      fi
+    options:
+      - failed with 0
+      - failed with 4
+      - failed with 1
+    explain: |
+      `$?` is the status of the whole condition, and the `!` has turned the failure into success, 0. To report
+      the number, leave out the `!`: `(exit 4) || echo "failed with $?"` prints 4.
+    more: /syntax/exit-status/
+  - id: status-not-found
+    question: There's no command called `backup-now`. What does this print?
+    code: |
+      backup-now 2> /dev/null
+      echo "$?"
+    options:
+      - "127"
+      - "1"
+      - "2"
+      - "0"
+    explain: |
+      127 means “command not found”, for example in the report of a job that ran at night. 126 means that
+      the file was found but couldn't be run. Hiding the message with `2> /dev/null` doesn't change the
+      status.
+    more: /errors/command-not-found/

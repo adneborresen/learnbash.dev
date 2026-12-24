@@ -1,0 +1,9 @@
+cat > ~/update-site.sh <<'EOF'
+#!/bin/bash
+set -e
+from=~/deliveries/$1
+cp "$from/products.txt" ~/site/
+cp "$from/prices.txt" ~/site/
+sort ~/site/products.txt > ~/site/a-to-z.txt
+echo "Site updated."
+EOF

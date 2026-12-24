@@ -1,0 +1,186 @@
+topic: Input and output
+questions:
+  - id: order-of-redirections
+    question: There's no file called `missing`. What arrives in the file `log`?
+    code: |
+      ls missing 2>&1 > log
+    options:
+      - nothing
+      - the error message
+      - the error message, twice
+    prove: |
+      ls missing 2>&1 > log | cat > /dev/null
+      [ -s log ] && echo "the error message" || echo nothing
+    explain: |
+      Redirections are read from left to right. First errors go where the output goes *now*, the screen. Then
+      the output goes to the file. `> log 2>&1` sends both there.
+    more: /syntax/redirect-errors/
+  - id: greater-empties-first
+    code: |
+      echo hello > f
+      cat f > f 2> /dev/null
+      wc -c < f
+    options:
+      - "0"
+      - "6"
+      - "12"
+    explain: |
+      The shell opens (and empties) `f` before `cat` starts, so there is nothing left to read. The same
+      happens with `sort f > f`. Write to another file, then rename it with `mv`.
+    more: /syntax/redirect-output/
+  - id: append
+    code: |
+      echo one > f
+      echo two >> f
+      echo three > f
+      cat f
+    options:
+      - three
+      - |
+        one
+        two
+        three
+      - |
+        two
+        three
+    explain: |
+      `>>` adds at the end, `>` starts the file again. The last `>` threw away the first two lines.
+    more: /syntax/redirect-output/
+  - id: pipe-errors
+    code: |
+      ls missing | wc -l
+    question: There's no file called `missing`. What do you see on the screen?
+    options:
+      - an error message, and 0
+      - an error message, and 1
+      - only 1
+      - only 0
+    prove: |
+      err=$( { ls missing | wc -l > count; } 2>&1 )
+      [ -n "$err" ] && [ "$(cat count)" = 0 ] && echo "an error message, and 0"
+    explain: |
+      A pipe only carries the normal output, and there is none. So `wc` counts no lines, and the error message
+      goes straight to the screen. With `ls missing 2>&1 | wc -l`, the message goes into the pipe too, and
+      you see 1.
+    more: /syntax/pipe/
+  - id: quoted-heredoc
+    code: |
+      name=Ada
+      cat <<'END'
+      Hello $name
+      END
+    options:
+      - Hello $name
+      - Hello Ada
+      - "Hello 'Ada'"
+    explain: |
+      With quotes around the first `END`, the text stays exactly as it is. With `<<END`, `$name` would be
+      replaced. The quotes aren't part of the last line.
+    more: /syntax/here-document/
+  - id: here-string
+    code: |
+      wc -w <<< "one two three"
+    options:
+      - "3"
+      - "0"
+      - "1"
+    explain: |
+      `<<<` gives a text to a command as its input, as `echo "one two three" | wc -w` does. The quotes make it
+      one text for the shell, but `wc` counts the words in it.
+    more: /syntax/here-string/
+  - id: tee-both
+    code: |
+      echo hi | tee f | wc -c
+      wc -c < f
+    options:
+      - |
+        3
+        3
+      - |
+        3
+        0
+      - |
+        hi
+        3
+    explain: |
+      `tee` writes its input to the file and passes it on, here to `wc` and not to the screen. Both get `hi`
+      and a line break: 3 characters.
+    more: /commands/tee/
+  - id: args-not-input
+    code: |
+      echo hello | echo
+    options:
+      - an empty line
+      - hello
+      - "an error: missing operand"
+    prove: |
+      out=$(echo hello | echo; echo end); [ "$out" = $'\nend' ] && echo "an empty line"
+    explain: |
+      `echo` prints its arguments, and here it has none. It never reads what comes through the pipe. `cat`
+      does. `xargs` turns input into arguments: `echo hello | xargs echo` prints `hello`.
+    more: /syntax/pipe/
+  - id: both-to-null
+    question: There's no file called `missing`. What do you see on the screen?
+    code: |
+      ls missing > /dev/null
+    options:
+      - an error message
+      - nothing
+      - an empty line
+    prove: |
+      out=$(ls missing 2>&1 > /dev/null); [ -n "$out" ] && echo "an error message"
+    explain: |
+      `>` only catches the normal output. Error messages leave the command separately. `2> /dev/null` throws
+      them away, `> /dev/null 2>&1` throws away both.
+    more: /syntax/redirect-errors/
+  - id: stderr-by-hand
+    code: |
+      warn() { echo "careful" >&2; }
+      text=$(warn)
+      echo "[$text]"
+    question: What do you see on the screen?
+    options:
+      - |
+        careful
+        []
+      - "[careful]"
+      - "[]"
+    explain: |
+      `>&2` sends the message to the error output. `$(…)` only collects the normal output, so `text` is empty
+      and the message appears on the screen. That's how a function can tell people something without
+      spoiling its result.
+    more: /syntax/redirect-errors/
+  - id: less-than-vs-argument
+    code: |
+      printf 'a\nb\n' > list
+      wc -l < list
+    options:
+      - "2"
+      - 2 list
+      - "0"
+    explain: |
+      With `<`, `wc` only gets the content and doesn't know the name. `wc -l list` prints `2 list`.
+    more: /syntax/redirect-input/
+  - id: group-output
+    code: |
+      { echo one; echo two; } > f
+      wc -l < f
+    options:
+      - "2"
+      - "1"
+      - "0"
+    explain: |
+      Braces group commands, and the redirection counts for the whole group. Without the braces, `one` would go
+      to the screen and only `two` to the file.
+    more: /syntax/command-group/
+  - id: compare-two-outputs
+    code: |
+      diff <(printf 'b\na\n' | sort) <(printf 'a\nb\n') && echo same
+    options:
+      - same
+      - nothing
+      - "an error: No such file or directory"
+    explain: |
+      `diff` compares files. `<(…)` runs a command and gives `diff` a file name to read its output from, so
+      you need no temporary files. After sorting, both are the same: `diff` prints nothing and succeeds.
+    more: /syntax/process-substitution/

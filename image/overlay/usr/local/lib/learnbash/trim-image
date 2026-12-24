@@ -1,0 +1,106 @@
+#!/bin/sh
+# Runs once while the image is built (see image/Dockerfile): removes files the
+# lessons don't need, because every megabyte here is downloaded by every
+# learner. Keeps the manual pages of the commands on this machine.
+set -eu
+man=/usr/share/man
+
+# Sections 1 (commands), 5 (file formats) and 8 (administration), plus the
+# overview pages from section 7 that explain the shell's world. The C
+# programming sections (2 and 3) and translations go.
+find "$man" -mindepth 1 -maxdepth 1 ! -name man1 ! -name man5 ! -name man7 ! -name man8 -exec rm -rf {} +
+gunzip -r "$man" 2>/dev/null || true
+
+keep7=' ascii.7 glob.7 hier.7 pipe.7 regex.7 signal.7 symlink.7 man.7 environ.7 credentials.7 '
+for page in "$man"/man7/*; do
+  case $keep7 in *" ${page##*/} "*) ;; *) rm -f "$page" ;; esac
+done
+keep5=' passwd.5 group.5 shadow.5 login.defs.5 hosts.5 proc.5 crontab.5 sudoers.5 fstab.5 ssh_config.5 hostname.5 shells.5 resolv.conf.5 services.5 '
+for page in "$man"/man5/*; do
+  case $keep5 in *" ${page##*/} "*) ;; *) rm -f "$page" ;; esac
+done
+# Pages about commands that aren't on this machine.
+for page in "$man"/man1/* "$man"/man8/*; do
+  name=${page##*/}
+  name=${name%.[18]*}
+  [ -L "$page" ] && [ ! -e "$page" ] && { rm -f "$page"; continue; }
+  command -v "$name" >/dev/null 2>&1 && continue
+  case $name in bash|builtins|bash_builtins|intro) continue ;; esac
+  rm -f "$page"
+done
+
+# Low-level disk, memory and hardware tools (util-linux) that can't do
+# anything useful in this machine, and the data they and OpenSSH bring along.
+for tool in blkdiscard blkpr blkzone blockdev chcpu fdisk fsck fsck.cramfs fsck.minix hwclock \
+            mkfs mkfs.bfs mkfs.cramfs mkfs.minix mkswap swapoff swapon swaplabel wdctl zramctl \
+            ldattach readprofile resizepart rfkill rtcwake sfdisk cfdisk addpart delpart partx \
+            chmem chrt eject enosys fincore fadvise ipcmk ipcrm ipcs irqtop lsclocks lsfd lsipc \
+            lsirq lslocks lsmem lsns nsenter pipesz prlimit scriptlive uclampset unshare utmpdump \
+            uuidparse choom coresched bits copyfilerange ctrlaltdel; do
+  for dir in /bin /sbin /usr/bin /usr/sbin; do
+    # Only the util-linux programs: BusyBox's links stay.
+    if [ -f "$dir/$tool" ] && [ ! -L "$dir/$tool" ]; then rm -f "$dir/$tool"; fi
+  done
+  rm -f "$man/man1/$tool.1" "$man/man8/$tool.8"
+done
+
+# Parts of packages nothing here uses: the kernel's boot tools and their
+# libraries, encoders, logging servers and rarely used helpers.
+rm -f /etc/ssh/moduli \
+      /usr/bin/ssh-keyscan /usr/lib/ssh/ssh-pkcs11-helper /usr/bin/ssh-pkcs11-helper /usr/lib/ssh/ssh-sk-helper \
+      /usr/lib/ssh/ssh-keysign /usr/bin/ssh-copy-id.orig \
+      /usr/bin/cvtsudoers /usr/sbin/sudo_logsrvd /usr/sbin/sudo_sendlog /usr/bin/sudoreplay \
+      /usr/lib/libbrotlienc.so* /usr/lib/libcryptsetup.so* /usr/lib/libdevmapper.so* \
+      /usr/lib/libfdisk.so* \
+      /usr/lib/libmount.so* /usr/lib/libblkid.so* /usr/lib/libkmod.so* \
+      /usr/lib/libjson-c.so* /usr/lib/libeconf.so*
+rm -f /usr/bin/gawk-[0-9]* # a second copy of gawk
+ln -sf /bin/busybox /bin/mountpoint # util-linux's needs a library nothing else uses
+rm -rf /usr/lib/engines-3 /usr/lib/ossl-modules /usr/lib/gawk /usr/libexec/awk /usr/share/awk
+rm -rf /usr/share/mkinitfs /etc/mkinitfs /usr/share/nano/extra
+rm -f /bin/kmod /sbin/findfs /usr/bin/econftool /sbin/mkinitfs /sbin/nlplug-findfs /sbin/bootchartd
+for name in cvtsudoers sudo_logsrvd sudo_sendlog sudoreplay ssh-keyscan ssh-pkcs11-helper ssh-keysign; do
+  rm -f "$man/man1/$name.1" "$man/man8/$name.8"
+done
+
+# Tab completion for commands that aren't here.
+for file in /usr/share/bash-completion/completions/*; do
+  name=${file##*/}
+  command -v "${name#_}" >/dev/null 2>&1 || rm -f "$file"
+done
+
+# Time zones: a selection, for TZ=Asia/Tokyo date and the like.
+zones=/usr/share/zoneinfo
+mkdir /tmp/zones
+for zone in UTC GMT CET EST5EDT \
+            Europe/London Europe/Dublin Europe/Lisbon Europe/Madrid Europe/Paris Europe/Berlin Europe/Amsterdam Europe/Rome \
+            Europe/Oslo Europe/Stockholm Europe/Copenhagen Europe/Helsinki Europe/Warsaw Europe/Vienna Europe/Zurich Europe/Prague \
+            Europe/Athens Europe/Kyiv Europe/Istanbul Europe/Moscow \
+            America/New_York America/Chicago America/Denver America/Los_Angeles America/Toronto America/Vancouver \
+            America/Mexico_City America/Bogota America/Sao_Paulo America/Argentina/Buenos_Aires \
+            Africa/Cairo Africa/Lagos Africa/Nairobi Africa/Johannesburg \
+            Asia/Dubai Asia/Karachi Asia/Kolkata Asia/Dhaka Asia/Bangkok Asia/Jakarta Asia/Singapore Asia/Hong_Kong Asia/Shanghai \
+            Asia/Seoul Asia/Tokyo Asia/Manila Australia/Perth Australia/Sydney Pacific/Auckland; do
+  mkdir -p "/tmp/zones/$(dirname "$zone")"
+  cp -L "$zones/$zone" "/tmp/zones/$zone"
+done
+rm -rf "$zones"
+mv /tmp/zones "$zones"
+
+# Nothing left may miss a library that was removed above.
+missing=0
+for file in /bin/* /sbin/* /usr/bin/* /usr/sbin/* /usr/lib/ssh/* /usr/lib/*.so*; do
+  if [ ! -f "$file" ] || [ -L "$file" ]; then continue; fi
+  if ldd "$file" 2>&1 | grep -q 'Error loading'; then
+    echo "missing library: $file: $(ldd "$file" 2>&1 | grep 'Error loading' | head -n 1)" >&2
+    missing=1
+  fi
+done
+[ "$missing" = 0 ] || exit 1
+
+makewhatis "$man"
+
+# The SSH server's identity. Made once here so every visit sees the same host.
+mkdir -p /etc/dropbear
+dropbearkey -t ed25519 -f /etc/dropbear/dropbear_ed25519_host_key >/dev/null
+rm -f /usr/bin/dropbearkey /usr/bin/dropbearconvert

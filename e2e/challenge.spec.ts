@@ -88,6 +88,50 @@ test("state challenge: check, solve in the terminal, reset", async ({ page }) =>
   await expect(feedback(page)).toHaveClass(/fail/);
 });
 
+test("the keyboard focus stays where the learner is", async ({ page }) => {
+  await page.goto("/challenges/look-around/");
+  const answer = page.getByLabel("Name of the file");
+  await answer.click(); // while Linux is still loading
+  await expect(page.locator("#loading")).toBeHidden({ timeout: 90_000 });
+  await expect(page.getByRole("button", { name: "Check" })).toBeEnabled();
+  await expect(answer).toBeFocused();
+  await page.keyboard.type("projects");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(feedback(page)).toHaveClass(/fail/);
+  await expect(page.getByRole("button", { name: "Check" })).toBeFocused();
+});
+
+for (const [name, part, message] of [
+  ["Linux itself", /state\.bin|\/vm\/state/, "Linux couldn't be loaded"],
+  ["the emulator", /v86.*\.wasm/, "Linux couldn't be loaded"],
+  ["the exercise", /look-around.*\.js/, "The exercise couldn't be loaded"],
+] as const) {
+  test(`a failed download is reported, with a button to try again: ${name}`, async ({ page, browserName }) => {
+    test.skip(browserName === "webkit", "intercepting requests in WebKit stalls the VM's own downloads");
+    let failed = 0;
+    await page.route(part, (route) => {
+      failed++;
+      return failed === 1 ? route.abort() : route.continue();
+    });
+    await page.goto("/challenges/look-around/");
+    await expect(page.locator("#loading-text")).toContainText(message, { timeout: 90_000 });
+    expect(failed).toBeGreaterThan(0);
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.locator("#loading")).toBeHidden({ timeout: 90_000 });
+    await expect(page.getByRole("button", { name: "Check" })).toBeEnabled();
+  });
+}
+
+test("after Back, the list shows what has been solved in the meantime", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText(/You've solved/)).toHaveCount(0);
+  await page.goto("/challenges/look-around/");
+  await page.evaluate(() => localStorage.setItem("learnbash:progress:v1", JSON.stringify({ solved: { "look-around": "2026-01-01T00:00:00Z" }, hints: {} })));
+  await page.goBack();
+  await expect(page.getByText("You've solved 1 of")).toBeVisible();
+});
+
 test("hints open one at a time and stay open", async ({ page }) => {
   await page.goto("/challenges/find-your-desk/");
   const button = page.locator("#hint-button");
@@ -125,7 +169,7 @@ test.describe("course controls on a touch screen", () => {
     await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(feedback(page)).toHaveClass(/fail/);
     await expect(feedback(page)).toContainText("Ctrl+C");
-    await page.getByRole("button", { name: "Control C (stop command)", exact: true }).click();
+    await page.getByRole("button", { name: "Ctrl‑C (stop command)", exact: true }).click();
     await expect.poll(() => screenText(page)).toMatch(/learner@learnbash:~\$ *$/m);
     await page.getByRole("button", { name: "Check", exact: true }).click();
     await expect(feedback(page)).toHaveClass(/pass/);
@@ -134,8 +178,8 @@ test.describe("course controls on a touch screen", () => {
   test("nano saves and edits through the key bar, and Check reads the saved file", async ({ page }) => {
     await openChallenge(page, "leave-a-note");
     const check = page.getByRole("button", { name: "Check", exact: true });
-    const save = page.getByRole("button", { name: "Control O (save in nano)", exact: true });
-    const exit = page.getByRole("button", { name: "Control X (exit nano)", exact: true });
+    const save = page.getByRole("button", { name: "Ctrl‑O (save in nano)", exact: true });
+    const exit = page.getByRole("button", { name: "Ctrl‑X (exit nano)", exact: true });
     await typeCommand(page, "nano ~/note.txt");
     // nano shortens its shortcut labels on narrow terminals ("^O Write Ou"), but not "Exit".
     await expect.poll(() => screenText(page)).toContain("^X Exit");
@@ -199,6 +243,22 @@ test.describe("on a phone", () => {
       await touch("touchEnd");
     }
     expect(await screenText(page)).toContain("Usage: cat");
+
+    // less only knows the arrow keys that it has asked the terminal for.
+    await page.locator("#term").tap();
+    await page.keyboard.type("clear; seq -f 'line %g.' 500 | less\n");
+    await expect.poll(() => screenText(page)).toMatch(/^line 1\./);
+    await page.getByRole("button", { name: "Down arrow" }).click();
+    await expect.poll(() => screenText(page)).toMatch(/^line 2\./);
+    const now = (await page.locator("#term").boundingBox())!; // the page may have scrolled
+    const from = now.y + now.height * 0.7;
+    await touch("touchStart", from);
+    for (let step = 1; step <= 5; step++) await touch("touchMove", from - step * 20);
+    await touch("touchEnd");
+    await expect.poll(async () => Number(/^line (\d+)/.exec(await screenText(page))?.[1])).toBeGreaterThan(3);
+    await page.getByRole("button", { name: "Up arrow" }).click();
+    await page.keyboard.type("g");
+    await expect.poll(() => screenText(page)).toMatch(/^line 1\./);
   });
 });
 

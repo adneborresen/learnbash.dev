@@ -2,37 +2,31 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!--icons-->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>learnbash.dev: learn Bash in a real Linux terminal</title>
-  <meta name="description" content="Learn Bash by solving short challenges in a real Linux terminal that runs in your browser. Free, nothing to install, no sign-up.">
+  <title>learnbash.dev: learn Bash and Linux in a real terminal</title>
+  <meta name="description" content="Learn Bash, Linux and shell scripting by solving short challenges in a real Linux terminal in your browser. Free, nothing to install, no sign-up.">
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="/">learnbash<span>.dev</span></a>
-  <nav aria-label="Main"><a href="#challenges">Challenges</a></nav>
-</header>
+<!--header-->
 
-<main class="home">
+<main class="home" id="main">
   <section class="hero">
     <div class="hero-text">
       <h1>Learn Bash in a real Linux terminal</h1>
-      <p class="lead">Short challenges, a real Linux machine running right in your browser, and instant
-        feedback. Learn the command line by using it.</p>
+      <p class="lead">From your first command to scripts you can trust and servers you can run: short challenges on a
+        real Linux machine in your browser, with instant feedback.</p>
       <p class="cta">
         <a class="button primary" id="start" href="/challenges/look-around/">Start the first challenge →</a>
       </p>
       <p class="small">Free · Nothing to install · No sign-up</p>
     </div>
     <div class="hero-term" aria-hidden="true">
-      <pre><span class="p">learner@learnbash:~$</span> ls
+      <pre><span class="p"><span class="host">learner@learnbash:~</span>$</span> ls
 <span class="d">logs</span>  <span class="d">projects</span>  todo.txt
-<span class="p">learner@learnbash:~$</span> grep ERROR app.log | wc -l
+<span class="p"><span class="host">learner@learnbash:~</span>$</span> grep ERROR app.log | wc -l
 71
-<span class="p">learner@learnbash:~$</span> <span class="cursor"> </span></pre>
+<span class="p"><span class="host">learner@learnbash:~</span>$</span> <span class="cursor"> </span></pre>
       <p class="hero-check">✔ Correct! 71 errors.</p>
     </div>
   </section>
@@ -52,25 +46,41 @@
       </li>
       <li>
         <h3>Instant feedback</h3>
-        <p>Press <strong>Check</strong>: the machine itself is inspected to see whether you solved it.
-          Afterwards, an explanation shows what you learned.</p>
+        <p>Press <strong>Check</strong>: the machine itself is inspected, and your scripts are run, to see
+          whether you solved it. Afterwards, an explanation shows what you learned.</p>
       </li>
     </ol>
   </section>
 
   <section class="course" id="challenges" aria-labelledby="course-title">
     <h2 id="course-title">The course</h2>
-    <p class="muted" id="summary">Short challenges for complete beginners. Each one starts on a fresh machine.</p>
-    <div id="parts"></div>
-    <p class="small muted">Your progress is saved in this browser only.</p>
+    <p class="muted" id="summary"><!--count:course--> short challenges, starting from zero. Each one starts on a fresh machine.</p>
+    <p>Know some Bash already? <a href="/start/">Find out where to start</a>: up to 16 questions, one for each part.</p>
+    <div id="parts">
+<!--list:course-->
+    </div>
+    <p class="small muted">Your progress is saved in this browser only. <a href="/progress/">See it, or move it to another browser</a>.</p>
+  </section>
+
+  <section class="tools" aria-labelledby="tools-title">
+    <h2 id="tools-title">More ways to learn</h2>
+    <ul class="cards">
+      <li><a href="/practice/"><strong>Practice</strong> <span><!--count:practice--> exercises without a story: quick drills, scripts with hidden tests, and broken machines to fix.</span></a></li>
+      <li><a href="/playground/"><strong>Playground</strong> <span>An empty machine with a script editor. Try anything, and share a script with a link.</span></a></li>
+      <li><a href="/reference/"><strong>Reference</strong> <span>Commands, syntax and error messages, with examples you can run and change on the page.</span></a></li>
+      <li><a href="/guides/"><strong>Guides</strong> <span>How the shell really works: quoting, pipes, exit statuses, and scripts that notice errors.</span></a></li>
+      <li><a href="/howto/"><strong>How do I …?</strong> <span>Short answers to everyday questions, each with an example that works.</span></a></li>
+      <li><a href="/explain/"><strong>Explain a command</strong> <span>Paste a command line you found somewhere and see what every part of it does.</span></a></li>
+      <li><a href="/quiz/"><strong>Quiz</strong> <span>What does this print? Short questions that come back until they stick.</span></a></li>
+      <li><a href="/guides/cheat-sheet/"><strong>Cheat sheet</strong> <span>The essentials of Bash and the most common commands in tables, to look up or to print.</span></a></li>
+      <li><a href="/progress/"><strong>Your progress</strong> <span>What you've solved so far, and a certificate for each finished level.</span></a></li>
+    </ul>
+    <p class="small-tools">Small tools: the <a href="/regex/">tester for regular expressions</a>, the <a href="/chmod/">chmod calculator</a>,
+      the <a href="/prompt/">prompt builder</a>, and <a href="/cron/">When does this cron job run?</a></p>
   </section>
 </main>
 
-<footer class="site-footer">
-  <span>© 2026 learnbash.dev</span>
-  <a href="/licenses/">Licenses &amp; source code</a>
-  <a href="/privacy/">Privacy</a>
-</footer>
+<!--footer-->
 <script type="module" src="/src/pages/home.ts"></script>
 </body>
 </html>

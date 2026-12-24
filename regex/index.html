@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!--icons-->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regular expression tester for grep, sed and Bash · learnbash.dev</title>
+  <meta name="description" content="Try a regular expression as grep, sed and Bash understand it: see what it finds, what each part means, and what sed would make of the text.">
+</head>
+<body>
+<!--header-->
+
+<main class="hub calculator regex" id="main">
+  <h1>Regular expression tester</h1>
+  <p class="lead">For <code>grep</code>, <code>sed</code> and Bash: see what a pattern finds, and what each part of it means. It all stays in your browser.</p>
+
+  <form id="regex-form">
+    <p class="field"><label for="pattern">Regular expression</label>
+      <input id="pattern" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="regex-problem"></p>
+    <p id="regex-problem" class="problem" role="alert"></p>
+    <div class="inputs">
+      <p><label for="flavour">For</label>
+        <select id="flavour"><option value="extended">grep -E, sed -E and Bash</option><option value="basic">grep and sed without -E</option></select></p>
+      <p class="check"><label><input type="checkbox" id="ignore-case"> Ignore capitals (<code>-i</code>)</label></p>
+    </div>
+    <p class="field"><label for="text">Text to look through</label>
+      <textarea id="text" rows="8" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" wrap="off"></textarea></p>
+    <p class="field"><label for="replacement">Replace with (for <code>sed</code>, optional)</label>
+      <input id="replacement" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="replacement-problem"></p>
+    <p id="replacement-problem" class="problem" role="alert"></p>
+    <p class="buttons"><button type="button" id="copy-link">Copy link</button> <span id="copy-status" class="muted" role="status"></span></p>
+  </form>
+  <div id="warnings"></div>
+
+  <section aria-labelledby="found-title">
+    <h2 id="found-title">What it finds</h2>
+    <p id="found" role="status"></p>
+    <pre id="lines" class="lines" tabindex="0"></pre>
+    <div id="groups"></div>
+  </section>
+
+  <section aria-labelledby="replaced-title" id="replaced" hidden>
+    <h2 id="replaced-title">What sed makes of it</h2>
+    <pre id="replaced-lines" class="lines" tabindex="0"></pre>
+  </section>
+
+  <section aria-labelledby="parts-title" id="parts-section">
+    <h2 id="parts-title">What each part means</h2>
+    <div class="explained"><dl id="parts"></dl></div>
+  </section>
+
+  <section aria-labelledby="commands-title" id="commands-section">
+    <h2 id="commands-title">On the command line</h2>
+    <ul id="commands" class="commands"></ul>
+    <p id="command-status" class="visually-hidden" role="status"></p>
+    <p id="library-note" class="muted" hidden>Bash leaves this to the library of the system. The signs with a backslash, such as <code>\b</code>, <code>\w</code> and <code>\1</code>, work there on most Linux systems, but not on all, and not on a Mac.</p>
+  </section>
+
+  <section class="prose">
+    <h2>Patterns to start from</h2>
+    <p>All of them are for <code>grep -E</code> and <code>sed -E</code>. A click shows what they find in the text above.</p>
+    <div class="table-wrap" tabindex="0"><table>
+      <thead><tr><th scope="col">Looking for</th><th scope="col">Pattern</th></tr></thead>
+      <tbody id="examples"></tbody>
+    </table></div>
+
+    <h2>Other than in Python or JavaScript</h2>
+    <p>Regular expressions come in dialects. Patterns from the web are often written for Perl, Python or JavaScript. In
+      <code>grep</code>, <code>sed</code>, <code>awk</code> and Bash, some of their signs mean something else:</p>
+    <div class="table-wrap" tabindex="0"><table>
+      <thead><tr><th scope="col">There</th><th scope="col">Here</th></tr></thead>
+      <tbody>
+        <tr><td><code>\d</code>, a digit</td><td><code>[0-9]</code></td></tr>
+        <tr><td><code>\t</code>, a tab</td><td><code>[[:blank:]]</code> finds a space or a tab. (<code>sed</code> on Linux knows <code>\t</code>.)</td></tr>
+        <tr><td><code>.*?</code>, as little as possible</td><td>doesn't exist: the longest match wins. Say what may be in between, as in <code>"[^"]*"</code>.</td></tr>
+        <tr><td><code>(?:…)</code></td><td><code>(…)</code></td></tr>
+        <tr><td><code>(?=…)</code>, <code>(?!…)</code></td><td>only with <code>grep -P</code>, which reads patterns as Perl does. It isn't on every system.</td></tr>
+        <tr><td><code>[\w.]</code></td><td><code>[[:alnum:]_.]</code>. In brackets, a backslash is an ordinary character.</td></tr>
+      </tbody>
+    </table></div>
+    <p>And without <code>-E</code>, <code>grep</code> and <code>sed</code> take <code>+ ? | ( ) { }</code> for ordinary characters. There,
+      it is the backslash that makes them special: <code>\+</code>, <code>\(…\)</code>.</p>
+    <p>Which letters a range such as <code>[a-z]</code> contains depends on the language settings. This page takes exactly a to
+      z, like the terminal here. With settings such as <code>en_US.UTF-8</code>, é can belong to it too.
+      <code>LC_ALL=C grep …</code> makes it exactly a to z everywhere.</p>
+
+    <h2>Go on</h2>
+    <ul>
+      <li><a href="/guides/regular-expressions/">Regular expressions, step by step</a>: from the first dot to a complete pattern</li>
+      <li><a href="/guides/wildcards-and-regular-expressions/">Wildcards and regular expressions</a>: which is which</li>
+      <li>The commands <a href="/commands/grep/"><code>grep</code></a>, <a href="/commands/sed/"><code>sed</code></a> and <a href="/commands/awk/"><code>awk</code></a>, and <a href="/syntax/regex-match/"><code>[[ =~ ]]</code></a> in Bash</li>
+      <li>In the terminal: <a href="/#part-11">part 11</a> of the course, from <a href="/challenges/any-digit/">Any digit</a> on</li>
+      <li>Practice: <a href="/practice/emails-in-a-mess/">Addresses in a mess</a>, <a href="/practice/dates-turned-round/">Dates turned round</a></li>
+    </ul>
+  </section>
+</main>
+
+<!--footer-->
+<script type="module" src="/src/pages/regex.ts"></script>
+</body>
+</html>

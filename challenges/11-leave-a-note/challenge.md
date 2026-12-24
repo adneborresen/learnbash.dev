@@ -5,6 +5,7 @@ module: find-your-way
 concept: "Creating and editing a file with nano"
 introduces: ["nano"]
 reuses: ["cat", "~"]
+show_solution: false
 check: state
 ---
 

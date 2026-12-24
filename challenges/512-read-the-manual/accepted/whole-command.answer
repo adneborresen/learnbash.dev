@@ -1,0 +1,1 @@
+grep -B 2 ERROR ~/night.log

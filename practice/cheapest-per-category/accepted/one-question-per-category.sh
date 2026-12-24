@@ -1,0 +1,1 @@
+jq -r '[.products[] | select(.available == true)] | [.[].category] | unique[]' products.json | while IFS= read -r c; do jq -r --arg c "$c" '[.products[] | select(.available and .category == $c)] | sort_by(.price | tonumber) | first | "\(.category)\t\(.name)\t\(.price)"' products.json; done > cheapest.tsv

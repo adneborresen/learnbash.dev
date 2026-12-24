@@ -1,0 +1,150 @@
+topic: Changing values with ${…}
+questions:
+  - id: remove-suffix
+    code: |
+      f=backup.tar.gz
+      echo "${f%.*} ${f%%.*}"
+    options:
+      - backup.tar backup
+      - backup backup.tar
+      - .gz .tar.gz
+    explain: |
+      `%` cuts off the shortest piece at the end that matches `.*`, `%%` the longest. You get what is left, not
+      what was cut off.
+    more: /syntax/string-operations/
+  - id: remove-prefix
+    code: |
+      p=/var/log/app.log
+      echo "${p##*/}"
+    options:
+      - app.log
+      - var/log/app.log
+      - /var/log
+    explain: |
+      `##` cuts the longest piece that matches `*/` from the beginning: everything up to the last `/`. With one
+      `#`, only the first `/` would go. `${p%/*}` gives the folder.
+    more: /syntax/string-operations/
+  - id: default-value
+    code: |
+      a=""
+      echo "[${a:-none}] [${a-none}]"
+    options:
+      - "[none] []"
+      - "[none] [none]"
+      - "[] [none]"
+      - "[] []"
+    explain: |
+      `:-` uses the default when the variable is unset *or empty*. Without the colon, it's only used when the
+      variable is unset, and `a` is set: to an empty text. In most scripts, `:-` is what you want.
+    more: /syntax/default-values/
+  - id: default-doesnt-store
+    code: |
+      echo "[${city:-Oslo}] [$city]"
+    options:
+      - "[Oslo] []"
+      - "[Oslo] [Oslo]"
+      - "[] []"
+    explain: |
+      `:-` only puts the default in this one place, and `city` stays unset. To keep it, write
+      `city=${city:-Oslo}`, or `${city:=Oslo}`, which also stores it.
+    more: /syntax/default-values/
+  - id: replace-one-or-all
+    code: |
+      s=a-b-c
+      echo "${s/-/+} ${s//-/+}"
+    options:
+      - a+b-c a+b+c
+      - a+b+c a+b-c
+      - a+b+c a+b+c
+    explain: |
+      One slash after the name replaces the first match, two slashes replace all of them. It's like `sed`
+      without and with `g`. The variable itself doesn't change.
+    more: /syntax/string-operations/
+  - id: replace-is-a-pattern
+    code: |
+      s="1*2*3"
+      echo "${s//*/x}"
+    options:
+      - x
+      - 1x2x3
+      - 1*2*3
+    explain: |
+      `*` is a wildcard here, as in file names, and matches the whole text. For a real star write
+      `${s//\*/x}`, which gives `1x2x3`.
+    more: /syntax/string-operations/
+  - id: substring-negative
+    code: |
+      s=abcdef
+      echo "${s: -2} ${s:-2}"
+    options:
+      - ef abcdef
+      - ef ef
+      - ab ef
+    explain: |
+      With a space before the minus it's the last two characters. Without the space it's `:-`, the default
+      value, and `s` has a value.
+    more: /syntax/string-operations/
+  - id: length
+    code: |
+      s="two words"
+      echo "${#s}"
+    options:
+      - "9"
+      - "2"
+      - "8"
+    explain: |
+      `${#s}` counts characters, and the space is one of them. For the number of words, use `wc -w <<< "$s"`.
+    more: /syntax/string-operations/
+  - id: upper-first
+    code: |
+      n=ada
+      echo "${n^} ${n^^}"
+    options:
+      - Ada ADA
+      - ADA Ada
+      - ada ADA
+    explain: |
+      `^` changes the first character, `^^` all of them. `,` and `,,` make lower case. macOS's old Bash 3.2
+      doesn't have these.
+    more: /syntax/string-operations/
+  - id: stop-when-unset
+    question: "`DIR` isn't set. What does this script do?"
+    code: |
+      rm -rf "${DIR:?}/cache"
+      echo "done"
+    options:
+      - It deletes nothing and stops with an error
+      - It deletes /cache and prints done
+      - It deletes nothing and prints done
+    prove: |
+      out=$(bash -c 'echo rm -rf "${DIR:?}/cache"; echo done' 2> /dev/null)
+      [ -z "$out" ] && echo "It deletes nothing and stops with an error"
+    explain: |
+      `${DIR:?}` makes an empty or missing value an error, and the script ends before `rm` starts. With `$DIR`,
+      the command would be `rm -rf /cache`. And `rm -rf "$DIR"/*` would delete everything on the machine that
+      you may delete.
+    more: /syntax/default-values/
+  - id: change-extension
+    code: |
+      f=notes.txt
+      echo "$f.md ${f%.txt}.md"
+    options:
+      - notes.txt.md notes.md
+      - notes.md notes.md
+      - notes.txt.md notes.txt.md
+    explain: |
+      A variable is only filled in; `.md` is added to the end of it. `${f%.txt}` takes the old ending off first.
+      So `mv "$f" "${f%.txt}.md"` renames a file.
+    more: /syntax/parameter-expansion/
+  - id: substring
+    code: |
+      day=2027-03-15
+      echo "${day:5:2}"
+    options:
+      - "03"
+      - "-0"
+      - "3-"
+    explain: |
+      Start after 5 characters and take 2. Counting starts at 0, so the character with the number 5 is the first
+      one after the dash.
+    more: /syntax/string-operations/

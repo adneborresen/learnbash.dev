@@ -2,25 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!--icons-->
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>Challenge · learnbash.dev</title>
   <meta name="description" content="Learn Bash by solving challenges in a real Linux terminal, right in your browser.">
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="/">learnbash<span>.dev</span></a>
-  <nav aria-label="Challenges">
-    <a id="prev" href="/" hidden>← Previous</a>
-    <span id="position"></span>
-    <a id="next" href="/" hidden>Next →</a>
-  </nav>
-</header>
+<!--header-->
 
-<main class="challenge" id="page">
+<nav class="page-bar" id="page-bar" aria-label="In the course">
+  <a id="position" href="/#challenges">All challenges</a>
+  <span>
+    <a id="prev" href="/" hidden>← Previous</a>
+    <a id="next" href="/" hidden>Next →</a>
+  </span>
+</nav>
+
+<main class="challenge" id="main">
   <section class="intro" aria-labelledby="title">
     <p class="concept" id="concept"></p>
     <h1 id="title">Loading…</h1>
@@ -31,16 +29,9 @@
     </div>
   </section>
 
-  <section class="workspace" aria-label="Linux terminal">
-    <div class="term-frame">
-      <div id="term"></div>
-      <div class="loading" id="loading" role="status">
-        <p id="loading-text">Starting Linux…</p>
-        <progress id="loading-progress" max="1"></progress>
-        <button type="button" id="retry" hidden>Try again</button>
-      </div>
-    </div>
-    <div class="keys" id="keys"></div>
+  <section class="workspace" id="workspace" aria-label="Linux terminal">
+    <div id="editor" hidden></div>
+    <!--terminal-->
   </section>
 
   <form class="controls" id="check-form" novalidate>
@@ -61,6 +52,11 @@
       <summary>What you learned</summary>
       <div class="prose" id="explanation"></div>
     </details>
+    <details id="solution-box" hidden>
+      <summary>Compare with our solution</summary>
+      <div class="prose" id="solution"></div>
+    </details>
+    <p id="look-up" hidden></p>
     <div class="rate" id="rate">
       <p class="rate-question">How was this challenge?</p>
       <div class="buttons">
@@ -98,17 +94,12 @@
   </section>
 </main>
 
-<main class="not-found" id="not-found" hidden>
+<section class="not-found" id="not-found" hidden>
   <h1>Challenge not found</h1>
   <p>This challenge doesn't exist (any more). <a href="/">See all challenges</a>.</p>
-</main>
+</section>
 
-<footer class="site-footer">
-  <span>© 2026 learnbash.dev</span>
-  <a href="/">All challenges</a>
-  <a href="/licenses/">Licenses &amp; source code</a>
-  <a href="/privacy/">Privacy</a>
-</footer>
+<!--footer-->
 <script type="module" src="/src/pages/challenge.ts"></script>
 </body>
 </html>

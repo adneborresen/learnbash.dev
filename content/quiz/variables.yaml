@@ -1,0 +1,173 @@
+topic: Variables
+questions:
+  - id: braces-needed
+    code: |
+      fruit=apple
+      echo "Two $fruits"
+    options:
+      - "Two "
+      - Two apples
+      - Two $fruits
+    explain: |
+      Bash looks for a variable called `fruits`, which isn't set, so nothing is put there. Braces show
+      where the name ends: `"Two ${fruit}s"`.
+    more: /syntax/variables/
+  - id: spaces-around-equals
+    question: What happens?
+    code: |
+      name = Ada
+    options:
+      - Bash looks for a command called name
+      - The variable name gets the value Ada
+      - "The variable name gets the value = Ada"
+    prove: |
+      name = Ada 2>&1 | grep -q 'name: command not found' && echo "Bash looks for a command called name"
+    explain: |
+      With a space, `name` is the command and `=` and `Ada` are its arguments. An assignment has no spaces
+      around the `=`: `name=Ada`.
+    more: /syntax/variables/
+  - id: subshell-variable
+    code: |
+      n=1
+      (n=2; echo "$n")
+      echo "$n"
+    options:
+      - |
+        2
+        1
+      - |
+        2
+        2
+      - |
+        1
+        1
+    explain: |
+      Round brackets run the commands in a copy of the shell. Inside, `n` is 2. The copy ends with the bracket,
+      and the `n` outside was never changed.
+    more: /syntax/subshell/
+  - id: pipe-loses-variable
+    code: |
+      count=0
+      printf 'a\nb\n' | while read -r line; do
+        count=$((count + 1))
+      done
+      echo "$count"
+    options:
+      - "0"
+      - "2"
+      - "1"
+    explain: |
+      Each part of a pipeline runs in its own copy of the shell, so the loop counts in a variable that is
+      thrown away. `while …; done < <(printf 'a\nb\n')` keeps the loop in the current shell.
+    more: /syntax/pipe/
+  - id: unset-is-empty
+    code: |
+      echo "[$nothing]"
+    options:
+      - "[]"
+      - "[$nothing]"
+      - "an error: unbound variable"
+    explain: |
+      A variable that was never set counts as empty. With `set -u` the same line stops the script with
+      “unbound variable”, which finds typing mistakes.
+    more: /syntax/strict-mode/
+  - id: child-doesnt-see
+    code: |
+      colour=blue
+      bash -c 'echo "[$colour]"'
+    options:
+      - "[]"
+      - "[blue]"
+      - "[$colour]"
+    explain: |
+      The new `bash` is another program, and those only see variables that are exported. After `export colour`,
+      it would print `[blue]`.
+    more: /syntax/environment-variables/
+  - id: just-for-one-command
+    code: |
+      size=1
+      size=2 bash -c 'echo "$size"'
+      echo "$size"
+    options:
+      - |
+        2
+        1
+      - |
+        2
+        2
+      - |
+        1
+        1
+    explain: |
+      An assignment in front of a command counts only for that command, and is exported to it. Afterwards the
+      variable has its old value.
+    more: /syntax/environment-variables/
+  - id: command-substitution-newlines
+    code: |
+      x=$(printf 'end\n\n\n')
+      echo "[$x]"
+    options:
+      - "[end]"
+      - "[end\\n\\n\\n]"
+      - |
+        [end
+
+
+        ]
+    explain: |
+      `$(…)` removes all line breaks at the end of the output. That's why you can write `echo "$(date)."` and get
+      the full stop on the same line. Line breaks in the middle stay.
+    more: /syntax/command-substitution/
+  - id: copy-not-link
+    code: |
+      a=1
+      b=$a
+      a=2
+      echo "$b"
+    options:
+      - "1"
+      - "2"
+      - $a
+    explain: |
+      `b=$a` copies the value at that moment. Later changes to `a` don't reach `b`.
+    more: /syntax/variables/
+  - id: tilde-in-quotes
+    code: |
+      HOME=/home/ada
+      echo "~/logs" ~/logs
+    options:
+      - ~/logs /home/ada/logs
+      - /home/ada/logs /home/ada/logs
+      - ~/logs ~/logs
+    explain: |
+      `~` is only replaced when it's outside quotes, at the start of a word. In quotes it stays a tilde. So after
+      `dir="~/logs"`, `cd "$dir"` looks for a folder called `~`. Write `dir=~/logs` or `dir="$HOME/logs"`.
+    more: /syntax/quoting/
+  - id: value-with-space
+    question: What happens?
+    code: |
+      name=Ada Lin
+    options:
+      - Bash looks for a command called Lin
+      - The variable name gets the value Ada Lin
+      - The variable name gets the value Ada
+    prove: |
+      { name=Ada Lin; } 2>&1 | grep -q 'Lin: command not found' && echo "Bash looks for a command called Lin"
+    explain: |
+      The space ends the value. What follows is taken for a command, and `name=Ada` would only count for that one
+      command. Afterwards `name` isn't set. Use quotes: `name="Ada Lin"`.
+    more: /syntax/variables/
+  - id: dollar-on-the-left
+    question: What happens?
+    code: |
+      $name=Ada
+    options:
+      - "An error: command not found"
+      - The variable name gets the value Ada
+      - Nothing, without a message
+    prove: |
+      { $name=Ada; } 2>&1 | grep -q 'command not found' && echo "An error: command not found"
+    explain: |
+      `$name` means “the value of name”. Bash puts that value in and looks for a command, here `=Ada`. The `$` is
+      for reading a variable. To set it, write `name=Ada`.
+    more: /syntax/variables/

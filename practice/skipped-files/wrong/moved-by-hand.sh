@@ -1,0 +1,1 @@
+mv ~/inbox/*.pdf ~/archive/

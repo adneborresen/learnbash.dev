@@ -1,0 +1,1 @@
+tail -n +2 sales.csv | sort -t ';' -k 2,2 | awk -F ';' '$2 != shop { if (days) printf "%s;%.2f\n", shop, sum / days; shop = $2; sum = days = 0 } { sum += $3; days++ } END { printf "%s;%.2f\n", shop, sum / days }' > averages.txt

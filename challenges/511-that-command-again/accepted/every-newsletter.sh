@@ -1,0 +1,2 @@
+bash
+history | grep newsletter

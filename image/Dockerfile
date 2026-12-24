@@ -13,16 +13,36 @@ ARG ALPINE=alpine:3.22.6@sha256:5291449c3df73caf6ed85e649dec1b9e818b39a5d8c871e9
 
 FROM ${ALPINE} AS rootfs
 # GNU tools so learners use the same commands as on Ubuntu/Debian servers.
+# Second group: archives, JSON, calculations, administration, and the network
+# tools used against servers on the machine itself (it has no other network;
+# dropbear is the SSH server, busybox-extras has a small web server).
+# Third group: manual pages (mandoc is the `man` command).
 RUN apk add --no-cache \
       linux-virt \
       bash bash-completion coreutils findutils grep sed gawk diffutils \
-      less procps-ng ncurses-terminfo-base tree nano
+      less procps-ng ncurses ncurses-terminfo-base tree nano \
+      \
+      tar gzip patch bc jq sudo shadow lsof rsync cronie util-linux-misc flock \
+      curl iproute2-ss openssh-client-default openssh-keygen openssh-sftp-server \
+      dropbear busybox-extras tzdata tmux xz \
+      \
+      mandoc mandoc-apropos man-pages mandoc-doc \
+      bash-doc coreutils-doc findutils-doc grep-doc sed-doc gawk-doc diffutils-doc \
+      less-doc procps-ng-doc tree-doc nano-doc tar-doc gzip-doc patch-doc bc-doc \
+      jq-doc sudo-doc shadow-doc lsof-doc rsync-doc cronie-doc util-linux-doc curl-doc openssh-doc \
+      tmux-doc xz-doc
 RUN adduser -D -s /bin/bash -h /home/learner learner \
  && passwd -d learner >/dev/null \
- && echo learnbash > /etc/hostname
+ && echo learnbash > /etc/hostname \
+ && : > /etc/motd
 COPY overlay/ /
-RUN chown -R learner:learner /home/learner
+# New users (useradd -m) get the same start files as the learner.
+RUN mkdir -p /etc/skel && cp /home/learner/.bash* /etc/skel/ && chown -R learner:learner /home/learner
+# Uncompressed manual pages make the whole snapshot (compressed as one piece)
+# smaller. Only the pages for commands and a few overviews are kept.
+RUN sh /usr/local/lib/learnbash/trim-image && rm /usr/local/lib/learnbash/trim-image
 RUN chmod 755 /usr/local/lib/learnbash/* /etc/learnbash-init \
+ && chmod 750 /etc/sudoers.d && chmod 440 /etc/sudoers.d/* \
  && chmod 700 /root \
  && mkdir /out \
  && apk info -v | sort > /out/packages.txt \
@@ -36,11 +56,11 @@ RUN chmod 755 /usr/local/lib/learnbash/* /etc/learnbash-init \
     | sort > /out/packages.tsv \
  && cp /etc/alpine-release /out/alpine-release \
  # The kernel is shipped separately; modules/firmware are not needed (all
- # drivers we rely on are built in); docs and the package manager only cost
- # download size (the VM has no network anyway).
+ # drivers we rely on are built in); the package manager only costs download
+ # size (the VM has no network anyway).
  && mv /boot/vmlinuz-virt /out/vmlinuz \
- && rm -rf /boot /lib/modules /lib/firmware /usr/share/doc /usr/share/man \
-           /usr/share/info /var/cache/apk /etc/apk /lib/apk /sbin/apk
+ && rm -rf /boot /lib/modules /lib/firmware /usr/share/doc \
+           /usr/share/info /var/cache/apk /etc/apk /lib/apk /sbin/apk /usr/lib/libapk.so*
 
 FROM ${ALPINE} AS packer
 RUN apk add --no-cache cpio gzip coreutils

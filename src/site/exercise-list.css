@@ -1,0 +1,18 @@
+/* Lists of exercises (scripts/lib/lists.ts): home page and practice page. */
+.challenge-list { list-style: none; padding: 0; margin: 14px 0; counter-reset: c;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.challenge-list li { counter-increment: c; display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+.challenge-list li + li { border-top: 1px solid var(--border); }
+.challenge-list li::before { content: counter(c); flex: none; width: 1.9em; height: 1.9em; display: grid; place-items: center;
+  border-radius: 50%; background: var(--code-bg); color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.challenge-list li.solved::before { background: var(--ok-bg); color: var(--ok); }
+.challenge-list a { flex: 1; min-width: 0; padding: 11px 0; text-decoration: none; color: var(--text); }
+.challenge-list a:hover .title { text-decoration: underline; }
+.challenge-list .title { display: block; font-weight: 600; color: var(--accent); }
+.challenge-list .concept { display: block; color: var(--muted); font-size: 0.92rem; }
+.challenge-list .mark { flex: none; color: var(--ok); font-weight: 700; }
+@media (min-width: 860px) {
+  /* The practice page: two columns, read from left to right. */
+  .kind .challenge-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; }
+  .kind .challenge-list li { border-top: 1px solid var(--border); margin-top: -1px; }
+}

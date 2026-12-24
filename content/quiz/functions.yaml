@@ -1,0 +1,175 @@
+topic: Functions
+questions:
+  - id: function-own-arguments
+    code: |
+      set -- outside   # as if the script was started with this argument
+      show() { echo "$1"; }
+      show inside
+      show again
+    options:
+      - |
+        inside
+        again
+      - |
+        inside
+        outside
+      - |
+        outside
+        outside
+    explain: |
+      In a function, `$1` is the function's own argument. The script's own `$1`, here
+      `outside`, isn't visible there.
+    more: /syntax/functions/
+  - id: no-local
+    code: |
+      total=10
+      add() { total=$1; }
+      add 5
+      echo "$total"
+    options:
+      - "5"
+      - "10"
+      - "15"
+    explain: |
+      Without `local`, a function changes the variables of the script. With `local total=$1`, the script's
+      `total` would still be 10.
+    more: /syntax/local-variables/
+  - id: return-is-status
+    code: |
+      f() { return 3; }
+      x=$(f)
+      echo "[$x] $?"
+    options:
+      - "[] 3"
+      - "[3] 0"
+      - "[3] 3"
+    explain: |
+      `return` only sets the exit status, `$?`. `$(…)` collects what the function prints, and it prints
+      nothing. To hand back a result, use `echo` or `printf` in the function.
+    more: /syntax/functions/
+  - id: dynamic-scope
+    code: |
+      show() { echo "$n"; }
+      call() { local n=2; show; }
+      n=1
+      call
+    options:
+      - "2"
+      - "1"
+      - an empty line
+    explain: |
+      A local variable is also visible in the functions called from there, so `show` finds the `n` of `call`
+      before that of the script. In most other languages it would print 1. Pass values as arguments, and it
+      doesn't matter.
+    more: /syntax/local-variables/
+  - id: function-before-definition
+    question: What happens?
+    code: |
+      hello
+      hello() { echo hi; }
+    options:
+      - "An error: command not found"
+      - It prints hi
+      - It prints nothing, without a message
+    prove: |
+      { hello; hello() { echo hi; }; } 2>&1 | grep -q 'hello: command not found' && echo "An error: command not found"
+    explain: |
+      Bash runs a script from top to bottom. When it comes to the first line, there's no function called
+      `hello` yet. Define functions before you use them, usually at the top.
+    more: /syntax/functions/
+  - id: function-prints-everything
+    code: |
+      size() {
+        echo "counting..."
+        echo 42
+      }
+      n=$(size)
+      echo "$n" | wc -l
+    options:
+      - "2"
+      - "1"
+      - "42"
+    explain: |
+      `$(…)` collects everything the function prints, so `n` holds both lines. Messages for people belong on
+      the error output: `echo "counting..." >&2`.
+    more: /guides/output-errors-and-pipes/
+  - id: all-arguments
+    code: |
+      count() { echo $#; }
+      pass() { count "$@"; count "$*"; }
+      pass "a b" c
+    options:
+      - |
+        2
+        1
+      - |
+        3
+        3
+      - |
+        2
+        2
+    explain: |
+      `"$@"` hands on each argument as it came: `a b` and `c`. `"$*"` joins them all to one text, `a b c`.
+      Without quotes, both would be split at every space and give 3.
+    more: /syntax/positional-parameters/
+  - id: shift-moves
+    code: |
+      f() { shift; echo "$1 $#"; }
+      f a b c
+    options:
+      - b 2
+      - a 3
+      - b 3
+    explain: |
+      `shift` throws away the first argument. The others move up, and `$#` is one less.
+    more: /commands/shift/
+  - id: function-yes-no
+    code: |
+      is_big() { [ "$1" -gt 10 ]; }
+      is_big 12
+      echo "$?"
+    options:
+      - "0"
+      - "1"
+      - "true"
+    explain: |
+      A function has the exit status of its last command, so it needs no `return` here. The test succeeds, and
+      success is 0, not 1. That's why you can write `if is_big 12; then …`.
+    more: /syntax/functions/
+  - id: call-with-brackets
+    question: What happens?
+    code: |
+      greet() { echo "Hi $1"; }
+      greet("Ada")
+    options:
+      - "An error: unexpected token"
+      - It prints Hi Ada
+      - It prints Hi, without the name
+    prove: |
+      cat > greet.sh <<'END'
+      greet() { echo "Hi $1"; }
+      greet("Ada")
+      END
+      bash greet.sh 2>&1 | grep -q 'syntax error near unexpected token' && echo "An error: unexpected token"
+    explain: |
+      In Bash, a function is called like any other command: the name, a space, the arguments: `greet "Ada"`.
+      The round brackets only belong to the definition, and nothing is ever put between them.
+    more: /syntax/functions/
+  - id: exit-in-function
+    code: |
+      check() {
+        echo checking
+        exit 1
+      }
+      check
+      echo done
+    options:
+      - checking
+      - |
+        checking
+        done
+      - done
+    explain: |
+      `exit` ends the whole script, also from inside a function. `return 1` only leaves the function and
+      reports a failure, and the script goes on.
+    more: /syntax/functions/

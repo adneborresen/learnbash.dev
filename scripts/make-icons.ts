@@ -74,6 +74,7 @@ async function renderPreview(): Promise<Buffer> {
 
 fs.writeFileSync(path.join(ROOT, "public/favicon.ico"), ico(await render(32, false), 32));
 fs.writeFileSync(path.join(ROOT, "public/icon-192.png"), await render(192, false));
+fs.writeFileSync(path.join(ROOT, "public/icon-512.png"), await render(512, true)); // site.webmanifest
 fs.writeFileSync(path.join(ROOT, "public/apple-touch-icon.png"), await render(180, true));
 fs.writeFileSync(path.join(ROOT, `public${OG_IMAGE.path}`), await renderPreview());
 await browser.close();

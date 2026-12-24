@@ -1,0 +1,1 @@
+pgrep -o stock-sync

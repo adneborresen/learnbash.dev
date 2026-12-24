@@ -23,7 +23,12 @@ if (ping.out !== "pong") throw new Error(`agent PING returned ${JSON.stringify(p
 const raw = new Uint8Array(await node.vm.save_state());
 await node.destroy();
 const zst = zlib.zstdCompressSync(raw, {
-  params: { [zlib.constants.ZSTD_c_compressionLevel]: 19 },
+  params: {
+    [zlib.constants.ZSTD_c_compressionLevel]: 22,
+    // Look for repeats across the whole snapshot, not just the last 8 MB.
+    // The page decompresses it in one go, so this costs no extra memory.
+    [zlib.constants.ZSTD_c_windowLog]: 27,
+  },
 });
 fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
 fs.writeFileSync(STATE_FILE, zst);

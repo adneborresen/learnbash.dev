@@ -1,0 +1,152 @@
+topic: Tools for text
+questions:
+  - id: uniq-needs-sort
+    code: |
+      printf 'a\nb\na\n' | uniq | wc -l
+    options:
+      - "3"
+      - "2"
+      - "1"
+    explain: |
+      `uniq` only removes a line when it's the same as the one just before. Here `b` is in between, so all three
+      stay. Sort first, or use `sort -u`.
+    more: /commands/uniq/
+  - id: sort-text-numbers
+    code: |
+      printf '10\n9\n100\n' | sort | head -n 1
+    options:
+      - "10"
+      - "9"
+      - "100"
+    explain: |
+      Without `-n`, `sort` compares text: `10` and `100` begin with `1`, which comes before `9`. `10` is first
+      because it's the beginning of `100`. `sort -n` puts 9 first.
+    more: /commands/sort/
+  - id: cut-many-spaces
+    code: |
+      echo "a  b" | cut -d ' ' -f 2
+    options:
+      - an empty line
+      - b
+      - a
+    prove: |
+      [ "$(echo "a  b" | cut -d ' ' -f 2; echo x)" = $'\nx' ] && echo "an empty line"
+    explain: |
+      For `cut`, every space separates two fields. Between two spaces there's an empty one. `awk '{ print $2 }'`
+      treats several spaces as one gap.
+    more: /commands/cut/
+  - id: tr-letters
+    code: |
+      echo hello | tr el ip
+    options:
+      - hippo
+      - hipo
+      - hello
+    explain: |
+      `tr` replaces single characters: every `e` becomes `i`, every `l` becomes `p`. It doesn't look for `el` as
+      a word, as `sed 's/el/ip/'` would. That gives `hiplo`.
+    more: /commands/tr/
+  - id: grep-dot
+    code: |
+      printf '1.5\n105\n' | grep -c '1.5'
+    options:
+      - "2"
+      - "1"
+      - "0"
+    explain: |
+      In a pattern, `.` stands for any character, so `1.5` matches `105` too. `grep -F '1.5'` or `grep '1\.5'`
+      looks for a real dot.
+    more: /commands/grep/
+  - id: grep-counts-lines
+    code: |
+      printf 'error error\nok\nerror\n' | grep -c error
+    options:
+      - "2"
+      - "3"
+      - "1"
+    explain: |
+      `grep -c` counts the lines that match, not the matches. The first line counts once, although the word is in
+      it twice. `grep -o error | wc -l` counts every match.
+    more: /commands/grep/
+  - id: tail-plus
+    code: |
+      seq 5 | tail -n +4
+    options:
+      - |
+        4
+        5
+      - |
+        2
+        3
+        4
+        5
+      - |
+        5
+    explain: |
+      With a plus, the number says where to start: at line 4. Without it, `tail -n 4` prints the last four lines.
+      `tail -n +2` is the usual way to skip a header.
+    more: /commands/tail/
+  - id: wc-no-newline
+    code: |
+      printf 'one\ntwo' | wc -l
+    options:
+      - "1"
+      - "2"
+      - "0"
+    explain: |
+      `wc -l` counts line breaks, and there's none after `two`. That's one reason why text files should end with
+      a line break.
+    more: /commands/wc/
+  - id: sort-by-field
+    code: |
+      printf 'b:2\na:3\nc:1\n' | sort -t : -k 2 | cut -d : -f 1 | tr -d '\n'
+    options:
+      - cba
+      - abc
+      - bac
+    explain: |
+      `-t :` says what separates the fields, and `-k 2` sorts by what begins at the second one: 1, 2, 3. `cut`
+      then keeps the letters in that order. For larger numbers, add `-n`.
+    more: /commands/sort/
+  - id: grep-capitals
+    code: |
+      printf 'Error 1\nerror 2\nnotice\n' | grep -v error | wc -l
+    options:
+      - "2"
+      - "1"
+      - "3"
+    explain: |
+      `-v` keeps the lines that don't match. For `grep`, `Error` with a capital isn't `error`, so `Error 1` stays,
+      and `notice` too. With `grep -vi`, only `notice` would be left.
+    more: /commands/grep/
+  - id: comm-columns
+    code: |
+      printf 'a\nb\n' > old
+      printf 'b\nc\n' > new
+      comm -12 old new
+    options:
+      - b
+      - a
+      - |
+        a
+        c
+    explain: |
+      `comm` has three columns: lines only in the first file, only in the second, and in both. `-12` hides
+      columns 1 and 2, so you see what the files have in common. Both must be sorted.
+    more: /commands/comm/
+  - id: xargs-splits
+    question: "`-n 1` starts `echo` once for each argument. How many times is that?"
+    code: |
+      touch "a b.txt" c.txt
+      ls | xargs -n 1 echo
+    options:
+      - "3"
+      - "2"
+      - "1"
+    prove: |
+      touch "a b.txt" c.txt
+      ls | xargs -n 1 echo | wc -l
+    explain: |
+      `xargs` splits its input at spaces as well as at the ends of lines: `a`, `b.txt` and `c.txt`. With `rm`, it
+      would try to delete the wrong files. For file names, use `find … -print0 | xargs -0`.
+    more: /commands/xargs/

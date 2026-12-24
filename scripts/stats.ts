@@ -2,7 +2,7 @@
 //   npm run stats          the last 7 days
 //   npm run stats -- 30    the last 30 days
 // Uses wrangler, logged in to the Cloudflare account (npx wrangler login).
-import { loadChallenges } from "./lib/challenges.ts";
+import { loadAllExercises } from "./lib/challenges.ts";
 import { hasTable, query, type Row } from "./lib/d1.ts";
 
 const days = Math.max(1, Math.trunc(Number(process.argv[2] ?? 7)) || 7);
@@ -11,9 +11,10 @@ const since = new Date(Date.now() - (days - 1) * 86_400_000).toISOString().slice
 // Two counts were added later than the rest: "downloaded", and crawlers under
 // the device "bot". One query brings the day each first appeared, plus:
 //   n  the count for the whole period
-//   m  the count since "downloaded" existed. Only from then on can a visitor who
-//      left during the download be told from one whose Linux didn't start.
-const FIRST_DOWNLOADED = "(SELECT MIN(day) FROM usage WHERE event = 'downloaded')";
+//   m  the count since the day after "downloaded" first appeared. Only from then on
+//      can a visitor who left during the download be told from one whose Linux didn't
+//      start (on the first day itself, the old version of the page was still in use).
+const FIRST_DOWNLOADED = "(SELECT date(MIN(day), '+1 day') FROM usage WHERE event = 'downloaded')";
 const rows = hasTable("usage")
   ? query(`SELECT challenge, event, device, SUM(count) AS n,
              SUM(CASE WHEN day >= ${FIRST_DOWNLOADED} THEN count ELSE 0 END) AS m,
@@ -30,9 +31,9 @@ const count = (challenge: string, event: string, device?: string) =>
   sum(learners.filter((r) => r.challenge === challenge && r.event === event && (!device || r.device === device)), "n");
 
 console.log(`Since ${since} (${days} day${days === 1 ? "" : "s"}). "solved" counts each browser once per challenge.\n`);
-const { challenges } = loadChallenges();
+const { challenges, practice } = loadAllExercises();
 console.table(
-  challenges.map((c) => {
+  [...challenges, ...practice].map((c) => {
     const opened = count(c.meta.id, "opened");
     const solved = count(c.meta.id, "solved");
     return {
@@ -54,9 +55,11 @@ console.table(
 // Getting Linux running is the same for every challenge and differs per device.
 // Each visit is counted at opened, downloaded and started, so a visit that
 // stopped without an error is the difference between two of them.
-if (firstDownloaded) {
+if (firstDownloaded && firstDownloaded > new Date().toISOString().slice(0, 10)) {
+  console.log('\n"downloaded" is counted since today. From tomorrow on, there is a table here of where getting Linux running stops.');
+} else if (firstDownloaded) {
   const from = firstDownloaded > since ? firstDownloaded : since;
-  console.log(`\nGetting Linux running, all challenges together, since ${from}${from === since ? "" : ' (when "downloaded" was first counted)'}:`);
+  console.log(`\nGetting Linux running, all challenges together, since ${from}${from === since ? "" : ' (the first full day on which "downloaded" was counted)'}:`);
   const loading = (device: string) => {
     const of = (event: string) => sum(learners.filter((r) => r.device === device && r.event === event), "m");
     const [opened, downloaded, started, loadFailed, startFailed] = ["opened", "downloaded", "started", "load-failed", "start-failed"].map(of);

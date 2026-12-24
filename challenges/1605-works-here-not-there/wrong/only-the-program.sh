@@ -1,0 +1,2 @@
+sed -i 's|^to-euro|/usr/local/bin/to-euro|' ~/shelf/make-list.sh
+echo "0 6 * * * /home/learner/shelf/make-list.sh >> /home/learner/shelf/job.log 2>&1" | crontab -

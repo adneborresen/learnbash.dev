@@ -1,0 +1,14 @@
+.card { max-width: 760px; margin-top: 14px; padding: 18px 20px 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.quiz-label { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.hub .quiz-question { margin: 4px 0 12px; font-size: 1.25rem; outline: none; }
+.quiz-options { display: grid; gap: 8px; margin-top: 14px; }
+.quiz-options button { display: block; width: 100%; padding: 10px 14px; text-align: left; }
+.quiz-options code { background: none; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.quiz-options button:not(:disabled):hover { border-color: var(--accent); }
+.quiz-options button:disabled { opacity: 0.75; }
+.quiz-options .right:disabled { opacity: 1; border-color: var(--ok); background: var(--ok-bg); }
+.quiz-options .wrong:disabled { opacity: 1; border-color: var(--bad); background: var(--bad-bg); }
+.quiz-result { margin-top: 16px; }
+.verdict { font-weight: 600; }
+.verdict.right { color: var(--ok); }
+.verdict.wrong { color: var(--bad); }
