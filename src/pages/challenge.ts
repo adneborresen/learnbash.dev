@@ -62,6 +62,10 @@ async function runChallenge(c: CompiledChallenge, prev?: CompiledChallenge, next
     if (justNow) box.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
+  // Counted once per visit, in order: opened, downloaded, started. A visit that
+  // stops in between without an error (the tab was closed, or the phone ran out
+  // of memory) shows up as the difference between two of these counts.
+  let downloaded = false;
   let started = false;
   async function startChallenge() {
     setBusy(true);
@@ -73,7 +77,7 @@ async function runChallenge(c: CompiledChallenge, prev?: CompiledChallenge, next
       if (hasFinePointer) view.focus();
     } catch (e) {
       console.error(e);
-      if (!started) reportUsage(c.id, "load-failed");
+      if (!started) reportUsage(c.id, "start-failed");
       feedback(
         e instanceof SetupError
           ? "This challenge couldn't be prepared. Press Reset to try again."
@@ -95,6 +99,10 @@ async function runChallenge(c: CompiledChallenge, prev?: CompiledChallenge, next
         bar.value = loaded / total;
         $("loading-text").textContent = `Downloading Linux… ${Math.floor((100 * loaded) / total)}%`;
       },
+      onDownloaded: () => {
+        downloaded = true;
+        reportUsage(c.id, "downloaded");
+      },
     });
     bar.removeAttribute("value"); // indeterminate while booting
     $("loading-text").textContent = "Starting Linux…";
@@ -106,7 +114,7 @@ async function runChallenge(c: CompiledChallenge, prev?: CompiledChallenge, next
       "Linux couldn't be loaded. Check your connection and try again. (It needs a recent browser with WebAssembly.)";
     $("loading-progress").hidden = true;
     $("retry").hidden = false;
-    reportUsage(c.id, "load-failed");
+    reportUsage(c.id, downloaded ? "start-failed" : "load-failed");
     return;
   }
   await startChallenge();

@@ -3,9 +3,10 @@
 // - POST /api/feedback saves learner feedback. Nothing identifies the sender:
 //   the IP address is only used, hashed together with the date, to limit how
 //   much one sender can send per day.
-// - POST /api/usage adds 1 to an anonymous counter (see usage.ts).
+// - POST /api/usage adds 1 to an anonymous counter (see usage.ts). Crawlers
+//   are counted apart from learners.
 import { FEEDBACK_LIMITS, parseFeedback } from "./feedback.ts";
-import { parseUsage } from "./usage.ts";
+import { isCrawler, parseUsage, type CountedDevice } from "./usage.ts";
 
 /** The part of Cloudflare's D1 API used here. */
 export interface D1Like {
@@ -70,12 +71,14 @@ export async function handleUsage(request: Request, env: FeedbackEnv, now = new 
   if (read instanceof Response) return read;
   const usage = parseUsage(read.body);
   if (typeof usage === "string") return new Response(usage, { status: 400 });
+  // Of the User-Agent, only this one word is kept.
+  const device: CountedDevice = isCrawler(request.headers.get("User-Agent")) ? "bot" : usage.device;
   await read.db.prepare(USAGE_SCHEMA).bind().run();
   await read.db
     .prepare(
       "INSERT INTO usage (day, challenge, event, device, count) VALUES (?, ?, ?, ?, 1) ON CONFLICT (day, challenge, event, device) DO UPDATE SET count = count + 1",
     )
-    .bind(now.toISOString().slice(0, 10), usage.challenge, usage.event, usage.device)
+    .bind(now.toISOString().slice(0, 10), usage.challenge, usage.event, device)
     .run();
   return status(204);
 }
