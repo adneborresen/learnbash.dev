@@ -8,7 +8,7 @@ import { PARTS } from "../content/parts.ts";
 import { keepShowing } from "../site/exercise-list.ts";
 import { ProgressStore } from "../site/progress.ts";
 import { readExport, writeExport } from "../site/progress-file.ts";
-import { canSaveOffline, offlineList, savedList, saveOffline } from "../site/offline.ts";
+import { canSaveOffline, offlineList, savedList, saveOffline, upToDate } from "../site/offline.ts";
 import { printCertificate } from "../site/certificate.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -108,29 +108,34 @@ $<HTMLInputElement>("import").addEventListener("change", async (e) => {
   }
 });
 
+const saveButton = $<HTMLButtonElement>("save-offline");
+const reportOffline = (text: string) => ($("offline-status").textContent = text);
+const ALL_SAVED = "Saved. The whole site works in this browser without a connection.";
+
+/** What is saved for offline use, and what can be. */
+async function showOffline() {
+  const [now, saved] = await Promise.all([offlineList().catch(() => undefined), savedList().catch(() => undefined)]);
+  const old = now !== undefined && saved !== undefined && !upToDate(saved, now);
+  if (now) $("offline-size").textContent = ` (about ${Math.ceil(now.bytes / 1e6)} MB)`;
+  $("offline").hidden = !now && !saved;
+  saveButton.hidden = !now; // no connection
+  saveButton.disabled = false;
+  saveButton.textContent = old ? "Update the saved copy" : "Save for offline use";
+  reportOffline(old ? "The copy saved here is from an earlier version of the site. It still works, and you can save the present one in its place." : saved ? ALL_SAVED : "");
+}
+
 if (canSaveOffline()) {
-  const save = $<HTMLButtonElement>("save-offline");
-  const report = (text: string) => ($("offline-status").textContent = text);
-  const all = "Saved. The whole site works in this browser without a connection.";
-  const list = offlineList();
-  void Promise.all([list.catch(() => undefined), savedList().catch(() => undefined)]).then(([now, saved]) => {
-    if (now) $("offline-size").textContent = ` (about ${Math.ceil(now.bytes / 1e6)} MB)`;
-    else save.hidden = true; // no connection
-    if (saved && (!now || (saved.build === now.build && saved.texts === now.texts))) report(all);
-    else if (saved) {
-      report("The copy saved here is from an earlier version of the site. It still works, and you can save the present one in its place.");
-      save.textContent = "Update the saved copy";
-    } else if (!now) $("offline").hidden = true;
-  });
-  save.addEventListener("click", async () => {
-    save.disabled = true;
+  void showOffline();
+  saveButton.addEventListener("click", async () => {
+    saveButton.disabled = true;
     try {
-      await saveOffline(await list, (done, total) => report(`Saving… ${Math.floor((100 * done) / total)}%`));
-      report(all);
+      await saveOffline((done, total) => reportOffline(`Saving… ${Math.floor((100 * done) / total)}%`));
+      reportOffline(ALL_SAVED);
     } catch (e) {
       console.error(e);
-      report("That didn't work. There may not be enough space, or the connection was lost.");
-      save.disabled = false;
+      const saved = await savedList().catch(() => undefined);
+      reportOffline(`That didn't work. There may not be enough space, or the connection was lost.${saved ? " The copy from before is still there." : ""}`);
+      saveButton.disabled = false;
     }
   });
 } else {
@@ -150,7 +155,11 @@ forget.addEventListener("click", () => {
     return;
   }
   for (const key of Object.keys(localStorage)) if (key.startsWith("learnbash:")) localStorage.removeItem(key);
-  if ("caches" in window) void caches.keys().then((names) => names.forEach((n) => void (n.startsWith("learnbash-") && caches.delete(n))));
+  if ("caches" in window)
+    void caches
+      .keys()
+      .then((names) => Promise.all(names.filter((n) => n.startsWith("learnbash-")).map((n) => caches.delete(n))))
+      .then(() => (canSaveOffline() ? showOffline() : undefined));
   progress.reload();
   show();
   forget.disabled = true;

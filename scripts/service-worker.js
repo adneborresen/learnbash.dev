@@ -7,15 +7,16 @@
 //   - /api/ and everything else: not touched.
 // A page only works with the files of its own version of the site, so both are
 // kept per version ("build"): the present one, and the one that was saved as a
-// whole on /progress/ (src/site/offline.ts), until it's saved there again.
+// whole on /progress/ (src/site/offline.ts), until a newer one is there as a whole.
 const BUILD = "__BUILD__";
-const VM = "learnbash-vm"; // snapshots are large: only the current one, and the one of the saved copy
+const VM = "learnbash-vm"; // snapshots are large: only the current one, and the one of the saved copy. Each with its vm.json.
 const ASSETS = `learnbash-assets-${BUILD}`;
 const PAGES = `learnbash-pages-${BUILD}`;
 const SAVED = "learnbash-saved";
 // The pages of the saved copy are in a cache of their own ("learnbash-copy-…"), which
 // this worker only reads: until a new version of the worker takes over, the present
 // one gets pages of the new site, and those need files that the copy doesn't have.
+const copyOf = (list) => `learnbash-copy-${list.texts}-${list.build}`;
 
 self.addEventListener("install", () => self.skipWaiting());
 
@@ -25,73 +26,84 @@ const savedCopy = async () => (await caches.match("/offline.json", { cacheName: 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const keep = [BUILD, (await savedCopy())?.build];
-      const old = (name) => /^learnbash-(assets|pages|copy)-/.test(name) && !keep.includes(name.split("-").at(-1));
+      const saved = await savedCopy();
+      const keep = [ASSETS, PAGES, ...(saved ? [`learnbash-assets-${saved.build}`, copyOf(saved)] : [])];
+      const old = (name) => /^learnbash-(assets|pages|copy)-/.test(name) && !keep.includes(name);
       await Promise.all((await caches.keys()).filter(old).map((name) => caches.delete(name)));
       await self.clients.claim();
     })(),
   );
 });
 
-/** Saves a copy without making the page wait, and without failing it when storage is full. */
-function save(event, cacheName, request, response) {
+/** Saves a copy without making the page wait, and without failing it when that doesn't work. */
+function save(event, response, how) {
   if (!response.ok || response.type !== "basic" || response.redirected) return;
-  const copy = response.clone();
-  event.waitUntil(
-    (async () => {
-      const cache = await caches.open(cacheName);
-      if (cacheName !== VM) return cache.put(request, copy);
-      // Without enough space for both, the old one goes all the same: then the next visit can save the new one.
-      await cache.put(request, copy).catch(() => {});
-      await deleteOldSnapshots(cache, request.url);
-    })().catch(() => {}),
-  );
+  event.waitUntil(how(response.clone()).catch(() => {}));
 }
 
-/** All but the present one and the one that the saved copy of the site needs. */
-async function deleteOldSnapshots(cache, present) {
+const saveIn = (cacheName, request) => async (response) => (await caches.open(cacheName)).put(request, response);
+
+async function saveSnapshot(request, response) {
+  const cache = await caches.open(VM);
+  try {
+    await cache.put(request, response);
+  } catch (error) {
+    // Without enough space for both, the old one goes all the same: then the next visit can save
+    // the new one. But if only the download broke off, the old one is still needed.
+    if (error?.name !== "QuotaExceededError") throw error;
+  }
   const needed = (await savedCopy())?.vm;
-  for (const { url } of await cache.keys()) if (url !== present && new URL(url).pathname !== needed) await cache.delete(url);
+  for (const { url } of await cache.keys()) {
+    const { pathname } = new URL(url);
+    if (!pathname.startsWith("/vm/state/") || url === request.url || pathname === needed) continue;
+    await cache.delete(url);
+    await cache.delete(vmJsonOf(pathname.replace("/vm/", "")));
+  }
 }
+
+/** vm.json names the snapshot. The last one that was announced may never have arrived, so each is kept for itself. */
+const vmJsonOf = (state) => `/vm/vm.json?${state}`;
+const saveVmJson = async (response) => (await caches.open(VM)).put(vmJsonOf((await response.clone().json()).state), response);
 
 /** From this version if possible. (The files are the same for everyone, whatever a "Vary" header says.) */
 const find = async (request, cacheName) =>
   (await caches.match(request, { cacheName, ignoreVary: true })) ?? caches.match(request, { ignoreVary: true });
 
-/**
- * vm.json says which snapshot to load: one that is saved here, also when a newer one has
- * been announced. First the one that belongs to the pages which are used offline.
- */
-async function findVm(key) {
-  for (const name of [await offlinePages(), PAGES, ...(await caches.keys())]) {
-    const response = await caches.match(key, { cacheName: name, ignoreVary: true });
-    if (response && (await caches.match(`/vm/${(await response.clone().json()).state}`, { cacheName: VM, ignoreVary: true }))) return response;
-  }
+/** Without a connection: the vm.json of a snapshot that is here. First that of the saved copy, whose pages are used then, or else the latest. */
+async function findVm() {
+  const cache = await caches.open(VM);
+  const saved = await savedCopy();
+  const known = [];
+  if (saved) known.push(await caches.match("/vm/vm.json", { cacheName: copyOf(saved), ignoreVary: true }));
+  for (const { url } of (await cache.keys()).reverse()) if (new URL(url).pathname === "/vm/vm.json") known.push(await cache.match(url, { ignoreVary: true }));
+  for (const response of known) if (response && (await cache.match(`/vm/${(await response.clone().json()).state}`, { ignoreVary: true }))) return response;
 }
 
 /** The pages to use offline: of the version that's here as a whole, if there is one. */
 async function offlinePages() {
   const saved = await savedCopy();
-  return saved ? `learnbash-copy-${saved.build}` : PAGES;
+  return saved ? copyOf(saved) : PAGES;
 }
 
 async function fromCache(event, cacheName) {
-  const saved = await find(event.request, cacheName);
+  const { request } = event;
+  const saved = await find(request, cacheName);
   if (saved) return saved;
-  const response = await fetch(event.request);
-  save(event, cacheName, event.request, response);
+  const response = await fetch(request);
+  save(event, response, cacheName === VM ? (copy) => saveSnapshot(request, copy) : saveIn(cacheName, request));
   return response;
 }
 
 async function fromNetwork(event) {
   // Without the query and fragment: they don't change the page.
   const key = new Request(new URL(new URL(event.request.url).pathname, self.location.origin));
+  const vm = key.url.endsWith("/vm/vm.json");
   try {
     const response = await fetch(event.request);
-    save(event, PAGES, key, response);
+    save(event, response, vm ? saveVmJson : saveIn(PAGES, key));
     return response;
   } catch (error) {
-    const saved = await (key.url.endsWith("/vm.json") ? findVm(key) : find(key, await offlinePages()));
+    const saved = await (vm ? findVm() : find(key, await offlinePages()));
     if (saved) return saved;
     if (event.request.mode !== "navigate") throw error;
     return new Response(
