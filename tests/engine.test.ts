@@ -11,6 +11,7 @@ import {
   STATE_FILE,
   typeCommand,
   type NodeSession,
+  withoutEcho,
 } from "../scripts/lib/node-vm.ts";
 
 let node: NodeSession;
@@ -178,4 +179,20 @@ describe("playground", () => {
     }
     expect(await runExample(node, "sudo whoami")).toContain("root");
   });
+});
+
+test("an example may start a job that prints right after the prompt", async () => {
+  await startChallenge(node, { setup: "" });
+  // The delays make the text arrive before, while and after the prompt is waited for.
+  for (const delay of [0, 0.02, 0.05, 0.1, 0.2, 0.4]) {
+    const printed = await runExample(node, `(sleep ${delay}; echo late) 2> /dev/null &\nwait\necho end`);
+    expect(printed.replace(/^\[1\].*\n/gm, ""), `after ${delay} seconds`).toBe("late\nend\n");
+  }
+}, 180_000);
+
+test("the typed line is told apart from what a job in the background prints", () => {
+  expect(withoutEcho("wait", "wait")).toBeUndefined();
+  expect(withoutEcho("wait\nhello\n", "wait")).toBe("hello\n");
+  expect(withoutEcho("import: stopping\nwait\n[1]+  Done\n", "wait")).toBe("import: stopping\n[1]+  Done\n");
+  expect(withoutEcho("echo a line that the termi \rnal breaks\nhello\n", "echo a line that the terminal breaks")).toBe("hello\n");
 });

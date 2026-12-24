@@ -208,6 +208,22 @@ export async function typeCommand(
 const PROMPT = /(?:learner|root)@learnbash:[^\n]*?[$#] $/;
 // (Readline goes back to the start of the line before it shows a prompt.)
 const CONTINUED = /(?:^|[\r\n])> $/;
+// A job in the background may print right after the prompt. Then the prompt isn't the last thing on the screen.
+const PROMPT_THEN_TEXT = /(^|[\r\n])(?:learner|root)@learnbash:[^\n]*?[$#] (?=[^\n]*\n)/;
+
+/**
+ * What the terminal shows for a typed line, without the line itself; undefined
+ * as long as that hasn't appeared. A job in the background may print before it.
+ */
+export function withoutEcho(text: string, line: string): string | undefined {
+  if (!text.startsWith(line.slice(0, 8))) {
+    const at = text.indexOf(`\n${line}\n`);
+    if (at >= 0) return text.slice(0, at + 1) + text.slice(at + line.length + 2);
+  }
+  // (The terminal breaks a long line, so it can't always be found as it was typed.)
+  const end = text.indexOf("\n");
+  return end < 0 ? undefined : text.slice(end + 1);
+}
 
 /**
  * Types an example from a document line by line, like its Run button does,
@@ -227,15 +243,19 @@ export async function runExample(node: NodeSession, example: string, timeoutMs =
       const text = stripAnsi(node.terminal.text.slice(from)).replaceAll("\r\n", "\n");
       quietFor = node.terminal.text.length === length ? quietFor + 1 : 0;
       length = node.terminal.text.length;
-      const echoEnd = text.indexOf("\n");
-      if (echoEnd >= 0 && quietFor >= 3) {
-        const after = text.slice(echoEnd + 1);
+      const after = withoutEcho(text, line);
+      if (after !== undefined && quietFor >= 3) {
         if (PROMPT.test(after)) {
           printed += after.replace(PROMPT, "");
           break;
         }
         if (CONTINUED.test(`\n${after}`)) {
           printed += after.replace(CONTINUED, "");
+          break;
+        }
+        // Only after a second without anything new: a program could print something that looks like a prompt.
+        if (quietFor >= 25 && PROMPT_THEN_TEXT.test(after)) {
+          printed += after.replace(PROMPT_THEN_TEXT, "$1");
           break;
         }
       }
