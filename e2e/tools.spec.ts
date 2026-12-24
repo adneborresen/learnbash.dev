@@ -307,14 +307,16 @@ test("playground: Run runs what is in the editor, from any folder, or nothing", 
   await expect(page.locator("#playground-status")).toHaveText(/couldn't be saved: .*Permission denied\. It wasn't run/);
   await expect(run).toBeEnabled();
   expect(await screenText(page)).not.toMatch(/bash \/home|first-version/);
-  await type("chmod u+w ../script.sh");
+  await type("chmod u+w ../script.sh; echo un''locked");
+  await expect.poll(() => screenText(page)).toContain("unlocked");
   await run.click();
   await expect.poll(() => screenText(page)).toContain("second-version");
   await expect(page.locator("#playground-status")).toHaveText("");
 
   // A command has written the file behind the editor's back: the editor shows it before it runs.
-  await type("clear; (sleep 3; echo 'echo \"third\"-version' > ../script.sh; echo written) &");
-  await expect.poll(() => screenText(page)).toMatch(/written/);
+  // (The quotes in the middle: the word is on the screen only once it's printed, not when it's typed.)
+  await type("clear; (sleep 3; echo 'echo \"third\"-version' > ../script.sh; echo writ''ten) &");
+  await expect.poll(() => screenText(page)).toContain("written");
   await expect(editor).toHaveValue(/second/);
   await run.click();
   await expect.poll(() => screenText(page)).toContain("third-version");
@@ -336,7 +338,8 @@ test("Check says so when the editor's text can't be saved", async ({ page }) => 
   await check.click();
   await expect(feedback).toHaveText(/welcome\.sh couldn't be saved: .*Nothing was checked/);
   await page.locator("#term").click();
-  await page.keyboard.type("chmod u+w welcome.sh\n");
+  await page.keyboard.type("chmod u+w welcome.sh; echo un''locked\n");
+  await expect.poll(() => screenText(page)).toContain("unlocked");
   await check.click();
   await expect(feedback).toHaveClass(/pass/);
 });

@@ -126,6 +126,7 @@ if (session) {
       else {
         say("");
         session.typeLines(PLAYGROUND_RUN);
+        editor.refreshSoon(); // the script, or a command in the background, may change the file
         machine.view.term.scrollToBottom();
         machine.view.focus();
       }
