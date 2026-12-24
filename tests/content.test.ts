@@ -1,10 +1,11 @@
-// Content tooling that needs no VM: the TODO-REVIEW scanner (npm run todo-review)
-// and the course-level checks of the challenge loader.
+// Content tooling that needs no VM: the TODO-REVIEW scanner (npm run todo-review),
+// the course-level checks of the challenge loader, and the slices that CI
+// splits the challenge tests into.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, expect, test } from "vitest";
-import { CHALLENGES_DIR, findTodoReviews, loadChallenges } from "../scripts/lib/challenges.ts";
+import { challengeShard, CHALLENGES_DIR, findTodoReviews, loadChallenges } from "../scripts/lib/challenges.ts";
 
 // Built at runtime so this file doesn't show up in the real scan.
 const M = ["TODO", "REVIEW"].join("-");
@@ -72,4 +73,22 @@ test("a part's challenges are numbered together, in the order of the parts", () 
   expect(loadChallenges(path.join(root, "swapped")).errors).toEqual([
     'challenges/02-b: part "find-your-way" comes before "incident" in src/content/parts.ts, so its challenges must be numbered first',
   ]);
+});
+
+test("the slices of the challenge tests leave no challenge out, and a bad slice is an error", () => {
+  const all = Array.from({ length: 30 }, (_, i) => i + 1);
+  expect(challengeShard(all, undefined)).toEqual(all);
+  expect(challengeShard(all, "")).toEqual(all);
+  expect(challengeShard(all, "2/4")).toEqual([2, 6, 10, 14, 18, 22, 26, 30]);
+
+  // Together the slices are every challenge exactly once, also when they
+  // don't divide evenly or there are more slices than challenges.
+  for (const count of [1, 4, 7, 30, 31]) {
+    const slices = Array.from({ length: count }, (_, i) => challengeShard(all, `${i + 1}/${count}`));
+    expect(slices.flat().sort((a, b) => a - b), `${count} slices`).toEqual(all);
+  }
+
+  for (const bad of ["0/4", "5/4", "2/0", "2", "/4", "2/", "2/4/1", "-2/4", "1.5/4", "two/four", " 2/4", "2/4 ", "2 / 4", "2-4"]) {
+    expect(() => challengeShard(all, bad), JSON.stringify(bad)).toThrow("CHALLENGE_SHARD must look like 2/4");
+  }
 });
