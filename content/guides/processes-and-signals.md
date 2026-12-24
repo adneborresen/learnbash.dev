@@ -76,8 +76,7 @@ A signal is a short message to a process. [`kill`](/commands/kill/) sends one. I
 it asks, and politely:
 
 ```run
-kill $!
-wait
+kill $!; wait
 ```
 
 ```output
@@ -85,7 +84,7 @@ import: stopping, half-done file removed
 [1]+  Done                    bash import.sh
 ```
 
-`$!` is the number of the last process you started in the background. For any other, type the number
+`$!` is the number of the last process you started in the background, and `wait` waits until it has ended. For any other, type the number
 itself: `kill 4711`. `pkill -f import.sh` goes by the name; look with `pgrep` first at what it would
 hit.
 

@@ -106,13 +106,14 @@ They are in `/proc`, under the process ID. `$!` is the ID of the last program th
 ```run
 sleep 100 &
 grep -E 'Limit|open files' /proc/$!/limits
-kill $!
+kill $!; sleep 1
 ```
 
 ```output
 [1] …
 Limit                     Soft Limit           Hard Limit           Units     
 Max open files            1024                 4096                 files     
+[1]+  Terminated              sleep 100
 ```
 
 This also works for programs of other users. `prlimit` changes the limits of a running program, until its next restart. It isn't on this
