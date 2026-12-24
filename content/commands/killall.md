@@ -55,7 +55,7 @@ Look first at what's running, then stop it. `killall` takes the exact name, so t
 ./label-printer parcels &
 ./label-printer-test &
 pgrep -a label
-killall label-printer; sleep 1
+(killall label-printer; sleep 1)
 ```
 
 ```output
@@ -68,6 +68,8 @@ killall label-printer; sleep 1
 [1]   Terminated              ./label-printer invoices
 [2]-  Terminated              ./label-printer parcels
 ```
+
+The second of `sleep 1` gives the programs time to end. Thanks to the brackets, Bash reports both of them together after it.
 
 Like [`kill`](/commands/kill/), it sends the signal `TERM`, which asks a program to stop. `killall -KILL NAME` is the last
 resort for one that doesn't react.

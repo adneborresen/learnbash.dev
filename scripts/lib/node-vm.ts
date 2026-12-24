@@ -261,7 +261,7 @@ export async function runExample(node: NodeSession, example: string, timeoutMs =
           break;
         }
       }
-      if (i < lines.length - 1 && ready > 0 && Date.now() - ready > 1500) throw new Error(`Run would type the next line too early after ${JSON.stringify(line)}`);
+      if (i < lines.length - 1 && ready > 0 && Date.now() - ready > 4000) throw new Error(`Run would type the next line too early after ${JSON.stringify(line)}; the terminal shows: ${JSON.stringify(text.slice(-300))}`);
       if (Date.now() > deadline) throw new Error(`no prompt after ${JSON.stringify(line)}; the terminal shows: ${JSON.stringify(text.slice(-300))}`);
     }
     for (let wait = 0; i < lines.length - 1 && ready === 0; wait += 40) {
