@@ -47,10 +47,10 @@ jobs:
             build/state/
           if-no-files-found: ignore
 
-  # Proving a challenge takes 15 to 25 seconds in the emulated machine, and
-  # one machine proves them one after another: over an hour for the course
+  # Proving a challenge takes about half a minute in the emulated machine, and
+  # one machine proves them one after another: over two hours for the course
   # and the practice exercises. So they are dealt out to slices that run at
-  # the same time: slice 2 of 8 tests the 2nd, 10th, 18th ... exercise
+  # the same time: slice 2 of 10 tests the 2nd, 12th, 22nd ... exercise
   # (CHALLENGE_SHARD in tests/challenges.test.ts). Dealing them out by position
   # leaves none out and keeps the slices even as the course grows.
   # When the slices get slow, add a number to the list; the total follows.
@@ -64,7 +64,7 @@ jobs:
       # Let every slice finish, so one run shows all the failing challenges.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     env:
       CHALLENGE_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
     steps:
@@ -85,7 +85,8 @@ jobs:
       - name: Challenge tests (in the real VM)
         run: npm test -- tests/challenges.test.ts
 
-  # Every example in the reference and the guides, and every quiz answer.
+  # Every example in the reference and the guides, and every quiz answer: almost
+  # an hour on one machine, so these are dealt out too.
   docs:
     name: Document tests (${{ matrix.shard }}/${{ strategy.job-total }})
     needs: vm
@@ -94,7 +95,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     env:
       DOCS_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
     steps:
