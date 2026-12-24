@@ -3,7 +3,7 @@ title: "wrong fs type, bad option, bad superblock"
 description: mount couldn't use this disk. Often it's the disk instead of its partition, there's no file system yet, or a mistyped option.
 category: Files and permissions
 keywords: ["missing codepage or helper program, or other error", "you might need a /sbin/mount", "volume is dirty", "unknown filesystem type", "Can't find ext4 filesystem", "Bad magic number in super-block", "Structure needs cleaning", "mount point bad superblock", "cannot mount new disk", "cannot mount usb stick", "mount nfs error", "mount windows share"]
-related: [commands/mount, commands/lsblk, guides/add-a-disk, commands/dmesg, commands/mkfs, guides/share-folders]
+related: [commands/mount, commands/lsblk, guides/add-a-disk, commands/dmesg, commands/mkfs, guides/share-folders, guides/raid, guides/encrypt-a-disk]
 exercises: []
 setup: |
   allow_sudo
@@ -44,7 +44,7 @@ Find your disk by its name, and look at the column `FSTYPE`:
 | Nothing next to `sdb`, but a type next to `sdb1` | You named the whole disk. Mount the partition: `sudo mount /dev/sdb1 /mnt/data` |
 | A type, such as `ext4` | There is a file system. Leave out `-t`, then check the options |
 | Nothing next to the partition either | No file system yet, or its beginning is damaged |
-| `crypto_LUKS`, `LVM2_member`, `linux_raid_member` | It's inside another layer, which has to be opened first. `mount` says `unknown filesystem type` here. For `LVM2_member`, see [LVM](/guides/lvm/) |
+| `crypto_LUKS`, `LVM2_member`, `linux_raid_member` | It's inside another layer, which has to be opened first. `mount` says `unknown filesystem type` here. The pages about [encrypted disks](/guides/encrypt-a-disk/), [LVM](/guides/lvm/) and [RAID](/guides/raid/) say how |
 
 `sudo blkid /dev/sdb1` asks the disk once more. If there's no `TYPE=` in the answer, it recognised nothing.
 

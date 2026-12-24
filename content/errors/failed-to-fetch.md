@@ -131,7 +131,7 @@ E: Release file for http://archive.ubuntu.com/ubuntu/dists/noble-updates/InRelea
 ```
 
 Your clock is slow, so the list seems to come from the future. Compare `date` with another clock, then let the system set it from
-the network with `sudo timedatectl set-ntp true`.
+the network with `sudo timedatectl set-ntp true`. If it stays wrong: [Is the clock right?](/howto/is-the-clock-right/)
 
 In WSL, the clock can fall behind while Windows sleeps. `wsl --shutdown` in PowerShell and a new start repair that. A container uses
 the clock of the machine it runs on.

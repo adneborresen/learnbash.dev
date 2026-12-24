@@ -3,7 +3,7 @@ title: Backups that work
 description: "Plan and write a backup with tar or rsync: what to copy, where to, how many to keep, how to check them, and how to practise the restore."
 category: Work on servers
 keywords: [backup script, tar backup, rsync backup, incremental backup, restore, rotate backups, 3-2-1 rule, database dump, restic, borg, backup to s3, rclone, encrypt backup, backup to external drive, backup to usb]
-related: [commands/tar, commands/rsync, guides/cron, commands/sha256sum, guides/script-template, guides/databases-from-the-shell, howto/is-the-disk-failing]
+related: [commands/tar, commands/rsync, guides/cron, commands/sha256sum, guides/script-template, guides/databases-from-the-shell, howto/is-the-disk-failing, guides/raid]
 exercises: [trustworthy-backup, an-exact-copy, is-it-intact, rotate-the-backups, backup-is-empty, backup-with-date]
 setup: |
   mkdir -p shop/orders shop/cache backup
@@ -30,7 +30,7 @@ What belongs in it: data that people made (orders, uploads, databases), the sett
 the list of installed programs. What doesn't: caches, and the programs themselves, which can be
 installed again.
 
-A RAID isn't a backup. It copies a deletion to both disks in the same second.
+[A RAID](/guides/raid/) isn't a backup. It copies a deletion to both disks in the same second.
 
 ## With tar: one file for each day
 

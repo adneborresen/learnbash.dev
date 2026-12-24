@@ -20,7 +20,7 @@ options:
   - flags: ["-s", "--set"]
     arg: TEXT
     text: Set the system's clock, which only root may do.
-related: [commands/cal, commands/touch, commands/crontab, guides/dates-and-times]
+related: [commands/cal, commands/touch, commands/crontab, guides/dates-and-times, howto/is-the-clock-right]
 exercises: [what-time-is-it, backup-with-date, days-between]
 setup: |
   echo 'order,total' > orders.csv

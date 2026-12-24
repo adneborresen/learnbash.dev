@@ -74,6 +74,8 @@ or real hardware). Small examples were also tried in containers of Ubuntu 26.04,
 - **Disks and networks** (`howto/is-the-disk-failing`, `howto/how-fast-is-the-network`): a disk that really fails, the values of `iw` with real
   Wi-Fi. `howto/change-the-dns-server`: a real Debian server, and Fedora.
 - **A new version**: `howto/upgrade-to-a-new-ubuntu` was done once from 24.04 to 26.04, not with a desktop, and Debian's lines not at all.
+- **RAID and encrypted disks** (`guides/raid`, `guides/encrypt-a-disk`): tried on emulated servers with empty test disks. Missing: a real disk that
+  breaks, Fedora and Red Hat, VeraCrypt, and encrypting a stick in a window.
 - **Temperature and battery** in `howto/what-hardware-is-this`: on a real laptop, and `sensors` on a Raspberry Pi.
 - **Old devices** (`errors/no-matching-host-key-type`): tried with old settings of a new SSH server, not with a real old router or switch.
 - **Mail**: `howto/send-an-email`.

@@ -3,7 +3,7 @@ title: "Add a disk: partition, format and mount it"
 description: "Put a new disk into use on Linux: find it with lsblk, partition it, create a file system, mount it, and add it to /etc/fstab so it survives a restart."
 category: Work on servers
 keywords: [mount new disk linux, format disk linux, fstab uuid, nofail, mkfs.ext4, add volume to server, attach storage, new hard drive, extend disk, resize partition, umount target is busy]
-related: [guides/fstab, howto/use-a-bigger-disk, guides/lvm, errors/wrong-fs-type, errors/device-or-resource-busy]
+related: [guides/fstab, howto/use-a-bigger-disk, guides/lvm, errors/wrong-fs-type, errors/device-or-resource-busy, guides/raid, guides/encrypt-a-disk]
 exercises: [how-full-is-it, who-has-the-file]
 ---
 

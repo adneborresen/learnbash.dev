@@ -3,7 +3,7 @@ title: How do I see what hardware a machine has?
 description: "Show the processor, memory, disks, cards and model of a Linux machine in the terminal, and find out whether it's a virtual one."
 category: Programs and the machine
 keywords: [hardware info linux, cpu model, how much ram, graphics card linux, lscpu, lspci, dmidecode, is this a virtual machine, serial number, motherboard, cpu temperature, lm-sensors, gpu, usb devices, lsusb, battery, laptop battery]
-related: [commands/nproc, commands/free, commands/lsblk, howto/which-linux-is-this, commands/dmesg]
+related: [commands/nproc, commands/free, commands/lsblk, howto/which-linux-is-this, commands/dmesg, commands/modprobe]
 exercises: []
 ---
 

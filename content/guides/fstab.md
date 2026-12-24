@@ -3,7 +3,7 @@ title: "The file /etc/fstab, line by line"
 description: "What the six fields of /etc/fstab mean, lines to copy for disks, sticks, NFS, Windows shares, swap and tmpfs, and how to test them before a restart."
 category: Work on servers
 keywords: [fstab explained, fstab options, mount at boot, automount linux, nofail, noexec, fstab uuid, fstab nfs, fstab cifs credentials, bind mount fstab, server does not boot after fstab, emergency mode]
-related: [guides/add-a-disk, commands/mount, howto/add-swap, guides/how-linux-starts, guides/lvm]
+related: [guides/add-a-disk, commands/mount, howto/add-swap, guides/how-linux-starts, guides/lvm, guides/encrypt-a-disk]
 exercises: []
 ---
 

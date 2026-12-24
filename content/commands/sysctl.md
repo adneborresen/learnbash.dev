@@ -23,7 +23,7 @@ options:
     text: Say nothing about names that the kernel doesn't know.
   - flags: ["-q", "--quiet"]
     text: Do not print the values that were set.
-related: [howto/add-swap, errors/too-many-open-files, guides/wireguard, commands/ulimit, commands/tee, guides/how-linux-starts, howto/use-port-80-without-root]
+related: [howto/add-swap, errors/too-many-open-files, guides/wireguard, commands/ulimit, commands/tee, guides/how-linux-starts, howto/use-port-80-without-root, commands/modprobe]
 exercises: []
 setup: |
   allow_sudo

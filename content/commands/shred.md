@@ -18,7 +18,7 @@ options:
     text: Overwrite exactly the size of the file, without rounding up to a whole block.
   - flags: ["-f", "--force"]
     text: Change the permissions if you may not write to the file.
-related: [commands/rm, howto/recover-a-deleted-file, commands/lsblk, commands/mkfs, guides/backups]
+related: [commands/rm, howto/recover-a-deleted-file, commands/lsblk, commands/mkfs, guides/backups, guides/encrypt-a-disk]
 exercises: []
 setup: |
   mkdir -p export
@@ -78,7 +78,7 @@ editor, the backup and the download folder still have the contents.
 ## What works instead
 
 - **Encrypt the disk before anything secret is on it.** Then everything is unreadable without the key,
-  deleted files too. On Linux that's LUKS, usually one tick during the installation. On a Mac it's
+  deleted files too. On Linux that's [LUKS](/guides/encrypt-a-disk/), usually one tick during the installation. On a Mac it's
   FileVault, on Windows BitLocker.
 - **Encrypt single files** that you pass on, for example with `gpg -c export.csv`, and don't leave the
   readable version lying around.

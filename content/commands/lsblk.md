@@ -23,7 +23,7 @@ options:
     text: Leave out the line with the names of the columns, for scripts.
   - flags: ["-J", "--json"]
     text: Print the list as JSON.
-related: [commands/mount, commands/df, commands/dd, commands/dmesg]
+related: [commands/mount, commands/df, commands/dd, commands/dmesg, guides/raid, guides/encrypt-a-disk]
 exercises: []
 ---
 

@@ -3,7 +3,7 @@ title: "LVM, step by step"
 description: "Volumes that grow while they're in use: set up LVM, enlarge a volume with lvextend, add a disk, take a snapshot before an update, and remove it all again."
 category: Work on servers
 keywords: [logical volume manager, lvextend, extend lvm, ubuntu server only uses half of the disk, pvcreate vgcreate lvcreate, ubuntu-vg ubuntu-lv, lvm snapshot, resize logical volume, volume group, "Insufficient free space", pvmove, lvreduce]
-related: [howto/use-a-bigger-disk, guides/add-a-disk, guides/fstab, commands/lsblk, guides/disk-full]
+related: [howto/use-a-bigger-disk, guides/add-a-disk, guides/fstab, commands/lsblk, guides/disk-full, guides/raid]
 exercises: [how-full-is-it]
 ---
 
@@ -185,7 +185,7 @@ sdb           8:16   0   60G  0 disk
 
 It's one volume with 50 GB, on two disks. **If one of the two breaks, the whole file system is lost**, and not only half of it. LVM
 doesn't replace a [backup](/guides/backups/). It can keep every volume on two disks (`lvcreate --type raid1 -m 1`), but you have to
-ask for it.
+ask for it. Or put the volume group on [a RAID](/guides/raid/).
 
 ## A snapshot before an update
 

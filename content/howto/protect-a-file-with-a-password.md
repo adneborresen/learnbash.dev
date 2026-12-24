@@ -3,7 +3,7 @@ title: How do I protect a file with a password?
 description: Encrypt a file or folder with gpg -c or openssl, why zip -e isn't enough, and what still lies around unprotected afterwards.
 category: Files and folders
 keywords: [encrypt file with password, password protect folder, gpg symmetric, decrypt file, password protected zip, 7z password, openssl enc, lock a file, encrypt before sending]
-related: [commands/gpg, commands/openssl, commands/chmod, commands/shred, howto/make-a-password, howto/work-with-pdfs]
+related: [commands/gpg, commands/openssl, commands/chmod, commands/shred, howto/make-a-password, howto/work-with-pdfs, guides/encrypt-a-disk]
 exercises: [permissions-in-numbers]
 setup: |
   printf 'name;phone\nAda Holm;555-0101\n' > customers.csv

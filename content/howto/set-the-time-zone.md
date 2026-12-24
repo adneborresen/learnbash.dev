@@ -2,8 +2,8 @@
 title: How do I set the time zone?
 description: "Change the time zone of a Linux machine with timedatectl, use another one for a single command, and know what it means for cron."
 category: Programs and the machine
-keywords: [change timezone linux, timedatectl set-timezone, TZ variable, /etc/localtime, tzdata, UTC server, wrong time, clock one hour off, summer time, timezone docker container, CRON_TZ, ntp, sync time]
-related: [commands/date, guides/dates-and-times, guides/cron, howto/set-a-variable-for-good]
+keywords: [change timezone linux, timedatectl set-timezone, TZ variable, /etc/localtime, tzdata, UTC server, wrong time, clock one hour off, summer time, timezone docker container, CRON_TZ]
+related: [commands/date, guides/dates-and-times, guides/cron, howto/set-a-variable-for-good, howto/is-the-clock-right]
 exercises: [what-time-is-it]
 setup: |
   allow_sudo
@@ -89,4 +89,4 @@ and `rsyslog`, for example, go on writing the old time until `sudo systemctl res
   in place of the zone: `Thu Jul  2 12:00:00 Europe 2026`.
 - **`TZ=UTC+1`** is one hour *behind* UTC. The sign is the other way round here. Use the name of a city.
 - **The minutes are wrong, too.** Then it's the clock and not the zone, and `timedatectl` says
-  `System clock synchronized: no`. `sudo timedatectl set-ntp true` sets it from the internet.
+  `System clock synchronized: no`. `sudo timedatectl set-ntp true` sets it from the internet. [More about the clock](/howto/is-the-clock-right/)
