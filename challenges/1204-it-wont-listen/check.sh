@@ -1,10 +1,12 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/check-lib.sh
 # still_running SUPPLIER: the process that setup started is still there.
+# One that has just been killed isn't: it keeps its name until it's cleared away, but not its command line.
+# And before it gets its turn to end, the KILL is waiting: that's an odd digit in the third place from the end.
 still_running() {
-  local pid name
+  local pid
   read -r pid < "$EXPECTED/$1"
-  { read -r name < "/proc/$pid/comm"; } 2> /dev/null && [ "$name" = photo-resize ]
+  [[ $(ps -o pending=,args= -p "$pid") =~ ^[0-9a-f]*[02468ace]..\ .*/photo-resize\ $1$ ]]
 }
 reset="Press Reset to get everything back"
 cd "$LEARNER_HOME/photos" || fail "The folder ~/photos is gone. $reset."

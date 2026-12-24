@@ -3,10 +3,12 @@
 cd "$LEARNER_HOME" || exit 1
 
 # still_running QUEUE: the worker that setup started for this queue is still there.
+# One that has just been killed isn't: it keeps its name until it's cleared away, but not its command line.
+# And before it gets its turn to end, the KILL is waiting: that's an odd digit in the third place from the end.
 still_running() {
-  local pid name
+  local pid
   read -r pid < "$EXPECTED/$1"
-  { read -r name < "/proc/$pid/comm"; } 2> /dev/null && [ "$name" = mail-worker ]
+  [[ $(ps -o pending=,args= -p "$pid") =~ ^[0-9a-f]*[02468ace]..\ .*/mail-worker\ $1$ ]]
 }
 for queue in orders newsletter; do
   still_running "$queue" || fail "The worker for the queue \"$queue\" was healthy, but it has been stopped. In the shop, that can't be undone. Here you can press Reset and try again."

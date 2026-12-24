@@ -1,10 +1,12 @@
 # shellcheck shell=bash
 . /usr/local/lib/learnbash/check-lib.sh
 # still_running NAME: the process that setup started is still there.
+# One that has just been killed isn't: it keeps its name until it's cleared away, but not its command line.
+# And before it gets its turn to end, the KILL is waiting: that's an odd digit in the third place from the end.
 still_running() {
-  local pid name
+  local pid
   read -r pid < "$EXPECTED/$1"
-  { read -r name < "/proc/$pid/comm"; } 2> /dev/null && [ "$name" = "$1" ]
+  [[ $(ps -o pending=,args= -p "$pid") =~ ^[0-9a-f]*[02468ace]..\ .*/$1$ ]]
 }
 still_running newsletter-form || fail "newsletter-form isn't running any more, so nobody can subscribe on the website. Press Reset to get it back, and stop only newsletter-send."
 
@@ -14,7 +16,8 @@ for ((i = 0; i < 8; i++)); do
   sleep 0.25
 done
 cd "$LEARNER_HOME/newsletter" || fail "The folder ~/newsletter is gone. Press Reset to get it back."
-if pgrep -x newsletter-send > /dev/null; then
+# Also one that was started again.
+if pgrep -f '^[^ ]*sh .*newsletter-send$' > /dev/null; then
   [ -e sending.lock ] || fail "The lock file is gone, but newsletter-send is still running and sends one mail after the other."
   fail "newsletter-send is still running and sends one mail after the other."
 fi
