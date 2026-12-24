@@ -189,7 +189,9 @@ async function runExercise(place: Place) {
     feedback("Checking…");
     reportUsage(id, "checked");
     try {
-      await editor?.flush();
+      const failed = await editor?.flush();
+      if (checked !== attempt) return;
+      if (failed !== undefined) return feedback(`${failed}. Nothing was checked: the machine still has the text from before.`, "fail");
       const r = await session.check(e.checkScript, answer.value.trim());
       if (checked !== attempt) return;
       if (r.passed) {

@@ -57,7 +57,7 @@ export class FileEditor {
   private problem: HTMLElement;
   private restore: HTMLElement;
   private options: FileEditorOptions;
-  private saving: Promise<void> = Promise.resolve();
+  private saving: Promise<string | undefined> = Promise.resolve(undefined);
 
   constructor(root: HTMLElement, names: string[], options: FileEditorOptions = {}) {
     this.options = options;
@@ -168,14 +168,29 @@ export class FileEditor {
     this.saveSoon();
   }
 
-  /** Saves everything that isn't saved yet. */
-  flush(): Promise<void> {
+  /**
+   * Saves everything that isn't saved yet. If that fails, the machine still has
+   * an earlier text: resolves to a sentence that says so, for whoever wanted to
+   * run or check the present one.
+   */
+  flush(): Promise<string | undefined> {
     clearTimeout(this.timer);
     return (this.saving = this.saving.then(() => this.save()));
   }
 
-  private async save(): Promise<void> {
-    if (!this.session) return;
+  /**
+   * Before a file is run: saves it, and shows what a command has done to it in
+   * the meantime, so that what runs is what's in the editor. Resolves like flush().
+   */
+  async sync(): Promise<string | undefined> {
+    const failed = await this.flush();
+    if (failed === undefined) await this.refresh();
+    return failed;
+  }
+
+  private async save(): Promise<string | undefined> {
+    if (!this.session) return undefined;
+    let failed: string | undefined;
     for (const file of this.files) {
       if (!this.isDirty(file)) continue;
       const text = withFinalNewline(file.text);
@@ -190,10 +205,12 @@ export class FileEditor {
       } catch (e) {
         console.error(e);
         file.problem = `${file.name} couldn't be saved: ${(e as Error).message}`;
+        failed ??= file.problem;
         this.status.textContent = "Not saved";
       }
       if (file === this.current) this.showProblem();
     }
+    return failed;
   }
 
   /** An empty text for a file that doesn't exist isn't a change. */

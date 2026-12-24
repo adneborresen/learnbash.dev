@@ -69,7 +69,8 @@ export function describeMode(mode: number, target: Target = "file"): string[] {
 export function modeWarnings(mode: number, target: Target = "file"): string[] {
   const warnings: string[] = [];
   const [owner, group, others] = [6, 3, 0].map((shift) => (mode >> shift) & 7);
-  if (others & 2 && !(target === "folder" && mode & 0o1000)) {
+  // In a folder, w does nothing without x, and with the sticky bit it's only for one's own files.
+  if (target === "folder" ? (others & 3) === 3 && !(mode & 0o1000) : others & 2) {
     warnings.push(
       target === "folder"
         ? "Every user and every program on the machine may delete the files in it. If several people need the folder, give it to a group (770, or 2770)."

@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import zlib from "node:zlib";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { PLAYGROUND_EXAMPLES, PLAYGROUND_FILE, PLAYGROUND_SETUP } from "../src/content/playground.ts";
+import { PLAYGROUND_EXAMPLES, PLAYGROUND_FILE, PLAYGROUND_RUN, PLAYGROUND_SETUP } from "../src/content/playground.ts";
 import { SetupError } from "../src/engine/vm-session.ts";
 import {
   createSession,
@@ -143,6 +143,20 @@ describe("files in the editor", () => {
     expect((await node.session.readFile("a.sh"))).toContain("three"); // saved all the same
   });
 
+  test("a long text is saved whole and in good time, one that is too long not at all", async () => {
+    await startChallenge(node);
+    const text = Array.from({ length: 2400 }, (_, i) => `# Zeile ${i}: Grüße aus der Küche 😀\n`).join("");
+    expect(new TextEncoder().encode(text).length).toBeGreaterThan(95_000);
+    expect(await node.session.writeFile("long.sh", text)).toEqual({});
+    expect((await node.session.readFile("long.sh")) === text).toBe(true);
+    await expect(node.session.writeFile("long.sh", text + text)).rejects.toThrow("larger than 100 KB");
+    expect((await sh("wc -l < long.sh")).output).toContain("2400");
+    // Without the right to write, the file stays as it was, and the reason is said.
+    await sh("echo old > locked.sh; chmod a-w locked.sh");
+    await expect(node.session.writeFile("locked.sh", "echo new\n")).rejects.toThrow("locked.sh: Permission denied");
+    expect(await node.session.readFile("locked.sh")).toBe("old\n");
+  }, 90_000);
+
   test("stay inside the home folder", async () => {
     for (const file of ["../../etc/passwd", "/etc/passwd", "a b", "a'b", "-n"]) {
       await expect(node.session.writeFile(file, "x"), file).rejects.toThrow("not a path");
@@ -170,11 +184,11 @@ describe("playground", () => {
   };
   test("the machine starts, and every example script does what it says", async () => {
     await startChallenge(node, { setup: PLAYGROUND_SETUP });
-    expect(await runExample(node, `bash ${PLAYGROUND_FILE}`)).toContain("Hello, world!");
+    expect(await runExample(node, PLAYGROUND_RUN)).toContain("Hello, world!");
     expect(PLAYGROUND_EXAMPLES.length).toBeGreaterThan(4);
     for (const { title, script } of PLAYGROUND_EXAMPLES) {
       expect(await node.session.writeFile(PLAYGROUND_FILE, script), title).toEqual({});
-      if (expected[title]) expect(await runExample(node, `bash ${PLAYGROUND_FILE}`), title).toMatch(expected[title]);
+      if (expected[title]) expect(await runExample(node, PLAYGROUND_RUN), title).toMatch(expected[title]);
       else expect(await runExample(node, `bash -n ${PLAYGROUND_FILE} && echo fine`), title).toContain("fine");
     }
     expect(await runExample(node, "sudo whoami")).toContain("root");

@@ -35,8 +35,11 @@ export function mergeProgress(a: ProgressData, b: ProgressData): ProgressData {
   return { solved, hints };
 }
 
-/** Combines the file with what this browser has. Throws a message for the learner. */
-export function readExport(storage: StorageLike, text: string): { solved: number } {
+/**
+ * Combines the file with what this browser has. Throws a message for the learner.
+ * `scriptsLeftOut`: files whose versions didn't fit into the browser's storage.
+ */
+export function readExport(storage: StorageLike, text: string): { solved: number; scriptsLeftOut: number } {
   let data: { format?: unknown; progress?: unknown; quiz?: unknown; scripts?: unknown };
   try {
     data = JSON.parse(text);
@@ -49,13 +52,19 @@ export function readExport(storage: StorageLike, text: string): { solved: number
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(mergeProgress(parseProgress(storage.getItem(STORAGE_KEY)), progress)));
     storage.setItem(QUIZ_KEY, JSON.stringify(mergeQuiz(parseQuiz(storage.getItem(QUIZ_KEY)), quiz)));
-    for (const [name, versions] of Object.entries(data.scripts ?? {})) {
-      const theirs = parseVersions(JSON.stringify(versions));
-      // "exercise:file", as src/site/file-editor.ts names them
-      if (theirs.length > 0 && /^[\w-]+:[\w./-]+$/.test(name)) storage.setItem(DRAFTS + name, JSON.stringify(mergeVersions(parseVersions(storage.getItem(DRAFTS + name)), theirs)));
-    }
   } catch {
     throw new Error("This browser doesn't let the page save anything, so the file can't be opened here.");
   }
-  return { solved: Object.keys(progress.solved).length };
+  let scriptsLeftOut = 0;
+  for (const [name, versions] of Object.entries(data.scripts ?? {})) {
+    const theirs = parseVersions(JSON.stringify(versions));
+    // "exercise:file", as src/site/file-editor.ts names them
+    if (theirs.length === 0 || !/^[\w-]+:[\w./-]+$/.test(name)) continue;
+    try {
+      storage.setItem(DRAFTS + name, JSON.stringify(mergeVersions(parseVersions(storage.getItem(DRAFTS + name)), theirs)));
+    } catch {
+      scriptsLeftOut++; // full
+    }
+  }
+  return { solved: Object.keys(progress.solved).length, scriptsLeftOut };
 }

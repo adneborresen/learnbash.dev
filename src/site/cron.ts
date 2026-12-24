@@ -79,7 +79,7 @@ export function parseCron(line: string): CronJob | string {
   }
   const words = text.split(/\s+/);
   if (words.length < 5) return `A schedule has five fields: ${FIELD_NAMES.join(", ")}. ${words.length === 1 ? "Here is only one" : `Here are only ${words.length}`}.`;
-  const other = foreign(words);
+  const other = foreign(text);
   if (other) return other;
   const fields = words.slice(0, 5);
   const command = new RegExp(`^(?:\\S+\\s+){5}([\\s\\S]*)$`).exec(`${text} `)![1].trim();
@@ -87,14 +87,39 @@ export function parseCron(line: string): CronJob | string {
   return typeof parsed === "string" ? parsed : { fields, command, schedule: parsed };
 }
 
-/** A schedule for Quartz or Spring (seconds first), or for AWS (the year last): both write ? in one of the two day fields. */
-function foreign(words: string[]): string | undefined {
+/**
+ * A schedule for Quartz or Spring (seconds first), or for AWS (the year last):
+ * both write ? in one of the two day fields. Says how cron writes it, if it can.
+ */
+function foreign(line: string): string | undefined {
+  const words = line.replace(/^cron\((.*)\)$/, "$1").trim().split(/\s+/);
   const mark = words.slice(0, 7).indexOf("?");
   if (words.length < 6 || mark < 2 || mark > 5) return undefined;
   const seconds = mark === 3 || mark === 5;
+  // Without a year in the sixth place, it's a line for cron with a "?" in it by mistake.
+  if (!seconds && !/^[\d*,/-]+$/.test(words[5])) return undefined;
+  const about = `This is a schedule for ${seconds ? "Quartz or Spring, with the seconds in front" : "AWS, with the year at the end"}. cron has neither ${seconds ? "seconds" : "years"} nor "?".`;
+
   const fields = words.slice(seconds ? 1 : 0, seconds ? 6 : 5).map((f) => (f === "?" ? "*" : f));
-  const sunday = /\d/.test(fields[4]) ? " There, 1 is Sunday. For cron, it's Monday." : "";
-  return `This is a schedule for ${seconds ? "Quartz or Spring, with the seconds in front" : "AWS, with the year at the end"}. cron has neither ${seconds ? "seconds" : "years"} nor "?". Write: ${fields.join(" ")}${sunday}`;
+  const special = /[LW]/i.test(fields[2]) ? fields[2] : /[L#]/i.test(fields[4]) ? fields[4] : undefined;
+  if (special) return `${about} And cron has no L, W or #, so "${special}" can't be written in a crontab. Let the job run on every day that may be the right one, and check the date in the script.`;
+
+  // Quartz and AWS count the weekdays from 1, Spring from 0 as cron does.
+  const zero = /(^|[,-])0/.test(fields[4]);
+  const week = zero ? { from: 0, to: 6 } : { from: 1, to: 7 };
+  // 5/15 there is "from 5 on, every 15". cron wants to know the end as well.
+  const parts = (field: string, change: (part: string) => string) => field.split(",").map(change).join(",");
+  const steps = (field: string, n: number) => {
+    const { from, to } = n === 4 ? week : FIELDS[n];
+    return parts(field, (part) => part.replace(/^(\d+)\/(\d+)$/, (_, first, step) => `${Number(first) === from ? "*" : `${first}-${to}`}/${step}`));
+  };
+  const ours = fields.map(steps);
+  const untouched = ours[4];
+  if (!zero) ours[4] = parts(ours[4], (part) => part.replace(/^([1-7])(?:-([1-7]))?(?!\d)/, (_, a, b) => (b ? `${a - 1}-${b - 1}` : `${a - 1}`)));
+  const counting =
+    ours[4] === untouched ? "" : ` ${seconds ? "In Quartz" : "There"}, 1 is Sunday; for cron, it's Monday.${seconds ? ` (Spring counts like cron: if it's from there, the last field stays ${untouched}.)` : ""}`;
+  const problem = schedule(ours);
+  return `${about}${counting} ${typeof problem === "string" ? problem : `Write: ${ours.join(" ")}`}`;
 }
 
 function schedule(fields: string[]): Schedule | string {
@@ -183,9 +208,10 @@ export function nextRuns(job: CronJob, from: Date, count: number): Date[] {
   const runs: Date[] = [];
   if (!s) return runs;
   const day = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()));
-  // 29 February can be eight years away (2096 to 2104).
-  for (let i = 0; i <= 366 * 8 + 1 && runs.length < count; i++, day.setUTCDate(day.getUTCDate() + 1)) {
-    if (!s.months.includes(day.getUTCMonth() + 1)) continue;
+  // The calendar repeats every 400 years: a day that isn't in there never comes.
+  const end = Date.UTC(from.getUTCFullYear() + 400, from.getUTCMonth(), from.getUTCDate());
+  for (; day.getTime() <= end && runs.length < count; day.setUTCDate(day.getUTCDate() + 1)) {
+    while (!s.months.includes(day.getUTCMonth() + 1)) day.setUTCMonth(day.getUTCMonth() + 1, 1);
     const dayFits = s.days.includes(day.getUTCDate());
     const weekdayFits = s.weekdays.includes(day.getUTCDay());
     if (!(s.bothDays ? dayFits && weekdayFits : dayFits || weekdayFits)) continue;

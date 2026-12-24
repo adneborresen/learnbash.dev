@@ -96,10 +96,13 @@ $<HTMLInputElement>("import").addEventListener("change", async (e) => {
   input.value = "";
   if (!file) return;
   try {
-    const { solved } = readExport(localStorage, await file.text());
+    const { solved, scriptsLeftOut: left } = readExport(localStorage, await file.text());
     progress.reload();
     show();
-    status(`Done: ${solved} solved ${solved === 1 ? "exercise" : "exercises"} in the file, combined with what was here.`);
+    status(
+      `Done: ${solved} solved ${solved === 1 ? "exercise" : "exercises"} in the file, combined with what was here.` +
+        (left > 0 ? ` ${left === 1 ? "One script" : `${left} scripts`} didn't fit into this browser's storage and ${left === 1 ? "is" : "are"} only in the file: keep it.` : ""),
+    );
   } catch (err) {
     status((err as Error).message);
   }

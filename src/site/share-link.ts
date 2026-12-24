@@ -22,11 +22,14 @@ async function through(bytes: Uint8Array, stream: CompressionStream | Decompress
 }
 
 const PREFIX = "script=";
-/** Long links break in chats and mail; scripts for sharing are short. */
-const MAX_SCRIPT = 50_000;
+/** In bytes. Long links break in chats and mail; scripts for sharing are short. */
+export const MAX_SCRIPT = 50_000;
 
-export async function toFragment(script: string): Promise<string> {
-  const packed = await through(new TextEncoder().encode(script), new CompressionStream("deflate-raw"));
+/** The fragment of a link to this script; undefined if it's too long for one. */
+export async function toFragment(script: string): Promise<string | undefined> {
+  const bytes = new TextEncoder().encode(script);
+  if (bytes.length > MAX_SCRIPT) return undefined;
+  const packed = await through(bytes, new CompressionStream("deflate-raw"));
   let binary = "";
   for (const b of packed) binary += String.fromCharCode(b);
   return `#${PREFIX}${btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "")}`;

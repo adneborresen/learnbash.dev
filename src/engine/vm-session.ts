@@ -42,6 +42,8 @@ export class SetupError extends Error {}
 const CHECK_LIB = ". /usr/local/lib/learnbash/check-lib.sh";
 /** The editor in the page is for scripts and short texts. */
 const MAX_FILE = 100_000;
+/** Longer texts go to the machine in pieces of so many bytes: the serial line gets slower the more is waiting in it. */
+const PIECE = 8_000;
 
 /** Quotes a path inside the home folder for Bash. */
 function homePath(file: string): string {
@@ -181,18 +183,27 @@ base64 -w0 "$f"`,
    */
   writeFile(file: string, text: string): Promise<{ problem?: string }> {
     return this.enqueue(async () => {
+      const path = homePath(file);
       const script = file.endsWith(".sh") || /^#!.*\b(ba)?sh\b/.test(text);
-      const r = await this.agent.run(
-        `f=${homePath(file)}
-su -s /bin/bash learner -c 'cd && mkdir -p -- "$(dirname -- "$1")" && base64 -d > "$1"' -- bash "$f" <<'B64' || exit 1
-${btoa(utf8(text))}
-B64
+      const bytes = utf8(text);
+      if (bytes.length > MAX_FILE) throw new Error(`it's larger than ${MAX_FILE / 1000} KB, which is too large to edit here`);
+      const run = async (command: string) => {
+        const r = await this.agent.run(command);
+        if (r.code !== 0 && r.code !== 4) throw new Error(r.out.split("\n")[0].replace(/^bash: (line \d+: )?/, "") || "the file couldn't be saved");
+        return r;
+      };
+      // Only the last step touches the learner's file: it never has half of the text in it.
+      const collected = "/run/learnbash/edited";
+      let sent = 0;
+      const add = () => `base64 -d ${sent === 0 ? ">" : ">>"} ${collected} <<'B64' || exit 1\n${btoa(bytes.slice(sent, sent + PIECE))}\nB64\n`;
+      for (; sent + PIECE < bytes.length; sent += PIECE) await run(add());
+      const r = await run(
+        `${add()}f=${path}
+su -s /bin/bash learner -c 'cd && mkdir -p -- "$(dirname -- "$1")" && cat > "$1"' -- bash "$f" < ${collected} || exit 1
 cd /home/learner || exit 1
 ${script ? 'bash -n -- "$f" || exit 4' : ""}`,
       );
-      if (r.code === 4) return { problem: r.out.split("\n")[0].replace(`${file}: `, "") };
-      if (r.code !== 0) throw new Error(r.out.split("\n")[0].replace(/^bash: (line \d+: )?/, "") || "the file couldn't be saved");
-      return {};
+      return r.code === 4 ? { problem: r.out.split("\n")[0].replace(`${file}: `, "") } : {};
     });
   }
 

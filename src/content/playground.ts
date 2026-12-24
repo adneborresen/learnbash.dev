@@ -2,6 +2,8 @@
 // tests/engine.test.ts runs both in the real VM.
 
 export const PLAYGROUND_FILE = "script.sh";
+/** What Run types. With the whole path: the learner may be in another folder, with another script.sh in it. */
+export const PLAYGROUND_RUN = `bash /home/learner/${PLAYGROUND_FILE}`;
 
 export const PLAYGROUND_SETUP = String.raw`#!/bin/bash
 . /usr/local/lib/learnbash/setup-lib.sh

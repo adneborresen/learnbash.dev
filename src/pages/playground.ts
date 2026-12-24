@@ -1,7 +1,7 @@
 // The playground: a machine to try anything on, with a script editor.
 import "../site/common.ts";
 import "./playground.css";
-import { PLAYGROUND_EXAMPLES, PLAYGROUND_FILE, PLAYGROUND_SETUP } from "../content/playground.ts";
+import { PLAYGROUND_EXAMPLES, PLAYGROUND_FILE, PLAYGROUND_RUN, PLAYGROUND_SETUP } from "../content/playground.ts";
 import { FileEditor } from "../site/file-editor.ts";
 import type { ScriptHint } from "../site/script-hints.ts";
 import { stillRunning } from "../site/still-running.ts";
@@ -118,12 +118,14 @@ if (session) {
     running(true);
     const started = attempt;
     try {
-      await editor.flush();
-      const busy = await session.runningCommand();
-      if (busy) say(stillRunning(busy));
+      const failed = await editor.sync();
+      const busy = failed === undefined ? await session.runningCommand() : undefined;
+      if (started !== attempt) return; // Reset was pressed in the meantime
+      if (failed !== undefined) say(`${failed}. It wasn't run: the machine still has the text from before.`);
+      else if (busy) say(stillRunning(busy));
       else {
         say("");
-        session.typeLines(`bash ${PLAYGROUND_FILE}`);
+        session.typeLines(PLAYGROUND_RUN);
         machine.view.term.scrollToBottom();
         machine.view.focus();
       }
@@ -141,7 +143,9 @@ if (session) {
   });
 
   $("share").addEventListener("click", async () => {
-    const link = new URL(await toFragment(editor.text), location.href).href;
+    const fragment = await toFragment(editor.text);
+    if (fragment === undefined) return say("This script is too long for a link. Links work for scripts of up to 50 KB.");
+    const link = new URL(fragment, location.href).href;
     try {
       await navigator.clipboard.writeText(link);
       say("Link copied. The whole script is in the link.");

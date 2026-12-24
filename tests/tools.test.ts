@@ -1,6 +1,7 @@
 // The logic behind the pages' tools, without a browser: the command
 // explainer, search, quiz schedule, links with a script, moving progress.
 import fs from "node:fs";
+import { deflateRawSync } from "node:zlib";
 import { describe, expect, test } from "vitest";
 import { explainCommand, type CommandData, type ExplainedPart } from "../src/site/explain.ts";
 import { loadDocs } from "../scripts/lib/docs.ts";
@@ -16,7 +17,7 @@ import { Drafts, parseVersions } from "../src/site/drafts.ts";
 import { ProgressStore, STORAGE_KEY } from "../src/site/progress.ts";
 import { answered, mergeQuiz, nextQuestion, parseQuiz, QUIZ_KEY } from "../src/site/quiz-schedule.ts";
 import { searchPages, type SearchEntry } from "../src/site/search-rank.ts";
-import { fromFragment, toFragment } from "../src/site/share-link.ts";
+import { fromFragment, MAX_SCRIPT, toFragment } from "../src/site/share-link.ts";
 
 const data: CommandData = {
   commands: {
@@ -605,20 +606,28 @@ describe("quiz schedule", () => {
 describe("a script in a link", () => {
   test("round-trips, with any characters", async () => {
     const script = "#!/bin/bash\necho \"Grüße, $1 → 😀\"\n".repeat(20);
-    const fragment = await toFragment(script);
+    const fragment = (await toFragment(script))!;
     expect(fragment).toMatch(/^#script=[\w-]+$/);
     expect(fragment.length).toBeLessThan(200);
     expect(await fromFragment(fragment)).toBe(script);
-    expect(await fromFragment(await toFragment(""))).toBe("");
+    expect(await fromFragment((await toFragment(""))!)).toBe("");
   });
 
   test("damaged and foreign links give nothing", async () => {
-    const good = await toFragment("echo hello world, this is a script");
+    const good = (await toFragment("echo hello world, this is a script"))!;
     for (const bad of ["", "#", "#about", "#script=", "#script=%%%", good.slice(0, -9), "#script=AAAA"]) expect(await fromFragment(bad), bad).toBeUndefined();
   });
 
+  test("there is a link only for what can be opened again", async () => {
+    const longest = "é".repeat(MAX_SCRIPT / 2); // it's the bytes that count
+    expect(await fromFragment((await toFragment(longest))!)).toBe(longest);
+    expect(await toFragment(`${longest}a`)).toBeUndefined();
+  });
+
   test("a tiny link can't unpack to something huge", async () => {
-    expect(await fromFragment(await toFragment("a".repeat(5_000_000)))).toBeUndefined();
+    const packed = deflateRawSync("a".repeat(5_000_000)).toString("base64url");
+    expect(packed.length).toBeLessThan(10_000);
+    expect(await fromFragment(`#script=${packed}`)).toBeUndefined();
   });
 });
 
@@ -639,7 +648,7 @@ describe("moving progress", () => {
     from.setItem(QUIZ_KEY, JSON.stringify({ q: { box: 2, due: "2026-02-01T00:00:00Z" } }));
     const to = new MemoryStorage();
     to.setItem(STORAGE_KEY, JSON.stringify({ solved: { a: "2026-01-01", c: "2026-01-04" }, hints: { a: 3, c: 1 } }));
-    expect(readExport(to, writeExport(from))).toEqual({ solved: 2 });
+    expect(readExport(to, writeExport(from))).toEqual({ solved: 2, scriptsLeftOut: 0 });
     expect(JSON.parse(to.getItem(STORAGE_KEY)!)).toEqual({ solved: { a: "2026-01-01", b: "2026-01-03", c: "2026-01-04" }, hints: { a: 3, c: 1 } });
     expect(JSON.parse(to.getItem(QUIZ_KEY)!)).toEqual({ q: { box: 2, due: "2026-02-01T00:00:00Z" } });
   });
@@ -664,6 +673,45 @@ describe("moving progress", () => {
     expect(new Drafts("greet:greet.sh", to).versions()).toHaveLength(2);
     expect(() => readExport(to, '{"format":"learnbash-progress","scripts":{"a:b":7,"../x":["y"]}}')).not.toThrow();
     expect([...to.items.keys()].filter((k) => k.startsWith("learnbash:draft"))).toHaveLength(2);
+  });
+
+  test("no script is lost, however many versions there are on both sides", () => {
+    const [from, to] = [new MemoryStorage(), new MemoryStorage()];
+    const write = (storage: MemoryStorage, where: string) => {
+      const drafts = new Drafts("greet:greet.sh", storage);
+      for (const n of [1, 2, 3, 4, 5]) {
+        drafts.close();
+        drafts.record(`echo ${where} ${n}`);
+      }
+    };
+    write(from, "laptop");
+    write(to, "desktop");
+    expect(readExport(to, writeExport(from))).toEqual({ solved: 0, scriptsLeftOut: 0 });
+    const both = new Drafts("greet:greet.sh", to);
+    expect(both.versions()).toHaveLength(10);
+    // The latest ones of both first: those are offered first.
+    expect(both.versions().slice(0, 4)).toEqual(["echo desktop 5", "echo laptop 5", "echo desktop 4", "echo laptop 4"]);
+    // Going on writing takes away the oldest one at a time, not all that are more than usual.
+    for (const text of ["e", "ec", "echo", "echo new"]) both.record(text);
+    expect(both.versions()).toHaveLength(10);
+    expect(both.versions()[0]).toBe("echo new");
+    expect(both.versions().at(-1)).toBe("echo desktop 1");
+  });
+
+  test("scripts that don't fit are counted, and the rest is there", () => {
+    const [from, to] = [new MemoryStorage(), new MemoryStorage()];
+    from.setItem(STORAGE_KEY, JSON.stringify({ solved: { a: "2026-01-02" }, hints: {} }));
+    new Drafts("big:big.sh", from).record("x".repeat(5000));
+    new Drafts("small:small.sh", from).record("echo small");
+    const { setItem } = to;
+    to.setItem = (key, value) => {
+      if (value.length > 4000) throw new DOMException("full", "QuotaExceededError");
+      setItem(key, value);
+    };
+    expect(readExport(to, writeExport(from))).toEqual({ solved: 1, scriptsLeftOut: 1 });
+    expect(new Drafts("small:small.sh", to).versions()).toEqual(["echo small"]);
+    to.setItem = () => { throw new Error("blocked"); };
+    expect(() => readExport(to, writeExport(from))).toThrow(/doesn't let the page save/);
   });
 
   test("the latest answer to a quiz question counts, also when it was wrong", () => {
@@ -788,12 +836,46 @@ describe("cron schedules", () => {
       ["", "five time fields"], ["* * * *", "only 4"], ["0 25 * * *", "from 0 to 23"], ["0 0 0 * *", "from 1 to 31"], ["*/0 * * * *", "step of 0"],
       ["5/15 * * * *", "5-59/15 or */15"], ["0 22-2 * * *", "22-23,0-2"], ["0 0 * * fri-mon", "5-6,0-1"], ["1,2, * * * *", "minute"], ["0 0 ? * 1", "day of the month"],
       ["0 0 * january *", "month"], ["@every_minute x", "@hourly"], ["PATH=/bin:/usr/bin", "variable"], ["# 0 3 * * * x", "comment"], ["~ * * * *", "random"],
-      ["0 0 12 * * ?", "Write: 0 12 * * *"], ["0 0 12 ? * MON-FRI", "Write: 0 12 * * MON-FRI"], ["0 10 ? * 2 *", "Write: 0 10 * * 2 There, 1 is Sunday"],
+      ["0 0 12 * * ?", "Write: 0 12 * * *"], ["0 0 12 ? * MON-FRI", "Write: 0 12 * * MON-FRI"], ["0 10 ? * MON *", "Write: 0 10 * * MON"],
     ]) {
       const result = parseCron(line);
       expect(typeof result, line).toBe("string");
       expect(result, line).toContain(message);
     }
+  });
+
+  // The numbers of AWS and Quartz: 1 is Sunday, 7 is Saturday. A/N there means "from A on, every N".
+  test("schedules of other programs are translated, not just shortened", () => {
+    const written = (line: string) => /Write: (\S+ \S+ \S+ \S+ \S+)(?= |$)/.exec(parseCron(line) as string)?.[1];
+    for (const [line, days] of [
+      ["0 10 ? * 2 *", [1]], ["0 10 ? * 1 *", [0]], ["0 10 ? * 7 *", [6]], ["0 10 ? * 2-6 *", [1, 2, 3, 4, 5]], ["0 10 ? * 1,4,7 *", [0, 3, 6]], ["0 10 ? * 1-7 *", [0, 1, 2, 3, 4, 5, 6]],
+      ["0 10 ? * MON-FRI *", [1, 2, 3, 4, 5]], ["0 10 ? * 2-6/2 *", [1, 3, 5]], ["0 10 ? * 2/2 *", [1, 3, 5]], ["0 10 ? * */2 *", [0, 2, 4, 6]], ["cron(0 10 ? * 2 *)", [1]], ["0 0 10 ? * 2", [1]], ["0 0 10 ? * 2 2027", [1]],
+    ] as const) {
+      const fields = written(line);
+      expect(fields, line).toBeDefined();
+      expect(job(fields!).schedule!.weekdays, line).toEqual(days);
+      expect(job(fields!).schedule!.hours, line).toEqual([10]);
+    }
+    for (const [line, fields] of [
+      ["0/15 * * * ? *", "*/15 * * * *"], ["5/20 8-18 ? * MON-FRI *", "5-59/20 8-18 * * MON-FRI"], ["0 0/6 1/5 1/3 ? *", "0 */6 */5 */3 *"], ["0 0/5 14 * * ?", "*/5 14 * * *"], ["0 0 12 * * ? 2027", "0 12 * * *"],
+    ]) {
+      expect(written(line), line).toBe(fields);
+      expect(typeof parseCron(fields), fields).toBe("object");
+    }
+    expect(parseCron("0 10 ? * 2 *")).toContain("1 is Sunday");
+    expect(parseCron("0 10 ? * MON *")).not.toContain("Sunday");
+    // Spring writes the seconds too, but counts the weekdays as cron does.
+    expect(parseCron("0 0 10 ? * 2")).toContain("Spring");
+    expect(written("0 0 10 ? * 0")).toBe("0 10 * * 0");
+    // cron has nothing for these: no line that would run on other days.
+    for (const line of ["0 10 ? * 6#3 *", "0 10 ? * 6L *", "0 10 L * ? *", "0 10 15W * ? *", "0 0 10 LW * ?"]) {
+      expect(written(line), line).toBeUndefined();
+      expect(parseCron(line), line).toContain("cron has no");
+    }
+    expect(parseCron("0 25 ? * 2 *")).toContain("from 0 to 23");
+    expect(parseCron("0 10 ? * 8 *")).toContain("from 0 to 7");
+    expect(parseCron("0 10 ? * 2 /x")).toMatch(/^"\?" isn't/); // a mistake in a line for cron, not a schedule for AWS
+    expect(parseCron("0 10 ? * 6-2 *")).toContain("5-6,0-1");
   });
 
   test("the next times", () => {
@@ -806,7 +888,13 @@ describe("cron schedules", () => {
     expect(next("0 0 */10 * 5", 2)).toEqual(["2027-01-01T00:00", "2027-05-21T00:00"]); // both must fit
     expect(next("0 0 29 2 *", 2)).toEqual(["2028-02-29T00:00", "2032-02-29T00:00"]);
     expect(nextRuns(job("0 0 29 2 *"), new Date("2096-03-01T00:00:00Z"), 1)[0].getUTCFullYear()).toBe(2104);
+    // The calendar repeats after 400 years. What isn't in there never comes.
+    expect(next("0 9 1 1 */7", 1)).toEqual(["2034-01-01T09:00"]);
+    expect(nextRuns(job("0 0 29 2 */7"), new Date("2088-03-01T00:00:00Z"), 1)[0].getUTCFullYear()).toBe(2128);
+    for (let weekday = 0; weekday < 7; weekday++) expect(next(`0 0 */31 1 ${weekday}`, 5), `1 January, weekday ${weekday}`).toHaveLength(5);
+    expect(next("0 0 29 2 */7", 5)).toHaveLength(5);
     expect(next("0 0 30 2 *")).toEqual([]);
+    expect(next("0 0 31 2,4,6,9,11 *")).toEqual([]);
     expect(next("@reboot x")).toEqual([]);
   });
 
@@ -817,6 +905,7 @@ describe("cron schedules", () => {
       ["0 3 * * * tar -czf b-$(date +%F).tgz x", "\\%"], ["0 3 * * * ./x.sh", "whole path"], ["0 3 * * * bash backup.sh", "whole path"], ["0 3 * * * root /x", "/etc/cron.d"],
       ["0 3 * * * /x 2>&1 >> log", "wrong way round"], ["0 3 * * * /x &> log", "sh"], ["0 0 12 * * 1 /x", "without seconds"],
     ]) expect(warned(line), line).toContain(message);
+    for (const line of ["0 9 1 1 */7 /x", "0 0 29 2 */7 /x"]) expect(warned(line), line).not.toContain("never runs");
     for (const line of ["0 3 * * * /home/ada/backup.sh >> /home/ada/backup.log 2>&1", "*/5 * * * * cd /srv/shop && php cron.php", "0 0 * * 0 bash -c 'x'", "@daily ~/bin/x", "0 0 * * * date +\\%F >> ~/log", "0 */6 * * * /x", "0 9 1 * * /x"]) {
       expect(warned(line), line).toBe("");
     }
@@ -852,6 +941,13 @@ describe("file permissions", () => {
     expect(describeMode(0)[0]).toMatch(/^Nobody/);
     expect(modeWarnings(0o777).join(" ")).toContain("may change this file");
     expect(modeWarnings(0o644, "folder").join(" ")).toContain("without x");
+    // Deleting in a folder takes w and x, so without the x nobody is warned about it.
+    for (let others = 0; others < 8; others++) {
+      const text = [...modeWarnings(0o770 | others, "folder")].join(" ");
+      expect(text.includes("may delete the files"), String(others)).toBe(describeMode(0o770 | others, "folder").at(-1)!.includes("delete"));
+    }
+    expect(modeWarnings(0o666, "folder").join(" ")).not.toContain("may delete");
+    expect(modeWarnings(0o666).join(" ")).toContain("may change this file");
     for (const [mode, target] of [[0o644, "file"], [0o755, "file"], [0o600, "file"], [0o755, "folder"], [0o1777, "folder"], [0o2770, "folder"], [0o711, "folder"]] as const) expect(modeWarnings(mode, target), octal(mode)).toEqual([]);
   });
 

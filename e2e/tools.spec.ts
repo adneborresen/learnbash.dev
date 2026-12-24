@@ -190,6 +190,11 @@ test("playground: run a script, share it as a link, open that link", async ({ pa
   await expect(editor).toHaveValue(/sort -rn/);
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect.poll(() => screenText(page)).toMatch(/\d+ 10\.0\.\d\.\d+/);
+
+  // No link that couldn't be opened.
+  await editor.fill(`# ${"too long for a link ".repeat(2600)}`);
+  await page.getByRole("button", { name: "Copy link to this script" }).click();
+  await expect(page.locator("#playground-status")).toContainText("too long for a link");
 });
 
 test("playground: look for mistakes in a script", async ({ page }) => {
@@ -268,12 +273,72 @@ test("playground: Run doesn't type into a script that is still running", async (
   await page.locator("#term").click();
   await page.keyboard.type("echo half typed"); // Run takes its place
   await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect.poll(() => screenText(page)).toMatch(/bash script\.sh\s*Your name:/);
+  await expect.poll(() => screenText(page)).toMatch(/bash \/home\/learner\/script\.sh\s*Your name:/);
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator("#playground-status")).toContainText("script.sh");
   await page.locator("#term").click();
   await page.keyboard.type("Ada\n");
   await expect.poll(() => screenText(page)).toContain("Hello, Ada.");
+});
+
+test("playground: Run runs what is in the editor, from any folder, or nothing", async ({ page }) => {
+  await page.goto("/playground/");
+  await ready(page);
+  const editor = page.getByLabel("Text of script.sh");
+  const run = page.getByRole("button", { name: "Run", exact: true });
+  const type = async (line: string) => {
+    await page.locator("#term").click();
+    await page.keyboard.type(`${line}\n`);
+  };
+  await expect(editor).toHaveValue(/Hello/);
+
+  // Another script with the same name in the folder the learner is in.
+  await type("mkdir other && cd other && echo 'echo wrong''-script' > script.sh");
+  await expect.poll(() => screenText(page)).toContain("other$");
+  await editor.fill('echo "first"-version\n');
+  await run.click();
+  await expect.poll(() => screenText(page)).toContain("first-version");
+
+  // It can't be saved: the old text must not run in its place.
+  await type("clear; chmod a-w ../script.sh; echo locked");
+  await expect.poll(() => screenText(page)).toMatch(/locked\s*learner/);
+  await editor.fill('echo "second"-version\n');
+  await run.click();
+  await expect(page.locator("#playground-status")).toHaveText(/couldn't be saved: .*Permission denied\. It wasn't run/);
+  await expect(run).toBeEnabled();
+  expect(await screenText(page)).not.toMatch(/bash \/home|first-version/);
+  await type("chmod u+w ../script.sh");
+  await run.click();
+  await expect.poll(() => screenText(page)).toContain("second-version");
+  await expect(page.locator("#playground-status")).toHaveText("");
+
+  // A command has written the file behind the editor's back: the editor shows it before it runs.
+  await type("clear; (sleep 3; echo 'echo \"third\"-version' > ../script.sh; echo written) &");
+  await expect.poll(() => screenText(page)).toMatch(/written/);
+  await expect(editor).toHaveValue(/second/);
+  await run.click();
+  await expect.poll(() => screenText(page)).toContain("third-version");
+  await expect(editor).toHaveValue(/third/);
+  expect(await screenText(page)).not.toContain("wrong-script");
+});
+
+test("Check says so when the editor's text can't be saved", async ({ page }) => {
+  await page.goto("/challenges/greet-by-name/");
+  await ready(page);
+  const editor = page.getByLabel("Text of welcome.sh");
+  const feedback = page.locator("#feedback");
+  await expect(editor).toHaveValue(/#!\/bin\/bash/);
+  await page.locator("#term").click();
+  await page.keyboard.type("chmod a-w welcome.sh; echo locked\n");
+  await expect.poll(() => screenText(page)).toMatch(/locked\s*learner/);
+  await editor.fill('#!/bin/bash\n[[ $# -ge 2 ]] || exit 1\necho "Welcome, $1! Your order ships to $2."\n');
+  const check = page.getByRole("button", { name: "Check", exact: true });
+  await check.click();
+  await expect(feedback).toHaveText(/welcome\.sh couldn't be saved: .*Nothing was checked/);
+  await page.locator("#term").click();
+  await page.keyboard.type("chmod u+w welcome.sh\n");
+  await check.click();
+  await expect(feedback).toHaveClass(/pass/);
 });
 
 test("the terminal gets the keyboard once the editor's text is on the machine", async ({ page }) => {
