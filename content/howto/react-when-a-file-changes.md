@@ -98,8 +98,7 @@ Start it in the background, change the file, and see:
 ```run
 ./on-change.sh prices.csv wc -l prices.csv &
 sleep 2
-echo 'desk,120' >> prices.csv
-sleep 3
+echo 'desk,120' >> prices.csv; sleep 3
 kill $!; sleep 1
 ```
 
