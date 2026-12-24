@@ -133,3 +133,9 @@ describe("_headers (Cloudflare Pages format)", () => {
     expect(headersFor(rules, "/challenges/look-around/").has("cache-control")).toBe(false);
   });
 });
+
+test("a table that scrolls sideways can be reached with the keyboard", () => {
+  const pages = fs.readdirSync(".").flatMap((name) => (name.endsWith(".html") ? [name] : [`${name}/index.html`])).filter((page) => !/^(dist|build|node_modules)\//.test(page) && fs.existsSync(page));
+  expect(pages.length).toBeGreaterThan(15);
+  for (const page of pages) expect(fs.readFileSync(page, "utf8"), page).not.toContain('<div class="table-wrap">');
+});
