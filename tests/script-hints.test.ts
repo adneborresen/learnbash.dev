@@ -57,6 +57,10 @@ describe("mistakes in a script", () => {
     ["grep -q x list.txt\nif [ $? -eq 0 ]; then echo ok; fi", /^3: You can put the command itself behind if/, "if grep -q x list.txt; then echo ok; fi"],
     ['if [ "$1" = a ]; then\n  echo A\nelse if [ "$1" = b ]; then\n  echo B\nfi', /^4: else if begins a new if/, 'if [ "$1" = a ]; then\n  echo A\nelif [ "$1" = b ]; then\n  echo B\nfi'],
 
+    // Bash stops at the cd here, and at a calculation that gives 0.
+    ["cd /srv/app\nmake", /^2: If this folder doesn't exist/, "set -Eeuo pipefail\ncd /srv/app\nmake"],
+    ['if [ $(ps -o pid= -p "$1")=5 ]; then echo ok; fi', /spaces around the =/, 'if [ "$(ps -o pid= -p "$1")" ]; then echo ok; fi'],
+
     // loops
     ["for f in $(ls); do\n  echo hi\ndone", /^2: The names are split at spaces/, "for f in *; do\n  echo hi\ndone"],
     ['n=3\nfor i in {1..$n}; do\n  echo "$i"\ndone', /^3: Braces such as \{1\.\.\$n\}/, 'n=3\nfor ((i = 1; i <= n; i++)); do\n  echo "$i"\ndone'],
@@ -125,6 +129,12 @@ describe("mistakes in a script", () => {
     // Somebody else's language isn't checked as if it were Bash.
     expect(first("#!/usr/bin/awk -f\n{ print $2 }\n")).toEqual([expect.stringMatching(/^1: The first line gives this script to awk/)]);
     expect(first("#!/usr/bin/env python3\nprint('$x')\n")).toEqual([expect.stringMatching(/to python3/)]);
+  });
+
+  test("a = inside of a command's output isn't a comparison", () => {
+    for (const test of ['[[ $(lsblk --output=NAME) ]]', '[[ $(( a == b )) ]]', "[[ `ps -o pid= -p 5` ]]", '[ $(ps -o pid= -p "$1") ]'])
+      expect(texts(`if ${test}; then echo ok; fi`).join(" "), test).not.toContain("spaces around");
+    expect(texts('if [ "$(id -u)"=0 ]; then echo ok; fi').join(" ")).toContain("spaces around the =");
   });
 
   test("the same mistake in several places is one hint", () => {

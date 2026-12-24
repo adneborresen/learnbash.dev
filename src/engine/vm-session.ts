@@ -192,15 +192,22 @@ base64 -w0 "$f"`,
         if (r.code !== 0 && r.code !== 4) throw new Error(r.out.split("\n")[0].replace(/^bash: (line \d+: )?/, "") || "the file couldn't be saved");
         return r;
       };
-      // Only the last step touches the learner's file: it never has half of the text in it.
+      // Only the last step touches the learner's file. If there's no space for the new text, the old one is put back.
       const collected = "/run/learnbash/edited";
+      const before = "/run/learnbash/before";
       let sent = 0;
       const add = () => `base64 -d ${sent === 0 ? ">" : ">>"} ${collected} <<'B64' || exit 1\n${btoa(bytes.slice(sent, sent + PIECE))}\nB64\n`;
       for (; sent + PIECE < bytes.length; sent += PIECE) await run(add());
       const r = await run(
         `${add()}f=${path}
-su -s /bin/bash learner -c 'cd && mkdir -p -- "$(dirname -- "$1")" && cat > "$1"' -- bash "$f" < ${collected} || exit 1
 cd /home/learner || exit 1
+rm -f ${before}
+[ ! -f "$f" ] || cp -- "$f" ${before} || exit 1
+write() { su -s /bin/bash learner -c 'cd && mkdir -p -- "$(dirname -- "$1")" && cat > "$1"' -- bash "$f"; }
+write < ${collected} || {
+  if [ -f ${before} ]; then cmp -s "$f" ${before} || write < ${before} 2>/dev/null; else [ ! -f "$f" ] || rm -f -- "$f"; fi
+  exit 1
+}
 ${script ? 'bash -n -- "$f" || exit 4' : ""}`,
       );
       return r.code === 4 ? { problem: r.out.split("\n")[0].replace(`${file}: `, "") } : {};

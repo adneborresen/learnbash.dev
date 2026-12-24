@@ -324,6 +324,32 @@ test("playground: Run runs what is in the editor, from any folder, or nothing", 
   expect(await screenText(page)).not.toContain("wrong-script");
 });
 
+test("playground: neither a command nor Reset takes what was written", async ({ page }) => {
+  await page.goto("/playground/");
+  await ready(page);
+  const editor = page.getByLabel("Text of script.sh");
+  await expect(editor).toHaveValue(/Hello/);
+  const mine = "#!/bin/bash\n# an hour of work\necho mine\n";
+  await editor.fill(mine);
+  await expect(page.locator(".file-status")).toHaveText("Saved");
+  await page.locator("#term").click();
+  await page.keyboard.type("echo 'echo other' > script.sh\n");
+  await expect(editor).toHaveValue("echo other\n");
+  await page.getByRole("button", { name: "Put it back" }).click();
+  await expect(editor).toHaveValue(mine);
+
+  // Typed while the machine starts again.
+  await page.locator("#reset").click();
+  await page.locator("#reset").click();
+  await editor.press("Control+End");
+  await editor.pressSequentially("echo typed-later");
+  await expect(page.locator("#reset")).toBeEnabled({ timeout: 60_000 });
+  await expect(editor).toHaveValue(`${mine}echo typed-later`);
+  await expect(page.locator(".file-problem")).toBeHidden();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect.poll(() => screenText(page)).toMatch(/mine\s*typed-later/);
+});
+
 test("Check says so when the editor's text can't be saved", async ({ page }) => {
   await page.goto("/challenges/greet-by-name/");
   await ready(page);
@@ -641,6 +667,15 @@ test.describe("offline", () => {
     await ready(page);
     await expect.poll(() => screenText(page)).toContain("card refused");
     await context.setOffline(false);
+
+    // Deleted, and the page says so.
+    await page.goto("/progress/");
+    await expect(page.locator("#offline-status")).toContainText("Saved.");
+    await page.locator("#forget").click();
+    await page.locator("#forget").click();
+    await expect(page.locator("#offline-status")).toHaveText("");
+    await expect(page.locator("#save-offline")).toBeEnabled();
+    expect(await page.evaluate(() => caches.has("learnbash-saved"))).toBe(false);
   });
 });
 

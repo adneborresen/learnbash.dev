@@ -4,7 +4,7 @@
 // terminal does to a file shows up here.
 import type { VmSession } from "../engine/vm-session.ts";
 import { CodeEditor } from "./code-editor.ts";
-import { Drafts } from "./drafts.ts";
+import { Drafts, isContinued } from "./drafts.ts";
 import { syntaxErrorPage } from "./syntax-errors.ts";
 
 const SAVE_AFTER = 700;
@@ -126,15 +126,23 @@ export class FileEditor {
     return this.current.text;
   }
 
-  /** Shows the files as they are on the machine after a (re)start. */
-  async reload(): Promise<void> {
+  /**
+   * Shows the files as they are on the machine after a (re)start. With `keep`, the
+   * machine gets what is in the editor instead, also what was typed during the restart.
+   */
+  async reload(keep = false): Promise<void> {
     clearTimeout(this.timer);
+    keep &&= !this.editor.textarea.disabled; // there was nothing in it yet
     for (const file of this.files) {
-      this.take(file, await this.session!.readFile(file.name));
-      this.findEarlier(file);
+      const contents = await this.session!.readFile(file.name);
+      const { text } = file;
+      this.take(file, contents);
+      if (keep) file.text = text;
+      else this.findEarlier(file);
     }
     this.editor.textarea.disabled = false;
     this.show(this.current);
+    if (keep) await this.flush();
   }
 
   /** The file as it is on the machine. */
@@ -227,9 +235,17 @@ export class FileEditor {
       const before = file.contents;
       const now = await this.session.readFile(file.name).catch(() => before);
       if (now === before || this.isDirty(file)) continue;
+      const { text } = file;
       this.take(file, now);
-      // Written with nano or a command: the learner's work as well.
+      // Written with nano or a command: the learner's work as well. But if a command has put
+      // something else in its place, what was there is a version of its own, to be put back.
+      const lost = !isContinued(text, file.text) && file.drafts?.versions().includes(text);
+      if (lost) file.drafts?.close();
       file.drafts?.record(file.text);
+      if (lost) {
+        file.earlier = file.drafts!.versions().filter((t) => t !== file.text);
+        file.shown = undefined;
+      }
       if (file === this.current) {
         this.show(file);
         this.options.onEdit?.();

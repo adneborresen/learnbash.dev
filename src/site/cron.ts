@@ -56,9 +56,19 @@ function readField(text: string, n: number): number[] | string {
     const b = first === "*" ? (n === 4 ? 6 : to) : last === undefined ? a : value(last);
     if (a === undefined || b === undefined) return `"${part}" isn't something that can stand for the ${name}.`;
     if (a < from || b > to || a > to) return `The ${name} goes from ${from} to ${to}, so "${part}" isn't possible.`;
-    if (b < a) return `"${part}" goes past the end and begins again. Only some versions of cron understand that. In two parts, it works everywhere: ${a}-${n === 4 ? 6 : to},${from}-${b}`;
     if (step !== undefined && Number(step) === 0) return `A step of 0 isn't possible.`;
-    if (step !== undefined && first !== "*" && last === undefined) return `A step needs a range or * in front of it: ${first}-${n === 4 ? 6 : to}/${step} or */${step}.`;
+    const end = n === 4 ? 6 : to;
+    if (b < a) {
+      const size = end - from + 1;
+      const instead =
+        n === 4 && a === 7
+          ? `0-${b}${step ? `/${step}` : ""}` // Sunday as the first day is 0
+          : step !== undefined
+            ? range(a, b + size, Number(step)).map((v) => from + ((v - from) % size)).join(",")
+            : [[a, end], [from, b]].map(([x, y]) => (x === y ? x : `${x}-${y}`)).join(",");
+      return `"${part}" goes past the end and begins again. Only some versions of cron understand that. Written like this, it works everywhere: ${instead}`;
+    }
+    if (step !== undefined && first !== "*" && last === undefined) return `A step needs a range or * in front of it: ${n === 4 && a === 7 ? 0 : first}-${end}/${step} or */${step}`;
     for (const v of range(a, b, Number(step ?? 1))) values.add(n === 4 && v === 7 ? 0 : v);
   }
   return [...values].sort((x, y) => x - y);
@@ -116,8 +126,9 @@ function foreign(line: string): string | undefined {
   const ours = fields.map(steps);
   const untouched = ours[4];
   if (!zero) ours[4] = parts(ours[4], (part) => part.replace(/^([1-7])(?:-([1-7]))?(?!\d)/, (_, a, b) => (b ? `${a - 1}-${b - 1}` : `${a - 1}`)));
+  const spring = parts(fields[4], (part) => part.replace(/^(\d)\/(\d+)$/, "$1-7/$2"));
   const counting =
-    ours[4] === untouched ? "" : ` ${seconds ? "In Quartz" : "There"}, 1 is Sunday; for cron, it's Monday.${seconds ? ` (Spring counts like cron: if it's from there, the last field stays ${untouched}.)` : ""}`;
+    zero || (seconds ? ours[4] === spring : ours[4] === untouched) ? "" : ` ${seconds ? "In Quartz" : "There"}, 1 is Sunday; for cron, it's Monday.${seconds ? ` (Spring counts like cron: if it's from there, the last field stays ${spring}.)` : ""}`;
   const problem = schedule(ours);
   return `${about}${counting} ${typeof problem === "string" ? problem : `Write: ${ours.join(" ")}`}`;
 }
@@ -227,11 +238,13 @@ export function nextRuns(job: CronJob, from: Date, count: number): Date[] {
 
 /** Values as systemd writes them: * for all, 0/15 for steps, 9..17 for ranges. It knows no steps for weekdays. */
 function forSystemd(values: number[], from: number, to: number, show: (v: number) => string): string {
-  if (values.length === to - from + 1) return "*";
+  const size = to - from + 1;
+  if (values.length === size) return "*";
   const step = values[1] - values[0];
   if (to !== 6 && step > 1 && values[0] === from && values.length > 2 && values.at(-1)! + step > to && values.every((v, i) => v === from + i * step)) {
-    // systemd 255 (Ubuntu 24.04) leaves out 1 January with 01/7, but not with 01..31/7.
-    return to === 31 ? `${show(from)}..${show(to)}/${step}` : `${show(from)}/${step}`;
+    // Where the step doesn't divide the whole (00/5 for the hours, 01/7 for the days), systemd 255
+    // (Ubuntu 24.04) leaves out the first one when the next larger unit begins, but not with 00..23/5.
+    return size % step === 0 ? `${show(from)}/${step}` : `${show(from)}..${show(to)}/${step}`;
   }
   const parts: string[] = [];
   for (let i = 0; i < values.length; ) {
@@ -283,13 +296,16 @@ export function cronWarnings(job: CronJob): string[] {
     }
     if (s.bothDays && s.days.length < 31 && s.weekdays.length < 7) warnings.push("Because one of the two day fields begins with *, both of them must fit.");
   }
-  if (s && /^[\d*/,?-]+\s/.test(`${command} `)) warnings.push("The command begins with something that looks like another time field. A crontab has five of them, without seconds or a year.");
+  const day = "(?:sun|mon|tue|wed|thu|fri|sat)";
+  if (s && new RegExp(`^(?:[\\d*/,?-]+|${day}(?:[-,]${day})*)\\s`, "i").test(`${command} `)) warnings.push("The command begins with something that looks like another time field. A crontab has five of them, without seconds or a year.");
   if (/^root\s/.test(command)) warnings.push("A user name in front of the command belongs only into /etc/crontab and the files in /etc/cron.d. In the list that crontab -e opens, cron would look for a program called root.");
   if (/(?<!\\)%/.test(command)) warnings.push("cron takes a % for the end of the line. Write \\% instead, or put the command into a script.");
-  if (/(^|[\s;&|(])\.\//.test(command) || /^(bash|sh|python3?|node|php|perl|ruby)\s+(?![-/~$])\S+\.\w+/.test(command)) {
+  // After "cd FOLDER &&", ./ is that folder.
+  const here = /(^|[\s;&|(])\.\//.exec(command);
+  if ((here && !/(^|[;&|("'])\s*cd\s/.test(command.slice(0, here.index + 1))) || /^(bash|sh|python3?|node|php|perl|ruby)\s+(?![-/~$])\S+\.\w+/.test(command)) {
     warnings.push("cron starts in the home folder, not in the folder of your script. Write the whole path.");
   }
-  if (/&>/.test(command)) warnings.push("cron runs the command with sh, and there &> doesn't mean the same as in Bash. Write > FILE 2>&1.");
+  if (/&>/.test(command.replace(/'[^']*'|"[^"]*"/g, ""))) warnings.push("cron runs the command with sh, and there &> doesn't mean the same as in Bash. Write > FILE 2>&1.");
   if (/2>&1\s*>>?\s*[^&\s]/.test(command)) warnings.push("The two redirections are the wrong way round: the errors don't go to the file. Write >> FILE 2>&1.");
   return warnings;
 }

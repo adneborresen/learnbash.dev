@@ -35,14 +35,14 @@ const running = disableWhile([run]);
 starting(true);
 let attempt = 0;
 
-async function start() {
+async function start(keepScript = false) {
   attempt++;
   starting(true);
   say("");
   try {
     await machine.start(PLAYGROUND_SETUP, false);
     say("");
-    await editor.reload();
+    await editor.reload(keepScript);
   } catch (e) {
     console.error(e);
     say("The Linux machine didn't start properly. Press Reset to try again.");
@@ -121,7 +121,7 @@ if (session) {
       const failed = await editor.sync();
       const busy = failed === undefined ? await session.runningCommand() : undefined;
       if (started !== attempt) return; // Reset was pressed in the meantime
-      if (failed !== undefined) say(`${failed}. It wasn't run: the machine still has the text from before.`);
+      if (failed !== undefined) say(`${failed}. It wasn't run: the machine doesn't have this text yet.`);
       else if (busy) say(stillRunning(busy));
       else {
         say("");
@@ -157,10 +157,7 @@ if (session) {
   });
 
   // Reset keeps the script: it's the machine that starts over.
-  confirmClick($<HTMLButtonElement>("reset"), () => {
-    const script = editor.text;
-    void start().then(() => editor.setText(script));
-  });
+  confirmClick($<HTMLButtonElement>("reset"), () => void start(true));
 
   for (const { title } of PLAYGROUND_EXAMPLES) example.append(new Option(title, title));
   example.addEventListener("change", () => {

@@ -1,7 +1,8 @@
 // The scripts a learner wrote, kept in this browser. The machine starts fresh on
 // every visit, which would lose them. Of each file the last few versions are
 // kept, newest first, so that a new text (an example, a script from a link, a
-// letter typed by accident) never takes the only copy of an earlier one.
+// letter typed by accident, a command that writes over the file) never takes the
+// only copy of an earlier one.
 // Opening a progress file (src/site/progress-file.ts) adds all of its versions.
 
 export const DRAFTS = "learnbash:draft:v1:";
@@ -22,6 +23,13 @@ export function parseVersions(raw: string | null): string[] {
 export function mergeVersions(a: string[], b: string[]): string[] {
   const inTurn = Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat();
   return [...new Set(inTurn.filter((text) => text !== undefined))];
+}
+
+/** Whether `after` is `before` with changes and not another text: at least half of the lines are still there. */
+export function isContinued(before: string, after: string): boolean {
+  const there = new Set(after.split("\n"));
+  const lines = before.split("\n").filter((line) => line.trim() !== "");
+  return lines.filter((line) => there.has(line)).length * 2 >= lines.length;
 }
 
 export class Drafts {

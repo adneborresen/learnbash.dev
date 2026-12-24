@@ -58,7 +58,8 @@ export function describeMode(mode: number, target: Target = "file"): string[] {
           ? [`The owner and the group ${owner}.`, `Everyone else ${others}.`]
           : [`The owner ${owner}.`, `The group ${group}.`, `Everyone else ${others}.`];
   if (target === "file") {
-    if (mode & 0o4000) sentences.push(mode & 0o100 ? "The program runs with the rights of the file's owner, whoever starts it (setuid). Linux ignores that for scripts." : "The s does nothing without the owner's x.");
+    // The owner's x doesn't matter here, only whether somebody may run it. For setgid, it's the group's x that switches it on.
+    if (mode & 0o4000) sentences.push(mode & 0o111 ? "The program runs with the rights of the file's owner, whoever starts it (setuid). Linux ignores that for scripts." : "The s does nothing as long as nobody may run it.");
     if (mode & 0o2000) sentences.push(mode & 0o010 ? "The program runs with the rights of the file's group (setgid). Linux ignores that for scripts." : "The s does nothing without the group's x.");
   } else if (mode & 0o2000) sentences.push("New files in it belong to the folder's group (setgid).");
   if (mode & 0o1000 && target === "folder") sentences.push("Files in it can only be deleted or renamed by their owner, the folder's owner or root (sticky bit).");
@@ -100,9 +101,18 @@ export function describeChmod(arg: string): string | undefined {
     else if (/[st]/.test(rights)) return undefined;
     else {
       const who = people === "" || people.includes("a") ? "everyone" : and([...new Set(people)].map((p) => ({ u: "the owner", g: "the group", o: "everyone else" })[p]!));
-      const verbs = [rights.includes("r") ? "read" : "", rights.includes("w") ? "change" : "", rights.includes("x") ? "run" : ""].filter(Boolean);
+      // Without a letter for the people, the umask counts. It's nearly always one that keeps only the w from the others.
+      const umask = people === "" && rights.includes("w");
+      const verbs = [rights.includes("r") ? "read" : "", rights.includes("w") && !umask ? "change" : "", rights.includes("x") ? "run" : ""].filter(Boolean);
       const what = and([verbs.length ? `${and(verbs)} it${rights.includes("x") ? " (for a folder: enter it)" : ""}` : "", rights.includes("X") ? "enter folders" : ""].filter(Boolean));
-      if (sign === "=") sentences.push(rights === "" ? `Takes every permission away from ${who}.` : `Allows ${who} to ${what}, and nothing else.`);
+      if (umask) {
+        sentences.push(
+          sign === "-"
+            ? `Takes away from ${what ? `everyone the permission to ${what} and from ` : ""}the owner the permission to change it.`
+            : `${sign === "+" ? "Also allows" : "Allows"} ${what ? `everyone to ${what} and ` : ""}the owner to change it${sign === "=" ? ", and nothing else" : ""}.`,
+          `Usually only the owner: without a letter in front, chmod follows the umask. For everyone, write a${part}.`,
+        );
+      } else if (sign === "=") sentences.push(rights === "" ? `Takes every permission away from ${who}.` : `Allows ${who} to ${what}, and nothing else.`);
       else if (rights === "") return undefined;
       else sentences.push(sign === "+" ? `Also allows ${who} to ${what}.` : `Takes away from ${who} the permission to ${what}.`);
     }

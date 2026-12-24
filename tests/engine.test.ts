@@ -164,6 +164,19 @@ describe("files in the editor", () => {
     }
   });
 
+  test("a full disk: the file keeps the text it had, and a new one isn't left half written", async () => {
+    await node.session.writeFile("a.sh", "echo before\n");
+    await node.session.check("head -c 200M /dev/zero > /home/learner/big; chown learner /home/learner/big; exit 0");
+    const long = "echo after\n".repeat(3000);
+    await expect(node.session.writeFile("a.sh", long)).rejects.toThrow("No space left on device");
+    expect(await node.session.readFile("a.sh")).toBe("echo before\n");
+    await expect(node.session.writeFile("new.sh", long)).rejects.toThrow("No space left on device");
+    expect(await node.session.readFile("new.sh")).toBeUndefined();
+    await node.session.check("rm /home/learner/big");
+    expect(await node.session.writeFile("a.sh", long)).toEqual({});
+    expect(await node.session.readFile("a.sh")).toBe(long);
+  });
+
   test("runningCommand names what the terminal is busy with", async () => {
     await startChallenge(node);
     expect(await node.session.runningCommand()).toBeUndefined();

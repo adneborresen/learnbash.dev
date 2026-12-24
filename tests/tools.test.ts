@@ -13,7 +13,7 @@ import { highlightBash, tokenize } from "../src/site/highlight.ts";
 import { ofTheDay } from "../src/site/of-the-day.ts";
 import { advise, isOver, type Answer } from "../src/site/placement.ts";
 import { mergeProgress, readExport, writeExport } from "../src/site/progress-file.ts";
-import { Drafts, parseVersions } from "../src/site/drafts.ts";
+import { isContinued, Drafts, parseVersions } from "../src/site/drafts.ts";
 import { ProgressStore, STORAGE_KEY } from "../src/site/progress.ts";
 import { answered, mergeQuiz, nextQuestion, parseQuiz, QUIZ_KEY } from "../src/site/quiz-schedule.ts";
 import { searchPages, type SearchEntry } from "../src/site/search-rank.ts";
@@ -489,7 +489,7 @@ describe("explaining a command line", () => {
     for (const [line, warning] of cases) expect(warn(line), line).toEqual(expect.arrayContaining([expect.stringMatching(warning)]));
     for (const line of [
       'echo "rm -rf /"', "grep -r 'rm -rf /' .", "rm notes.txt", "rm -i *.log", "curl -o x.sh https://x.example", "curl -s https://x.example | jq .", "sort a.txt > b.txt",
-      'eval "$(ssh-agent -s)"', "chmod 755 run.sh", "jq '.[] | [.a, .b]' f.json", "for f in *.jpg; do rm -- \"$f\"; done", "echo hi | sudo tee /etc/motd", "sort -o a.txt a.txt", "kill 123", "sed -i.bak 's/a/b/' f", "sed -Ei 's/a/b/' f", "git push", "a=1 b=2 ls",
+      'eval "$(ssh-agent -s)"', "chmod 755 run.sh", "chmod =r notes.txt", "chmod = secret.txt", "chmod +rwx run.sh", "jq '.[] | [.a, .b]' f.json", "for f in *.jpg; do rm -- \"$f\"; done", "echo hi | sudo tee /etc/motd", "sort -o a.txt a.txt", "kill 123", "sed -i.bak 's/a/b/' f", "sed -Ei 's/a/b/' f", "git push", "a=1 b=2 ls",
       "curl -s https://x.example | python3 -m json.tool", "curl -s https://x.example | perl -ne 'print if /a/'", 'bash deploy.sh "$(curl -s https://x.example)"',
       "echo ===== Done =====", "grep = settings.ini", "tr = ' ' < f", 'echo "It’s done"', "ls # the “big” ones", "sudo fdisk -l", "wipefs /dev/sdb1", "rm './*'", "git clean -nfd", "grep error app.log > error",
       "sudo shutdown -r now", "sudo shutdown -c", "sudo sfdisk -d /dev/sda > table.txt", "sudo parted -l", "sudo iptables -L -n", "docker ps -a",
@@ -659,6 +659,13 @@ describe("moving progress", () => {
     expect(to.items.size).toBe(0);
     expect(() => readExport(to, '{"format":"learnbash-progress","progress":{"solved":{"a":5}}}')).not.toThrow();
     expect(mergeProgress({ solved: {}, hints: {} }, { solved: {}, hints: {} })).toEqual({ solved: {}, hints: {} });
+  });
+
+  test("a text with changes is the same text, another one isn't", () => {
+    const text = "#!/bin/bash\n\necho one\necho two\n";
+    for (const after of [text, `${text}echo three\n`, "#!/bin/bash\necho two\n", "#!/bin/bash\n\necho 1\necho two\n"]) expect(isContinued(text, after), after).toBe(true);
+    for (const after of ["", "echo other\n", "#!/bin/bash\n\nls\n"]) expect(isContinued(text, after), after).toBe(false);
+    expect(isContinued("", "echo one\n")).toBe(true); // there was nothing to lose
   });
 
   test("the learner's scripts come along, next to the ones that are there", () => {
@@ -867,6 +874,8 @@ describe("cron schedules", () => {
     // Spring writes the seconds too, but counts the weekdays as cron does.
     expect(parseCron("0 0 10 ? * 2")).toContain("Spring");
     expect(written("0 0 10 ? * 0")).toBe("0 10 * * 0");
+    expect(parseCron("0 0 10 ? * 1/2")).toMatch(/stays 1-7\/2\.\) Write: 0 10 \* \* \*\/2$/); // Spring: Monday, Wednesday, Friday, Sunday
+    expect(parseCron("0 0 10 ? * */2")).not.toContain("Spring counts");
     // cron has nothing for these: no line that would run on other days.
     for (const line of ["0 10 ? * 6#3 *", "0 10 ? * 6L *", "0 10 L * ? *", "0 10 15W * ? *", "0 0 10 LW * ?"]) {
       expect(written(line), line).toBeUndefined();
@@ -876,6 +885,21 @@ describe("cron schedules", () => {
     expect(parseCron("0 10 ? * 8 *")).toContain("from 0 to 7");
     expect(parseCron("0 10 ? * 2 /x")).toMatch(/^"\?" isn't/); // a mistake in a line for cron, not a schedule for AWS
     expect(parseCron("0 10 ? * 6-2 *")).toContain("5-6,0-1");
+  });
+
+  test("what is suggested in place of a mistake works, and means the same", () => {
+    for (const [line, days, hours] of [
+      ["0 22-4/2 * * *", undefined, [0, 2, 4, 22]], ["0 22-2 * * *", undefined, [0, 1, 2, 22, 23]], ["0 23-0 * * *", undefined, [0, 23]],
+      ["0 0 * * 7/2", [0, 2, 4, 6]], ["0 0 * * 7-2", [0, 1, 2]], ["0 0 * * 7-4/2", [0, 2, 4]], ["0 0 * * fri-mon", [0, 1, 5, 6]], ["0 0 * * 5-2/2", [0, 2, 5]], ["0 5/6 * * *", undefined, [5, 11, 17, 23]],
+    ] as const) {
+      const said = parseCron(line) as string;
+      const instead = /(?:everywhere: |in front of it: )(\S+)/.exec(said)?.[1];
+      expect(instead, `${line}: ${said}`).toBeDefined();
+      const fields = line.split(" ");
+      fields[days ? 4 : 1] = instead!;
+      const s = job(fields.join(" ")).schedule!;
+      expect(days ? s.weekdays : s.hours, `${line}: ${instead}`).toEqual(days ?? hours);
+    }
   });
 
   test("the next times", () => {
@@ -904,9 +928,11 @@ describe("cron schedules", () => {
       ["* 3 * * * /x", "0 3 * * *"], ["*/7 * * * * /x", "only 4"], ["*/90 * * * * /x", "same as 0"], ["0 0 13 * 5 /x", "either"], ["0 0 31 2 * /x", "never runs"],
       ["0 3 * * * tar -czf b-$(date +%F).tgz x", "\\%"], ["0 3 * * * ./x.sh", "whole path"], ["0 3 * * * bash backup.sh", "whole path"], ["0 3 * * * root /x", "/etc/cron.d"],
       ["0 3 * * * /x 2>&1 >> log", "wrong way round"], ["0 3 * * * /x &> log", "sh"], ["0 0 12 * * 1 /x", "without seconds"],
+      ["0 0 8 * * MON-FRI", "without seconds"], ["0 0 8 * * sat,sun /x", "without seconds"], ["0 3 * * * echo a; ./x.sh", "whole path"],
     ]) expect(warned(line), line).toContain(message);
     for (const line of ["0 9 1 1 */7 /x", "0 0 29 2 */7 /x"]) expect(warned(line), line).not.toContain("never runs");
-    for (const line of ["0 3 * * * /home/ada/backup.sh >> /home/ada/backup.log 2>&1", "*/5 * * * * cd /srv/shop && php cron.php", "0 0 * * 0 bash -c 'x'", "@daily ~/bin/x", "0 0 * * * date +\\%F >> ~/log", "0 */6 * * * /x", "0 9 1 * * /x"]) {
+    for (const line of ["0 3 * * * /home/ada/backup.sh >> /home/ada/backup.log 2>&1", "*/5 * * * * cd /srv/shop && php cron.php", "0 0 * * 0 bash -c 'x'", "@daily ~/bin/x", "0 0 * * * date +\\%F >> ~/log", "0 */6 * * * /x", "0 9 1 * * /x",
+      "0 3 * * * cd /srv/app && ./run.sh", "0 6 * * * cd /home/learner/shelf && ./make-list.sh >> job.log 2>&1", "0 3 * * * (cd ~/app; ./run.sh)", "0 3 * * * bash -c '/x &> /tmp/y'", "0 3 * * * monitor --all"]) {
       expect(warned(line), line).toBe("");
     }
   });
@@ -917,6 +943,8 @@ describe("cron schedules", () => {
       ["30 8 * * 1-5", "Mon..Fri *-*-* 08:30:00"], ["*/5 * * * *", "*-*-* *:00/5:00"], ["* * * * *", "*-*-* *:*:00"], ["0 */2 * * *", "*-*-* 00/2:00:00"], ["0 9,17 * * 0,6", "Sat,Sun *-*-* 09,17:00:00"],
       ["0 0 1 1,4,7,10 *", "*-01/3-01 00:00:00"], ["15 3 */2 * *", "*-*-01..31/2 03:15:00"], ["0 0 * * 1,4,7", "Mon,Thu,Sun *-*-* 00:00:00"], ["0 8-18 * * 7", "Sun *-*-* 08..18:00:00"], ["@daily", "*-*-* 00:00:00"], ["@reboot"],
       ["0 6 13 * 5", "*-*-13 06:00:00", "Fri *-*-* 06:00:00"],
+      // With 00/5, systemd 255 leaves out midnight on the 1st of each month.
+      ["0 */5 * * *", "*-*-* 00..23/5:00:00"], ["*/7 * * * *", "*-*-* *:00..59/7:00"], ["0 0 1 */5 *", "*-01..12/5-01 00:00:00"],
     ]) expect(onCalendar(parseCron(line) as CronJob), line).toEqual(lines);
   });
 });
@@ -939,6 +967,10 @@ describe("file permissions", () => {
     expect(describeMode(0o640)).toEqual(["The owner may read and change it.", "The group may read it.", "Everyone else may do nothing with it."]);
     expect(describeMode(0o2770, "folder").at(-1)).toBe("New files in it belong to the folder's group (setgid).");
     expect(describeMode(0)[0]).toMatch(/^Nobody/);
+    // setuid counts for everyone who may run the file, also when the owner may not.
+    for (const mode of [0o4755, 0o4655, 0o4611, 0o4750]) expect(describeMode(mode).at(-1), octal(mode)).toContain("rights of the file's owner");
+    expect(describeMode(0o4644).at(-1)).toContain("does nothing");
+    expect(describeMode(0o2745).at(-1)).toContain("does nothing");
     expect(modeWarnings(0o777).join(" ")).toContain("may change this file");
     expect(modeWarnings(0o644, "folder").join(" ")).toContain("without x");
     // Deleting in a folder takes w and x, so without the x nobody is warned about it.
@@ -967,6 +999,16 @@ describe("file permissions", () => {
     expect(describeChmod("go-w")).toBe("Takes away from the group and everyone else the permission to change it.");
     expect(describeChmod("u=rw,go=")).toBe("Allows the owner to read and change it, and nothing else. Takes every permission away from the group and everyone else.");
     expect(describeChmod("u=rwX,go=rX")).toBe("Allows the owner to read and change it and enter folders, and nothing else. Allows the group and everyone else to read it and enter folders, and nothing else.");
+    // Without a letter for the people, the umask counts, and that leaves the w to the owner.
+    expect(describeChmod("+x")).toBe("Also allows everyone to run it (for a folder: enter it).");
+    expect(describeChmod("a+w")).toBe("Also allows everyone to change it.");
+    const umask = "Usually only the owner: without a letter in front, chmod follows the umask.";
+    expect(describeChmod("+w")).toBe(`Also allows the owner to change it. ${umask} For everyone, write a+w.`);
+    expect(describeChmod("-w")).toBe(`Takes away from the owner the permission to change it. ${umask} For everyone, write a-w.`);
+    expect(describeChmod("+rw")).toBe(`Also allows everyone to read it and the owner to change it. ${umask} For everyone, write a+rw.`);
+    expect(describeChmod("=rw")).toBe(`Allows everyone to read it and the owner to change it, and nothing else. ${umask} For everyone, write a=rw.`);
+    expect(describeChmod("-wx")).toBe(`Takes away from everyone the permission to run it (for a folder: enter it) and from the owner the permission to change it. ${umask} For everyone, write a-wx.`);
+    expect(describeChmod("=r")).toBe("Allows everyone to read it, and nothing else.");
     expect(describeChmod("$mode")).toBeUndefined();
     expect(explainCommand("chmod -R g+w site", { commands: {}, pages: [] }).map((p) => p.note).join(" ")).toContain("Also allows the group to change it.");
   });

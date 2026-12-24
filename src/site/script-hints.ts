@@ -340,6 +340,17 @@ function expansion(text: string): string {
   return text;
 }
 
+/** The text without what Bash puts in: $name, ${…}, $(…), $((…)) and `…`. */
+function withoutExpansions(text: string): string {
+  let rest = "";
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "$") i += expansion(text.slice(i)).length - 1;
+    else if (text[i] === "`") i = text.indexOf("`", i + 1) < 0 ? text.length : text.indexOf("`", i + 1);
+    else rest += text[i];
+  }
+  return rest;
+}
+
 /** The variable of $name or ${name…}, if it's one that could contain spaces. */
 const nameOf = (variable: string) => /^\$\{?([A-Za-z_]\w*|[0-9]+)/.exec(variable)?.[1];
 /** The text without its quotes. */
@@ -403,9 +414,9 @@ export function scriptHints(script: string): ScriptHint[] {
   const tip = (line: number, text: string, url?: string) => add("tip", line, text, url);
 
   const lines = script.split("\n");
-  const stopsAtErrors = all.commands.some((c) => c.text === "set" && (c.words.some((w) => /^-[a-z]*e/.test(w.text)) || c.words.some((w) => w.text === "errexit"))) || /^#!.*\s-e/.test(script);
+  const stopsAtErrors = all.commands.some((c) => c.text === "set" && (c.words.some((w) => /^-[A-Za-z]*e/.test(w.text)) || c.words.some((w) => w.text === "errexit"))) || /^#!.*\s-e/.test(script);
 
-  const stopsAtUnset = all.commands.some((c) => c.text === "set" && c.words.some((w) => /^-[a-z]*u/.test(w.text) || w.text === "nounset"));
+  const stopsAtUnset = all.commands.some((c) => c.text === "set" && c.words.some((w) => /^-[A-Za-z]*u/.test(w.text) || w.text === "nounset"));
 
   // ---- the first line
   const shebang = lines.findIndex((l) => l.startsWith("#!"));
@@ -680,7 +691,7 @@ export function scriptHints(script: string): ScriptHint[] {
     const first = words[0] ?? "";
     // [ "$1"=5 ] and [ -z"$1" ] are one single text.
     const only = words.filter((w) => w !== "!");
-    const glued = t.closed && only.length === 1 ? (/[!=]?=~?/.exec(bare(only[0]).replace(/\$\{[^}]*\}/g, ""))?.[0] ?? /^-[a-z](?=["$])/.exec(only[0])?.[0]) : undefined;
+    const glued = t.closed && only.length === 1 ? (/[!=]?=~?/.exec(withoutExpansions(bare(only[0])))?.[0] ?? /^-[a-z](?=["$])/.exec(only[0])?.[0]) : undefined;
     if (glued) mistake(t.line, `There must be ${glued.startsWith("-") ? `a space behind ‹${glued}›` : `spaces around the ‹${glued}›`}. Without ${glued.startsWith("-") ? "it" : "them"}, this is one single text, and the test is always true.`, "/syntax/test/");
     if (words.includes("===")) mistake(t.line, "Bash has no ‹===›. To compare two texts, write ‹=›.", "/syntax/compare-strings/");
     if (t.open === "[") {

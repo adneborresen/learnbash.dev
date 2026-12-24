@@ -152,7 +152,7 @@ export function commandWarnings(line: string, parts: ExplainedPart[]): Warning[]
 
     const bracket = /^\[\[?(?=[^[])/.exec(c.name);
     if (bracket) mistake(`There must be a space after ${bracket[0]}, because it is a command with arguments.`);
-    else if (/^=(=?$|[^=])/.test(c.words[0] ?? "") && !TAKES_TEXT.has(c.name) && !c.inTest && !/^["']/.test(c.name)) mistake(`To set a variable, write it without spaces around the =, like ${/^[A-Za-z_]\w*$/.test(c.name) ? c.name : "name"}=value. Here, ${c.name} is a command and = is given to it.`);
+    else if (/^=(=?$|[^=])/.test(c.words[0] ?? "") && !TAKES_TEXT.has(c.name) && !(c.name === "chmod" && /^=[rwxXstugo]*$/.test(c.words[0])) && !c.inTest && !/^["']/.test(c.name)) mistake(`To set a variable, write it without spaces around the =, like ${/^[A-Za-z_]\w*$/.test(c.name) ? c.name : "name"}=value. Here, ${c.name} is a command and = is given to it.`);
     if (c.name === "rm" || c.name === "shred") {
       if (has(c, "r", "--recursive") || has(c, "R")) {
         if (targets.some((t) => TOP.test(t))) danger("This deletes a whole system folder or your home folder, with everything in it. Don't run it.");
@@ -183,7 +183,7 @@ export function commandWarnings(line: string, parts: ExplainedPart[]): Warning[]
     if (plain.some((w) => DISK.test(redirectTarget(w) ?? "") || (c.name === "shred" && DISK.test(w)))) danger("Writes over a whole disk. Everything on it is lost.");
     if (c.name === "mv" && targets.at(-1) === "/dev/null") danger("Moving a file to /dev/null doesn't throw it away: as root, it breaks /dev/null. Use rm to delete a file.");
     if (c.name === "chmod") {
-      if (targets.some((t) => /^0?777$|^a[+=]rwx$|^[+]rwx$|^o[+=]r?w/.test(t))) danger("Every user of the machine may change this afterwards. That is almost never what a problem with permissions needs.");
+      if (targets.some((t) => /^0?777$|^a[+=]rwx$|^o[+=]r?w/.test(t))) danger("Every user of the machine may change this afterwards. That is almost never what a problem with permissions needs.");
     }
     if ((c.name === "chmod" || c.name === "chown") && has(c, "R", "--recursive") && targets.slice(1).some((t) => TOP.test(t))) danger("Changes the owner or permissions of a whole system folder. Afterwards you may not be able to log in any more.");
     if (c.name === "kill" && (plain.includes("-9") || plain.includes("-KILL") || plain.includes("-SIGKILL"))) danger("With -9, the program can't save its work or clean up. Try kill without -9 first.");
