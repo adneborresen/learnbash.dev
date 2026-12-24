@@ -1,6 +1,6 @@
 // The search dialog: opened with the button in the header or the "/" key.
 import "./search.css";
-import { respell, searchPages, type SearchEntry } from "./search-rank.ts";
+import { correctedQuery, searchPages, type SearchEntry } from "./search-rank.ts";
 
 let dialog: HTMLDialogElement | undefined;
 let entries: SearchEntry[] | undefined;
@@ -61,7 +61,7 @@ function build(): HTMLDialogElement {
         return li;
       }),
     );
-    const meant = entries && respell(entries, query);
+    const meant = entries && correctedQuery(entries, query);
     note.textContent = !entries ? "Loading…" : query === "" ? "Try: grep, $?, permission denied, loop over files" : results.length === 0 ? "Nothing found. Try another word, or fewer." : meant ? `Results for “${meant}”, not for “${query}”.` : "";
     select(0);
   };
@@ -71,8 +71,7 @@ function build(): HTMLDialogElement {
     if (e.key === "ArrowDown") select(selected + 1);
     else if (e.key === "ArrowUp") select(selected - 1);
     else if (e.key === "Enter") {
-      const link = list.querySelectorAll("a")[selected];
-      if (link) location.assign(link.href);
+      list.querySelectorAll("a")[selected]?.click();
     } else return;
     e.preventDefault();
   });

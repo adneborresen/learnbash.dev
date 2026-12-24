@@ -4,11 +4,13 @@ import zlib from "node:zlib";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { PLAYGROUND_EXAMPLES, PLAYGROUND_FILE, PLAYGROUND_RUN, PLAYGROUND_SETUP } from "../src/content/playground.ts";
 import { SetupError } from "../src/engine/vm-session.ts";
+import { stillRunning } from "../src/site/still-running.ts";
 import {
   createSession,
   runExample,
   startChallenge,
   STATE_FILE,
+  stripAnsi,
   typeCommand,
   type NodeSession,
   withoutEcho,
@@ -184,6 +186,64 @@ describe("files in the editor", () => {
     await expect.poll(() => node.session.runningCommand(), { timeout: 10000 }).toBe("sleep");
     node.session.sendInput("\x03");
     await expect.poll(() => node.session.runningCommand(), { timeout: 10000 }).toBeUndefined();
+    // One of Bash's own commands has no process.
+    void node.session.typeLines("read -r name");
+    await expect.poll(async () => stillRunning((await node.session.runningCommand()) ?? ""), { timeout: 10000 }).toBe("The last command isn't finished: it may be waiting for an answer. Ctrl+C stops it.");
+    node.session.sendInput("Ada\r");
+    await expect.poll(() => node.session.runningCommand(), { timeout: 10000 }).toBeUndefined();
+    await node.session.typeLines("export TERM=dumb");
+    await expect.poll(() => node.session.runningCommand(), { timeout: 10000 }).toBeUndefined();
+  });
+});
+
+describe("typing several lines, as the Run buttons do", () => {
+  const screen = () => stripAnsi(node.terminal.text).replaceAll("\r", "");
+
+  test("each line waits until the shell is ready: sudo and others throw away what comes early", async () => {
+    await startChallenge(node, { setup: PLAYGROUND_SETUP });
+    await node.session.typeLines("echo one > a.txt\nsudo chown root a.txt\nstat -c 'owner %U' a.txt\nfor n in 1 2; do\n  echo \"n $n\"\ndone\n\ncat <<END\nin the text\nEND\n");
+    expect(screen()).toMatch(/\nowner root\n/);
+    expect(screen()).toMatch(/\nn 1\nn 2\n/);
+    expect(screen()).toMatch(/\nin the text\nlearner@/);
+  });
+
+  test("they wait for a program that is still running, also a full-screen one, and not at all after a reset", async () => {
+    await startChallenge(node, { setup: PLAYGROUND_SETUP });
+    let done = false;
+    const typing = node.session.typeLines("echo text > b.txt\nnano b.txt\necho after-nano").then(() => (done = true));
+    await expect.poll(() => node.session.runningCommand(), { timeout: 20000 }).toBe("nano");
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    expect(done).toBe(false);
+    node.session.sendInput("\x18");
+    await typing;
+    expect(screen()).toContain("\nafter-nano\n");
+    expect(await node.session.readFile("b.txt")).toBe("text\n");
+
+    const abandoned = node.session.typeLines("sleep 30\necho never > c.txt");
+    await expect.poll(() => node.session.runningCommand(), { timeout: 10000 }).toBe("sleep");
+    await startChallenge(node, { setup: PLAYGROUND_SETUP });
+    await abandoned;
+    await node.session.typeLines("echo fresh");
+    expect(await node.session.readFile("c.txt")).toBeUndefined();
+  });
+
+  test("a line that was begun and isn't complete makes room", async () => {
+    await startChallenge(node, { setup: PLAYGROUND_SETUP });
+    for (const begun of ["echo 'open", "if true", "cat <<END"]) {
+      node.session.sendInput(`${begun}\r`);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      expect(await node.session.runningCommand(), begun).toBeUndefined();
+      await node.session.typeLines("echo $((40 + 2)) > d.txt");
+      expect(await node.session.readFile("d.txt"), begun).toBe("42\n");
+      await node.session.check("rm /home/learner/d.txt");
+    }
+  });
+
+  test("in a shell that doesn't say when it's ready", async () => {
+    await startChallenge(node, { setup: PLAYGROUND_SETUP });
+    await node.session.typeLines("export TERM=dumb\nsh\necho $((40 + 2))\nexit\necho end");
+    expect(screen()).toMatch(/\n42\n/);
+    expect(screen()).toMatch(/\nend\n/);
   });
 });
 

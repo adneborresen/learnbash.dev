@@ -9,7 +9,7 @@ import { challengeShard, CHALLENGES_DIR, findTodoReviews, loadAllExercises, load
 import { docBodyHtml, docExamples, loadDocs } from "../scripts/lib/docs.ts";
 import { commandData, tryHere } from "../scripts/vite-plugin-docs.ts";
 import { searchEntries } from "../scripts/vite-plugin-search.ts";
-import { respell, searchPages } from "../src/site/search-rank.ts";
+import { correctedQuery, respell, searchPages } from "../src/site/search-rank.ts";
 import { OTHER_COMMANDS, SAME_AS, SEE } from "../src/site/explain-commands.ts";
 import { TOOLS, type Tool } from "../src/site/explain-tools.ts";
 import { explainCommand, type ExplainedPart } from "../src/site/explain.ts";
@@ -182,6 +182,8 @@ test("the search answers what people ask", () => {
   };
   for (const [query, url] of Object.entries(first)) expect(searchPages(entries, query)[0]?.url, query).toBe(url);
   expect(respell(entries, "premissions of direcotry")).toBe("permissions of directory");
+  expect(correctedQuery(entries, "premissions of direcotry")).toBe("permissions of directory");
+  expect(correctedQuery(entries, "grep -r passwrd")).toBeUndefined(); // the results are for exactly this line
   expect(respell(entries, "let's encypt?")).toBe("let's encrypt");
   for (const query of ["permi", "grep -rn x", "kubernetes", "zzzz", "sound", "wget: unabel to resolve"]) expect(respell(entries, query), query).toBeUndefined();
 });

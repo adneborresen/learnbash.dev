@@ -193,12 +193,17 @@ export function respell(entries: SearchEntry[], query: string): string | undefin
   return changed ? corrected.join(" ") : undefined;
 }
 
+/** The words that searchPages() looks for in place of misspelled ones; undefined if it takes the query as it is. */
+export const correctedQuery = (entries: SearchEntry[], query: string): string | undefined =>
+  // A command line is meant as it stands.
+  syntaxOf(query) || commandOf(entries, query) ? undefined : respell(entries, query);
+
 export function searchPages(entries: SearchEntry[], query: string, limit = 12): SearchEntry[] {
   const syntax = syntaxOf(query);
   const about = syntax && entries.find((e) => e.url === syntax);
   if (about) return [about, ...rankPages(entries, query, limit).filter((e) => e !== about)].slice(0, limit);
   const command = commandOf(entries, query);
-  const found = rankPages(entries, (!command && respell(entries, query)) || query, limit);
+  const found = rankPages(entries, correctedQuery(entries, query) ?? query, limit);
   const error = errorOf(entries, query);
   if (error) return [error, ...found.filter((e) => e !== error)].slice(0, limit);
   const line = query.trim();

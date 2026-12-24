@@ -408,6 +408,41 @@ test("the editor keeps Windows line endings", async ({ page }) => {
   await expect.poll(() => screenText(page)).toMatch(/b\s+a\s+s\s+h\s+\\n/);
 });
 
+test("documents: Run runs every line once, whatever the terminal is doing", async ({ page }) => {
+  await page.goto("/commands/chown/");
+  const run = page.locator(".example .run");
+  // Pressed again and again while Linux is loading.
+  await run.first().click();
+  await run.nth(1).click();
+  await expect(run.nth(1)).toBeDisabled();
+  await ready(page);
+  // sudo throws away what was typed before it started.
+  await expect.poll(() => screenText(page)).toMatch(/ada learner \d+ .*prices\.txt/);
+  await expect.poll(() => screenText(page)).toContain("ada shopteam prices.txt");
+  await expect(run.nth(1)).toBeEnabled();
+
+  // A quote that was never closed: the example must not become part of the text.
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect.poll(() => screenText(page)).not.toContain("shopteam");
+  await page.locator("#term").click();
+  await page.keyboard.type("echo 'never closed\n");
+  await expect.poll(() => screenText(page)).toMatch(/> *$/);
+  await run.nth(1).click();
+  await expect.poll(() => screenText(page)).toContain("ada shopteam prices.txt");
+
+  // A question of Bash's own read: the example isn't the answer.
+  await page.locator("#term").click();
+  await page.keyboard.type("clear; read -r name\n");
+  await expect.poll(() => screenText(page)).not.toContain("shopteam");
+  await run.nth(1).click();
+  await expect(page.locator("#drawer-note")).toContainText("may be waiting for an answer");
+  await page.locator("#term").click();
+  await page.keyboard.type("Ada\n");
+  await run.nth(1).click();
+  await expect.poll(() => screenText(page)).toContain("ada shopteam prices.txt");
+  await expect(page.locator("#drawer-note")).toBeEmpty();
+});
+
 test("search: opened with /, finds pages, Enter goes there", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("/");
@@ -423,11 +458,33 @@ test("search: opened with /, finds pages, Enter goes there", async ({ page }) =>
   await expect(page.locator(".search-note")).toBeEmpty();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/commands\/grep\/$/);
+  // A command line is looked for as it stands, and the page says nothing else.
+  await page.keyboard.press("/");
+  await box.fill("grep -r passwrd");
+  await expect(page.getByRole("option").nth(1)).toContainText("grep -r passwrd");
+  await expect(page.locator(".search-note")).toBeEmpty();
+  // A result on this same page closes the search.
+  await page.goto("/guides/glossary/");
+  await page.keyboard.press("/");
+  await box.fill("kernel");
+  await expect(page.getByRole("option").first()).toHaveAttribute("href", /^\/guides\/glossary\/#/);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/guides\/glossary\/#/);
+  await expect(page.locator("dialog.search")).toBeHidden();
   // "/" in a text field is just a slash.
   await page.goto("/explain/");
   await page.locator("#command").click();
   await page.keyboard.type("ls /");
   await expect(page.locator("dialog.search")).toHaveCount(0);
+});
+
+test("search: says so when it can't be loaded", async ({ page }) => {
+  await page.route("**/assets/search*", (route) => route.abort());
+  await page.goto("/guides/");
+  await page.getByRole("button", { name: /Search/ }).first().click();
+  await expect(page.getByRole("dialog")).toContainText("The search couldn't be loaded");
+  await page.getByRole("button", { name: "OK" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("explain: every part of a command line, and a link to it", async ({ page }) => {
@@ -613,6 +670,17 @@ test("quiz: answers are explained and remembered", async ({ page }) => {
   await expect(page.locator(".verdict")).toHaveCount(0);
   await page.reload();
   await expect(page.locator("#quiz-progress")).toContainText(right?.includes("✔") ? "1 of" : "0 of");
+});
+
+test("quiz: after Back, the question is still about the chosen topic", async ({ page }) => {
+  await page.goto("/quiz/");
+  await page.locator("#quiz-topic").selectOption("Tests and decisions");
+  const progress = await page.locator("#quiz-progress").textContent();
+  await page.goto("/guides/");
+  await page.goBack();
+  await expect(page.locator("#quiz-topic")).toHaveValue("Tests and decisions");
+  await expect(page.locator("#quiz-progress")).toHaveText(progress!);
+  await expect(page.locator("#quiz-card")).toContainText("Tests and decisions");
 });
 
 test("progress: moves to another browser with a file, and can be deleted", async ({ page, browser }) => {

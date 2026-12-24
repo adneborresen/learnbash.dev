@@ -33,7 +33,11 @@ function showProgress() {
   $("quiz-progress").textContent = `${known(ids, data)} of ${ids.length} known`;
 }
 
+/** The topic of the question that's shown. */
+let asked: string | undefined;
+
 function ask(focus: boolean) {
+  asked = topic.value;
   showProgress();
   const id = nextQuestion(inTopic().map((q) => q.id), data, recent);
   const q = questions.find((x) => x.id === id);
@@ -75,3 +79,5 @@ function showDone() {
 topic.addEventListener("change", () => ask(false));
 ask(false);
 pageDrawn();
+// After Back, the browser fills in the box again only now.
+addEventListener("pageshow", () => topic.value !== asked && ask(false));

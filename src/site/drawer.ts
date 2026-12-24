@@ -43,8 +43,10 @@ export class Drawer {
 
   /** Types this command. The button is off until then; prepare runs just before. */
   type(command: string, button: HTMLButtonElement, prepare?: (machine: Machine) => Promise<unknown>): void {
+    const focused = document.activeElement === button;
+    button.disabled = true;
     void this.open();
-    this.queue = this.queue.then(() => this.run(command, button, prepare));
+    this.queue = this.queue.then(() => this.run(command, button, focused, prepare));
   }
 
   private say(text: string) {
@@ -73,9 +75,7 @@ export class Drawer {
     return m;
   }
 
-  private async run(command: string, button: HTMLButtonElement, prepare?: (machine: Machine) => Promise<unknown>) {
-    const focused = document.activeElement === button;
-    button.disabled = true;
+  private async run(command: string, button: HTMLButtonElement, focused: boolean, prepare?: (machine: Machine) => Promise<unknown>) {
     try {
       // Not open(): it may have been closed since.
       const m = await this.machine;
@@ -88,7 +88,7 @@ export class Drawer {
       }
       this.say("");
       await prepare?.(m);
-      m.session.typeLines(command);
+      void m.session.typeLines(command);
       m.view.term.scrollToBottom();
     } catch (e) {
       console.error(e);

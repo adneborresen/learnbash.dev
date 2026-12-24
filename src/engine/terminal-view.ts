@@ -101,7 +101,7 @@ export class TerminalView {
       leftover -= lines;
       const buffer = this.term.buffer.active;
       if (buffer.type === "alternate") {
-        this.input(`${ESC}[${lines < 0 ? "A" : "B"}`.repeat(Math.abs(lines)));
+        this.input(this.cursorKey(`${ESC}[${lines < 0 ? "A" : "B"}`).repeat(Math.abs(lines)));
       } else {
         const atTop = buffer.viewportY === 0;
         const atBottom = buffer.viewportY >= buffer.baseY;
@@ -136,6 +136,11 @@ export class TerminalView {
 
   focus(): void {
     this.term.focus();
+  }
+
+  /** Some programs, such as less and man, ask the terminal for other codes for the arrow keys, and only know those. */
+  private cursorKey(bytes: string): string {
+    return this.term.modes.applicationCursorKeysMode && /^.\[[A-D]$/.test(bytes) ? bytes.replace("[", "O") : bytes;
   }
 
   /** Every key goes this way. */
@@ -176,7 +181,7 @@ export class TerminalView {
       // Keep focus (and the phone keyboard) on the terminal.
       button.addEventListener("pointerdown", (e) => e.preventDefault());
       button.addEventListener("click", () => {
-        this.input(bytes);
+        this.input(this.cursorKey(bytes));
         this.term.focus();
       });
       container.append(button);

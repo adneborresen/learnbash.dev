@@ -13,4 +13,5 @@ const LEAVE: Record<string, string> = {
 };
 
 /** For a command that can't be typed into the terminal now, because something is running there. */
-export const stillRunning = (name: string): string => `“${name}” is still running in the terminal. Leave it first with ${LEAVE[name] ?? "Ctrl+C"}.`;
+export const stillRunning = (name: string): string =>
+  name === "the last command" ? "The last command isn't finished: it may be waiting for an answer. Ctrl+C stops it." : `“${name}” is still running in the terminal. Leave it first with ${LEAVE[name] ?? "Ctrl+C"}.`;

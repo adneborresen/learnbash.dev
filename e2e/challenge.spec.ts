@@ -243,6 +243,22 @@ test.describe("on a phone", () => {
       await touch("touchEnd");
     }
     expect(await screenText(page)).toContain("Usage: cat");
+
+    // less only knows the arrow keys that it has asked the terminal for.
+    await page.locator("#term").tap();
+    await page.keyboard.type("clear; seq -f 'line %g.' 500 | less\n");
+    await expect.poll(() => screenText(page)).toMatch(/^line 1\./);
+    await page.getByRole("button", { name: "Down arrow" }).click();
+    await expect.poll(() => screenText(page)).toMatch(/^line 2\./);
+    const now = (await page.locator("#term").boundingBox())!; // the page may have scrolled
+    const from = now.y + now.height * 0.7;
+    await touch("touchStart", from);
+    for (let step = 1; step <= 5; step++) await touch("touchMove", from - step * 20);
+    await touch("touchEnd");
+    await expect.poll(async () => Number(/^line (\d+)/.exec(await screenText(page))?.[1])).toBeGreaterThan(3);
+    await page.getByRole("button", { name: "Up arrow" }).click();
+    await page.keyboard.type("g");
+    await expect.poll(() => screenText(page)).toMatch(/^line 1\./);
   });
 });
 

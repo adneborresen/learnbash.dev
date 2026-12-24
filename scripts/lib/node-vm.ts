@@ -226,14 +226,16 @@ export function withoutEcho(text: string, line: string): string | undefined {
 }
 
 /**
- * Types an example from a document line by line, like its Run button does,
+ * Types an example from a document line by line, with what its Run button uses,
  * and returns what the commands print: no prompts, no echo, no carriage returns.
  */
 export async function runExample(node: NodeSession, example: string, timeoutMs = 20000): Promise<string> {
   let printed = "";
-  for (const line of example.split("\n")) {
+  const lines = example.split("\n");
+  for (const [i, line] of lines.entries()) {
     const from = node.terminal.text.length;
-    node.session.sendInput(`${line}\r`);
+    let ready = 0; // when the button would type the next line
+    void node.session.type(`${line}\r`).then(() => (ready = Date.now()));
     // Done when the terminal shows a prompt again and stays quiet.
     const deadline = Date.now() + timeoutMs;
     let quietFor = 0;
@@ -259,7 +261,12 @@ export async function runExample(node: NodeSession, example: string, timeoutMs =
           break;
         }
       }
+      if (i < lines.length - 1 && ready > 0 && Date.now() - ready > 1500) throw new Error(`Run would type the next line too early after ${JSON.stringify(line)}`);
       if (Date.now() > deadline) throw new Error(`no prompt after ${JSON.stringify(line)}; the terminal shows: ${JSON.stringify(text.slice(-300))}`);
+    }
+    for (let wait = 0; i < lines.length - 1 && ready === 0; wait += 40) {
+      if (wait > 3000) throw new Error(`Run would not type the next line after ${JSON.stringify(line)}`);
+      await new Promise((resolve) => setTimeout(resolve, 40));
     }
   }
   return utf8Text(printed).replaceAll("\r", "");

@@ -65,6 +65,17 @@ function utf8(text: string): string {
 const TIMED_OUT = 124;
 const WAS_RESET = "the VM was reset";
 const CTRL_L = String.fromCharCode(12); // bash: clear the screen, redraw the prompt
+const CTRL_C = String.fromCharCode(3);
+
+// Bash's line editor switches "bracketed paste" on when it waits for a line, and off when it has
+// got one. That holds for any prompt, also for the > of a line that isn't complete. Full-screen
+// programs such as nano do the same, but no prompt follows: they open the terminal's second screen.
+const ESC = String.fromCharCode(27);
+const MODE = new RegExp(`${ESC}\\[\\?(2004|1049)([hl])$`);
+const ESCAPES = new RegExp(`${ESC}\\[[0-9;?]*[A-Za-z]`, "g");
+/** Shells without that (sh, or with TERM=dumb): the prompt is the last thing, and nothing more comes. */
+const PROMPT = /[$#>] $/;
+const QUIET = 300;
 
 export class VmSession {
   readonly agent: AgentClient;
@@ -76,11 +87,47 @@ export class VmSession {
   /** Counts the starts: a request made before the last one is about a machine that's gone. */
   private starts = 0;
   private resetListeners: Array<() => void> = [];
+  /** The last bit of what the terminal shows, and when it came. */
+  private shown = "";
+  private shownAt = 0;
+  /** The line editor waits for a line; `asked` counts how often it has begun to. */
+  private editing = true;
+  private asked = 0;
+  private fullScreen = false;
+  private typing: Promise<unknown> = Promise.resolve();
 
   constructor(vm: V86Like, snapshot: Snapshot) {
     this.vm = vm;
     this.snapshot = snapshot;
     this.agent = new AgentClient(vm);
+    this.onOutput((byte) => this.watch(byte));
+  }
+
+  private watch(byte: number): void {
+    if (this.shown.length > 400) this.shown = this.shown.slice(-200);
+    this.shown += String.fromCharCode(byte);
+    this.shownAt = performance.now();
+    if (byte !== 104 && byte !== 108) return; // h, l
+    const mode = MODE.exec(this.shown);
+    if (mode?.[1] === "1049") {
+      this.fullScreen = mode[2] === "h";
+      if (this.fullScreen && this.editing) {
+        this.editing = false;
+        this.asked--;
+      }
+    } else if (mode && !this.fullScreen) {
+      this.editing = mode[2] === "h";
+      if (this.editing) this.asked++;
+      this.shown = "";
+    }
+  }
+
+  /** Whether a prompt is there: that of the line editor, or one without it. */
+  private atPrompt(asked = this.asked - 1): boolean {
+    const text = this.shown.replace(ESCAPES, "");
+    const quiet = performance.now() - this.shownAt > QUIET;
+    if (this.editing && this.asked > asked) return text.trim() !== "" || quiet; // (The prompt can be empty.)
+    return quiet && !this.fullScreen && PROMPT.test(text);
   }
 
   /** Bytes the learner's shell writes to the terminal. */
@@ -116,6 +163,9 @@ export class VmSession {
       await this.vm.restore_state(state);
       if (!this.vm.is_running()) await this.vm.run();
       const t2 = performance.now();
+      this.shown = "";
+      this.editing = true;
+      this.fullScreen = false;
       for (const listener of this.resetListeners) listener();
 
       // Clock, terminal size and setup in a single round trip to the agent.
@@ -147,16 +197,55 @@ export class VmSession {
     });
   }
 
-  /** Types a command (or several lines) into the learner's shell, in place of what is half typed there. */
-  typeLines(text: string): void {
-    this.sendInput(`${CLEAR_LINE}${text.replace(/\n+$/, "").replace(/\n/g, "\r")}\r`);
+  /**
+   * Types a command (or several lines) into the learner's shell, in place of what
+   * is half typed there. Each line waits until the shell is ready for it: sudo and
+   * ssh throw away what comes early, and other programs would take it as an answer.
+   * Resolves after the last one, or when the machine is reset.
+   */
+  typeLines(text: string): Promise<void> {
+    const { starts } = this;
+    const typed = this.typing.then(async () => {
+      if (starts !== this.starts) return;
+      // A line that isn't complete, such as one with an open quote: > is asking for the rest.
+      if (this.editing && /^\r?> /.test(this.shown) && !(await this.type(CTRL_C))) return;
+      let clear = CLEAR_LINE;
+      for (const line of text.replace(/\n+$/, "").split("\n")) {
+        if (!(await this.type(`${clear}${line}\r`))) return;
+        clear = "";
+      }
+    });
+    this.typing = typed;
+    return typed;
   }
 
-  /** The program in the foreground of the terminal; undefined at the prompt. */
+  /** One line into the shell. Resolves when it's ready for the next one; to false if the machine was reset. */
+  type(line: string): Promise<boolean> {
+    const { starts, asked } = this;
+    this.shown = ""; // the prompt that is there now isn't the next one
+    this.sendInput(line);
+    return new Promise((resolve) => {
+      const look = () => {
+        if (starts !== this.starts) resolve(false);
+        else if (this.atPrompt(asked)) resolve(true);
+        else setTimeout(look, 20);
+      };
+      setTimeout(look, 20);
+    });
+  }
+
+  /**
+   * What the terminal is busy with; undefined at the prompt. Bash's own commands,
+   * such as read, have no process: for them, it's "the last command".
+   */
   runningCommand(): Promise<string | undefined> {
     return this.enqueue(async () => {
       const r = await this.agent.run(`${CHECK_LIB}\nrunning_command | head -n 1`);
-      return r.out || undefined;
+      if (r.out) return r.out;
+      // The prompt may be on its way.
+      for (const until = performance.now() + 2 * QUIET; performance.now() < until; await new Promise((resolve) => setTimeout(resolve, 20)))
+        if (this.atPrompt()) return undefined;
+      return "the last command";
     });
   }
 
@@ -222,6 +311,7 @@ ${script ? 'bash -n -- "$f" || exit 4' : ""}`,
   }
 
   destroy(): Promise<void> {
+    this.starts++;
     this.agent.cancelAll("the VM was shut down");
     return this.vm.destroy();
   }
