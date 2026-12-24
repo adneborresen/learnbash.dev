@@ -9,7 +9,7 @@
 // kept per version ("build"): the present one, and the one that was saved as a
 // whole on /progress/ (src/site/offline.ts), until it's saved there again.
 const BUILD = "__BUILD__";
-const VM = "learnbash-vm"; // only the current snapshot, it's large
+const VM = "learnbash-vm"; // snapshots are large: only the current one, and the one of the saved copy
 const ASSETS = `learnbash-assets-${BUILD}`;
 const PAGES = `learnbash-pages-${BUILD}`;
 const SAVED = "learnbash-saved";
@@ -19,11 +19,13 @@ const SAVED = "learnbash-saved";
 
 self.addEventListener("install", () => self.skipWaiting());
 
+/** The list of what is in the saved copy (see scripts/vite-plugin-offline.ts); undefined if there is none. */
+const savedCopy = async () => (await caches.match("/offline.json", { cacheName: SAVED }))?.json();
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const saved = await caches.match("/offline.json", { cacheName: SAVED });
-      const keep = [BUILD, saved && (await saved.json()).build];
+      const keep = [BUILD, (await savedCopy())?.build];
       const old = (name) => /^learnbash-(assets|pages|copy)-/.test(name) && !keep.includes(name.split("-").at(-1));
       await Promise.all((await caches.keys()).filter(old).map((name) => caches.delete(name)));
       await self.clients.claim();
@@ -39,20 +41,16 @@ function save(event, cacheName, request, response) {
     (async () => {
       const cache = await caches.open(cacheName);
       if (cacheName !== VM) return cache.put(request, copy);
-      try {
-        await cache.put(request, copy);
-        await deleteOldSnapshots(cache, request.url);
-      } catch {
-        // Not enough space for both. Without the old one, the next visit can save it. Only a
-        // copy of the whole site (see above) still needs the old one.
-        const saved = await caches.match("/offline.json", { cacheName: SAVED });
-        await deleteOldSnapshots(cache, request.url, saved && (await saved.json()).vm);
-      }
+      // Without enough space for both, the old one goes all the same: then the next visit can save the new one.
+      await cache.put(request, copy).catch(() => {});
+      await deleteOldSnapshots(cache, request.url);
     })().catch(() => {}),
   );
 }
 
-async function deleteOldSnapshots(cache, present, needed) {
+/** All but the present one and the one that the saved copy of the site needs. */
+async function deleteOldSnapshots(cache, present) {
+  const needed = (await savedCopy())?.vm;
   for (const { url } of await cache.keys()) if (url !== present && new URL(url).pathname !== needed) await cache.delete(url);
 }
 
@@ -60,9 +58,12 @@ async function deleteOldSnapshots(cache, present, needed) {
 const find = async (request, cacheName) =>
   (await caches.match(request, { cacheName, ignoreVary: true })) ?? caches.match(request, { ignoreVary: true });
 
-/** vm.json says which snapshot to load: the one that is saved here, also when a newer one has been announced. */
+/**
+ * vm.json says which snapshot to load: one that is saved here, also when a newer one has
+ * been announced. First the one that belongs to the pages which are used offline.
+ */
 async function findVm(key) {
-  for (const name of [PAGES, ...(await caches.keys())]) {
+  for (const name of [await offlinePages(), PAGES, ...(await caches.keys())]) {
     const response = await caches.match(key, { cacheName: name, ignoreVary: true });
     if (response && (await caches.match(`/vm/${(await response.clone().json()).state}`, { cacheName: VM, ignoreVary: true }))) return response;
   }
@@ -70,8 +71,8 @@ async function findVm(key) {
 
 /** The pages to use offline: of the version that's here as a whole, if there is one. */
 async function offlinePages() {
-  const saved = await caches.match("/offline.json", { cacheName: SAVED });
-  return saved ? `learnbash-copy-${(await saved.json()).build}` : PAGES;
+  const saved = await savedCopy();
+  return saved ? `learnbash-copy-${saved.build}` : PAGES;
 }
 
 async function fromCache(event, cacheName) {

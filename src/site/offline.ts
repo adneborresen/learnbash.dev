@@ -57,4 +57,6 @@ export async function saveOffline(list: OfflineList, onProgress: (done: number, 
   // Now that all of it is here, the service worker keeps it, and earlier copies can go.
   await (await caches.open("learnbash-saved")).put("/offline.json", new Response(JSON.stringify(list)));
   for (const name of await caches.keys()) if (/^learnbash-(assets|pages|copy)-/.test(name) && !name.endsWith(list.build)) await caches.delete(name);
+  const vm = await caches.open("learnbash-vm");
+  for (const { url } of await vm.keys()) if (new URL(url).pathname !== list.vm) await vm.delete(url);
 }
