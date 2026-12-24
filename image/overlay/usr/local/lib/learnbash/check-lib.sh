@@ -160,23 +160,31 @@ run_script() {
   # The script prints into named pipes. Files would refuse a script that writes
   # to /dev/stderr (they are root's), or it would empty them. `end` gets a line
   # when nobody can write to one of the two any more. Only the first megabyte is
-  # kept, or an endless loop that prints would fill the machine's memory.
+  # kept, or an endless loop that prints would fill the machine's memory. (Without
+  # stdbuf, head keeps what it has read until the pipe closes, and that is too late
+  # when a program in the background still has it open.)
   local run=/run/learnbash/run
   rm -f "$run".*
   mkfifo -m 622 "$run.out" "$run.err" "$run.end"
   # shellcheck disable=SC2094 # they are pipes
   exec 5<>"$run.end" 8<>"$run.out" 9<>"$run.err" 6<"$run.out" 7<"$run.err"
-  { head -c 1000000 <&6 > "$run.out.txt"; read -r -N 1 -u 6 && cat <&6 > /dev/null; echo >&5; } 7<&- 8>&- 9>&- &
-  { head -c 1000000 <&7 > "$run.err.txt"; read -r -N 1 -u 7 && cat <&7 > /dev/null; echo >&5; } 6<&- 8>&- 9>&- &
+  { stdbuf -o0 head -c 1000000 <&6 > "$run.out.txt"; read -r -N 1 -u 6 && cat <&6 > /dev/null; echo >&5; } 7<&- 8>&- 9>&- &
+  { stdbuf -o0 head -c 1000000 <&7 > "$run.err.txt"; read -r -N 1 -u 7 && cat <&7 > /dev/null; echo >&5; } 6<&- 8>&- 9>&- &
+  # The code and the names come from a file. On the command line, the script's own
+  # `pgrep -f NAME` would find them there, and `pkill -f NAME` would end the check.
+  # (It is opened here, because the learner may not enter the folder.)
+  printf '%s\0' "${prepare-}" "${folder-}" "$file" "$@" > "$run.args"
   # shellcheck disable=SC2016 # expanded by the inner shells
   printf '%s' "${stdin-}" | timeout -k 1 "${seconds:-12}" /bin/busybox unshare -m /bin/sh -c '
-    mount --bind "$1" /home/learner && shift && exec su -s /bin/bash learner -c '\''
+    mount --bind "$1" /home/learner && exec su -s /bin/bash learner -c '\''
+      mapfile -d "" -t args <&4; exec 4<&-
+      set -- "${args[@]}"; unset args
       code=$1 dir=$2 file=$3; shift 3
       cd "/home/learner/$dir" || exit 125
       [ -z "$code" ] || eval "$code"
       if [ -x "/home/learner/$file" ]; then exec "/home/learner/$file" "$@"; else exec bash "/home/learner/$file" "$@"; fi
-    '\'' -- bash "$@"' sh "$sandbox" "${prepare-}" "${folder-}" "$file" "$@" \
-    >&8 2>&9 5>&- 6<&- 7<&- 8>&- 9>&-
+    '\''' sh "$sandbox" \
+    4<"$run.args" >&8 2>&9 5>&- 6<&- 7<&- 8>&- 9>&-
   status=$?
   exec 6<&- 7<&- 8>&- 9>&-
   if [ "$status" = 124 ] || [ "$status" = 137 ]; then

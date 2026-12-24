@@ -27,7 +27,8 @@ END
 [ ! -e "$sandbox/.too-long" ] || fail "A supplier that never answers still gets more than 4 seconds. After 3 seconds, the script should give up on it."
 err=${err%%$'\n'*}
 [ -e "$sandbox/.asked" ] || [ -e "$sandbox/.bad.asked" ] || fail "The script doesn't ask anybody any more. It should run ~/ask-supplier.sh for each of the four suppliers.${err:+  Bash says: ${err#*delivery-times.sh: }}"
-if [ "$out" != $'lund: 4 days\nrossi: 4 days\ntanaka: 4 days\nokafor: 4 days' ]; then
+# (In any order: a script may ask all of them at the same time.)
+if [ "$(sort <<< "$out")" != $'lund: 4 days\nokafor: 4 days\nrossi: 4 days\ntanaka: 4 days' ]; then
   fail "On a morning when all four suppliers answer at once, the script should print their four answers and nothing else. It printed: ${out//$'\n'/ / }${err:+  Bash says: ${err#*delivery-times.sh: }}"
 fi
 good_status=$status

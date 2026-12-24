@@ -205,6 +205,11 @@ printf '%s|%s|%s' "$status" "$out" "$err"`);
     expect(await run("echo; echo a; echo; echo")).toBe("0|\na|");
     expect(await run("exec > >(tee log); echo hi")).toBe("0|hi|");
     expect(await run("sleep 25 & echo started")).toBe("0|started|");
+    // What it prints bit by bit isn't lost when a program in the background keeps the pipe open.
+    const slowly = "echo one; sleep 0.2; echo two; echo bad >&2; sleep 0.2; echo three; echo worse >&2";
+    expect(await run(`sleep 25 & ${slowly}`)).toBe("0|one\ntwo\nthree|bad\nworse");
+    // The names and the code of the check aren't on any command line: a script that looks for itself, or ends others, finds only itself.
+    expect(await run('pgrep -fc "s[.]sh"; pkill -f "some[-]program"; echo "$# $1 $3"', "prepare='true some-program' run_script s.sh 'a  b' '' $'c\\nd'")).toBe("0|1\n3 a  b c\nd|");
     expect(await run('while read -r l; do echo "<$l>"; done', "stdin=$'x\\ny' run_script s.sh; run_script --again s.sh")).toBe("0||");
     expect((await run("seq 16000")).length).toBe("0||".length + 84893); // more than fits into a pipe
     expect((await run("head -c 2000000 /dev/zero | tr '\\0' x")).length).toBe("0||".length + 1_000_000);
