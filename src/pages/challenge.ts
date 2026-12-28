@@ -16,6 +16,7 @@ import { FileEditor } from "../site/file-editor.ts";
 import { showLoadError } from "../site/load-error.ts";
 import { confirmClick, disableWhile, Machine } from "../site/machine.ts";
 import { ProgressStore } from "../site/progress.ts";
+import { learningHtml } from "../site/exercise-learning.ts";
 import { challengeIdFromPath, challengeUrl, HOME_URL, PRACTICE_URL, practiceIdFromPath, practiceUrl } from "../site/routes.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -244,6 +245,14 @@ function renderText(e: CompiledExercise) {
   $("title").textContent = e.title;
   // Trusted HTML: compiled from the repo's Markdown at build time.
   $("story").innerHTML = e.storyHtml;
+  const learning = learningHtml(e.learning);
+  // Keep an already-open review section when the static page is hydrated.
+  const reviewOpen = $("learning").querySelector("details")?.open;
+  if ($("learning").innerHTML !== learning) {
+    $("learning").innerHTML = learning;
+    const review = $("learning").querySelector("details");
+    if (review && reviewOpen) review.open = true;
+  }
   $("goal").innerHTML = e.goalHtml;
   $("explanation").innerHTML = e.explanationHtml;
   if (e.solutionHtml) {

@@ -364,6 +364,7 @@ function compile(e: LoadedChallenge | LoadedPractice, text: Pick<CompiledExercis
     answerLabel: e.meta.answer_label,
     edit: e.meta.edit,
     solutionHtml: e.meta.show_solution ? solutionHtml(e.solution) + otherWaysHtml(e) : undefined,
+    learning: { learn: [], review: [] }, // filled in by the build, which also has the documents
     lookUp: [], // filled in by the build, which also has the documents
     setup: e.setup,
     checkScript: e.check,

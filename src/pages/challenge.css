@@ -9,7 +9,7 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "intro" "work" "controls" "solved" "hints";
 }
-.intro { grid-area: intro; }
+.intro { grid-area: intro; min-width: 0; }
 .workspace { grid-area: work; min-width: 0; }
 .controls { grid-area: controls; }
 .solved { grid-area: solved; }
@@ -19,6 +19,16 @@
 .intro h1 { margin: 2px 0 10px; font-size: 1.6rem; line-height: 1.25; }
 .goal { margin-top: 14px; padding: 12px 14px; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; }
 .goal h2, .hints h2 { margin: 0 0 4px; font-size: 0.95rem; }
+
+.learning { margin-top: 18px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.learning h2 { margin: 0 0 6px; font-size: 1rem; }
+.learning-intro { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.learning-resources { list-style: none; margin: 12px 0 0; padding: 0; }
+.learning-resources li + li { margin-top: 12px; }
+.learning-resources a { display: inline-block; padding: 3px 0; font-weight: 600; overflow-wrap: anywhere; }
+.learning-resources p { margin: 0; color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.learning-review { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+.learning-review summary { cursor: pointer; padding: 3px 0; font-size: 0.9rem; font-weight: 600; }
 
 #term { height: max(260px, 52vh); }
 
