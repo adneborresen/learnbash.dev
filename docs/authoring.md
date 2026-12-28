@@ -7,7 +7,8 @@
 
 ## Course challenges
 
-Each challenge is one folder in `challenges/`. Adding a folder is all it takes: no code changes.
+Each challenge is one folder in `challenges/`. The site discovers the folder automatically;
+new concepts also need learning resources, as described below.
 
 ```
 challenges/
@@ -71,6 +72,27 @@ Teach the concept properly. Shown after the challenge is solved.
 All six `##` sections are required, in this order. Markdown is supported (code blocks, tables,
 `<kbd>`). The validator also checks that `reuses` only names things an earlier challenge
 `introduces`, to catch declared prerequisite mistakes. Teaching one idea at a time still requires a human review.
+
+### Help before the challenge
+
+Every course and practice exercise has a **Before you try** section above its goal. It links to
+the site's lessons and reference pages, with a short description of each. Links open in a new
+tab so reading a lesson does not replace the challenge's running terminal. Help is available
+before solving, without using a hint, and is included in the built HTML.
+
+`scripts/lib/exercise-learning.ts` maps course `introduces` and `reuses` to documents. New
+concepts appear first; reused concepts and related pages sit under **Review and related help**.
+For a project with no new concepts, its resources are shown directly. Practice exercises have
+their own curated mappings because learners can attempt them in any order. A document's
+`exercises` list also contributes related help.
+
+The first four primary resources are visible; longer lists expand under **More learning resources**
+so the goal stays easy to reach on a phone.
+
+When adding a concept or practice exercise, add its resources there. Choose pages that explain
+the commands and syntax needed for the goal, and keep the most useful introduction first.
+`npm run check:content` and the site build reject missing mappings or missing target pages.
+The explanation and solution still stay hidden until the exercise is solved.
 
 **Accuracy:** if you are not 100% sure a statement is true for Bash/GNU tools in general, mark it
 with an HTML comment right next to it. It is hidden from learners and listed by

@@ -13,9 +13,11 @@ import type { Connect, Plugin } from "vite";
 import type { ChallengeSummary, CompiledExercise, PracticeSummary } from "../src/content/schema.ts";
 import { PARTS } from "../src/content/parts.ts";
 import { escapeHtml } from "../src/site/highlight.ts";
+import { learningHtml } from "../src/site/exercise-learning.ts";
 import { challengeIdFromPath, challengeUrl, HOME_URL, PRACTICE_URL, practiceIdFromPath, practiceUrl } from "../src/site/routes.ts";
-import { CHALLENGES_DIR, compileChallenge, compilePractice, loadAllExercises, PRACTICE_DIR } from "./lib/challenges.ts";
+import { CHALLENGES_DIR, compileChallenge, compilePractice, loadAllExercises, PRACTICE_DIR, type LoadedChallenge, type LoadedPractice } from "./lib/challenges.ts";
 import { CONTENT_DIR, loadDocs } from "./lib/docs.ts";
+import { exerciseLearning, learningErrors } from "./lib/exercise-learning.ts";
 import { withLayout } from "./lib/layout.ts";
 import { courseListHtml, practiceListHtml } from "./lib/lists.ts";
 import { withHeadTags } from "./vite-plugin-seo.ts";
@@ -56,6 +58,20 @@ export function challengesPlugin(): Plugin {
   let cache: ReturnType<typeof loadAllExercises> | undefined;
   let docs: ReturnType<typeof loadDocs>["docs"] | undefined;
   const load = () => (cache ??= loadAllExercises());
+  const documents = () => {
+    if (docs) return docs;
+    const loaded = loadDocs();
+    const { challenges, practice } = load();
+    const errors = [...loaded.errors, ...learningErrors(challenges, practice, loaded.docs)];
+    if (errors.length > 0) throw new Error(`Invalid learning resources:\n  - ${errors.join("\n  - ")}`);
+    return (docs = loaded.docs);
+  };
+  const compileExercise = (e: LoadedChallenge | LoadedPractice): CompiledExercise => ({
+    ...("order" in e ? compileChallenge(e) : compilePractice(e)),
+    learning: exerciseLearning(e, documents()),
+    lookUp: documents().filter((d) => d.meta.exercises.includes(e.meta.id))
+      .map((d) => ({ title: d.meta.title.replaceAll("`", ""), url: d.url })),
+  });
   const virtual = (id: string) => [CHALLENGE_INDEX, PRACTICE_INDEX, EXERCISES].includes(id) || id.startsWith(ONE);
 
   return {
@@ -87,11 +103,7 @@ export function challengesPlugin(): Plugin {
       const c = challenges.find((e) => e.meta.id === wanted);
       const p = practice.find((e) => e.meta.id === wanted);
       if (!c && !p) this.error(`no exercise ${wanted}`);
-      // (Invalid documents are reported by the docs plugin.)
-      const lookUp = (docs ??= loadDocs().docs)
-        .filter((d) => d.meta.exercises.includes(wanted))
-        .map((d) => ({ title: d.meta.title.replaceAll("`", ""), url: d.url }));
-      return `export default ${JSON.stringify({ ...(c ? compileChallenge(c) : compilePractice(p!)), lookUp })};`;
+      return `export default ${JSON.stringify(compileExercise(c ?? p!))};`;
     },
     configureServer(server) {
       server.middlewares.use(rewriteUrls);
@@ -125,12 +137,12 @@ export function challengesPlugin(): Plugin {
       const pages = [
         ...challenges.map((c) => {
           const part = PARTS.findIndex((p) => p.id === c.meta.module);
-          return { e: compileChallenge(c), url: challengeUrl(c.meta.id), above: { name: `Part ${part + 1}: ${PARTS[part].title}`, url: `${HOME_URL}#part-${part + 1}` } };
+          return { e: compileExercise(c), url: challengeUrl(c.meta.id), above: { name: `Part ${part + 1}: ${PARTS[part].title}`, url: `${HOME_URL}#part-${part + 1}` } };
         }),
-        ...practice.map((p) => ({ e: compilePractice(p), url: practiceUrl(p.meta.id), above: { name: "Practice", url: PRACTICE_URL } })),
+        ...practice.map((p) => ({ e: compileExercise(p), url: practiceUrl(p.meta.id), above: { name: "Practice", url: PRACTICE_URL } })),
       ];
       for (const { e, url, above } of pages) {
-        // The story and goal are in the HTML itself (the page script renders
+        // The story, learning resources and goal are in the HTML itself (the page script renders
         // the same again), so search engines and link previews see them.
         // The explanation stays out: it's only shown once solved.
         const page = withHeadTags(
@@ -140,6 +152,7 @@ export function challengesPlugin(): Plugin {
             [`<p class="concept" id="concept"></p>`, `<p class="concept" id="concept">${escapeHtml(e.eyebrow)}</p>`],
             [`<h1 id="title">Loading…</h1>`, `<h1 id="title">${escapeHtml(e.title)}</h1>`],
             [`<div class="prose" id="story"></div>`, `<div class="prose" id="story">${e.storyHtml}</div>`],
+            [`<div id="learning"></div>`, `<div id="learning">${learningHtml(e.learning)}</div>`],
             [`<div class="prose" id="goal"></div>`, `<div class="prose" id="goal">${e.goalHtml}</div>`],
           ]),
           url,

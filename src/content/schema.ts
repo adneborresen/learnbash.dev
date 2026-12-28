@@ -3,6 +3,7 @@
 // compiled form the website receives. See docs/authoring.md.
 import { z } from "zod";
 import { PARTS } from "./parts.ts";
+import type { ExerciseLearning } from "./learning.ts";
 import { LEVELS, PRACTICE_KINDS, PRACTICE_TOPICS, type PracticeKind } from "./practice.ts";
 
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "use lowercase letters, digits and dashes");
@@ -106,6 +107,8 @@ export interface CompiledExercise {
   explanationHtml: string;
   /** Our solution and other ways worth comparing with, shown once solved. */
   solutionHtml?: string;
+  /** Lessons and references available before attempting the exercise. */
+  learning: ExerciseLearning;
   /** Pages of the reference about what this exercise practises, shown once solved. */
   lookUp: Array<{ title: string; url: string }>;
   setup: string;

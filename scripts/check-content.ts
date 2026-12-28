@@ -6,6 +6,7 @@
 import { compileChallenge, compilePractice, findTodoReviews, loadAllExercises } from "./lib/challenges.ts";
 import { CONTENT_DIR, docBodyHtml, loadDocs } from "./lib/docs.ts";
 import { brokenLinks } from "./lib/links.ts";
+import { learningErrors } from "./lib/exercise-learning.ts";
 import { compileQuestion, loadPlacement, loadQuiz } from "./lib/quiz.ts";
 
 const { challenges, practice, errors } = loadAllExercises();
@@ -23,7 +24,7 @@ try {
 } catch (e) {
   errors.push(`content/placement.yaml: ${(e as Error).message}`);
 }
-errors.push(...docErrors, ...quiz.errors, ...brokenLinks(challenges, practice, docs, questions));
+errors.push(...docErrors, ...quiz.errors, ...brokenLinks(challenges, practice, docs, questions), ...learningErrors(challenges, practice, docs));
 for (const q of questions) visible(`quiz question ${q.id}`, q);
 for (const d of docs) visible(`content/${d.kind}/${d.slug}.md`, docBodyHtml(d));
 
